@@ -2,6 +2,15 @@
 // Yeni bir oyun eklemek istediğinizde aşağıdaki listeye yeni bir blok eklemeniz yeterlidir.
 
 const SISTEM_OYUNLARI = [
+    // Haftalık yarışma: 5. sınıfta hep ilk kart kalsın diye listenin en başında.
+    {
+        id: "oyun-28",
+        title: "4 İşlem 1 Kelime",
+        grade: "5",
+        image: "./oyunlar/dort_islem_bir_kelime/dort_islem_bir_kelime.jpg",
+        url: "./oyunlar/dort_islem_bir_kelime/dort_islem_bir_kelime.html",
+        etiket: "YAKINDA" // kartın köşesindeki rozet; oyun açılınca bu satırı silin
+    },
     {
         id: "oyun-1",
         title: "Çarpanlar ve Katlar",

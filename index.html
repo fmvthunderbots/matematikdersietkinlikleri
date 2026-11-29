@@ -409,7 +409,9 @@
                 card.innerHTML = `
                     ${coverHtml}
                     <div class="game-title relative z-10">${game.title}</div>
+                    ${game.etiket ? `<div style="position:absolute;top:10px;left:10px;z-index:20;padding:3px 12px;border-radius:999px;background:#ef233c;color:#fff;font-weight:800;font-size:.8rem;letter-spacing:1px">${game.etiket}</div>` : ''}
                 `;
+                if (game.etiket) card.style.position = 'relative';
                 container.appendChild(card);
             });
         }
