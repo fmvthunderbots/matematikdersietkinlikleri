@@ -74,6 +74,17 @@
   .secT small { position: absolute; left: 8px; top: 4px; font-family: 'Nunito'; font-size: 12px; opacity: .55; }
   .secT.dogru { border-color: var(--yosun); background: rgba(143,224,122,.18); }
   .secT.yanlis { border-color: var(--mercan); opacity: .55; }
+  /* HIZLI KAZI SÜRPRİZİ: kayada ışık saçan, yanıp sönen cevher; dokunmak isteğe bağlı */
+  .madenSurpriz { position: fixed; z-index: 20; padding: 0; border: 0; background: none; cursor: pointer; font-size: 58px; line-height: 1; opacity: 0; transform: scale(.3); transition: transform .5s cubic-bezier(.2,1.4,.4,1), opacity .35s; -webkit-tap-highlight-color: transparent; }
+  .madenSurpriz.acik { opacity: 1; transform: none; }
+  .madenSurpriz::before { content: ''; position: absolute; inset: -45%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,190,.95), rgba(255,181,71,.45) 38%, rgba(255,181,71,0) 68%); animation: mIsilti .7s ease-in-out infinite alternate; }
+  .madenSurpriz::after { content: ''; position: absolute; inset: -80%; z-index: -2; border-radius: 50%; background: repeating-conic-gradient(rgba(255,226,160,.5) 0deg 7deg, rgba(255,226,160,0) 7deg 30deg);
+    -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%); mask: radial-gradient(circle, #000 18%, transparent 66%); animation: mDon 5s linear infinite; }
+  .madenSurpriz span { display: block; animation: mYan .7s ease-in-out infinite alternate; }
+  @keyframes mIsilti { from { opacity: .45; transform: scale(.85); } to { opacity: 1; transform: scale(1.12); } }
+  @keyframes mDon { to { transform: rotate(360deg); } }
+  @keyframes mYan { from { filter: drop-shadow(0 0 4px #fff0c0) brightness(1); transform: scale(1); } to { filter: drop-shadow(0 0 14px #fff0c0) drop-shadow(0 0 26px #ffb547) brightness(1.35); transform: scale(1.1); } }
+  .hizSoru .kesir { font-size: 1.7em; vertical-align: middle; margin: 0 .2em; }
   .secT.genis { grid-column: span 2; font-family: 'Baloo 2'; font-weight: 800; font-size: 22px; color: #2a1708; background: linear-gradient(180deg, #ffcf6b, #f29a2e); border: none; }
   .tGeri { min-height: 22px; font-weight: 800; font-size: 15.5px; line-height: 1.45; }
   .sayi { font-family: 'Patrick Hand', cursive; white-space: nowrap; }
@@ -1146,7 +1157,7 @@ const aktifler = () => mod === 'duello' && durum !== 'menu' ? madenciler : [made
 
 function madenciSifirla(p) {
   Object.assign(p, { s: 0, sHedef: 0, puan: 0, batti: false, ilkGecti: false, seviye: 0, dogru: 0, yanlis: 0, ilkDogru: 0, adimSay: 0, k: null, deger: '', vurus: 0, salla: 0, sallaGuc: 0,
-    sallanma: 0, kusursuz: true, kullanilan: new Set(), dongu: null, hazine: null, beklet: null, yuzHedefS: 7.5, yuzEk: 0, insa: null });
+    sallanma: 0, kusursuz: true, kullanilan: new Set(), seri: 0, x2: false, soruNo: 0, kilit: false, surprizSonra: 3, dongu: null, hazine: null, beklet: null, yuzHedefS: 7.5, yuzEk: 0, insa: null });
   p.isciler.forEach(w => { w.g.visible = false; }); p.kirisTasi.visible = false; p.ipler.forEach(m => { m.visible = false; }); p.makaralar.forEach(m => { m.visible = false; });
   if (p.topla) p.topla.isler.forEach(toplaBitir); p.topla = null; p.topci.g.visible = false; kirintiTemizle();
   if (p.alma) scene.remove(p.alma.obj); p.alma = null; p.solEl.visible = false;
@@ -1340,6 +1351,106 @@ function seviyeBitti(p, html) {
   bt.textContent = sonMu ? '🏁 Kazıyı tamamla' : hazineMi ? '💎 Hazine damarına git' : 'Daha derine kaz ⛏';
   bt.onclick = devam; s.appendChild(bt); altaKaydir(p);
 }
+
+/* ================= HIZLI KAZI (bireysel ve düello) =================
+   Kesir gelir, 5 ondalık gösterimden doğrusu seçilir. Doğru: 10 + hız (en çok +6) + seri (2. doğrudan itibaren +2, en çok +10).
+   Yanlış: −5, seri sıfırlanır; puan sıfırın altına inmez. Her 4 doğruda kaya kırılır, madenci ilerler. Sınıf modu eski bölme akışıyla kalır. */
+const hizMi = () => mod !== 'sinif';
+const hizSeviye = i => i < 3 ? 0 : sec([0, 1, 1, 2, 3, 4, 5]);   // önce kolay sonlu, sonra karışık
+const ondalikYazi = d => d.tam + (d.pre || d.rep ? ',' + d.pre : '') + (d.rep ? d.rep + '…' : '');
+function kaydir(d, us) {   // sonlu ondalığı 10 kat büyüt/küçült
+  const w = +((+(d.tam + '.' + (d.pre || '0'))) * Math.pow(10, us)).toFixed(8), [t, f = ''] = String(w).split('.');
+  return { tam: +t, pre: f, rep: '' };
+}
+function hizSecenek(d, a, b) {   // 4 yanlış şık: önce sık yapılan hatalar
+  const k0 = anahtar(d), sonuc = [];
+  const ekle = o => { if (sonuc.length >= 4 || !o || o.tam < 0 || o.tam > 99) return; const k = anahtar(o); if (k !== k0 && !sonuc.some(x => anahtar(x) === k)) sonuc.push(o); };
+  const tip = [];
+  if (d.rep) { devirSecenek(d).forEach(o => tip.push(o)); tip.push({ tam: d.tam, pre: d.pre + d.rep, rep: '' }); }
+  else { tip.push(kaydir(d, 1), kaydir(d, -1)); if (d.pre) tip.push({ tam: d.tam, pre: d.pre.slice(0, -1) + ((+d.pre.slice(-1) + rastgele(1, 8)) % 10), rep: '' }); }
+  karistir(tip).slice(0, 2).forEach(ekle);
+  karistir([{ tam: a, pre: String(b), rep: '' }, { tam: b, pre: String(a), rep: '' }, { tam: 0, pre: String(a) + String(b), rep: '' }, { tam: d.tam + 1, pre: d.pre, rep: d.rep }]).slice(0, 1).forEach(ekle);
+  tip.forEach(ekle);
+  [{ tam: a, pre: String(b), rep: '' }, { tam: b, pre: String(a), rep: '' }, { tam: d.tam + 1, pre: d.pre, rep: d.rep }].forEach(ekle);
+  for (let i = 0; sonuc.length < 4 && i < 50; i++) ekle({ tam: d.tam, pre: String(rastgele(1, 99)), rep: '' });
+  return sonuc;
+}
+function hizSoru(p) {
+  if (durum !== 'oyun') return;
+  const [a, b] = mod === 'duello' && duelloSira[p.soruNo] ? duelloSira[p.soruNo] : kesirUret(hizSeviye(p.dogru), p.kullanilan);
+  p.soruNo++; p.kullanilan.add(a + '/' + b);
+  const d = bol(a, b);
+  p.k = { a, b, d, faz: 'hiz', tam: null, ond: '', simdi: a, adimlar: [] };
+  p.kilit = false; p.deneme = 0; p.soruBasla = performance.now();
+  p.q('.tBolme').style.display = 'none';
+  p.q('.tSeviye').innerHTML = `⚡ Hızlı kazı · ${p.dogru} doğru${p.seri >= 2 ? ` · 🔥 ${p.seri} seri` : ''}${p.x2 ? ' · ✖️2 hazır' : ''}`;
+  p.q('.tSoru').innerHTML = `<div class="hizSoru">${kesirH(a, b)} kesrinin ondalık gösterimi hangisi?</div>`;
+  girisGoster(p, false);
+  const s = p.q('.tSec'); s.innerHTML = '';
+  karistir([d, ...hizSecenek(d, a, b)]).forEach((o, i) => {
+    const bt = document.createElement('button'); bt.className = 'secT'; bt.innerHTML = `<small>${i + 1}</small>${sayiHTML(o)}`;
+    bt.dataset.dogru = o === d ? 1 : 0;
+    bt.onclick = () => hizCevap(p, bt, d);
+    s.appendChild(bt);
+  });
+  if (--p.surprizSonra <= 0 && !document.querySelector(`.madenSurpriz[data-p="${p.i}"]`)) { madenSurpriz(p); p.surprizSonra = rastgele(3, 5); }
+}
+function hizCevap(p, bt, d) {
+  if (p.kilit || durum !== 'oyun' || p.k?.faz !== 'hiz') return;
+  p.kilit = true; p.adimSay++;
+  if (bt.dataset.dogru === '1') {
+    const hiz = Math.max(0, Math.round(6 - (performance.now() - p.soruBasla) / 1000));
+    p.seri++; const seri = Math.min(p.seri - 1, 5) * 2, kazan = (10 + hiz + seri) * (p.x2 ? 2 : 1); p.x2 = false;
+    p.dogru++; p.ilkDogru++; puanEkle(p, kazan); sesDogru(); bt.classList.add('dogru');
+    geri(p, `<span style="color:var(--yosun)">✔ +${kazan}</span>${hiz ? ` · ⚡ hız +${hiz}` : ''}${seri ? ` · 🔥 seri +${seri}` : ''}`);
+    vur(p, ondalikYazi(d));
+    if (p.dogru % 4 === 0) hizIlerle(p);
+    p.beklet = setTimeout(() => { p.beklet = null; hizSoru(p); }, 450);
+  } else {
+    p.seri = 0; p.yanlis++; puanEkle(p, -5); sesYanlis(); flas('rgba(255,122,107,.25)'); p.sallanma = .35;
+    bt.classList.add('yanlis'); p.q('.tSec .secT[data-dogru="1"]').classList.add('dogru');
+    geri(p, `<span style="color:var(--mercan)">✘ −5</span> Doğrusu: ${sayiHTML(d)}`);
+    p.beklet = setTimeout(() => { p.beklet = null; hizSoru(p); }, 1100);
+  }
+}
+function hizIlerle(p) {   // kaya çöker, madenci açılan yere ilerler, işçiler desteği kurmuş olur
+  p.seviye++; kayaKir(p);
+  setTimeout(() => {
+    if (durum !== 'oyun') return;
+    p.yuzEk = 0; ilerle(p, 6); insaAyarla(p.T, destekNo(p.sHedef + 5.5) + 1);
+    if (p.i === 0) seviyeRenk(p.seviye % seviyeSay());
+    fenerCiz();
+  }, 700);
+}
+/* SÜRPRİZ: kayada ışık saçıp yanıp sönen bir cevher belirir, 5 sn kalır. Dokunan ne çıkacağını bilmez: artı da olabilir eksi de. */
+const MADEN_SURPRIZ = [
+  { e: '💎', a: 'Elmas', p: 40 }, { e: '🪙', a: 'Altın', p: 25 }, { e: '✖️2', a: 'Sıradaki doğru 2 kat', x2: true }, { e: '⏱️', a: 'Süre kazandın', sn: 5 },
+  { e: '🦇', a: 'Yarasa sürüsü', p: -15 }, { e: '🪨', a: 'Göçük', p: -20 }, { e: '💨', a: 'Toz bulutu, süre gitti', sn: -5 }
+];
+function madenSurpriz(p) {
+  const a = alanlar()[p.i], tek = alanlar().length === 1, yan = genisMi() || kisaYatayMi(), boy = 64;
+  let x0 = a.x + 20, x1 = a.x + a.w - boy - 90, y0 = a.y + 70, y1 = a.y + a.h * .3;   // panelin dışında, kayanın göründüğü yer; sağ üst ✕ için boşluk
+  if (tek && yan) { x0 = a.x + panelG(a.w) + 50; y1 = a.y + a.h * .65; }
+  const d = document.createElement('button'); d.className = 'madenSurpriz'; d.dataset.p = p.i;
+  d.innerHTML = `<span>${sec(['💎', '🪙', '🔮', '🏮', '💠'])}</span>`;
+  Object.assign(d.style, { left: rastgele(x0, Math.max(x0, x1)) + 'px', top: rastgele(y0, Math.max(y0, y1)) + 'px' });
+  document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('acik')));
+  ton(1320, .25, 'sine', .04); setTimeout(() => ton(1760, .3, 'sine', .04), 120);
+  const zaman = setTimeout(() => { d.classList.remove('acik'); setTimeout(() => d.remove(), 500); }, 5000);
+  d.onclick = () => {
+    if (durum !== 'oyun' || !d.classList.contains('acik')) return;
+    clearTimeout(zaman);
+    const o = sec(MADEN_SURPRIZ.filter(o => !(o.sn && mod === 'duello')));   // düelloda süre ortak: süre sürprizi yok
+    let yazi;
+    if (o.sn) { kalan = Math.max(1, kalan + o.sn); yazi = `${o.sn > 0 ? '+' : '−'}${Math.abs(o.sn)} sn`; }
+    else if (o.x2) { p.x2 = true; yazi = '2×'; }
+    else { puanEkle(p, o.p); yazi = `${o.p > 0 ? '+' : '−'}${Math.abs(o.p)}`; }
+    const iyi = o.x2 || (o.p || o.sn) > 0; iyi ? sesHazineIyi() : sesHazineKotu();
+    geri(p, `<span style="color:${iyi ? 'var(--yosun)' : 'var(--mercan)'}">${o.e} ${o.a}: ${yazi}</span>`);
+    d.remove();
+  };
+}
+const surprizTemizle = () => document.querySelectorAll('.madenSurpriz').forEach(e => e.remove());
 
 /* ================= 3D EYLEMLER ================= */
 const yuzS = p => p.sHedef + p.yuzHedefS + p.yuzEk;
@@ -1713,8 +1824,8 @@ function modSec(m) {
   $('adSoyad').style.display = m === 'bireysel' ? '' : 'none';
   $('girisHata').textContent = '';
   $('kuralMod').innerHTML = {
-    bireysel: '<b>5 seviye, her seviyede başka bir kesir türü.</b> Hızlı ve doğru kazdıkça puanın artar, yanlış cevap puan götürür. İlk bölmeyi bitirdikten sonra <b>puanın sıfırın altına düşerse oyun biter.</b> 2. ve 4. seviyeden sonra <b>hazine damarı</b> seni bekler. Puanın ilk 10\'a yazılır.',
-    duello: 'Ekran ikiye bölünür: 🔴 Kırmızı ve 🔵 Mavi aynı kesirleri kazar. Süre bitince puanı yüksek olan kazanır. Klavyede Kırmızı üst sıradaki rakamlar + Boşluk, Mavi sayı tuş takımı + Enter.',
+    bireysel: '<b>60 saniye hızlı kazı!</b> Gelen kesrin ondalık gösterimini 5 seçenekten bul. Hızlı ve art arda doğrulara bonus, yanlış −5. Kayada parlayan sürprizlere dokunabilirsin: artı da çıkabilir eksi de. Puanın ilk 10\'a yazılır.',
+    duello: 'Ekran ikiye bölünür: 🔴 Kırmızı ve 🔵 Mavi aynı kesirlerin ondalık gösterimini 5 seçenekten bulur. Hız ve seri bonus, yanlış −5. Kayada parlayan sürprizlere dokunabilirsiniz. Süre bitince puanı yüksek olan kazanır.',
     sinif: '<b>8 seviye, süre yok.</b> Tahtada birlikte düşünün, her adımı sınıfça kazın. Hazine damarları da var. Puan kaydedilmez.'
   }[m];
 }
@@ -1734,9 +1845,9 @@ function bloomKur() {
 }
 function oyunBasla() {
   if (document.activeElement) document.activeElement.blur();
-  durum = 'oyun'; kayitli = false; gecen = 0; kalan = duelloSure;
+  durum = 'oyun'; kayitli = false; gecen = 0; kalan = mod === 'bireysel' ? 60 : duelloSure; surprizTemizle();
   duelloSira = []; katmanCiz();
-  for (let i = 0; i < 40; i++) duelloSira.push(kesirUret(i, new Set(duelloSira.map(f => f.join('/')))));
+  for (let i = 0; i < 80; i++) duelloSira.push(kesirUret(hizSeviye(i), new Set(duelloSira.map(f => f.join('/')))));   // düelloda iki madenci aynı sırayla
   madenciler.forEach(madenciSifirla);
   ['giris', 'bitis'].forEach(x => $(x).classList.add('gizli'));
   $('ust').classList.remove('gizli');
@@ -1752,25 +1863,24 @@ function oyunBasla() {
   setTimeout(() => {
     if (durum !== 'oyun' || no !== oyunNo) return;
     giris = false;
-    aktifler().forEach(p => { p.el.classList.remove('gizli'); seviyeBasla(p); ciz(p); });
+    aktifler().forEach(p => { p.el.classList.remove('gizli'); hizMi() ? hizSoru(p) : seviyeBasla(p); ciz(p); });
   }, 4300);
   boyutla(); ortamBaslat(); fenerCiz();
-  $('sure').textContent = mod === 'duello' ? sureYaz(kalan) : mod === 'bireysel' ? '0:00' : '';
+  $('sure').textContent = hizMi() ? sureYaz(kalan) : '';
 }
 function bitir() {
   if (durum !== 'oyun') return;
-  durum = 'bitti';
+  durum = 'bitti'; surprizTemizle();
   madenciler.forEach(p => { p.el.classList.add('gizli'); if (p.beklet) clearTimeout(p.beklet); p.beklet = null; });
   $('ust').classList.add('gizli'); $('derinlik').classList.add('gizli');
   const [a, b] = madenciler;
   $('bitisKayit').textContent = '';
-  const istat = p => `<div>✔ ${p.dogru} doğru adım</div><div>✘ ${p.yanlis} yanlış</div><div>⛏ ${p.seviye} seviye</div><div>⬇ ${derinlikM(p)} m</div>`;
   if (mod === 'duello') {
     const kaz = a.batti ? 'b' : b.batti ? 'a' : a.puan === b.puan ? '' : a.puan > b.puan ? 'a' : 'b';
     $('bitisBaslik').textContent = !kaz ? 'Berabere!' : kaz === 'a' ? 'Kırmızı madenci kazandı!' : 'Mavi madenci kazandı!';
     $('bitisAlt').textContent = a.batti ? 'Kırmızının puanı sıfırın altına düştü, göçük altında kaldı!' : b.batti ? 'Mavinin puanı sıfırın altına düştü, göçük altında kaldı!' : 'Süre doldu. Puanlar:';
     $('bitisPuan').innerHTML = `<span style="color:#ff8a7a">${a.puan}</span> <span style="opacity:.5">–</span> <span style="color:#7fc0ff">${b.puan}</span>`;
-    $('bitisIstat').innerHTML = `<div style="color:#ffb0a6">🔴 ${a.seviye} seviye · ${a.dogru} doğru · ${a.yanlis} yanlış</div><div style="color:#a8d4ff">🔵 ${b.seviye} seviye · ${b.dogru} doğru · ${b.yanlis} yanlış</div>`;
+    $('bitisIstat').innerHTML = `<div style="color:#ffb0a6">🔴 ${a.dogru} doğru · ${a.yanlis} yanlış</div><div style="color:#a8d4ff">🔵 ${b.dogru} doğru · ${b.yanlis} yanlış</div>`;
   } else if (mod === 'sinif') {
     const oran = Math.round(a.ilkDogru / Math.max(1, a.adimSay) * 100);
     $('bitisBaslik').textContent = 'Ana damara ulaştınız!';
@@ -1782,25 +1892,18 @@ function bitir() {
     $('bitisIstat').innerHTML = `<div>İlk denemede doğru: ${a.ilkDogru} / ${a.adimSay} adım</div><div>Puan: ${a.puan}</div>`;
     $('bitisKayit').textContent = 'Sınıf modunda puan kaydedilmez.';
   } else {
-    $('bitisIstat').innerHTML = istat(a);
-    if (a.batti) {
-      $('bitisBaslik').textContent = 'Göçük! Puanın tükendi';
-      $('bitisAlt').textContent = `${oyuncu}, yanlışlar puanını sıfırın altına düşürdü. ${a.seviye}. seviyeye kadar kazdın. Yeniden dene!`;
-      $('bitisPuan').textContent = a.puan;
-      $('bitisKayit').textContent = 'Puan sıfırın altında olduğu için kaydedilmedi.';
-    } else {
-      $('bitisBaslik').textContent = 'Ana damara ulaştın!';
-      $('bitisAlt').textContent = `${oyuncu}, 8 katmanı ${sureYaz(gecen)} sürede kazıp madenin en derin damarını buldun. Toplam puanın:`;
-      $('bitisPuan').textContent = a.puan;
-      skorKaydet();
-    }
+    $('bitisIstat').innerHTML = `<div>✔ ${a.dogru} doğru</div><div>✘ ${a.yanlis} yanlış</div><div>⬇ ${derinlikM(a)} m</div>`;
+    $('bitisBaslik').textContent = 'Süre doldu!';
+    $('bitisAlt').textContent = `${oyuncu}, 60 saniyede ${a.dogru} kesri ondalığa çevirdin. Toplam puanın:`;
+    $('bitisPuan').textContent = a.puan;
+    skorKaydet();
   }
   $('bitis').classList.remove('gizli');
   boyutla();
 }
 function menuyeDon() {
   erkenKaydet();
-  durum = 'menu';
+  durum = 'menu'; surprizTemizle();
   giris = false; oyunNo++;
   madenciler.forEach(p => { p.el.classList.add('gizli'); if (p.beklet) clearTimeout(p.beklet); p.beklet = null; madenciSifirla(p); });
   ['ust', 'derinlik', 'bitis'].forEach(x => $(x).classList.add('gizli'));
@@ -1882,7 +1985,7 @@ function listeGuncelle(kayitlar) {
   }).join('') : '<div class="bos">Henüz kimse kazmadı. İlk madenci sen ol!</div>';
   $('liste1').innerHTML = h; $('liste2').innerHTML = h;
 }
-const kayitYap = () => ({ name: oyuncu, fullName: oyuncu, score: Math.max(0, Math.min(madenciler[0].puan, 1000000)), seviye: madenciler[0].seviye, sure: Math.round(gecen), date: new Date().toLocaleString('tr-TR'), timestamp: Date.now() });
+const kayitYap = () => ({ name: oyuncu, fullName: oyuncu, score: Math.max(0, Math.min(madenciler[0].puan, 1000000)), dogru: madenciler[0].dogru, yanlis: madenciler[0].yanlis, sure: Math.round(gecen), date: new Date().toLocaleString('tr-TR'), timestamp: Date.now() });
 function skorKaydet() {
   if (kayitli) return;
   if (!db || !oyuncu) { $('bitisKayit').textContent = 'Puan kaydedilemedi (bağlantı yok).'; return; }
@@ -2018,8 +2121,7 @@ function dongu() {
   const dt = Math.min(saat.getDelta(), .05), t = saat.elapsedTime;
   if (durum === 'oyun') {
     if (giris) {}
-    else if (mod === 'duello') { kalan -= dt; $('sure').textContent = sureYaz(Math.max(0, Math.ceil(kalan))); if (kalan <= 0) bitir(); }
-    else if (mod === 'bireysel') { gecen += dt; $('sure').textContent = sureYaz(gecen); }
+    else if (hizMi()) { kalan -= dt; gecen += dt; $('sure').textContent = sureYaz(Math.max(0, Math.ceil(kalan))); if (kalan <= 0) bitir(); }
     if (mod !== 'duello') kesitGuncelle();
   }
   const aktif = aktifler();
