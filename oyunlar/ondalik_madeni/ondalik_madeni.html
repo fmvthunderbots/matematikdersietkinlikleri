@@ -85,6 +85,7 @@
   @keyframes mDon { to { transform: rotate(360deg); } }
   @keyframes mYan { from { filter: drop-shadow(0 0 4px #fff0c0) brightness(1); transform: scale(1); } to { filter: drop-shadow(0 0 14px #fff0c0) drop-shadow(0 0 26px #ffb547) brightness(1.35); transform: scale(1.1); } }
   .hizSoru .kesir { font-size: 1.7em; vertical-align: middle; margin: 0 .2em; }
+  .hizSoru .uzunSayi { font-family: 'Baloo 2', sans-serif; font-size: 1.5em; color: var(--kehribar); margin-right: .2em; }
   .secT.genis { grid-column: span 2; font-family: 'Baloo 2'; font-weight: 800; font-size: 22px; color: #2a1708; background: linear-gradient(180deg, #ffcf6b, #f29a2e); border: none; }
   .tGeri { min-height: 22px; font-weight: 800; font-size: 15.5px; line-height: 1.45; }
   .sayi { font-family: 'Patrick Hand', cursive; white-space: nowrap; }
@@ -1356,11 +1357,43 @@ function seviyeBitti(p, html) {
    Kesir gelir, 5 ondalık gösterimden doğrusu seçilir. Doğru: 10 + hız (en çok +6) + seri (2. doğrudan itibaren +2, en çok +10).
    Yanlış: −5, seri sıfırlanır; puan sıfırın altına inmez. Her 4 doğruda kaya kırılır, madenci ilerler. Sınıf modu eski bölme akışıyla kalır. */
 const hizMi = () => mod !== 'sinif';
-const hizSeviye = i => i < 3 ? 0 : sec([0, 1, 1, 2, 3, 4, 5]);   // önce kolay sonlu, sonra karışık
+/* Hızlı kazı soruları KAFADAN çözülebilir olmalı (bölme yapmadan):
+   - kesir: paydası 2, 4, 5, 10, 20, 25, 50 (10/100'e genişler) ya da 3, 9 (ezber devirli); bazen paydası 2-5 ya da 3 olan bileşik kesir
+   - devir: 1,3333… gibi açık yazılmış sayının devir çizgili gösterimi */
+function kafadanKesir(i) {
+  for (;;) {
+    const b = sec(i < 3 ? [2, 4, 5, 10] : [2, 4, 5, 10, 20, 25, 50, 3, 3, 9]);
+    const a = i >= 3 && [2, 4, 5, 3].includes(b) && Math.random() < .3 ? rastgele(b + 1, 3 * b) : rastgele(1, b - 1);
+    if (a % b) return { tip: 'kesir', a, b, d: bol(a, b), k: a + '/' + b };
+  }
+}
+function devirSayi() {
+  for (;;) {
+    const tam = sec([0, 0, 1, 2, 3]), pre = Math.random() < .35 ? String(rastgele(1, 9)) : '';
+    let rep = Math.random() < .35 ? String(rastgele(10, 98)) : String(rastgele(1, 8));
+    if (rep.length === 2 && rep[0] === rep[1]) rep = rep[0];
+    if (pre && pre === rep.slice(-1)) continue;   // 0,3333… ya da 0,2525… iki türlü yazılabilir: sorma
+    const d = { tam, pre, rep };
+    return { tip: 'devir', a: null, b: null, d, k: anahtar(d) };
+  }
+}
+const uzunYazi = d => `${d.tam},${d.pre}${d.rep.repeat(Math.ceil(6 / d.rep.length))}…`;
+function hizSoruYap(i, kullanilan) {
+  let s;
+  for (let k = 0; k < 40; k++) { s = i >= 3 && Math.random() < .35 ? devirSayi() : kafadanKesir(i); if (!kullanilan.has(s.k)) break; }
+  return s;
+}
 const ondalikYazi = d => d.tam + (d.pre || d.rep ? ',' + d.pre : '') + (d.rep ? d.rep + '…' : '');
 function kaydir(d, us) {   // sonlu ondalığı 10 kat büyüt/küçült
   const w = +((+(d.tam + '.' + (d.pre || '0'))) * Math.pow(10, us)).toFixed(8), [t, f = ''] = String(w).split('.');
   return { tam: +t, pre: f, rep: '' };
+}
+function devirHizSecenek(d) {   // 4 yanlış: çizgi yanlış yerde (3) + çizgisiz yazım
+  const gor = new Set([anahtar(d)]), out = [];
+  const ekle = o => { const k = anahtar(o); if (out.length < 4 && !gor.has(k) && !/^0+$/.test(o.rep || 'x')) { gor.add(k); out.push(o); } };
+  devirSecenek(d).forEach(ekle); ekle({ tam: d.tam, pre: d.pre + d.rep, rep: '' }); ekle({ tam: d.tam, pre: d.pre + d.rep + d.rep, rep: '' });
+  for (let i = 0; out.length < 4 && i < 50; i++) ekle({ tam: d.tam, pre: d.pre, rep: String(rastgele(1, 9)) });
+  return out;
 }
 function hizSecenek(d, a, b) {   // 4 yanlış şık: önce sık yapılan hatalar
   const k0 = anahtar(d), sonuc = [];
@@ -1377,17 +1410,18 @@ function hizSecenek(d, a, b) {   // 4 yanlış şık: önce sık yapılan hatala
 }
 function hizSoru(p) {
   if (durum !== 'oyun') return;
-  const [a, b] = mod === 'duello' && duelloSira[p.soruNo] ? duelloSira[p.soruNo] : kesirUret(hizSeviye(p.dogru), p.kullanilan);
-  p.soruNo++; p.kullanilan.add(a + '/' + b);
-  const d = bol(a, b);
+  const S = mod === 'duello' && duelloSira[p.soruNo] ? duelloSira[p.soruNo] : hizSoruYap(p.dogru, p.kullanilan);
+  p.soruNo++; p.kullanilan.add(S.k);
+  const { a, b, d } = S;
   p.k = { a, b, d, faz: 'hiz', tam: null, ond: '', simdi: a, adimlar: [] };
   p.kilit = false; p.deneme = 0; p.soruBasla = performance.now();
   p.q('.tBolme').style.display = 'none';
   p.q('.tSeviye').innerHTML = `⚡ Hızlı kazı · ${p.dogru} doğru${p.seri >= 2 ? ` · 🔥 ${p.seri} seri` : ''}${p.x2 ? ' · ✖️2 hazır' : ''}`;
-  p.q('.tSoru').innerHTML = `<div class="hizSoru">${kesirH(a, b)} kesrinin ondalık gösterimi hangisi?</div>`;
+  p.q('.tSoru').innerHTML = S.tip === 'devir' ? `<div class="hizSoru"><b class="uzunSayi">${uzunYazi(d)}</b> sayısının devirli gösterimi hangisi?</div>`
+    : `<div class="hizSoru">${kesirH(a, b)} kesrinin ondalık gösterimi hangisi?</div>`;
   girisGoster(p, false);
   const s = p.q('.tSec'); s.innerHTML = '';
-  karistir([d, ...hizSecenek(d, a, b)]).forEach((o, i) => {
+  karistir([d, ...(S.tip === 'devir' ? devirHizSecenek(d) : hizSecenek(d, a, b))]).forEach((o, i) => {
     const bt = document.createElement('button'); bt.className = 'secT'; bt.innerHTML = `<small>${i + 1}</small>${sayiHTML(o)}`;
     bt.dataset.dogru = o === d ? 1 : 0;
     bt.onclick = () => hizCevap(p, bt, d);
@@ -1824,8 +1858,8 @@ function modSec(m) {
   $('adSoyad').style.display = m === 'bireysel' ? '' : 'none';
   $('girisHata').textContent = '';
   $('kuralMod').innerHTML = {
-    bireysel: '<b>60 saniye hızlı kazı!</b> Gelen kesrin ondalık gösterimini 5 seçenekten bul. Hızlı ve art arda doğrulara bonus, yanlış −5. Kayada parlayan sürprizlere dokunabilirsin: artı da çıkabilir eksi de. Puanın ilk 10\'a yazılır.',
-    duello: 'Ekran ikiye bölünür: 🔴 Kırmızı ve 🔵 Mavi aynı kesirlerin ondalık gösterimini 5 seçenekten bulur. Hız ve seri bonus, yanlış −5. Kayada parlayan sürprizlere dokunabilirsiniz. Süre bitince puanı yüksek olan kazanır.',
+    bireysel: '<b>60 saniye hızlı kazı!</b> Kesrin ondalık gösterimini ya da 1,3333… gibi sayının devirli gösterimini 5 seçenekten kafadan bul. Hızlı ve art arda doğrulara bonus, yanlış −5. Kayada parlayan sürprizlere dokunabilirsin: artı da çıkabilir eksi de. Puanın ilk 10\'a yazılır.',
+    duello: 'Ekran ikiye bölünür: 🔴 Kırmızı ve 🔵 Mavi aynı soruları 5 seçenekten kafadan çözer: kesir → ondalık ve devirli gösterim. Hız ve seri bonus, yanlış −5. Kayada parlayan sürprizlere dokunabilirsiniz. Süre bitince puanı yüksek olan kazanır.',
     sinif: '<b>8 seviye, süre yok.</b> Tahtada birlikte düşünün, her adımı sınıfça kazın. Hazine damarları da var. Puan kaydedilmez.'
   }[m];
 }
@@ -1847,7 +1881,7 @@ function oyunBasla() {
   if (document.activeElement) document.activeElement.blur();
   durum = 'oyun'; kayitli = false; gecen = 0; kalan = mod === 'bireysel' ? 60 : duelloSure; surprizTemizle();
   duelloSira = []; katmanCiz();
-  for (let i = 0; i < 80; i++) duelloSira.push(kesirUret(hizSeviye(i), new Set(duelloSira.map(f => f.join('/')))));   // düelloda iki madenci aynı sırayla
+  for (let i = 0; i < 80; i++) duelloSira.push(hizSoruYap(i, new Set(duelloSira.map(f => f.k))));   // düelloda iki madenci aynı sırayla
   madenciler.forEach(madenciSifirla);
   ['giris', 'bitis'].forEach(x => $(x).classList.add('gizli'));
   $('ust').classList.remove('gizli');
@@ -1894,7 +1928,7 @@ function bitir() {
   } else {
     $('bitisIstat').innerHTML = `<div>✔ ${a.dogru} doğru</div><div>✘ ${a.yanlis} yanlış</div><div>⬇ ${derinlikM(a)} m</div>`;
     $('bitisBaslik').textContent = 'Süre doldu!';
-    $('bitisAlt').textContent = `${oyuncu}, 60 saniyede ${a.dogru} kesri ondalığa çevirdin. Toplam puanın:`;
+    $('bitisAlt').textContent = `${oyuncu}, 60 saniyede ${a.dogru} doğru buldun. Toplam puanın:`;
     $('bitisPuan').textContent = a.puan;
     skorKaydet();
   }
