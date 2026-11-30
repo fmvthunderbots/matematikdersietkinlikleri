@@ -9,6 +9,7 @@ const SISTEM_OYUNLARI = [
         grade: "5",
         image: "./oyunlar/dort_islem_bir_kelime/dort_islem_bir_kelime.jpg",
         url: "./oyunlar/dort_islem_bir_kelime/dort_islem_bir_kelime.html",
+        vurgu: true, // altın çerçeveli, ışıldayan kart (öne çıkan oyun)
         etiket: "YAKINDA" // kartın köşesindeki rozet; oyun açılınca bu satırı silin
     },
     {

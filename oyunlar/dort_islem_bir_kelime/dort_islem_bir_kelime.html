@@ -159,6 +159,12 @@ input{font-family:inherit}
 .kelime-giris input{flex:1;min-width:0;padding:16px 18px;border-radius:16px;border:2px solid var(--cizgi);background:rgba(0,0,0,.3);color:#fff;font-size:1.4rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;outline:none}
 .kelime-giris input:focus{border-color:var(--kel)}
 .kelime-alt{display:flex;justify-content:center;gap:10px}
+/* Dokunmatik ekranda telefon klavyesi yerine oyunun kendi harf klavyesi: ekranı kapatmaz, yazılan görünür kalır. */
+.harf-tus{display:flex;flex-direction:column;gap:5px;width:min(620px,100%);margin:0 auto}
+.harf-tus>div{display:flex;gap:4px;justify-content:center}
+.harf-tus button{flex:1;max-width:46px;height:44px;padding:0;border:none;border-radius:9px;background:#24306a;color:#fff;font:900 1.1rem 'Baloo 2',sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.35);touch-action:manipulation}
+.harf-tus button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35);background:#33418a}
+.harf-tus button.genis{flex:1.7;max-width:80px;font-size:.85rem}
 
 .perde{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(6,10,30,.78);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
 .perde.goster{opacity:1}
@@ -337,6 +343,8 @@ input{font-family:inherit}
   #kelimeKart .kelime-bilgi{order:3;width:calc(50% - 4px);align-items:center}
   #kelimeKart .kelime-alt{order:4;width:calc(50% - 4px)}
   #kelimeKart .kelime-giris{order:5}
+  #kelimeKart .harf-tus{order:6;gap:3px}
+  .harf-tus button{height:30px;font-size:.95rem}
   .kelime-alt .btn{padding:8px 12px}
 }
 </style>
@@ -431,6 +439,7 @@ input{font-family:inherit}
         <input id="kTahmin" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Cevabını yaz">
         <button id="kBil" class="btn ana">Bil!</button>
       </div>
+      <div class="harf-tus gizli" id="harfTus"></div>
       <div class="kelime-alt">
         <button id="kHarf" class="btn">Harf Al (−40)</button>
         <button id="kPas" class="btn hafif">Pas geç</button>
@@ -1181,6 +1190,19 @@ document.addEventListener('keydown', e => {
 
 /* ---- Kelime ---- */
 let kel = null, degerSayac = null;
+// Telefon/tablet: telefon klavyesi açılmasın (ekranı kaplıyordu), harfler oyunun kendi klavyesinden yazılır.
+const DOKUNMA = matchMedia('(pointer: coarse)').matches;
+if (DOKUNMA) {
+  const k = $('kTahmin'); k.readOnly = true; k.setAttribute('inputmode', 'none');
+  $('harfTus').classList.remove('gizli');
+  $('harfTus').innerHTML = ['ERTYUIOPĞÜ', 'ASDFGHJKLŞİ', 'ZCVBNMÖÇ'].map((s, i) => '<div>' + [...s].map(h => `<button data-h="${h}">${h}</button>`).join('') +
+    (i === 2 ? '<button class="genis" data-h=" ">boşluk</button><button class="genis" data-h="sil">⌫</button>' : '') + '</div>').join('');
+  $('harfTus').addEventListener('pointerdown', e => {
+    const b = e.target.closest('button'); if (!b) return; e.preventDefault();
+    if (!kel || kel.bitti) return;
+    const h = b.dataset.h; k.value = h === 'sil' ? k.value.slice(0, -1) : (k.value + h).slice(0, 24); sesHarf();
+  });
+}
 function kelimeGoster(){
   const [kelime, ipucu] = oyun.turlar[oyun.tur].kelime;
   kel = {kelime, harfler:[...kelime], acik:new Set(), hak:3, bitti:false};
@@ -1190,7 +1212,7 @@ function kelimeGoster(){
   $('kTahmin').value = ''; $('kBil').disabled = false; $('kHarf').disabled = false; $('kPas').disabled = false;
   kalanSure = zamanlayici(60, $('ksure'), $('ksureS'), () => kelimeBitir(false, 'Süre bitti'));
   karoCiz();
-  setTimeout(() => $('kTahmin').focus(), 300);
+  if (!DOKUNMA) setTimeout(() => $('kTahmin').focus(), 300);
   clearInterval(degerSayac); degerSayac = setInterval(degerCiz, 250);
 }
 const kapali = () => kel.harfler.filter((h, i) => h !== ' ' && !kel.acik.has(i)).length;
@@ -1207,7 +1229,7 @@ $('kHarf').onclick = () => {
   const adaylar = kel.harfler.map((h, i) => i).filter(i => kel.harfler[i] !== ' ' && !kel.acik.has(i));
   kel.acik.add(P(adaylar)); sesHarf(); karoCiz();
   if (kapali() <= 1) $('kHarf').disabled = true;
-  $('kTahmin').focus();
+  if (!DOKUNMA) $('kTahmin').focus();
 };
 $('kPas').onclick = () => { if (kel && !kel.bitti) kelimeBitir(false, 'Pas geçtin'); };
 function tahminEt(){

@@ -66,6 +66,25 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
+        /* Öne çıkan oyun (oyunlar.js'de vurgu: true): altın çerçeve, nabız gibi ışıma ve üstünden geçen parıltı */
+        .game-card.vurgulu {
+            position: relative;
+            border: 2px solid #fbbf24;
+            animation: altinIsima 2.4s ease-in-out infinite;
+        }
+        .game-card.vurgulu::after {
+            content: ''; position: absolute; inset: 0; z-index: 15; pointer-events: none;
+            background: linear-gradient(115deg, transparent 40%, rgba(255, 236, 170, .45) 50%, transparent 60%);
+            background-size: 250% 100%;
+            animation: altinParilti 3.5s ease-in-out infinite;
+        }
+        @keyframes altinIsima {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, .3), 0 0 16px rgba(251, 191, 36, .45); }
+            50% { box-shadow: 0 0 0 4px rgba(253, 224, 71, .6), 0 0 36px rgba(251, 191, 36, .85); }
+        }
+        @keyframes altinParilti { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
+        @media (prefers-reduced-motion: reduce) { .game-card.vurgulu, .game-card.vurgulu::after { animation: none; } }
+
         .game-card:hover {
             transform: translateY(-8px) scale(1.02);
             box-shadow: 0 20px 40px rgba(0,0,0,0.7), 0 0 20px rgba(96, 165, 250, 0.3);
@@ -412,6 +431,7 @@
                     ${game.etiket ? `<div style="position:absolute;top:10px;left:10px;z-index:20;padding:3px 12px;border-radius:999px;background:#ef233c;color:#fff;font-weight:800;font-size:.8rem;letter-spacing:1px">${game.etiket}</div>` : ''}
                 `;
                 if (game.etiket) card.style.position = 'relative';
+                if (game.vurgu) card.classList.add('vurgulu');
                 container.appendChild(card);
             });
         }
