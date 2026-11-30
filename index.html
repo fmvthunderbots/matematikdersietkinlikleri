@@ -73,16 +73,15 @@
             animation: altinIsima 2.4s ease-in-out infinite;
         }
         .game-card.vurgulu::after {
-            content: ''; position: absolute; inset: 0; z-index: 15; pointer-events: none;
-            background: linear-gradient(115deg, transparent 40%, rgba(255, 236, 170, .45) 50%, transparent 60%);
-            background-size: 250% 100%;
-            animation: altinParilti 3.5s ease-in-out infinite;
+            content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 300%; z-index: 15; pointer-events: none;
+            background: linear-gradient(115deg, transparent 38%, rgba(255, 236, 170, .45) 50%, transparent 62%) 0 0 / 33.3334% 100% repeat-x;
+            animation: altinParilti 3.2s linear infinite;
         }
         @keyframes altinIsima {
             0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, .3), 0 0 16px rgba(251, 191, 36, .45); }
             50% { box-shadow: 0 0 0 4px rgba(253, 224, 71, .6), 0 0 36px rgba(251, 191, 36, .85); }
         }
-        @keyframes altinParilti { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
+        @keyframes altinParilti { from { transform: translateX(0); } to { transform: translateX(-33.3334%); } }
         @media (prefers-reduced-motion: reduce) { .game-card.vurgulu, .game-card.vurgulu::after { animation: none; } }
 
         .game-card:hover {
