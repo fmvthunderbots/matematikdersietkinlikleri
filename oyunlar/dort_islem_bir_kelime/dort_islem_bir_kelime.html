@@ -255,6 +255,7 @@ input{font-family:inherit}
 .liste li span:first-child{color:var(--soluk);font-weight:900}
 .liste li b{font-family:'Baloo 2';color:var(--altin);font-size:1.2rem}
 .snf{font-size:.75em;font-weight:900;color:var(--soluk);margin-left:6px}
+.sv{font-size:.75em;font-weight:900;color:#f59e0b;margin-left:5px;white-space:nowrap}
 .fin{font-size:.7em;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--altin);color:#3a2300;margin-left:6px;white-space:nowrap}
 .sekmeler.kapsam button{padding:7px 13px;font-size:.9rem}
 
@@ -915,7 +916,7 @@ Object.assign(KARAKTER_CIZ, {
   ogr_yesim: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 0, bicim: 2}, {alt: '#334155',
     govde: '<path d="M100 140 V190" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="100" cy="156" r="2.2" fill="#fff"/><circle cx="100" cy="170" r="2.2" fill="#fff"/><rect x="142" y="158" width="20" height="26" rx="2" fill="#2563eb"/><path d="M146 164 h12 M146 170 h12" stroke="#fff" stroke-width="2"/>'}),
   // Derya Öğretmen: kahverengi at kuyruğu, gömlek, dosya
-  ogr_derya: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 1, bicim: 0}, {alt: '#334155',
+  ogr_derya: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 1, bicim: 2}, {alt: '#334155',
     govde: '<path d="M90 140 L100 152 L110 140" stroke="#fff" stroke-width="3" fill="none"/><rect x="140" y="156" width="22" height="28" rx="3" fill="#f59e0b"/><rect x="146" y="152" width="10" height="6" rx="2" fill="#94a3b8"/>'})
 });
 function govde(kar, renk, gor){
@@ -1076,7 +1077,7 @@ function avatarlariYenile(){
 }
 function miniSiraCiz(){
   const l = haftalikEnIyi(HAFTA).slice(0, 5);
-  $('miniSira').innerHTML = l.length ? l.map(([n, p], i) => `<li><span>${i + 1}. ${esc(n)}${snfEt(n)}</span><span>${f(p)}</span></li>`).join('')
+  $('miniSira').innerHTML = l.length ? l.map(([n, p], i) => `<li><span>${i + 1}. ${esc(n)}${svEt(n)}${snfEt(n)}</span><span>${f(p)}</span></li>`).join('')
     : `<li class="bos">${baglandi ? 'Bu hafta henüz kimse oynamadı. İlk sen ol!' : 'Sıralama yükleniyor...'}</li>`;
 }
 $('btnBasla').onclick = () => { if (adKontrol()) oyunBaslat(); };
@@ -1341,9 +1342,9 @@ $('btnDukCik').onclick = async () => {
 /* =====================  OKUL BAHÇESİ  ===================== */
 // Karakterler teneffüste: futbol, basketbol, voleybol ve bahçede gezinti. Konumlar piksel, alanlar sahanın oranı.
 const ALAN = {gezi:[.03,.25,.46,.5], voleybol:[.53,.25,.97,.5], futbol:[.03,.56,.5,.97], basket:[.55,.56,.97,.97]};
-const KAPASITE = {futbol:8, voleybol:6, basket:5, gezi:99}, SIRA_AKT = ['futbol','gezi','voleybol','basket','futbol','gezi','voleybol','basket','gezi','futbol'];
+const KAPASITE = {futbol:8, voleybol:4, basket:5, gezi:99}, BAHCE_EN_COK = 20, SIRA_AKT = ['futbol','gezi','voleybol','basket','futbol','gezi','voleybol','basket','gezi','futbol'];
 // gezi grubundakiler sırayla: salıncak, kaydırak, tahterevalli ya da bahçede gezinti
-const PARK_ROL = ['sal0', 'kay', 'gez', 'tah0', 'tah1', 'sal1', 'kay', 'gez', 'kay'];
+const PARK_ROL = ['sal0', 'gez', 'tah0', 'tah1', 'kay', 'gez', 'sal1', 'gez'];
 const GEZI_YOL = [[.03, .235, .97, .25], [.465, .27, .525, .5], [.03, .51, .97, .545]];   // kaldırım ve sahalar arası yollar
 let bahce = null;
 const kisaAd = ad => { const p = ad.split(' '); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : ad; };
@@ -1446,17 +1447,23 @@ function bahceKur(){
   if (tb && tb.getComputedTextLength() > tbMax) { tb.setAttribute('textLength', tbMax); tb.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   if (!adlar.length) { saha.insertAdjacentHTML('beforeend', `<div class="bos">${baglandi ? 'Bu bahçe henüz boş. Oyna, karakterini giydir, bahçeye çık!' : 'Yükleniyor...'}</div>`); return; }
   const b = Math.max(44, Math.min(84, W / 11)), say = {futbol:0, voleybol:0, basket:0, gezi:0};
-  const ogr = adlar.sort(() => Math.random() - .5).map((ad, i) => {
-    let akt = SIRA_AKT[i % SIRA_AKT.length]; if (say[akt] >= KAPASITE[akt]) akt = 'gezi'; say[akt]++;
-    const [x0, y0, x1, y1] = ALAN[akt], el = document.createElement('div'), takim = say[akt] % 2;
+  // Kalabalıksa en yüksek dönem puanlılar bahçede başlar (eşitler karışık), geri kalanlar içeride sıra bekler.
+  const puan = Object.fromEntries(sezonToplam(SEZON)), kar = adlar.map(ad => [ad, (puan[ad] || 0) + Math.random()]).sort((a, c) => c[1] - a[1]).map(x => x[0]);
+  const icerde = kar.slice(BAHCE_EN_COK);
+  const yap = ad => {
+    const el = document.createElement('div');
     el.className = 'ogr' + (ad === oyuncu ? ' ben' : ''); el.style.width = b + 'px';
-    el.innerHTML = `<span class="ad">${esc(kisaAd(ad))}</span>` + avatar(Object.assign({}, dolapDurum(ad).giy, {arka:''}));
-    saha.appendChild(el);
+    el.innerHTML = `<span class="ad">${esc(kisaAd(ad))}${svEt(ad)}</span>` + avatar(Object.assign({}, dolapDurum(ad).giy, {arka:''}));
+    saha.appendChild(el); return el;
+  };
+  const ogr = kar.slice(0, BAHCE_EN_COK).sort(() => Math.random() - .5).map((ad, i) => {
+    let akt = SIRA_AKT[i % SIRA_AKT.length]; if (say[akt] >= KAPASITE[akt]) akt = 'gezi'; say[akt]++;
+    const [x0, y0, x1, y1] = ALAN[akt], el = yap(ad), takim = say[akt] % 2;
     // Futbol ve voleybolda her takım kendi yarısında durur (takım 0 solda, sağ kaleye hücum eder).
     let ex0 = x0 + .015, ex1 = x1 - .015;
     if (akt === 'futbol' || akt === 'voleybol') { const m = (x0 + x1) / 2; if (takim) ex0 = m + .03; else ex1 = m - .03; }
     const ev = [ex0, y0 + .07, ex1, y1 - .01], x = rasgele(ev[0], ev[2]) * W, y = rasgele(ev[1], ev[3]) * H;
-    return {ad, el, akt, takim, ev, evX: x, evY: y, x, y, vx: 0, vy: 0, tx: x, ty: y, bekle: rasgele(0, 3), hiz: rasgele(1.1, 1.5) * b, kos: 1, kesik: 0};
+    return {ad, el, akt, takim, ev, evX: x, evY: y, x, y, vx: 0, vy: 0, tx: x, ty: y, bekle: rasgele(0, 3), hiz: rasgele(1.1, 1.5) * b, kos: 1, kesik: 0, gel: Math.random()};
   });
   const gz = ogr.filter(o => o.akt === 'gezi');
   gz.forEach((o, i) => { o.rol = PARK_ROL[i] || 'gez'; });
@@ -1491,7 +1498,7 @@ function bahceKur(){
     const [x0, y0, x1, y1] = ALAN[k];
     toplar[k] = {el, ic: el.lastChild, golge: el.firstChild, x: (x0 + x1) / 2 * W, y: (y0 + y1) / 2 * H + b * .3, vx: 0, vy: 0, h: 0, rot: 0, ucus: null, sahip: null, bekle: 1};
   });
-  bahce = {W, H, b, s, ogr, toplar, park, son: performance.now(), raf: 0};
+  bahce = {W, H, b, s, ogr, toplar, park, icerde, yap, degis: rasgele(8, 12), son: performance.now(), raf: 0};
   bahce.raf = requestAnimationFrame(bahceAdim);
 }
 function bahceDur(){ if (bahce) cancelAnimationFrame(bahce.raf); bahce = null; }
@@ -1532,7 +1539,23 @@ function parkAdim(B, now, dt){
 function bahceAdim(now){
   if (!bahce || aktifEkran !== 'ekBahce') return bahceDur();
   const B = bahce, {W, H, b} = B, dt = Math.min(.05, (now - B.son) / 1000); B.son = now;
-  const grup = k => B.ogr.filter(o => o.akt === k), uzak = (o, p) => Math.hypot(o.x - p.x, o.y - p.y);
+  // Sıra bekleyen varsa arada bir, en uzun süredir bahçede olan (salıncak/kaydırak/tahterevallide olmayan) öğrenci okula girer,
+  // içeriden sıradaki çıkıp onun yerini alır. Böylece herkes bir süre bahçede görünür.
+  const kapi = [.5 * W, .21 * H];
+  if (B.icerde.length && (B.degis -= dt) <= 0) {
+    B.degis = rasgele(10, 16);
+    const aday = B.ogr.filter(o => !o.bb && !o.cikis && !o.giris && (!o.rol || o.rol === 'gez')).sort((a, c) => a.gel - c.gel)[0];
+    if (aday) { aday.cikis = true; aday.tx = kapi[0]; aday.ty = kapi[1]; aday.kos = .9; Object.values(B.toplar).forEach(tp => { if (tp.sahip === aday) tp.sahip = null; }); }
+  }
+  B.ogr.filter(o => o.cikis && Math.hypot(o.x - kapi[0], o.y - kapi[1]) < b * .3).forEach(o => {
+    o.el.remove(); B.ogr.splice(B.ogr.indexOf(o), 1); B.icerde.push(o.ad);
+    Object.values(B.toplar).forEach(tp => { if (tp.sahip === o) tp.sahip = null; if (tp.ucus && tp.ucus.alan === o) tp.ucus.alan = null; });
+    const ad = B.icerde.shift(), n = Object.assign({}, o, {ad, el: B.yap(ad), cikis: false, giris: true, x: kapi[0], y: kapi[1], vx: 0, vy: 0, bekle: 1, kos: .9, gel: now / 1000, kesik: 0});
+    if (n.rol === 'gez') n.ev = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)];
+    n.tx = rasgele(n.ev[0], n.ev[2]) * W; n.ty = rasgele(n.ev[1], n.ev[3]) * H; if (n.akt === 'futbol') { n.tx = n.evX; n.ty = n.evY; }
+    n.el.style.transformOrigin = '50% 100%'; B.ogr.push(n);
+  });
+  const grup = k => B.ogr.filter(o => o.akt === k && !o.cikis && !o.giris), uzak = (o, p) => Math.hypot(o.x - p.x, o.y - p.y);
   // Futbol: her takımdan topa en yakın oyuncu topun arkasına geçip sürer; kaleye yakınsa şut çeker. Diğerleri mevkisinde topla birlikte kayar.
   const ft = B.toplar.futbol;
   if (ft) {
@@ -1598,9 +1621,11 @@ function bahceAdim(now){
       if (m < r0 && m > .01) { const k = (r0 - m) / r0 * o.hiz * 1.4; ix += ax / m * k; iy += ay / m * k; }
     });
     o.vx += (ix - o.vx) * yum; o.vy += (iy - o.vy) * yum;
-    const gez = o.rol === 'gez', [x0, y0, x1, y1] = gez ? [.02, .18, .98, .99] : ALAN[o.akt];
+    if (o.giris && d <= 6) o.giris = false;
+    const gez = o.rol === 'gez', serbest = gez || o.cikis || o.giris, [x0, y0, x1, y1] = serbest ? [.02, .16, .98, .99] : ALAN[o.akt];
     o.x = sinirla(o.x + o.vx * dt, x0 * W + 8, x1 * W - 8); o.y = sinirla(o.y + o.vy * dt, (y0 + .05) * H, y1 * H - 2);
-    if (gez && d <= 6 && (o.bekle -= dt) <= 0) { o.ev = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)]; o.tx = rasgele(o.ev[0], o.ev[2]) * W; o.ty = rasgele(o.ev[1], o.ev[3]) * H; o.bekle = rasgele(1, 4); o.kos = rasgele(.6, .9); }
+    if (o.cikis || o.giris) {}
+    else if (gez && d <= 6 && (o.bekle -= dt) <= 0) { o.ev = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)]; o.tx = rasgele(o.ev[0], o.ev[2]) * W; o.ty = rasgele(o.ev[1], o.ev[3]) * H; o.bekle = rasgele(1, 4); o.kos = rasgele(.6, .9); }
     else if (!o.rol && d <= 6 && o.akt !== 'futbol' && (o.bekle -= dt) <= 0) { o.tx = rasgele(o.ev[0], o.ev[2]) * W; o.ty = rasgele(o.ev[1], o.ev[3]) * H; o.bekle = rasgele(1.5, 4.5); o.kos = rasgele(.7, 1); }
     const v = Math.hypot(o.vx, o.vy);
     if (Math.abs(o.vx) > b * .15) o.sola = o.vx < 0;
@@ -1629,14 +1654,17 @@ addEventListener('resize', () => { if (aktifEkran === 'ekBahce') bahceKur(); });
 function haftalikEnIyi(h){
   const m = {};
   const sinifVar = Object.keys(sinifOf).length > 0;   // sınıf listesi geldiyse öğretmen/test adları sıralamaya girmez
-  skorlar.forEach(s => { if ((!sinifVar || sinifOf[s.name]) && s.yil === YIL && s.hafta === h && typeof s.score === 'number' && (!m[s.name] || s.score > m[s.name])) m[s.name] = s.score; });
-  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  skorlar.forEach(s => { if ((!sinifVar || sinifOf[s.name]) && s.yil === YIL && s.hafta === h && typeof s.score === 'number' && (!m[s.name] || s.score > m[s.name].p)) m[s.name] = {p: s.score, ts: s.ts || 0}; });
+  return Object.entries(m).sort((a, b) => b[1].p - a[1].p || a[1].ts - b[1].ts).map(([n, x]) => [n, x.p, x.ts]);
 }
 function sezonToplam(sz){
   const m = {};
-  for (let h = sz.bas; h <= Math.min(sz.son, HAFTA); h++) haftalikEnIyi(h).forEach(([n, p]) => { m[n] = (m[n] || 0) + p; });
-  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  for (let h = sz.bas; h <= Math.min(sz.son, HAFTA); h++) haftalikEnIyi(h).forEach(([n, p, ts]) => { const x = m[n] || (m[n] = {p: 0, ts: 0}); x.p += p; x.ts = Math.max(x.ts, ts); });
+  return Object.entries(m).sort((a, b) => b[1].p - a[1].p || seviye(b[0]) - seviye(a[0]) || a[1].ts - b[1].ts).map(([n, x]) => [n, x.p]);
 }
+// Seviye: bu yıl oyun oynadığı farklı hafta sayısı (her yeni hafta +1).
+function seviye(n){ const s = new Set(); skorlar.forEach(x => { if (x.name === n && x.yil === YIL) s.add(x.hafta); }); return s.size; }
+const svEt = n => { const v = seviye(n); return v ? `<span class="sv" title="Seviye ${v}: ${v} farklı haftada oynadı">★${v}</span>` : ''; };
 let siraTur = 'hafta', siraKapsam = 'genel';
 const snfEt = n => sinifOf[n] ? `<span class="snf">${sinifOf[n]}</span>` : '';
 // Sezonda her sınıfın ilk 2'si o dönemin finalisti.
@@ -1652,13 +1680,13 @@ function siraCiz(){
     .map(([k, ad]) => `<button data-k="${k}" class="${k === siraKapsam ? 'aktif' : ''}">${ad}</button>`).join('');
   const sinif = siraKapsam !== 'genel', adet = sinif ? 5 : 10;
   let liste, aciklama;
-  if (siraTur === 'sezon') { liste = sezonToplam(SEZON); aciklama = `${SEZON.ad} (${SEZON.bas}.–${SEZON.son}. haftalar): her haftanın en iyi skoru toplanır. Her sınıfın ilk 2'si bu dönemin finalisti olur ve auditoryum yarışmasına katılır.`; }
+  if (siraTur === 'sezon') { liste = sezonToplam(SEZON); aciklama = `${SEZON.ad} (${SEZON.bas}.–${SEZON.son}. haftalar): her haftanın en iyi skoru toplanır; eşitlikte daha çok hafta oynayan (★ seviye) önde. Her sınıfın ilk 2'si bu dönemin finalisti olur ve auditoryum yarışmasına katılır.`; }
   else { const h = HAFTA; liste = h >= 1 ? haftalikEnIyi(h) : []; aciklama = `${h}. hafta: her öğrencinin o haftaki en iyi oyunu sayılır.`; }
   if (sinif) { liste = liste.filter(([n]) => sinifOf[n] === siraKapsam); aciklama = `${siraKapsam} ilk 5. ` + aciklama; }
   else aciklama = 'Tüm 5. sınıflar ilk 10. ' + aciklama;
   $('siraAciklama').textContent = aciklama;
   const fin = siraTur === 'sezon' ? finalistler() : new Set();
-  const et = n => (sinif ? '' : snfEt(n)) + (fin.has(n) ? '<span class="fin">Finalist</span>' : '');
+  const et = n => svEt(n) + (sinif ? '' : snfEt(n)) + (fin.has(n) ? '<span class="fin">Finalist</span>' : '');
   const ilk = liste.slice(0, adet), ilk3 = ilk.slice(0, 3), sira = [1, 0, 2].filter(i => ilk3[i]);
   $('podyum').innerHTML = sira.map(i => `<div class="pod p${i + 1}"><div class="sahne">${avatar(dolapDurum(ilk3[i][0]).giy)}</div>
     <div class="isim">${esc(ilk3[i][0])}</div><div>${et(ilk3[i][0])}</div><div class="blok"><b>${i + 1}</b>${f(ilk3[i][1])}</div></div>`).join('');
