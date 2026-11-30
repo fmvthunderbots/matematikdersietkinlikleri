@@ -906,16 +906,13 @@ Object.assign(KARAKTER_CIZ, {
   ins_pilot: (c2, g) => INSAN(c2, g, {alt: '#1e3a8a', govde: '<path d="M100 140 L94 150 L100 172 L106 150Z" fill="#1e3a8a"/><path d="M74 150 h14 M112 150 h14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>', bas: '<path d="M60 84 Q62 54 100 54 Q138 54 140 84 Z" fill="#1e3a8a"/><rect x="56" y="80" width="88" height="9" rx="4" fill="#111827"/><circle cx="100" cy="68" r="6" fill="#facc15"/>'}),
 });
 Object.assign(KARAKTER_CIZ, {
-  // Batıkan Öğretmen: robotik öğretmeni; kısa saç, gömlek-kravat, kumaş pantolon, elinde LEGO SPIKE Prime hub'ı ve kiriş parçası
+  // Batıkan Öğretmen: robotik öğretmeni; kısa saç, gömlek-kravat, kumaş pantolon, elinde kırmızı LEGO parçası
   ogr_batikan: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: 1, bicim: 0}, {kol: '#bfdbfe', alt: '#1e293b',
     govde: '<path d="M86 137 L100 150 L92 156 Z M114 137 L100 150 L108 156 Z" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>' +
       '<path d="M96 148 h8 l-1 4 l4 22 l-7 8 l-7 -8 l4 -22z" fill="#b91c1c"/><path d="M97 158 l6 -2 M97 166 l7 -2" stroke="#7f1d1d" stroke-width="1.5"/>' +
       '<rect x="66" y="174" width="68" height="4" fill="#0f172a"/>' +
-      '<rect x="136" y="150" width="32" height="28" rx="5" fill="#fff" stroke="#facc15" stroke-width="4"/>' +
-      [0, 1, 2].map(i => [0, 1, 2].map(j => `<rect x="${143 + i * 7}" y="${155 + j * 6}" width="4" height="4" rx="1" fill="${(i + j) % 2 ? '#cbd5e1' : '#f59e0b'}"/>`).join('')).join('') +
-      '<circle cx="164" cy="174" r="2.5" fill="#0ea5e9"/>' +
-      '<rect x="26" y="168" width="34" height="9" rx="4.5" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>' +
-      [31, 38, 45, 52].map(x => `<circle cx="${x}" cy="172.5" r="2" fill="#334155"/>`).join('')}),
+      [140, 151, 162].map(x => `<rect x="${x}" y="151" width="7" height="6" rx="1.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>`).join('') +
+      '<rect x="136" y="156" width="36" height="22" rx="2.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/><rect x="138" y="158" width="32" height="4" rx="1" fill="#fca5a5" opacity=".7"/>'}),
   // Yeşim Öğretmen: uzun siyah saç, hırka, kitap
   ogr_yesim: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 0, bicim: 2}, {alt: '#334155',
     govde: '<path d="M100 140 V190" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="100" cy="156" r="2.2" fill="#fff"/><circle cx="100" cy="170" r="2.2" fill="#fff"/><rect x="142" y="158" width="20" height="26" rx="2" fill="#2563eb"/><path d="M146 164 h12 M146 170 h12" stroke="#fff" stroke-width="2"/>'}),
