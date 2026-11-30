@@ -42,7 +42,7 @@
   #giris .kart { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 22px; width: min(980px, 100%); padding: 26px; margin: auto; }
   .logo { font-size: clamp(38px, 5.4vw, 64px); line-height: .95; margin: 0; background: linear-gradient(180deg, #fff6e6, #ffb39f 55%, #ff7a6b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
   .altBaslik { margin: 6px 0 16px; font-size: 16px; opacity: .9; }
-  .modlar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
+  .modlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
   .mod { border: 3px solid rgba(95,227,239,.3); background: rgba(255,255,255,.05); color: #fff; border-radius: 20px; padding: 12px 10px; text-align: center; transition: .2s; }
   .mod .e { font-size: 34px; display: block; }
   .mod .a { font-family: 'Baloo 2', sans-serif; font-size: 20px; font-weight: 800; display: block; }
@@ -108,8 +108,8 @@
   @keyframes gir { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
 
   /* BİREYSEL: 60 saniyelik hız turu, cevaplar resiflerde baloncuk */
-  #hSoru { position: fixed; z-index: 4; left: 50%; top: 38%; transform: translate(-50%, -50%); padding: 10px 30px; border-radius: 22px; text-align: center; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: clamp(30px, 4.4vw, 52px); white-space: nowrap; }
-  #resif { position: fixed; z-index: 4; left: 56px; right: 12px; bottom: 10px; height: min(34vh, 300px); }
+  #hSoru, #hSoru2 { position: fixed; z-index: 4; left: 50%; top: 38%; transform: translate(-50%, -50%); padding: 10px 30px; border-radius: 22px; text-align: center; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: clamp(30px, 4.4vw, 52px); white-space: nowrap; }
+  #resif, #resif2 { position: fixed; z-index: 4; left: 56px; right: 12px; bottom: 10px; height: min(34vh, 300px); }
   /* Her yuvada bir mercan kümesi (önde) ve arkasından çıkan, gövdesinde cevap yazan bir balık */
   .yuva { position: absolute; }
   .mercanOn { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,20,40,.45)); }
@@ -138,13 +138,32 @@
   .ucanPuan small { display: block; font-size: 15px; color: #fff; }
   .ucanPuan.iyi { color: #8dffcf; } .ucanPuan.kotu { color: #ffb0a6; }
   @keyframes ucan { from { opacity: 0; margin-top: 10px; } 15% { opacity: 1; } to { opacity: 0; margin-top: -70px; } }
-  .surpriz { position: fixed; z-index: 6; left: 0; padding: 0; border: 0; background: none; font-size: 54px; line-height: 1; filter: drop-shadow(0 0 12px rgba(255,211,107,.9)); animation: gec 6s linear forwards; }
-  .surpriz b { position: absolute; right: -6px; top: -8px; font: 800 22px 'Baloo 2', sans-serif; color: var(--altin); animation: nefes 1s ease-in-out infinite; }
-  @keyframes gec { from { transform: translateX(-80px); } to { transform: translateX(calc(100vw + 20px)); } }
+  /* SÜRPRİZ CANLI: iki mercanın arasından çıkar, ışık saçar ve yanıp söner; dokunmak isteğe bağlı */
+  .surpriz { position: absolute; z-index: 0; padding: 0; border: 0; background: none; cursor: pointer; line-height: 1; transform: translateY(95%); opacity: 0; transition: transform .6s cubic-bezier(.2,1.3,.4,1), opacity .4s; -webkit-tap-highlight-color: transparent; }
+  .surpriz.acik { transform: none; opacity: 1; }
+  .surpriz::before { content: ''; position: absolute; inset: -40%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255,246,190,.95), rgba(255,205,90,.45) 38%, rgba(255,205,90,0) 68%); animation: isilti .7s ease-in-out infinite alternate; }
+  .surpriz::after { content: ''; position: absolute; inset: -75%; z-index: -2; border-radius: 50%; background: repeating-conic-gradient(rgba(255,240,170,.55) 0deg 7deg, rgba(255,240,170,0) 7deg 30deg);
+    -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%); mask: radial-gradient(circle, #000 18%, transparent 66%); animation: don 5s linear infinite; }
+  .surpriz span { display: block; animation: yanSon .7s ease-in-out infinite alternate; }
+  @keyframes isilti { from { opacity: .45; transform: scale(.85); } to { opacity: 1; transform: scale(1.12); } }
+  @keyframes don { to { transform: rotate(360deg); } }
+  /* DÜELLO: ekran ikiye bölünür, solda Kırmızı, sağda Mavi; ikisi de 60 sn */
+  #hSoru2, #resif2, #ayrac, .sadeceDuello { display: none; }
+  #bireysel.duello .sadeceDuello, #bireysel.duello #hSoru2, #bireysel.duello #resif2, #bireysel.duello #ayrac { display: block; }
+  #bireysel.duello .sadeceTek { display: none; }
+  #bireysel.duello #hSoru, #bireysel.duello #hSoru2 { top: 34%; padding: 6px 18px; font-size: clamp(22px, 2.8vw, 40px); }
+  #bireysel.duello #hSoru { left: 25%; border-color: #ff7a6b; } #bireysel.duello #hSoru2 { left: 75%; border-color: #5fb8ff; }
+  #bireysel.duello #resif { right: calc(50% + 8px); height: min(42vh, 340px); }
+  #bireysel.duello #resif2 { left: calc(50% + 8px); height: min(42vh, 340px); }
+  #ayrac { position: fixed; z-index: 3; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: linear-gradient(transparent, rgba(255,255,255,.4) 15%, rgba(255,255,255,.4) 85%, transparent); }
+  .rozet.kirmizi { border-color: #ff7a6b; } .rozet.mavi { border-color: #5fb8ff; }
+  @media (max-width: 600px) { #bireysel.duello #hSoru, #bireysel.duello #hSoru2 { font-size: 18px; padding: 4px 10px; } }
+  @media (max-height: 500px) and (orientation: landscape) { #bireysel.duello #hSoru, #bireysel.duello #hSoru2 { top: 30%; font-size: 20px; padding: 2px 12px; } #bireysel.duello #resif, #bireysel.duello #resif2 { height: 56vh; } }
+  @keyframes yanSon { from { filter: drop-shadow(0 0 4px #fff6b0) brightness(1); transform: scale(1); } to { filter: drop-shadow(0 0 14px #fff6b0) drop-shadow(0 0 26px #ffd36b) brightness(1.35); transform: scale(1.1); } }
   .rozet.az b { color: #ffb0a6; }
-  .bolgeYazi { position: fixed; z-index: 6; left: 50%; top: 22%; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; }
+  .bolgeYazi { position: fixed; z-index: 6; left: 50%; top: 10%; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; }
   .bolgeYazi.goster { animation: bolge 2.6s ease forwards; }
-  .bolgeYazi b { display: block; font-family: 'Baloo 2', sans-serif; font-size: clamp(34px, 5vw, 60px); color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
+  .bolgeYazi b { display: block; font-family: 'Baloo 2', sans-serif; font-size: clamp(28px, 4.2vw, 50px); color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
   .bolgeYazi small { font-size: 18px; font-weight: 900; color: var(--su); letter-spacing: .12em; }
   @keyframes bolge { 0% { opacity: 0; transform: translate(-50%, 20px); } 15%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -16px); } }
 
@@ -218,8 +237,8 @@
     .tusTakimi { grid-template-columns: repeat(3, 52px); }
     .tus { height: 42px; }
     .kabuk { font-size: 18px; border-radius: 14px; }
-    #hSoru { top: 36%; padding: 6px 18px; }
-    #resif { left: 8px; right: 8px; bottom: 64px; height: 36vh; }
+    #hSoru, #hSoru2 { top: 36%; padding: 6px 18px; }
+    #resif, #resif2 { left: 8px; right: 8px; bottom: 64px; height: 36vh; }
   }
 
   /* YATAY TELEFON: kaydırmasız sığsın */
@@ -235,8 +254,8 @@
     .logo { font-size: 30px; }
     .altBaslik { margin: 2px 0 8px; font-size: 13px; }
     .mod { padding: 5px 6px; border-radius: 14px; }
-    .mod .e { font-size: 20px; display: inline; }
-    .mod .a { font-size: 15px; display: inline; }
+    .mod .e { font-size: 16px; display: block; line-height: 1.1; }
+    .mod .a { font-size: 13px; display: block; line-height: 1.15; white-space: nowrap; }
     .modlar { margin-bottom: 8px; gap: 8px; }
     .girdi { padding: 7px 12px; font-size: 15px; }
     .bilgi { padding: 5px 10px; font-size: 12.5px; }
@@ -246,8 +265,8 @@
     .ilk10 li { padding: 2px 8px; font-size: 12.5px; }
     .ilk10 .p { font-size: 14px; }
     .ilk10 ol { gap: 3px; }
-    #hSoru { top: 36%; padding: 2px 18px; font-size: 26px; border-radius: 14px; }
-    #resif { left: 48px; right: 8px; bottom: 4px; height: 44vh; }
+    #hSoru, #hSoru2 { top: 36%; padding: 2px 18px; font-size: 26px; border-radius: 14px; }
+    #resif, #resif2 { left: 48px; right: 8px; bottom: 4px; height: 44vh; }
     .soruKart { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px 14px; }
     .soruMetin { font-size: 17px; margin: 0 0 6px; line-height: 1.35; }
     .soruMetin.uzun { font-size: 14.5px; }
@@ -286,6 +305,8 @@
     .sonucSayilar div { padding: 4px 10px; }
     .dugmeSatir { margin-top: 6px; justify-content: flex-start; }
     .bolgeYazi { top: 12%; }
+    .bolgeYazi b { font-size: 26px; }
+    .bolgeYazi small { font-size: 13px; }
     #kKart { padding: 12px 20px; }
     #kRozet { font-size: 44px; }
     #kAd { font-size: 26px; }
@@ -306,6 +327,7 @@
       <div class="etiket">Oyun modu</div>
       <div class="modlar">
         <button class="mod secili" data-mod="bireysel"><span class="e">🤿</span> <span class="a">Bireysel Dalış</span></button>
+        <button class="mod" data-mod="duello"><span class="e">⚔️</span> <span class="a">Düello</span></button>
         <button class="mod" data-mod="sinif"><span class="e">🐚</span> <span class="a">Sınıf Yarışması</span></button>
       </div>
       <div id="bireyselForm">
@@ -314,6 +336,9 @@
         <datalist id="ogrenciListe"></datalist>
         <div id="girisHata" class="hata"></div>
         <div class="bilgi">⏱️ <b>60 sn!</b> Doğru balığa dokun. Hızlı ve art arda doğrulara bonus, yanlış −5. Sürprizlere dikkat!</div>
+      </div>
+      <div id="duelloForm" class="gizli">
+        <div class="bilgi">⚔️ Ekran ikiye bölünür: 🔴 <b>Kırmızı</b> solda, 🔵 <b>Mavi</b> sağda. <b>60 sn</b> boyunca kendi balığına dokun. Hız ve seri bonus, yanlış −5. Puanı yüksek olan kazanır.</div>
       </div>
       <div id="sinifForm" class="gizli">
         <div class="bilgi">🐙 <b>Ahtapotlar</b>, 🐬 <b>Yunuslar</b> ve 🐢 <b>Kaplumbağalar</b> sırayla deniz kabuğu açar. Kabukların içinde kesir soruları ve sürprizler saklı!</div>
@@ -332,13 +357,18 @@
 <div id="bireysel" class="gizli">
   <div class="ust">
     <button class="ikonDugme" id="bMenu" title="Ana menü">🏠</button>
-    <div class="rozet"><small>Dalgıç</small><b id="bAd" style="font-size:17px;color:#fff"></b></div>
+    <div class="rozet sadeceTek"><small>Dalgıç</small><b id="bAd" style="font-size:17px;color:#fff"></b></div>
     <div class="rozet" id="bSureRozet"><small>Süre</small><b id="bSure">60</b></div>
-    <div class="rozet"><small>Doğru</small><b id="bDogru">0</b></div>
-    <div class="rozet"><small>Puan</small><b id="bPuan">0</b></div>
+    <div class="rozet sadeceTek"><small>Doğru</small><b id="bDogru">0</b></div>
+    <div class="rozet sadeceTek"><small>Puan</small><b id="bPuan">0</b></div>
+    <div class="rozet kirmizi sadeceDuello"><small>🔴 Kırmızı</small><b id="dPuan0">0</b></div>
+    <div class="rozet mavi sadeceDuello"><small>🔵 Mavi</small><b id="dPuan1">0</b></div>
   </div>
   <div class="kart" id="hSoru"></div>
   <div id="resif"></div>
+  <div id="ayrac"></div>
+  <div class="kart" id="hSoru2"></div>
+  <div id="resif2"></div>
 </div>
 
 <!-- ============ SINIF ============ -->
@@ -957,13 +987,14 @@ function isimDogrula() {
 let mod = 'bireysel', zorluk = 'orta', durum = 'menu';
 document.querySelectorAll('.mod').forEach(b => b.onclick = () => {
   mod = b.dataset.mod; document.querySelectorAll('.mod').forEach(x => x.classList.toggle('secili', x === b));
-  $('bireyselForm').classList.toggle('gizli', mod !== 'bireysel'); $('sinifForm').classList.toggle('gizli', mod !== 'sinif');
-  $('basla').textContent = mod === 'bireysel' ? 'Dalışa Başla 🌊' : 'Yarışmayı Başlat 🐚'; kabarcikSes(.05);
+  $('bireyselForm').classList.toggle('gizli', mod !== 'bireysel'); $('sinifForm').classList.toggle('gizli', mod !== 'sinif'); $('duelloForm').classList.toggle('gizli', mod !== 'duello');
+  $('basla').textContent = mod === 'bireysel' ? 'Dalışa Başla 🌊' : mod === 'duello' ? 'Düelloyu Başlat ⚔️' : 'Yarışmayı Başlat 🐚'; kabarcikSes(.05);
 });
 document.querySelectorAll('.zorluk button').forEach(b => b.onclick = () => { zorluk = b.dataset.z; document.querySelectorAll('.zorluk button').forEach(x => x.classList.toggle('secili', x === b)); });
 $('basla').onclick = () => {
   sesHazir();
   if (mod === 'bireysel') { const h = isimDogrula(); $('girisHata').textContent = h; if (h) return; bireyselBasla(); }
+  else if (mod === 'duello') bireyselBasla();
   else sinifBasla();
 };
 $('adSoyad').addEventListener('keydown', e => { if (e.key === 'Enter') $('basla').click(); });
@@ -975,8 +1006,10 @@ function anaMenu() {
 
 /* ================= BİREYSEL: 60 SANİYELİK HIZ TURU ================= */
 // Çoğu soru eşit paydalı; farklı paydalıda biri ötekinin katı (ör. 1/3 + 2/6), tek genişletmeyle biter.
-const SURE = 60, B = { puan: 0, dogru: 0, yanlis: 0, seri: 0, kayitli: false, bitis: 0, zaman: null, kilit: true, soru: null, liste: [], son: [], soruBas: 0, surprizSonra: 3 };
-function hizSoruUret() {
+const SURE = 60, B = { puan: 0, dogru: 0, yanlis: 0, seri: 0, kayitli: false, bitis: 0, zaman: null, kilit: true, soru: null, liste: [], son: [], soruBas: 0, surprizSonra: 3, soruEl: $('hSoru'), resifEl: $('resif') };
+const B2 = { puan: 0, dogru: 0, yanlis: 0, seri: 0, kilit: true, soru: null, liste: [], son: [], soruBas: 0, surprizSonra: 3, soruEl: $('hSoru2'), resifEl: $('resif2') };   // düelloda Mavi
+const aktif = () => mod === 'duello' ? [B, B2] : [B];
+function hizSoruUret(O) {
   for (let deneme = 0; ; deneme++) {
     let d1, D;
     if (Math.random() < .75) d1 = D = rnd(3, 12);
@@ -985,8 +1018,8 @@ function hizSoruUret() {
     if (!arti && X === y.n) continue;
     const [p, q] = arti ? (Math.random() < .5 ? [x, y] : [y, x]) : X > y.n ? [x, y] : [y, x];
     const anahtar = `${p.n}/${p.d}${arti ? '+' : '-'}${q.n}/${q.d}`;
-    if (B.son.includes(anahtar) && deneme < 30) continue;
-    B.son = B.son.concat(anahtar).slice(-20);
+    if (O.son.includes(anahtar) && deneme < 30) continue;
+    O.son = O.son.concat(anahtar).slice(-20);
     const P = p.n * D / p.d, Q = q.n * D / q.d;
     return { p, q, P, Q, arti, cevap: { n: arti ? P + Q : P - Q, d: D } };
   }
@@ -1010,25 +1043,27 @@ function secenekler(s) {
 }
 function bireyselBasla() {
   clearInterval(B.zaman);
-  Object.assign(B, { puan: 0, dogru: 0, yanlis: 0, seri: 0, kayitli: false, surprizSonra: rnd(2, 4), bitis: performance.now() + SURE * 1000 });
-  durum = 'oyun'; ekranlar(['bireysel']); $('bAd').textContent = oyuncu; sahne.dalgic = true; sahne.gezin = true;
-  bolgeyeGit(1); bUst(); sureAkit(); hSoruGoster();
+  aktif().forEach(P => Object.assign(P, { puan: 0, dogru: 0, yanlis: 0, seri: 0, x2: false, canli: null, surprizSonra: 2 }));
+  Object.assign(B, { kayitli: false, bitis: performance.now() + SURE * 1000 });
+  durum = 'oyun'; ekranlar(['bireysel']); $('bireysel').classList.toggle('duello', mod === 'duello');
+  $('bAd').textContent = oyuncu; sahne.dalgic = true; sahne.gezin = true;
+  bolgeyeGit(1); bUst(); sureAkit(); aktif().forEach(hSoruGoster);
   B.zaman = setInterval(sureAkit, 200);
 }
-function bUst() { $('bDogru').textContent = B.dogru; $('bPuan').textContent = B.puan; }
+function bUst() { $('bDogru').textContent = B.dogru; $('bPuan').textContent = B.puan; $('dPuan0').textContent = B.puan; $('dPuan1').textContent = B2.puan; }
 function sureAkit() {
   if (durum !== 'oyun') return clearInterval(B.zaman);
   const kalan = Math.max(0, Math.ceil((B.bitis - performance.now()) / 1000));
   $('bSure').textContent = kalan; $('bSureRozet').classList.toggle('az', kalan <= 10);
   if (kalan <= 0) bBitir();
 }
-function hSoruGoster() {
+function hSoruGoster(P) {
   if (durum !== 'oyun') return;
-  const s = B.soru = hizSoruUret();
-  B.liste = secenekler(s); B.kilit = false;
-  $('hSoru').innerHTML = `${kesH(s.p.n, s.p.d)} ${s.arti ? '+' : '−'} ${kesH(s.q.n, s.q.d)} = <span class="bosKutu">?</span>${B.seri >= 2 ? `<span class="seriRozet">🔥 ${B.seri}</span>` : ''}`;
-  resifCiz(); B.soruBas = performance.now();
-  if (--B.surprizSonra <= 0 && !document.querySelector('.surpriz')) { surprizGonder(); B.surprizSonra = rnd(3, 5); }
+  const s = P.soru = hizSoruUret(P);
+  P.liste = secenekler(s); P.kilit = false;
+  P.soruEl.innerHTML = `${kesH(s.p.n, s.p.d)} ${s.arti ? '+' : '−'} ${kesH(s.q.n, s.q.d)} = <span class="bosKutu">?</span>${P.seri >= 2 ? `<span class="seriRozet">🔥 ${P.seri}</span>` : ''}${P.x2 ? '<span class="seriRozet">✖️2</span>' : ''}`;
+  resifCiz(P); P.soruBas = performance.now();
+  if (--P.surprizSonra <= 0 && !P.resifEl.querySelector('.surpriz')) { surprizGonder(P); P.surprizSonra = rnd(3, 5); }
 }
 /* Resif: her yuvada önde bir mercan kümesi, arkasından çıkan ve gövdesinde cevap yazan bir balık. Her soruda yerler ve renkler değişir. */
 const MERCAN_RENK = ['#ff6f61', '#ff9f43', '#ff5fa2', '#c77dff', '#ffcc4d', '#ff7f50', '#5ee6c8'];
@@ -1087,21 +1122,22 @@ function mercanSVG() {
   ];
   return `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMax meet">${sec(turler)()}${kum}</svg>`;
 }
-function resifCiz() {
-  const r = $('resif').getBoundingClientRect(), yatay = r.width > r.height * 1.2;
+function resifCiz(P) {
+  const r = P.resifEl.getBoundingClientRect(), yatay = r.width > r.height * 1.2 && r.width > 480;
   const sut = yatay ? 5 : 3, sat = yatay ? 1 : 2, hw = r.width / sut, hh = r.height / sat;
   const mh = hh * .42, bh = Math.min(hh - mh * .65, hw * .92 * .6, 120), bw = bh / .6;   // balık alt kısmı mercanın arkasında kalır
   const hucre = Array.from({ length: sut * sat }, (_, i) => i).sort(() => Math.random() - .5);
-  $('resif').innerHTML = hucre.map((h, i) => {
-    const x = (h % sut) * hw, y = Math.floor(h / sut) * hh, f = B.liste[i];
+  P.resifEl.innerHTML = hucre.map((h, i) => {
+    const x = (h % sut) * hw, y = Math.floor(h / sut) * hh, f = P.liste[i];
     const balik = f ? (() => { const sag = Math.random() < .5, bx = (hw - bw) / 2 + (Math.random() - .5) * (hw - bw) * .8;
       return `<button class="balik${sag ? ' sag' : ''}" data-i="${i}" style="left:${bx}px;top:${hh - mh * .65 - bh}px;width:${bw}px;height:${bh}px;animation-delay:${i * .04}s">
         <span class="yuz" style="animation-delay:${-Math.random() * 2.6}s">${balikSVG(i)}<span class="yazi" style="left:${sag ? 52 : 48}%;font-size:${bw * .16}px">${kesH(f.n, f.d)}</span></span></button>`; })() : '';
     return `<div class="yuva" style="left:${x}px;top:${y}px;width:${hw}px;height:${hh}px">${balik}<div class="mercanOn" style="height:${mh}px">${mercanSVG()}</div></div>`;
   }).join('');
-  $('resif').querySelectorAll('.balik').forEach(el => el.onclick = () => cevapla(el));
+  P.resifEl.querySelectorAll('.balik').forEach(el => el.onclick = () => cevapla(P, el));
+  if (P.canli) P.resifEl.appendChild(P.canli);   // soru değişse de çıkmış canlı yerinde kalır
 }
-addEventListener('resize', () => { if (durum === 'oyun' && !B.kilit) resifCiz(); });
+addEventListener('resize', () => { if (durum === 'oyun') aktif().forEach(P => { if (!P.kilit) resifCiz(P); }); });
 function ucanPuan(el, html, iyi) {
   const r = el.getBoundingClientRect(), d = document.createElement('div');
   d.className = 'ucanPuan ' + (iyi ? 'iyi' : 'kotu'); d.innerHTML = html;
@@ -1109,46 +1145,70 @@ function ucanPuan(el, html, iyi) {
   document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
 }
 // Puan: doğru 10 + hız bonusu (6 sn'den ne kadar erken, en çok +6) + seri bonusu (2. doğrudan itibaren +2, en çok +10). Yanlış −5, seri sıfırlanır.
-function cevapla(el) {
-  if (B.kilit || durum !== 'oyun') return;
-  B.kilit = true;
-  if (B.liste[+el.dataset.i] === B.soru.cevap) {
-    const hiz = Math.max(0, Math.round(6 - (performance.now() - B.soruBas) / 1000));
-    B.seri++; const seri = Math.min(B.seri - 1, 5) * 2, p = 10 + hiz + seri;
-    B.dogru++; B.puan += p; el.classList.add('dogru'); dogruSes();
+function cevapla(P, el) {
+  if (P.kilit || durum !== 'oyun') return;
+  P.kilit = true;
+  if (P.liste[+el.dataset.i] === P.soru.cevap) {
+    const hiz = Math.max(0, Math.round(6 - (performance.now() - P.soruBas) / 1000));
+    P.seri++; const seri = Math.min(P.seri - 1, 5) * 2, p = (10 + hiz + seri) * (P.x2 ? 2 : 1); P.x2 = false;
+    P.dogru++; P.puan += p; el.classList.add('dogru'); dogruSes();
     ucanPuan(el, `+${p}${hiz || seri ? `<small>${hiz ? `⚡ hız +${hiz}` : ''}${hiz && seri ? ' · ' : ''}${seri ? `🔥 seri +${seri}` : ''}</small>` : ''}`, true);
-    const bolge = Math.min(3, 1 + Math.floor(B.dogru / 5));   // her 5 doğruda daha derine
+    const bolge = Math.min(3, 1 + Math.floor(Math.max(...aktif().map(o => o.dogru)) / 5));   // her 5 doğruda daha derine
     if (bolge !== Math.round(sahne.hedef)) bolgeyeGit(bolge);
-    setTimeout(hSoruGoster, 450);
+    setTimeout(() => hSoruGoster(P), 450);
   } else {
-    B.yanlis++; B.seri = 0; B.puan = Math.max(0, B.puan - 5); el.classList.add('yanlis'); yanlisSes();
+    P.yanlis++; P.seri = 0; P.puan = Math.max(0, P.puan - 5); el.classList.add('yanlis'); yanlisSes();
     ucanPuan(el, '−5', false);
-    $('resif').querySelector('.balik[data-i="0"]').classList.add('goster');   // doğru cevap her zaman 0. sırada üretilir
-    setTimeout(hSoruGoster, 1100);
+    P.resifEl.querySelector('.balik[data-i="0"]').classList.add('goster');   // doğru cevap her zaman 0. sırada üretilir
+    setTimeout(() => hSoruGoster(P), 1100);
   }
   bUst();
 }
-/* Sürpriz: arada ekranı geçen parıltılı istiridye. Dokunan ne çıkacağını bilmez: puan da kazanabilir, kaybedebilir de. */
+/* SÜRPRİZ: iki mercanın arasından parlayan bir deniz canlısı çıkar, 5 sn kalır. Dokunan ne çıkacağını bilmez: artı da olabilir eksi de. */
 const SURPRIZLER = [
-  { e: '💎', a: 'Hazine', p: 40 }, { e: '🦪', a: 'İnci', p: 25 }, { e: '🐬', a: 'Yunus', p: 15 }, { e: '⭐', a: 'Deniz yıldızı', p: 10 },
-  { e: '🪼', a: 'Denizanası', p: -15 }, { e: '🦑', a: 'Mürekkep', p: -20 }, { e: '🌊', a: 'Akıntı', p: -10 }
+  { e: '💎', a: 'Hazine', p: 40 }, { e: '🦪', a: 'İnci', p: 25 }, { e: '⏱️', a: '5 saniye kazandın', sn: 5 }, { e: '✖️2', a: 'Sıradaki doğru 2 kat', x2: true },
+  { e: '🪼', a: 'Denizanası', p: -15 }, { e: '🦑', a: 'Mürekkep', p: -20 }, { e: '🌊', a: 'Akıntı: 5 saniye gitti', sn: -5 }
 ];
-function surprizGonder() {
-  const r = $('resif').getBoundingClientRect(), d = document.createElement('button');
-  d.className = 'surpriz'; d.innerHTML = '🦪<b>?</b>'; d.style.top = r.top + r.height * (.1 + Math.random() * .5) + 'px';
+const CANLILAR = ['🐙', '🦀', '🐚', '🐢', '🦐', '🐡', '🦞'];
+function surprizGonder(P) {
+  const r = P.resifEl.getBoundingClientRect(), yatay = r.width > r.height * 1.2 && r.width > 480, sut = yatay ? 5 : 3, sat = yatay ? 1 : 2;
+  const hw = r.width / sut, hh = r.height / sat, mh = hh * .42, boy = Math.max(44, Math.min(84, mh * 1.05));
+  const d = document.createElement('button'); P.canli = d;
+  d.className = 'surpriz'; d.innerHTML = `<span>${sec(CANLILAR)}</span>`;
+  const x0 = rnd(1, sut - 1) * hw - boy / 2, y0 = (sat - 1) * hh + hh - mh * .55 - boy;   // en alt sırada iki mercanın arasından çıkar
+  Object.assign(d.style, { fontSize: boy + 'px', left: x0 + 'px', top: y0 + 'px' });
+  P.resifEl.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('acik')));
+  nota(1320, 0, .25, 'sine', .04); nota(1760, .12, .3, 'sine', .04);
+  // Balıkların arkasından geçip resifin üstündeki açık suya süzülür, orada farklı yönlere yüzer: cevapların önünü kapatmaz.
+  const bos = Math.max(boy, r.top - P.soruEl.getBoundingClientRect().bottom), ust = -bos * .5 - boy * .5 - y0;
+  const dx = k => Math.max(0, Math.min(r.width - boy, x0 + (Math.random() - .5) * hw * k)) - x0;
+  setTimeout(() => d.isConnected && d.animate && d.animate([
+    { translate: '0 0' },
+    { translate: `${dx(1)}px ${ust}px`, offset: .3 },
+    { translate: `${dx(2.5)}px ${ust - bos * .12}px`, offset: .65 },
+    { translate: `${dx(2.5)}px ${ust + bos * .08}px` }
+  ], { duration: 4500, easing: 'ease-in-out', fill: 'forwards' }), 450);
+  const git = () => { d.classList.remove('acik'); setTimeout(() => { d.remove(); if (P.canli === d) P.canli = null; }, 600); };
+  const zaman = setTimeout(git, 5000);
   d.onclick = () => {
-    if (durum !== 'oyun') return;
-    const o = sec(SURPRIZLER); B.puan = Math.max(0, B.puan + o.p); bUst();
-    o.p > 0 ? inciSes() : kotuOlaySes();
-    ucanPuan(d, `${o.e} ${o.p > 0 ? '+' : '−'}${Math.abs(o.p)}<small>${o.a}</small>`, o.p > 0); d.remove();
+    if (durum !== 'oyun' || !d.classList.contains('acik')) return;
+    clearTimeout(zaman); const o = sec(SURPRIZLER.filter(o => !(o.sn && mod === 'duello'))); let yazi;   // düelloda süre ortak: süre sürprizi yok
+    if (o.sn) { B.bitis += o.sn * 1000; sureAkit(); yazi = `${o.sn > 0 ? '+' : '−'}${Math.abs(o.sn)} sn`; }
+    else if (o.x2) { P.x2 = true; yazi = '2×'; }
+    else { P.puan = Math.max(0, P.puan + o.p); yazi = `${o.p > 0 ? '+' : '−'}${Math.abs(o.p)}`; }
+    bUst(); const iyi = o.x2 || (o.p || o.sn) > 0; iyi ? inciSes() : kotuOlaySes();
+    ucanPuan(d, `${o.e} ${yazi}<small>${o.a}</small>`, iyi); d.remove(); P.canli = null;
   };
-  d.addEventListener('animationend', () => d.remove());
-  document.body.appendChild(d);
 }
 const kayitYap = () => ({ name: oyuncu, fullName: oyuncu, score: Math.max(0, Math.min(B.puan, 1000000)), dogru: B.dogru, yanlis: B.yanlis, date: new Date().toLocaleString('tr-TR'), timestamp: Date.now() });
 function bBitir() {
-  clearInterval(B.zaman); B.kilit = true; document.querySelectorAll('.surpriz').forEach(e => e.remove());
+  clearInterval(B.zaman); B.kilit = B2.kilit = true; document.querySelectorAll('.surpriz').forEach(e => e.remove());
   durum = 'sonuc'; ekranlar(['sonuc']); kutlamaSesi();
+  if (mod === 'duello') {
+    $('sonucAd').textContent = B.puan === B2.puan ? '🤝 Berabere!' : B.puan > B2.puan ? '🔴 Kırmızı dalgıç kazandı!' : '🔵 Mavi dalgıç kazandı!';
+    $('sPuan').textContent = `${B.puan} – ${B2.puan}`; $('sDogru').textContent = `${B.dogru} – ${B2.dogru}`; $('sYanlis').textContent = `${B.yanlis} – ${B2.yanlis}`;
+    $('sKayit').textContent = 'Düelloda puan ilk 10\'a yazılmaz.'; return;
+  }
   $('sonucAd').textContent = oyuncu; $('sPuan').textContent = B.puan; $('sDogru').textContent = B.dogru; $('sYanlis').textContent = B.yanlis;
   $('sKayit').textContent = 'Puan kaydediliyor…';
   if (B.kayitli) { $('sKayit').textContent = 'Puanın kaydedildi.'; return; } if (!db) { $('sKayit').textContent = 'Puan kaydedilemedi (bağlantı yok).'; return; }
