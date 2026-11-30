@@ -772,6 +772,18 @@ const ESYA_LISTE = [
   {id:'el_kupa', kat:'el', ad:'Şampiyonluk Kupası', fiyat:350, svg:'<path d="M150 104 H184 V118 Q184 138 167 140 Q150 138 150 118 Z" fill="#ffd166" stroke="#d4a017" stroke-width="2.5"/><path d="M150 108 Q138 108 140 118 Q142 126 150 126 M184 108 Q196 108 194 118 Q192 126 184 126" stroke="#d4a017" stroke-width="3" fill="none"/><rect x="163" y="140" width="8" height="12" fill="#d4a017"/><rect x="155" y="152" width="24" height="8" rx="2" fill="#8a5a00"/>'}
 ];
 const ESYA = Object.fromEntries(ESYA_LISTE.map(e => [e.id, e]));
+Object.assign(ESYA, {
+  ogr_batikan: {id:'ogr_batikan', kat:'karakter', c:'#60a5fa', c2:'#1d4ed8'},
+  ogr_yesim: {id:'ogr_yesim', kat:'karakter', c:'#db2777', c2:'#9d174d'},
+  ogr_derya: {id:'ogr_derya', kat:'karakter', c:'#0d9488', c2:'#115e59'}
+});
+// Öğretmen bahçeyi açınca kendi sınıflarının bütün öğrencileri görünür, kendisi de özel karakteriyle gezer.
+const OGRETMEN = {
+  'BATIKAN ÖZTUNALI': {siniflar: ['5-D', '5-E'], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'},
+  'YEŞİM İNCE KARADAN': {siniflar: ['5-A'], etiket: 'Yeşim Öğretmen', kar: 'ogr_yesim'},
+  'DERYA ATICI': {siniflar: ['5-B', '5-C'], etiket: 'Derya Öğretmen', kar: 'ogr_derya'}
+};
+const ogretmen = ad => OGRETMEN[String(ad || '').toLocaleUpperCase('tr-TR')];
 const KATEGORI = [['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar']];
 const AKSESUAR = [['sapka','Şapkalar'],['gozluk','Gözlükler'],['yaka','Kolye ve Rozetler'],['pelerin','Pelerin ve Kanatlar'],['el','Ekipmanlar']];   // her biri ayrı katman, birlikte giyilir
 const VARSAYILAN = {karakter:'kar_damla', renk:'renk_mavi', arka:'arka_sabah'};
@@ -891,6 +903,20 @@ Object.assign(KARAKTER_CIZ, {
   ins_ressam: (c2, g) => INSAN(c2, g, {govde: '<circle cx="84" cy="160" r="5" fill="#ef4444"/><circle cx="112" cy="168" r="4" fill="#3b82f6"/><circle cx="104" cy="152" r="3.5" fill="#22c55e"/><circle cx="92" cy="174" r="3" fill="#a855f7"/>', bas: '<ellipse cx="96" cy="64" rx="40" ry="14" fill="#be123c" transform="rotate(-8 96 64)"/><circle cx="96" cy="50" r="4" fill="#be123c"/>'}),
   ins_itfaiyeci: (c2, g) => INSAN(c2, g, {alt: '#1f2937', saclarGizli: true, govde: '<path d="M66 160 H134 M66 172 H134" stroke="#facc15" stroke-width="5"/>', bas: '<path d="M58 92 Q60 50 100 50 Q140 50 142 92 Z" fill="#dc2626"/><path d="M50 92 H150" stroke="#b91c1c" stroke-width="8" stroke-linecap="round"/><path d="M90 58 h20 v22 h-20z" fill="#facc15"/>'}),
   ins_pilot: (c2, g) => INSAN(c2, g, {alt: '#1e3a8a', govde: '<path d="M100 140 L94 150 L100 172 L106 150Z" fill="#1e3a8a"/><path d="M74 150 h14 M112 150 h14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>', bas: '<path d="M60 84 Q62 54 100 54 Q138 54 140 84 Z" fill="#1e3a8a"/><rect x="56" y="80" width="88" height="9" rx="4" fill="#111827"/><circle cx="100" cy="68" r="6" fill="#facc15"/>'}),
+});
+Object.assign(KARAKTER_CIZ, {
+  // Batıkan Öğretmen: çılgın profesör (dağınık kahverengi saç, yuvarlak gözlük, önlük, köpüren deney şişesi)
+  ogr_batikan: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: 1, bicim: 2}, {kol: '#f8fafc', alt: '#334155',
+    govde: ONLUK + '<rect x="112" y="150" width="7" height="12" rx="2" fill="#3b82f6"/><rect x="121" y="152" width="5" height="10" rx="2" fill="#ef4444"/>',
+    bas: '<path d="M62 98 L36 84 L56 82 L38 62 L62 74 Z M138 98 L164 84 L144 82 L162 62 L138 74 Z" fill="#4a2c17"/>' +
+      '<circle cx="84" cy="104" r="11" fill="rgba(255,255,255,.25)" stroke="#1b2140" stroke-width="3"/><circle cx="116" cy="104" r="11" fill="rgba(255,255,255,.25)" stroke="#1b2140" stroke-width="3"/><path d="M95 104 h10" stroke="#1b2140" stroke-width="3"/>' +
+      '<path d="M146 148 h10 v10 l10 18 h-30 l10 -18z" fill="#86efac" stroke="#334155" stroke-width="2"/><circle cx="148" cy="140" r="3.5" fill="#86efac" opacity=".8"/><circle cx="156" cy="132" r="2.5" fill="#86efac" opacity=".6"/>'}),
+  // Yeşim Öğretmen: uzun siyah saç, hırka, kitap
+  ogr_yesim: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 0, bicim: 2}, {alt: '#334155',
+    govde: '<path d="M100 140 V190" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="100" cy="156" r="2.2" fill="#fff"/><circle cx="100" cy="170" r="2.2" fill="#fff"/><rect x="142" y="158" width="20" height="26" rx="2" fill="#2563eb"/><path d="M146 164 h12 M146 170 h12" stroke="#fff" stroke-width="2"/>'}),
+  // Derya Öğretmen: kahverengi at kuyruğu, gömlek, dosya
+  ogr_derya: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 1, bicim: 0}, {alt: '#334155',
+    govde: '<path d="M90 140 L100 152 L110 140" stroke="#fff" stroke-width="3" fill="none"/><rect x="140" y="156" width="22" height="28" rx="3" fill="#f59e0b"/><rect x="146" y="152" width="10" height="6" rx="2" fill="#94a3b8"/>'})
 });
 function govde(kar, renk, gor){
   const k = ESYA[kar] && KARAKTER_CIZ[kar] ? ESYA[kar] : ESYA.kar_damla;
@@ -1323,6 +1349,8 @@ let bahce = null;
 const kisaAd = ad => { const p = ad.split(' '); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : ad; };
 const rasgele = (a, b) => a + Math.random() * (b - a);
 function bahceAdlari(){
+  const og = ogretmen(oyuncu);
+  if (og) return Object.keys(sinifOf).filter(n => og.siniflar.includes(sinifOf[n]));
   const snf = sinifOf[oyuncu];
   if (snf) return Object.keys(sinifOf).filter(n => sinifOf[n] === snf);   // öğrenci yalnız kendi sınıf arkadaşlarını görür
   const s = new Set();   // sınıf listesinde olmayan (öğretmen): oynamış ya da eşya almış öğrencilerden karışık (en çok 40)
@@ -1447,6 +1475,14 @@ function bahceKur(){
     tah: {px: .325 * W, py: .42 * H, hx: .075 * W, hy: -.04 * H, el: pk.querySelector('.tt'), sol: gz.find(o => o.rol === 'tah0'), sag: gz.find(o => o.rol === 'tah1')},
     merdiven: null
   };
+  const og = ogretmen(oyuncu);
+  if (og) {   // öğretmen bahçede gezer, öğrencilerden biraz büyük
+    const el = document.createElement('div'), bb = b * 1.25, yol = GEZI_YOL[0], x = rasgele(.3, .7) * W, y = rasgele(yol[1], yol[3]) * H;
+    el.className = 'ogr ben'; el.style.width = bb + 'px'; el.style.transformOrigin = '50% 100%';
+    el.innerHTML = `<span class="ad">${og.etiket}</span>` + avatar({karakter: og.kar, arka: ''});
+    saha.appendChild(el);
+    ogr.push({ad: oyuncu, el, akt: 'gezi', rol: 'gez', bb, ev: yol, x, y, vx: 0, vy: 0, tx: x, ty: y, bekle: 1, hiz: b * 1.1, kos: .7, kesik: 0});
+  }
   const toplar = {}, s = b * .28;
   ['futbol', 'basket', 'voleybol'].forEach(k => {
     if (!say[k]) return;
@@ -1552,7 +1588,7 @@ function bahceAdim(now){
     o.kesik -= dt;
     if (o.sabit) {
       o.el.classList.remove('yuru'); o.el.classList.toggle('sola', !!o.sola);
-      o.el.style.transform = `translate(${o.x - b / 2}px, ${o.y - b * 1.1}px) rotate(${o.don || 0}deg)`; o.el.style.zIndex = Math.round(o.y); return;
+      o.el.style.transform = `translate(${o.x - (o.bb || b) / 2}px, ${o.y - (o.bb || b) * 1.1}px) rotate(${o.don || 0}deg)`; o.el.style.zIndex = Math.round(o.y); return;
     }
     const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy), hh = d > 4 ? Math.min(o.hiz * o.kos, d * 2) : 0;
     let ix = d ? dx / d * hh : 0, iy = d ? dy / d * hh : 0;
@@ -1570,7 +1606,7 @@ function bahceAdim(now){
     if (Math.abs(o.vx) > b * .15) o.sola = o.vx < 0;
     o.el.classList.toggle('yuru', v > b * .15); o.el.classList.toggle('sola', !!o.sola);
     o.el.style.setProperty('--adim', (v > o.hiz * 1.2 ? .34 : .52) + 's');
-    o.el.style.transform = `translate(${o.x - b / 2}px, ${o.y - b * 1.1}px) rotate(${o.don || 0}deg)`; o.el.style.zIndex = Math.round(o.y);
+    o.el.style.transform = `translate(${o.x - (o.bb || b) / 2}px, ${o.y - (o.bb || b) * 1.1}px) rotate(${o.don || 0}deg)`; o.el.style.zIndex = Math.round(o.y);
   });
   Object.values(B.toplar).forEach(tp => {
     const s = B.s, h = tp.h || 0;
@@ -1581,7 +1617,8 @@ function bahceAdim(now){
   B.raf = requestAnimationFrame(bahceAdim);
 }
 function bahceAc(){
-  $('bahceSinif').textContent = sinifOf[oyuncu] ? sinifOf[oyuncu] + ' sınıfı' : 'Tüm okul';
+  const og = ogretmen(oyuncu);
+  $('bahceSinif').textContent = og ? og.siniflar.join(', ') + ' sınıfları' : sinifOf[oyuncu] ? sinifOf[oyuncu] + ' sınıfı' : 'Tüm okul';
   ekran('ekBahce'); requestAnimationFrame(bahceKur);
 }
 $('btnBahce').onclick = () => { const ad = adCoz(); if (!ad) { $('adHata').textContent = 'Bahçeye çıkmak için önce adını yaz.'; return; } oyuncu = ad; bahceAc(); };
