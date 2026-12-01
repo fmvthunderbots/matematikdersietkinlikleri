@@ -1426,6 +1426,10 @@ function bahceAdlari(){
 }
 function zeminSvg(W, H){
   const X = f => f * W, Y = f => f * H, [fx0, fy0, fx1, fy1] = ALAN.futbol, [bx0, by0, bx1, by1] = ALAN.basket, [vx0, vy0, vx1, vy1] = ALAN.voleybol;
+  // Okul logosu (meşale): yuvarlak kırpılır; kapının üstünde büyük, kapı kanatlarında küçük
+  let lgNo = 0;
+  const logo = (cx, cy, r) => { const id = 'bhLogo' + lgNo++;
+    return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${r + 1.5}" fill="#e2e8f0"/><image href="okul_logo.jpg" x="${cx - r / .49 / 2}" y="${cy - r / .49 / 2}" width="${r / .49}" height="${r / .49}" clip-path="url(#${id})"/>`; };
   const kutu = (x0, y0, x1, y1, ek = '') => `<rect x="${X(x0)}" y="${Y(y0)}" width="${X(x1 - x0)}" height="${Y(y1 - y0)}" ${ek}/>`;
   const pencere = [[.2, .42], [.58, .8]].map(([p, q]) => [.097, .148].map(y => Array.from({length: 5}, (_, i) =>
     kutu(p + i * (q - p) / 5 + .007, y, p + (i + 1) * (q - p) / 5 - .007, y + .034, 'rx="2" fill="url(#bhCam)" stroke="#94a3b8" stroke-width="1.5"')).join('')).join('')).join('');
@@ -1461,8 +1465,9 @@ function zeminSvg(W, H){
     ${kutu(.19, .19, .81, .205, 'fill="#cbd5e1"')}${pencere}
     ${kutu(.425, .015, .575, .205, 'fill="url(#bhKule)"')}${kutu(.415, .008, .585, .022, 'rx="3" fill="#7f1d1d"')}
     ${kutu(.27, .05, .73, .086, 'rx="7" fill="#1d2f7a" stroke="#facc15" stroke-width="2"')}
-    <text x="${X(.5)}" y="${Y(.068) + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" letter-spacing="1" class="tabela" font-family="Baloo 2,sans-serif">FMV ISPARTAKULE ORTAOKULU</text>
+    <text x="${X(.5)}" y="${Y(.068) + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" letter-spacing="1" class="tabela" font-family="Baloo 2,sans-serif">FMV ISPARTAKULE IŞIK ORTAOKULU</text>
     ${kutu(.465, .125, .535, .205, 'fill="url(#bhCam)" stroke="#f8fafc" stroke-width="3"')}<path d="M${X(.5)} ${Y(.125)} V${Y(.205)}" stroke="#f8fafc" stroke-width="2"/>
+    ${logo(X(.5), Y(.106), Math.min(Y(.017), X(.03)))}${logo(X(.4825), Y(.16), Math.min(Y(.011), X(.012)))}${logo(X(.5175), Y(.16), Math.min(Y(.011), X(.012)))}
     ${kutu(.45, .205, .55, .215, 'fill="#cbd5e1"')}${kutu(.44, .215, .56, .225, 'fill="#e2e8f0"')}
     ${kutu(0, .225, 1, .25, 'fill="url(#bhTas)"')}${kutu(0, .25, 1, 1, 'fill="url(#bhCim)"')}
     ${kutu(.19, .2, .44, .222, 'rx="9" fill="#2f9e44"')}${kutu(.56, .2, .81, .222, 'rx="9" fill="#2f9e44"')}
