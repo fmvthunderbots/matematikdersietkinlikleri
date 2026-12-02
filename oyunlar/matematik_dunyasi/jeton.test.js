@@ -60,6 +60,8 @@ test('sifreOzetiIlk ilk kaydı verir, eski yılı yok sayar', () => {
   assert.strictEqual(sifreOzetiIlk(s, 'Başka'), undefined);
 });
 
-test('pinOzet = SHA-256(ad|pin)', async () => {
-  assert.strictEqual(await pinOzet('Ali ATİLA', '0427'), nodeCrypto.createHash('sha256').update('Ali ATİLA|0427').digest('hex'));
+test('pinOzet = SHA-256(adNormal(ad)|pin): listede adın yazımı düzeltilse de şifre tutar', async () => {
+  const beklenen = nodeCrypto.createHash('sha256').update('ALİ ATİLA|0427').digest('hex');
+  assert.strictEqual(await pinOzet('Ali ATİLA', '0427'), beklenen);
+  assert.strictEqual(await pinOzet(' ali  atila', '0427'), beklenen);
 });

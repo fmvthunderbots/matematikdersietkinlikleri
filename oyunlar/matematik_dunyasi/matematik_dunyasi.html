@@ -279,23 +279,30 @@ try {
     listeSet = new Set(liste.map(adNormal));
     $('ogrListe').innerHTML = liste.map(x => `<option value="${esc(x)}">`).join('');
     geldi('liste');
-  });
+  }, baglantiSorun);
   // {"6-A": "ad\nad...", ...}
   db.ref(SINIF_NODE).once('value', s => {
     sinifOf = new Map();
     Object.entries(s.val() || {}).forEach(([c, v]) => String(v).split('\n').forEach(n => { if (n.trim()) sinifOf.set(adNormal(n), c); }));
     geldi('sinif');
-  });
-  db.ref(DOLAP_NODE).on('value', s => { if (!YEREL || !dolap.length) dolap = Object.values(s.val() || {}); geldi('dolap'); });
-  db.ref(SIFRE_NODE).on('value', s => { if (!YEREL || !sifreler.length) sifreler = Object.values(s.val() || {}); geldi('sifre'); });
+  }, baglantiSorun);
+  db.ref(DOLAP_NODE).on('value', s => { if (!YEREL || !dolap.length) dolap = Object.values(s.val() || {}); geldi('dolap'); }, baglantiSorun);
+  db.ref(SIFRE_NODE).on('value', s => { if (!YEREL || !sifreler.length) sifreler = Object.values(s.val() || {}); geldi('sifre'); }, baglantiSorun);
   Promise.all(OYUNLAR.map(o => db.ref(o.dugum).once('value').then(s => [o.dugum, s.val()])))
-    .then(d => { skorHam = Object.fromEntries(d); geldi('skor'); });
+    .then(d => { skorHam = Object.fromEntries(d); geldi('skor'); }).catch(baglantiSorun);
 } catch (e) { db = null; }
-setTimeout(async () => {
+// Yavaş okul ağında yükleme sürerken sayfa yenilenmez: öğrenci bekleyebilir; yenilemek yalnız kendi seçimi.
+let baglantiSoruldu = false;
+async function baglantiSorun(){
+  if (hazir || baglantiSoruldu) return;
+  baglantiSoruldu = true;
+  const yenile = await pencere({ikon: '📡', baslik: 'Bağlantı yavaş', metin: 'Bilgiler hâlâ yükleniyor. Biraz bekleyebilir ya da sayfayı yeniden açabilirsin.',
+    dugmeler: [{yazi: 'Bekle', deger: false}, {yazi: 'Yeniden dene', tur: 'ana', deger: true}]});
+  baglantiSoruldu = false;
   if (hazir) return;
-  await pencere({ikon: '📡', baslik: 'Bağlanılamadı', metin: 'İnternet bağlantını kontrol edip yeniden dene.', dugmeler: [{yazi: 'Yeniden dene', tur: 'ana', deger: true}]});
-  location.reload();
-}, 10000);
+  if (yenile) location.reload(); else setTimeout(baglantiSorun, 20000);
+}
+setTimeout(baglantiSorun, 15000);
 
 let tsSon = 0;
 function kayitYaz(dugum, r, yerelDizi){

@@ -62,7 +62,8 @@ function sifreOzetiIlk(sifreler, ad){
   return r && r.ozet;
 }
 
+// Ad normalleştirilerek özetlenir: listede adın yazımı sonradan düzeltilse de şifre tutar.
 async function pinOzet(ad, pin){
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ad + '|' + pin));
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adNormal(ad) + '|' + pin));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
