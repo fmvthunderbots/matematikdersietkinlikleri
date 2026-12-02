@@ -129,6 +129,27 @@ input{font-family:inherit}
 #btnAyril{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5003;padding:12px 30px;font-size:1.1rem}
 .saha .bos{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:#1b2140;text-align:center;padding:20px}
 
+/* Giriş önizlemesi: ad seçilince kapakta öğrencinin karakteri ve arka planı */
+.kapak{position:relative}
+.kapak.onizle{background:#0b1533;display:grid;place-items:center;padding:6%}
+.kapak.onizle svg{height:100%;width:auto;max-width:100%;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}
+.kapak .on-ad{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);padding:4px 16px;border-radius:999px;background:var(--altin);color:#3a2300;font-weight:900;white-space:nowrap}
+
+/* Ayarlar (öğretmen) */
+#ekAyar{flex-direction:column;gap:14px}
+.ayar-ust{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-right:70px}
+.ayar-ust h2{font-family:'Baloo 2';font-size:1.7rem;margin-right:auto}
+.ayar-ust input,.ayar-ust select{padding:10px 14px;border-radius:12px;border:2px solid var(--cizgi);background:rgba(0,0,0,.25);color:#fff;font:800 1rem 'Nunito';outline:none}
+.ayar-ust select option{color:#000}
+.ayar-tablo{width:100%;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden}
+.ayar-tablo th,.ayar-tablo td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--cizgi);font-weight:800}
+.ayar-tablo th{background:rgba(255,255,255,.08);cursor:pointer;white-space:nowrap}
+.ayar-tablo td.say{text-align:right;font-family:'Baloo 2';font-size:1.05rem}
+.ayar-tablo td.say.kalan{color:var(--altin)}
+.ayar-tablo .mini{width:40px;height:44px}.ayar-tablo .mini svg{width:100%;height:100%}
+.ayar-tablo button{padding:6px 12px;border-radius:10px;background:var(--panel2);font-weight:900;white-space:nowrap}
+.ayar-tablo .yok{color:var(--soluk)}
+
 @media (max-width:900px){
   .giris-ic{grid-template-columns:1fr;gap:20px}
   .kapak{max-width:260px}
@@ -187,6 +208,7 @@ input{font-family:inherit}
       <h2>Matematik Dünyası</h2>
       <span class="cip" id="bahceSinif"></span>
       <span class="cip jeton"><span class="jeton-ikon"></span><span id="bahceJeton">0</span></span>
+      <button class="btn gizli" id="btnAyar">⚙️ Ayarlar</button>
       <button class="btn" id="btnCikis">Çıkış</button>
     </div>
     <div class="saha-kap">
@@ -195,6 +217,20 @@ input{font-family:inherit}
       <button class="btn ana gizli" id="btnAyril">Ayrıl</button>
     </div>
   </div>
+</section>
+
+<!-- AYARLAR (yalnız öğretmen) -->
+<section id="ekAyar" class="ekran">
+  <div class="ayar-ust">
+    <h2>⚙️ Ayarlar · Jetonlar</h2>
+    <select id="ayarSinif" aria-label="Şube"></select>
+    <input id="ayarAra" placeholder="Öğrenci ara" autocomplete="off">
+    <button class="btn ana" id="btnAyarCik">Bahçeye Dön</button>
+  </div>
+  <table class="ayar-tablo">
+    <thead><tr><th></th><th data-s="ad">Ad</th><th data-s="sube">Şube</th><th data-s="kaz">Kazanılan</th><th data-s="har">Harcanan</th><th data-s="kal">Kalan</th><th>Şifre</th></tr></thead>
+    <tbody id="ayarListe"></tbody>
+  </table>
 </section>
 
 <!-- KANTİN -->
@@ -228,10 +264,11 @@ const FIREBASE_CONFIG = {
 const DOLAP_NODE = 'scores_matdunya_dolap', SIFRE_NODE = 'scores_matdunya_sifre', OGR_NODE = 'students_grade_6', SINIF_NODE = 'students_grade_6_siniflar';
 // ?yerel=1: Firebase'e hiçbir şey yazılmaz (deneme için); okumalar gerçek.
 const YEREL = new URLSearchParams(location.search).has('yerel');
-// Öğretmen: özel karakterle girer, şifre sorulmaz, jetonu sınırsız. siniflar boşsa bahçede bütün 6. sınıflardan gelenler görünür.
+// Öğretmen: kendi karakteriyle başlar (dükkândaki her şeyi de alabilir), jetonu sınırsız, Ayarlar'ı görür. İlk girişte kendi şifresini belirler. siniflar boşsa bahçede bütün 6. sınıflardan gelenler görünür.
 const OGRETMEN = {
   'BATIKAN ÖZTUNALI': {siniflar: [], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'},
-  'DERYA ATICI': {siniflar: [], etiket: 'Derya Öğretmen', kar: 'ogr_derya'}
+  'DERYA ATICI': {siniflar: [], etiket: 'Derya Öğretmen', kar: 'ogr_derya'},
+  'MERYEM DAĞLI': {siniflar: [], etiket: 'Meryem Öğretmen', kar: 'ogr_meryem'}
 };
 const ogretmen = ad => OGRETMEN[adNormal(ad)];
 
@@ -268,7 +305,7 @@ function geldi(k){
   bekleyen.delete(k);
   if (skorHam && listeSet.size) kazanilan = jetonKazanilan(skorHam, listeSet);
   if (!bekleyen.size && !hazir) { hazir = true; const b = $('btnGir'); b.disabled = false; b.textContent = 'Matematik Dünyası’na Gir'; }
-  if (hazir) { jetonGoster(); if (aktifEkran === 'ekKantin') kantinCiz(); }
+  if (hazir) { jetonGoster(); onizle(); if (aktifEkran === 'ekKantin') kantinCiz(); if (aktifEkran === 'ekAyar') ayarCiz(); }
 }
 try {
   firebase.initializeApp(FIREBASE_CONFIG);
@@ -311,10 +348,14 @@ function kayitYaz(dugum, r, yerelDizi){
   else { yerelDizi.push(r); }
 }
 const dolapYaz = r => kayitYaz(DOLAP_NODE, r, dolap);
-// Giyim: öğretmenin karakteri sabittir.
+// Giyim: öğretmen kendi karakteriyle başlar; dükkândan başka karakter giyebilir, kendi karakterine geri dönebilir.
 function giyim(ad){
   const d = dolapDurumu(dolap, ad), og = ogretmen(ad);
-  if (og) { d.sahip.add(og.kar); d.giy.karakter = og.kar; }
+  if (og) {
+    d.sahip.add(og.kar);
+    const n = adNormal(ad), son = dolap.filter(r => r && adNormal(r.name) === n && r.islem === 'giy' && r.kat === 'karakter' && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).pop();
+    if (!son || son.esya === og.kar) d.giy.karakter = og.kar;
+  }
   return d;
 }
 function cuzdan(){
@@ -336,20 +377,28 @@ async function gir(){
   if (!(await sifreKapisi())) { oyuncu = ''; return; }   // ilk girişte şifre belirlenir, sonra her girişte sorulur
   const og = ogretmen(ad), snf = sinifOf.get(adNormal(ad));
   $('bahceSinif').textContent = og ? og.etiket : snf ? snf + ' sınıfı' : '6. sınıflar';
+  $('btnAyar').classList.toggle('gizli', !og);
   jetonGoster(); sesAc();
   ekran('ekBahce'); requestAnimationFrame(() => bahceKur(true));
 }
 $('btnGir').onclick = gir;
+// Ad listeden seçilince kapakta o öğrencinin karakteri, eşyaları ve arka planı görünür.
+function onizle(){
+  const ad = hazir && adCoz(), k = $('ekGiris').querySelector('.kapak');
+  k.classList.toggle('onizle', !!ad);
+  k.innerHTML = ad ? avatar(giyim(ad).giy) + `<span class="on-ad">${esc(ogretmen(ad) ? ogretmen(ad).etiket : kisaAd(ad))}</span>` : '';
+}
+$('adGir').addEventListener('input', onizle);
 $('adGir').addEventListener('keydown', e => { if (e.key === 'Enter') gir(); });
-$('btnCikis').onclick = () => { bahceDur(); oyuncu = ''; ekran('ekGiris'); };
+$('btnCikis').onclick = () => { bahceDur(); oyuncu = ''; sifreAcik = ''; ekran('ekGiris'); onizle(); };
 
 /* =====================  ŞİFRE  ===================== */
 // Şifre dünyaya girerken sorulur (alışverişte de kontrol edilir). İlk girişte öğrenci kendisi belirler; adın ilk şifre kaydı geçerlidir.
 // shortcut: kontrol tarayıcıda ve 4 haneli şifrenin özeti herkese açık; sınıf içi kullanım için yeterli.
 let sifreAcik = '';
 async function sifreKapisi(){
-  if (ogretmen(oyuncu) || sifreAcik === oyuncu) return true;
-  const kayitli = sifreOzetiIlk(sifreler, oyuncu);
+  if (sifreAcik === oyuncu) return true;
+  const kayitli = sifreOzetiIlk(sifreler, oyuncu, ogretmen);
   const dug = ana => [{yazi: 'Vazgeç', deger: null}, {yazi: ana, tur: 'ana'}];
   if (!kayitli) {
     let hata = '', p1;
@@ -383,9 +432,7 @@ function kantinCiz(){
   $('kanAvatar').innerHTML = avatar(giy);
   $('kanAd').textContent = og ? og.etiket : oyuncu;
   $('kanJeton').innerHTML = para === Infinity ? 'Öğretmen' : `<span class="jeton-ikon"></span> ${para}`;
-  const kats = KATEGORI.filter(([k]) => !(og && k === 'karakter'));
-  if (!kats.some(([k]) => k === kanKat)) kanKat = kats[0][0];
-  $('sekmeler').innerHTML = kats.map(([k, ad]) => `<button data-k="${k}" class="${k === kanKat ? 'aktif' : ''}">${ad}</button>`).join('');
+  $('sekmeler').innerHTML = KATEGORI.map(([k, ad]) => `<button data-k="${k}" class="${k === kanKat ? 'aktif' : ''}">${ad}</button>`).join('');
   const gor = Object.assign({}, VARS_GORUNUM, ESYA[giy.karakter] && ESYA[giy.karakter].gor, giy.gorunum), sec = (a, v, ic, renk) => `<button class="gor-sec ${renk ? 'renk' : ''} ${gor[a] === v ? 'aktif' : ''}" data-a="${a}" data-v="${v}" ${renk ? `style="background:${renk}" aria-label="${ic}"` : ''}>${renk ? '' : ic}</button>`;
   const panel = kanKat === 'karakter' && String(giy.karakter).startsWith('ins_') ? `<div class="gorunum"><h4>Kendine benzet <small>(ücretsiz)</small></h4>
     <div class="gor-satir"><b>Ben bir</b>${sec('cins', 'kiz', 'Kız')}${sec('cins', 'erkek', 'Erkek')}</div>
@@ -403,7 +450,7 @@ function kantinCiz(){
   };
   $('urunler').innerHTML = panel + (kanKat === 'aksesuar'
     ? AKSESUAR.map(([k, ad]) => `<h4 class="raf-alt">${ad}</h4>` + ESYA_LISTE.filter(e => e.kat === k).map(kart).join('')).join('')
-    : ESYA_LISTE.filter(e => e.kat === kanKat).map(kart).join(''));
+    : (og && kanKat === 'karakter' ? [Object.assign({}, ESYA[og.kar], {ad: og.etiket, fiyat: 0})] : []).concat(ESYA_LISTE.filter(e => e.kat === kanKat)).map(kart).join(''));
 }
 $('sekmeler').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kanKat = b.dataset.k; sesTik(); kantinCiz(); } });
 let alisverisSuruyor = false;
@@ -431,6 +478,47 @@ $('urunler').addEventListener('click', async e => {
   kantinCiz(); jetonGoster();
 });
 $('btnKantinCik').onclick = () => { ekran('ekBahce'); jetonGoster(); bahceSurdur(); };
+
+/* =====================  AYARLAR (öğretmen)  ===================== */
+// Jeton tablosu ve şifre değiştirme. Yeni şifre {sifirlayan: öğretmen} kaydıyla yazılır; sifreOzetiIlk öncekileri geçer.
+let ayarSira = 'kal';
+function ayarAc(){
+  if (!ogretmen(oyuncu)) return;
+  bahceDur();
+  const subeler = [...new Set(sinifOf.values())].sort((a, b) => a.localeCompare(b, 'tr'));
+  $('ayarSinif').innerHTML = '<option value="">Bütün şubeler</option>' + subeler.map(c => `<option>${esc(c)}</option>`).join('');
+  ekran('ekAyar'); ayarCiz(); sesAc();
+}
+function ayarCiz(){
+  const ara = adNormal($('ayarAra').value), sube = $('ayarSinif').value;
+  const satir = liste.filter(n => !ogretmen(n)).map(ad => {
+    const n = adNormal(ad), d = giyim(ad), kaz = kazanilan.get(n) || 0;
+    return {ad, sube: sinifOf.get(n) || '', kaz, har: d.harcanan, kal: Math.max(0, kaz - d.harcanan), giy: d.giy, sifre: !!sifreOzetiIlk(sifreler, ad, ogretmen)};
+  }).filter(r => (!ara || adNormal(r.ad).includes(ara)) && (!sube || r.sube === sube));
+  const metin = ayarSira === 'ad' || ayarSira === 'sube';
+  satir.sort((a, b) => metin ? String(a[ayarSira]).localeCompare(b[ayarSira], 'tr') || a.ad.localeCompare(b.ad, 'tr') : b[ayarSira] - a[ayarSira]);
+  document.querySelectorAll('.ayar-tablo th[data-s]').forEach(th => th.textContent = th.textContent.replace(' ▼', '') + (th.dataset.s === ayarSira ? ' ▼' : ''));
+  $('ayarListe').innerHTML = satir.map(r => `<tr><td><div class="mini">${avatar(Object.assign({}, r.giy, {arka: ''}))}</div></td><td>${esc(r.ad)}</td><td>${esc(r.sube)}</td>
+    <td class="say">${r.kaz}</td><td class="say">${r.har}</td><td class="say kalan">${r.kal}</td>
+    <td>${r.sifre ? '' : '<span class="yok">yok</span> '}<button data-ad="${esc(r.ad)}">${r.sifre ? 'Şifre değiştir' : 'Şifre koy'}</button></td></tr>`).join('') || '<tr><td colspan="7" class="yok">Öğrenci bulunamadı.</td></tr>';
+}
+$('btnAyar').onclick = ayarAc;
+$('btnAyarCik').onclick = () => { ekran('ekBahce'); bahceSurdur(); };
+$('ayarAra').addEventListener('input', ayarCiz);
+$('ayarSinif').addEventListener('change', ayarCiz);
+document.querySelector('.ayar-tablo thead').addEventListener('click', e => { const th = e.target.closest('th[data-s]'); if (th) { ayarSira = th.dataset.s; sesTik(); ayarCiz(); } });
+$('ayarListe').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-ad]'); if (!b || !ogretmen(oyuncu)) return;
+  const ad = b.dataset.ad, dug = ana => [{yazi: 'Vazgeç', deger: null}, {yazi: ana, tur: 'ana'}];
+  const p1 = await pencere({ikon: '🔑', baslik: 'Yeni şifre', metin: `<b>${esc(ad)}</b> için 4 rakamlı yeni şifreyi yaz. Eski şifresi artık geçmez.`, sifre: true, dugmeler: dug('Devam')});
+  if (p1 === null) return;
+  const p2 = await pencere({ikon: '🔁', baslik: 'Şifreyi tekrar yaz', metin: 'Doğru yazdığından emin olalım.', sifre: true, dugmeler: dug('Kaydet')});
+  if (p2 === null) return;
+  if (p1 !== p2) { sesYanlis(); bildir('İki şifre aynı değil, kaydedilmedi.', 'kotu'); return; }
+  const r = {ozet: await pinOzet(ad, p1), sifirlayan: oyuncu, name: ad, ts: tsSon = Math.max(Date.now(), tsSon + 1)};
+  if (db && !YEREL) db.ref(SIFRE_NODE).push(r).catch(() => bildir('Kaydedilemedi, bağlantını kontrol et.', 'kotu')); else sifreler.push(r);
+  sesJeton(); bildir(`${kisaAd(ad)} için yeni şifre: ${p1}`, 'iyi'); ayarCiz();
+});
 
 /* =====================  OKUL BAHÇESİ (ortak/bahce.js)  ===================== */
 // Bahçedeki arkadaşlar: kendi şubesi. Şube listesi yoksa (ya da öğretmense) önce kantine uğramışlar, sonra jetonu olanlar.

@@ -57,9 +57,11 @@ function dolapDurumu(dolap, ad){
 }
 
 // Adın bu okul yılındaki ilk şifre kaydı geçerli; sonradan yazılan (başkasının) kayıt yok sayılır.
-function sifreOzetiIlk(sifreler, ad){
-  const n = adNormal(ad), r = sifreler.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts)[0];
-  return r && r.ozet;
+// İstisna: öğretmenin Ayarlar'dan yazdığı kayıt ({sifirlayan: öğretmen adı}) öncekileri geçer. yetkili(ad) öğretmeni tanır.
+function sifreOzetiIlk(sifreler, ad, yetkili = () => false){
+  const n = adNormal(ad);
+  return sifreler.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts)
+    .reduce((oz, r) => !oz || (r.sifirlayan && yetkili(r.sifirlayan)) ? r.ozet : oz, undefined);
 }
 
 // Ad normalleştirilerek özetlenir: listede adın yazımı sonradan düzeltilse de şifre tutar.

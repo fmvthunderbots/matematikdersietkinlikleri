@@ -60,6 +60,15 @@ test('sifreOzetiIlk ilk kaydı verir, eski yılı yok sayar', () => {
   assert.strictEqual(sifreOzetiIlk(s, 'Başka'), undefined);
 });
 
+test('sifreOzetiIlk: öğretmenin sıfırlaması öncekileri geçer, öğretmen olmayanınki geçmez', () => {
+  const ogr = ad => adNormal(ad) === 'BATIKAN ÖZTUNALI';
+  const s = [{name: 'Ali ATİLA', ozet: 'ilk', ts: T}, {name: 'Ali ATİLA', ozet: 'sahte', sifirlayan: 'Veli', ts: T + 1}];
+  assert.strictEqual(sifreOzetiIlk(s, 'Ali ATİLA', ogr), 'ilk');
+  s.push({name: 'Ali ATİLA', ozet: 'yeni', sifirlayan: 'Batıkan ÖZTUNALI', ts: T + 2}, {name: 'Ali ATİLA', ozet: 'sonra', ts: T + 3});
+  assert.strictEqual(sifreOzetiIlk(s, 'Ali ATİLA', ogr), 'yeni');
+  assert.strictEqual(sifreOzetiIlk(s, 'Ali ATİLA'), 'ilk');
+});
+
 test('pinOzet = SHA-256(adNormal(ad)|pin): listede adın yazımı düzeltilse de şifre tutar', async () => {
   const beklenen = nodeCrypto.createHash('sha256').update('ALİ ATİLA|0427').digest('hex');
   assert.strictEqual(await pinOzet('Ali ATİLA', '0427'), beklenen);

@@ -34,3 +34,11 @@ test('avatar her çağrıda farklı id üretir', () => {
   const id = s => s.match(/id="([^"]+)"/)[1];
   assert.notStrictEqual(id(avatar({})), id(avatar({})));
 });
+
+test('el eşyası giyilince karakterin kendi elindeki eşya kalkar (üst üste binmez)', () => {
+  [['ins_kral', 'M150 184 L162 104'], ['ins_kralice', 'M150 184 L162 104'], ['ogr_batikan', 'x="140" y="164"'], ['ogr_yesim', 'x="142" y="158"'], ['ogr_derya', 'x="140" y="156"'], ['ogr_meryem', 'M140 184 L140 140']].forEach(([k, iz]) => {
+    assert.ok(avatarHam({karakter: k}).includes(iz), k);
+    const s = avatarHam({karakter: k, el: 'el_kalem'});
+    assert.ok(!s.includes(iz) && s.includes(ESYA.el_kalem.svg), k);
+  });
+});

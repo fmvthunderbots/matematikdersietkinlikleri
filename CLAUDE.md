@@ -36,10 +36,12 @@ Yayın adresi: https://fmvthunderbots.github.io/matematikdersietkinlikleri/ (Git
 - `oyunlar/matematik_dunyasi/`: 6. sınıfların okul dünyası. Jeton = 6. sınıf oyunlarının puanları (`jeton.js`
   `OYUNLAR`; yeni 6. sınıf oyunu skor kaydediyorsa oraya bir satır ekleyin). Kantinde eşya alınır, bahçede gezilir.
   Kayıtlar `scores_matdunya_dolap` (al/giy) ve `scores_matdunya_sifre` (öğrencinin ilk alışverişte koyduğu şifrenin
-  SHA-256 özeti; adın ilk kaydı geçerli). Şifresini unutan öğrencinin şifre kaydı yedek alındıktan sonra CLI ile
-  silinir; öğrenci yeni şifre koyar. `jeton.js` `YIL_BAS` her eylül güncellenir (eski yılın puanı/eşyası sayılmaz).
+  SHA-256 özeti; adın ilk kaydı geçerli). Şifresini unutan öğrenciye öğretmen bahçedeki ⚙️ Ayarlar'dan yeni şifre koyar
+  (`{sifirlayan: öğretmen}` kaydı öncekileri geçer). Ayarlar ayrıca herkesin kazandığı/harcadığı/kalan jetonunu gösterir.
   Bahçede yalnız öğrencinin şubesi görünür: `students_grade_6_siniflar` düğümü ({ad: şube}) yoksa jetonu olanlar
-  görünür. Öğretmen adları ve girdikleri şubeler sayfadaki `OGRETMEN` listesinde.
+  görünür. Öğretmen adları ve girdikleri şubeler sayfadaki `OGRETMEN` listesinde (6. sınıf: Batıkan, Meryem DAĞLI,
+  Derya ATICI). Öğretmenler de ilk girişte kendi şifresini koyar; jetonu sınırsız, dükkândaki her şeyi alabilir.
+  Karakterin kendi elindeki eşya `ELDE()` ile yazılır; el eşyası giyilince kalkar (üst üste binmesin).
   Denemek için `?yerel=1`: Firebase'e hiçbir şey yazmaz.
 - `arsiv/`: hiçbir sayfanın kullanmadığı dosyalar (`app.js`, `test*.vbs`, `bol.jpg`). Silinmedi.
 - Kökte kalanlar: `index.html`, `oyunlar.js`, portal arka planları (`arkaplan5-7.jpg`), `simge.*` (kurulum

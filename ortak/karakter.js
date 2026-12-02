@@ -125,7 +125,8 @@ const ESYA = Object.fromEntries(ESYA_LISTE.map(e => [e.id, e]));
 Object.assign(ESYA, {
   ogr_batikan: {id:'ogr_batikan', kat:'karakter', c:'#dbeafe', c2:'#93c5fd'},
   ogr_yesim: {id:'ogr_yesim', kat:'karakter', c:'#db2777', c2:'#9d174d'},
-  ogr_derya: {id:'ogr_derya', kat:'karakter', c:'#0d9488', c2:'#115e59'}
+  ogr_derya: {id:'ogr_derya', kat:'karakter', c:'#0d9488', c2:'#115e59'},
+  ogr_meryem: {id:'ogr_meryem', kat:'karakter', c:'#8b5cf6', c2:'#5b21b6'}
 });
 const KATEGORI = [['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar']];
 const AKSESUAR = [['sapka','Şapkalar'],['gozluk','Gözlükler'],['yaka','Kolye ve Rozetler'],['pelerin','Pelerin ve Kanatlar'],['el','Ekipmanlar']];   // her biri ayrı katman, birlikte giyilir
@@ -214,7 +215,9 @@ const KRAL_PELERIN = '<path d="M62 140 Q26 176 30 204 L170 204 Q174 176 138 140 
   [44, 70, 96, 122, 148].map(x => `<path d="M${x} 200 l2 4 l2 -4z" fill="#111827"/>`).join('');
 const KRAL_YAKA = '<path d="M64 146 Q100 166 136 146 L136 158 Q100 178 64 158 Z" fill="#fff"/>' + [74, 88, 112, 126].map((x, i) => `<path d="M${x} ${156 + (i % 3 === 0 ? 0 : 5)} l2 4 l2 -4z" fill="#111827"/>`).join('') +
   '<circle cx="100" cy="174" r="11" fill="#facc15" stroke="#b45309" stroke-width="2.5"/><text x="100" y="179" font-size="14" font-weight="900" text-anchor="middle" fill="#7c2d12" font-family="serif">π</text>';
-const KRAL_ASA = `<path d="M150 184 L162 104" stroke="#b45309" stroke-width="5" stroke-linecap="round"/><circle cx="162" cy="100" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/><path d="${yildiz(162, 100, 7, 3)}" fill="#ef4444"/>`;
+// Karakterin kendi elindeki eşya ELDE() içine yazılır; kantinden el eşyası giyilince avatarHam onu kaldırır (üst üste binmesin).
+const ELDE = s => `<!--el-->${s}<!--/el-->`;
+const KRAL_ASA = ELDE(`<path d="M150 184 L162 104" stroke="#b45309" stroke-width="5" stroke-linecap="round"/><circle cx="162" cy="100" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/><path d="${yildiz(162, 100, 7, 3)}" fill="#ef4444"/>`);
 const ONLUK ='<path d="M66 190 L66 152 Q66 136 100 136 Q134 136 134 152 L134 190 L112 190 L100 146 L88 190Z" fill="#f8fafc"/><path d="M88 140 L100 160 L112 140" stroke="#cbd5e1" stroke-width="3" fill="none"/>';
 Object.assign(KARAKTER_CIZ, {
   ins_ogrenci: (c2, g) => INSAN(c2, g),
@@ -276,14 +279,17 @@ Object.assign(KARAKTER_CIZ, {
     govde: '<path d="M86 137 L100 150 L92 156 Z M114 137 L100 150 L108 156 Z" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>' +
       '<path d="M96 147 h8 l-1.5 5 l3.5 13 l-6 6 l-6 -6 l3.5 -13z" fill="#1e3a8a"/><path d="M97.5 152 h5" stroke="#172554" stroke-width="1.5"/><path d="M96.5 159 l7 -2 M95.5 165 l8 -2" stroke="#3b5bb5" stroke-width="1.5"/>' +
       '<rect x="66" y="174" width="68" height="4" fill="#0f172a"/>' +
-      [143, 150.5, 158].map(x => `<rect x="${x}" y="160" width="5" height="4.5" rx="1" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>`).join('') +
-      '<rect x="140" y="164" width="26" height="15" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/><rect x="141.5" y="165.5" width="23" height="3" rx="1" fill="#fca5a5" opacity=".7"/>'}),
+      ELDE([143, 150.5, 158].map(x => `<rect x="${x}" y="160" width="5" height="4.5" rx="1" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>`).join('') +
+      '<rect x="140" y="164" width="26" height="15" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/><rect x="141.5" y="165.5" width="23" height="3" rx="1" fill="#fca5a5" opacity=".7"/>')}),
   // Yeşim Öğretmen: uzun siyah saç, hırka, kitap
   ogr_yesim: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 0, bicim: 2}, {alt: '#334155',
-    govde: '<path d="M100 140 V190" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="100" cy="156" r="2.2" fill="#fff"/><circle cx="100" cy="170" r="2.2" fill="#fff"/><rect x="142" y="158" width="20" height="26" rx="2" fill="#2563eb"/><path d="M146 164 h12 M146 170 h12" stroke="#fff" stroke-width="2"/>'}),
+    govde: '<path d="M100 140 V190" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="100" cy="156" r="2.2" fill="#fff"/><circle cx="100" cy="170" r="2.2" fill="#fff"/>' + ELDE('<rect x="142" y="158" width="20" height="26" rx="2" fill="#2563eb"/><path d="M146 164 h12 M146 170 h12" stroke="#fff" stroke-width="2"/>')}),
   // Derya Öğretmen: kahverengi at kuyruğu, gömlek, dosya
   ogr_derya: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 1, bicim: 2}, {alt: '#334155',
-    govde: '<path d="M90 140 L100 152 L110 140" stroke="#fff" stroke-width="3" fill="none"/><rect x="140" y="156" width="22" height="28" rx="3" fill="#f59e0b"/><rect x="146" y="152" width="10" height="6" rx="2" fill="#94a3b8"/>'})
+    govde: '<path d="M90 140 L100 152 L110 140" stroke="#fff" stroke-width="3" fill="none"/>' + ELDE('<rect x="140" y="156" width="22" height="28" rx="3" fill="#f59e0b"/><rect x="146" y="152" width="10" height="6" rx="2" fill="#94a3b8"/>')}),
+  // Meryem Öğretmen: örgülü kahverengi saç, mor hırka, elinde gönye
+  ogr_meryem: c2 => INSAN(c2, {cins: 'kiz', ten: 2, sac: 2, bicim: 1}, {alt: '#1e293b',
+    govde: '<path d="M88 140 V190 M112 140 V190" stroke="#ede9fe" stroke-width="3" opacity=".7"/><circle cx="100" cy="160" r="2.2" fill="#ede9fe"/>' + ELDE('<path d="M140 184 L140 140 L178 184 Z" fill="rgba(254,240,138,.85)" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/><path d="M148 176 L148 160 L162 176 Z" fill="#0b1533" opacity=".25"/>')})
 });
 function govde(kar, renk, gor){
   const k = ESYA[kar] && KARAKTER_CIZ[kar] ? ESYA[kar] : ESYA.kar_damla;
@@ -299,5 +305,5 @@ function avatar(giy){
 function avatarHam(giy){
   const g = Object.assign({}, VARSAYILAN, giy), L = k => g[k] && ESYA[g[k]] ? ESYA[g[k]].svg : '';
   return `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="kirp"><rect width="200" height="220" rx="30"/></clipPath></defs>
-    <g clip-path="url(#kirp)">${L('arka')}</g>${L('pelerin')}${govde(g.karakter, g.renk, g.gorunum)}${L('yaka')}${L('gozluk')}${L('sapka')}${L('el')}</svg>`;
+    <g clip-path="url(#kirp)">${L('arka')}</g>${L('pelerin')}${L('el') ? govde(g.karakter, g.renk, g.gorunum).replace(/<!--el-->[\s\S]*?<!--\/el-->/g, '') : govde(g.karakter, g.renk, g.gorunum)}${L('yaka')}${L('gozluk')}${L('sapka')}${L('el')}</svg>`;
 }
