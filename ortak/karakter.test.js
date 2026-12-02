@@ -11,9 +11,13 @@ test('avatarHam tam bir SVG döndürür', () => {
   assert.ok(s.trim().endsWith('</svg>'));
 });
 
-test('101 eşya var, öğretmen karakterleri de ESYA içinde', () => {
-  assert.strictEqual(ESYA_LISTE.length, 101);
+test('103 eşya var, öğretmen karakterleri de ESYA içinde', () => {
+  assert.strictEqual(ESYA_LISTE.length, 103);
   assert.strictEqual(ESYA.ogr_batikan.kat, 'karakter');
+});
+
+test('yeşil kuş ve mavi papağan dükkânda, sıradan karakterlerden pahalı', () => {
+  ['kar_yesilkus', 'kar_papagan'].forEach(id => assert.ok(ESYA[id] && ESYA[id].fiyat > ESYA.kar_kurbaga.fiyat, id));
 });
 
 test('her karakterin çizimi var', () => {
