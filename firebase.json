@@ -13,7 +13,8 @@
       "arsiv/**",
       "oyunlar/matemon/**",
       "**/*.md",
-      "**/*.bat"
+      "**/*.bat",
+      "**/*.test.js"
     ],
     "headers": [
       {

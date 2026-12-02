@@ -1,0 +1,26 @@
+// node --test ortak/  — tarayıcı betiğini vm ile yükleyip karakter çizimlerini dener.
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+// const ile tanımlananlar küresel nesneye düşmez; aynı bağlamda bir ifadeyle dışarı alınır.
+const ctx = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname, 'karakter.js'), 'utf8'), ctx);
+const {ESYA_LISTE, ESYA, KARAKTER_CIZ, avatar, avatarHam} = vm.runInContext('({ESYA_LISTE, ESYA, KARAKTER_CIZ, avatar, avatarHam})', ctx);
+
+test('avatarHam tam bir SVG döndürür', () => {
+  const s = avatarHam({});
+  assert.ok(s.startsWith('<svg'));
+  assert.ok(s.trim().endsWith('</svg>'));
+});
+
+test('101 eşya var, öğretmen karakterleri de ESYA içinde', () => {
+  assert.strictEqual(ESYA_LISTE.length, 101);
+  assert.strictEqual(ESYA.ogr_batikan.kat, 'karakter');
+});
+
+test('her karakterin çizimi var', () => {
+  Object.values(ESYA).filter(e => e.kat === 'karakter').forEach(e => assert.strictEqual(typeof KARAKTER_CIZ[e.id], 'function', e.id));
+});
+
+test('avatar her çağrıda farklı id üretir', () => {
+  const id = s => s.match(/id="([^"]+)"/)[1];
+  assert.notStrictEqual(id(avatar({})), id(avatar({})));
+});
