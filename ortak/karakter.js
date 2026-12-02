@@ -20,6 +20,8 @@ const ESYA_LISTE = [
   {id:'ins_ressam', kat:'karakter', ad:'Ressam', fiyat:190, c:'#fde68a', c2:'#ca8a04', gor:{cins:'erkek', ten:0, sac:3, bicim:1}},
   {id:'ins_itfaiyeci', kat:'karakter', ad:'İtfaiyeci', fiyat:230, c:'#f59e0b', c2:'#b45309', gor:{cins:'kiz', ten:3, sac:0, bicim:0}},
   {id:'ins_pilot', kat:'karakter', ad:'Pilot', fiyat:240, c:'#f8fafc', c2:'#94a3b8', gor:{cins:'kiz', ten:1, sac:0, bicim:1}},
+  {id:'ins_kral', kat:'karakter', ad:'Matematik Kralı', fiyat:75000, c:'#7c3aed', c2:'#4c1d95', gor:{cins:'erkek', ten:1, sac:1, bicim:0}},
+  {id:'ins_kralice', kat:'karakter', ad:'Matematik Kraliçesi', fiyat:75000, c:'#c026d3', c2:'#701a75', gor:{cins:'kiz', ten:1, sac:3, bicim:2}},
   {id:'kar_kurbaga', kat:'karakter', ad:'Kurbağa', fiyat:140, c:'#86efac', c2:'#15803d'},
   {id:'kar_tavsan', kat:'karakter', ad:'Tavşan', fiyat:160, c:'#fbcfe8', c2:'#db2777'},
   {id:'kar_ayi', kat:'karakter', ad:'Ayıcık', fiyat:160, c:'#d6a06b', c2:'#7c4a2d'},
@@ -207,7 +209,13 @@ const INSAN = (c2, gor, kost = {}) => { const g = gorunumCoz(gor), s = SAC[g.sac
   GOZ(84, 116, 104, 8) + (g.cins === 'kiz' ? '<path d="M76 97 l-4 -4 M80 95 l-2 -5 M124 97 l4 -4 M120 95 l2 -5" stroke="#1b2140" stroke-width="2" stroke-linecap="round"/>' : '') +
   `<circle cx="72" cy="118" r="5" fill="#ff6b9a" opacity=".35"/><circle cx="128" cy="118" r="5" fill="#ff6b9a" opacity=".35"/>
   <path d="M90 120 Q100 128 110 120" stroke="#5b2a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>` + (kost.saclarGizli ? '' : s.on) + (kost.bas || ''); };
-const ONLUK = '<path d="M66 190 L66 152 Q66 136 100 136 Q134 136 134 152 L134 190 L112 190 L100 146 L88 190Z" fill="#f8fafc"/><path d="M88 140 L100 160 L112 140" stroke="#cbd5e1" stroke-width="3" fill="none"/>';
+// Matematik Kralı / Kraliçesi: arkada kürk yakalı kırmızı pelerin, altın taç, π madalyon, yıldızlı asa
+const KRAL_PELERIN = '<path d="M62 140 Q26 176 30 204 L170 204 Q174 176 138 140 Z" fill="#b91c1c"/><path d="M62 140 Q40 170 42 196 L58 196 Q60 168 74 146 Z M138 140 Q160 170 158 196 L142 196 Q140 168 126 146 Z" fill="#7f1d1d" opacity=".5"/><path d="M30 202 H170" stroke="#fff" stroke-width="9" stroke-linecap="round"/>' +
+  [44, 70, 96, 122, 148].map(x => `<path d="M${x} 200 l2 4 l2 -4z" fill="#111827"/>`).join('');
+const KRAL_YAKA = '<path d="M64 146 Q100 166 136 146 L136 158 Q100 178 64 158 Z" fill="#fff"/>' + [74, 88, 112, 126].map((x, i) => `<path d="M${x} ${156 + (i % 3 === 0 ? 0 : 5)} l2 4 l2 -4z" fill="#111827"/>`).join('') +
+  '<circle cx="100" cy="174" r="11" fill="#facc15" stroke="#b45309" stroke-width="2.5"/><text x="100" y="179" font-size="14" font-weight="900" text-anchor="middle" fill="#7c2d12" font-family="serif">π</text>';
+const KRAL_ASA = `<path d="M150 184 L162 104" stroke="#b45309" stroke-width="5" stroke-linecap="round"/><circle cx="162" cy="100" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/><path d="${yildiz(162, 100, 7, 3)}" fill="#ef4444"/>`;
+const ONLUK ='<path d="M66 190 L66 152 Q66 136 100 136 Q134 136 134 152 L134 190 L112 190 L100 146 L88 190Z" fill="#f8fafc"/><path d="M88 140 L100 160 L112 140" stroke="#cbd5e1" stroke-width="3" fill="none"/>';
 Object.assign(KARAKTER_CIZ, {
   ins_ogrenci: (c2, g) => INSAN(c2, g),
   ins_futbolcu: (c2, g) => INSAN(c2, g, {alt: '#f8fafc', govde: '<text x="100" y="170" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="Baloo 2,sans-serif">10</text><path d="M66 150 H134" stroke="#fff" stroke-width="4" opacity=".6"/>'}),
@@ -254,6 +262,12 @@ Object.assign(KARAKTER_CIZ, {
     `<circle cx="92" cy="124" r="2.5" fill="#1b2140"/><circle cx="108" cy="124" r="2.5" fill="#1b2140"/><path d="M86 132 Q100 142 114 132" stroke="#1b2140" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
   ins_ressam: (c2, g) => INSAN(c2, g, {govde: '<circle cx="84" cy="160" r="5" fill="#ef4444"/><circle cx="112" cy="168" r="4" fill="#3b82f6"/><circle cx="104" cy="152" r="3.5" fill="#22c55e"/><circle cx="92" cy="174" r="3" fill="#a855f7"/>', bas: '<ellipse cx="96" cy="64" rx="40" ry="14" fill="#be123c" transform="rotate(-8 96 64)"/><circle cx="96" cy="50" r="4" fill="#be123c"/>'}),
   ins_itfaiyeci: (c2, g) => INSAN(c2, g, {alt: '#1f2937', saclarGizli: true, govde: '<path d="M66 160 H134 M66 172 H134" stroke="#facc15" stroke-width="5"/>', bas: '<path d="M58 92 Q60 50 100 50 Q140 50 142 92 Z" fill="#dc2626"/><path d="M50 92 H150" stroke="#b91c1c" stroke-width="8" stroke-linecap="round"/><path d="M90 58 h20 v22 h-20z" fill="#facc15"/>'}),
+  ins_kral: (c2, g) => KRAL_PELERIN + INSAN(c2, g, {alt: '#facc15', eldiven: '#facc15', govde: KRAL_YAKA + KRAL_ASA,
+    bas: '<path d="M62 76 L58 30 L80 52 L100 20 L120 52 L142 30 L138 76 Z" fill="#facc15" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/><rect x="60" y="68" width="80" height="12" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>' +
+      '<circle cx="58" cy="30" r="5" fill="#fde68a"/><circle cx="142" cy="30" r="5" fill="#fde68a"/><circle cx="100" cy="20" r="6" fill="#fde68a"/><circle cx="78" cy="74" r="4" fill="#3b82f6"/><circle cx="122" cy="74" r="4" fill="#22c55e"/><circle cx="100" cy="56" r="10" fill="#dc2626" stroke="#fde68a" stroke-width="2.5"/><text x="100" y="61" font-size="13" font-weight="900" text-anchor="middle" fill="#fff" font-family="serif">π</text>'}),
+  ins_kralice: (c2, g) => KRAL_PELERIN + INSAN(c2, g, {alt: '#facc15', govde: '<path d="M66 168 L48 192 H152 L134 168 Z" fill="url(#gk)"/><path d="M50 190 H150" stroke="#facc15" stroke-width="4"/>' + KRAL_YAKA + KRAL_ASA,
+    bas: '<path d="M66 76 L70 42 L84 58 L100 30 L116 58 L130 42 L134 76 Q100 66 66 76 Z" fill="#facc15" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="70" cy="42" r="4.5" fill="#f0abfc"/><circle cx="130" cy="42" r="4.5" fill="#f0abfc"/><path d="M100 22 L106 30 L100 38 L94 30 Z" fill="#a5f3fc" stroke="#fff" stroke-width="1.5"/><circle cx="100" cy="60" r="8" fill="#7c3aed" stroke="#fde68a" stroke-width="2"/><text x="100" y="64.5" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" font-family="serif">∞</text>'}),
   ins_pilot: (c2, g) => INSAN(c2, g, {alt: '#1e3a8a', govde: '<path d="M100 140 L94 150 L100 172 L106 150Z" fill="#1e3a8a"/><path d="M74 150 h14 M112 150 h14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>', bas: '<path d="M60 84 Q62 54 100 54 Q138 54 140 84 Z" fill="#1e3a8a"/><rect x="56" y="80" width="88" height="9" rx="4" fill="#111827"/><circle cx="100" cy="68" r="6" fill="#facc15"/>'}),
 });
 Object.assign(KARAKTER_CIZ, {

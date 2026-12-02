@@ -1138,7 +1138,7 @@ function dukkanCiz(){
     let etiket, kapali = false;
     if (giyili) etiket = CIKARILABILIR(e.kat) ? 'Çıkar' : 'Seçili ✓';
     else if (var_) etiket = 'Giy';
-    else { etiket = `<span class="jeton-ikon"></span> ${e.fiyat}`; kapali = dolapta || cuzdan() < e.fiyat; }
+    else { etiket = `<span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}`; kapali = dolapta || cuzdan() < e.fiyat; }
     return `<div class="urun ${var_ ? 'sahip' : ''} ${giyili ? 'giyili' : ''}"><div class="urun-on">${avatar(Object.assign({}, giy, {[e.kat]:e.id}))}</div>
       <div class="urun-ad">${e.ad}</div><button class="urun-btn" data-id="${e.id}" ${kapali || (giyili && !CIKARILABILIR(e.kat)) ? 'disabled' : ''}>${etiket}</button></div>`;
   };
