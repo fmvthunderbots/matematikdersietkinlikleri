@@ -27,6 +27,17 @@ Yayın adresi: https://fmvthunderbots.github.io/matematikdersietkinlikleri/ (Git
   (`yazili_arenasi/` 5-6-7, `anitkabir_yolu/` 5-6). Oyun içi yollar klasöre göre göreli (`url('bg.jpg')`).
   Yeni oyun: `oyunlar/<yeni_oyun>/` klasörü açın, `oyunlar.js` içinde `./oyunlar/<yeni_oyun>/...` yazın.
 - `ortak/`: birden fazla oyunun kullandığı görseller; oyunlardan `../../ortak/...` ile çağrılır.
+  `ortak/karakter.js` (karakter/eşya çizimleri, 101 eşya) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
+  `pencere()` ve `bildir()`; alert/prompt yerine) 4 İşlem 1 Kelime ile Matematik Dünyası'nın ortak kodudur.
+  Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
+- `oyunlar/matematik_dunyasi/`: 6. sınıfların okul dünyası. Jeton = 6. sınıf oyunlarının puanları (`jeton.js`
+  `OYUNLAR`; yeni 6. sınıf oyunu skor kaydediyorsa oraya bir satır ekleyin). Kantinde eşya alınır, bahçede gezilir.
+  Kayıtlar `scores_matdunya_dolap` (al/giy) ve `scores_matdunya_sifre` (öğrencinin ilk alışverişte koyduğu şifrenin
+  SHA-256 özeti; adın ilk kaydı geçerli). Şifresini unutan öğrencinin şifre kaydı yedek alındıktan sonra CLI ile
+  silinir; öğrenci yeni şifre koyar. `jeton.js` `YIL_BAS` her eylül güncellenir (eski yılın puanı/eşyası sayılmaz).
+  Bahçede yalnız öğrencinin şubesi görünür: `students_grade_6_siniflar` düğümü ({ad: şube}) yoksa jetonu olanlar
+  görünür. Öğretmen adları ve girdikleri şubeler sayfadaki `OGRETMEN` listesinde.
+  Denemek için `?yerel=1`: Firebase'e hiçbir şey yazmaz.
 - `arsiv/`: hiçbir sayfanın kullanmadığı dosyalar (`app.js`, `test*.vbs`, `bol.jpg`). Silinmedi.
 - Kökte kalanlar: `index.html`, `oyunlar.js`, portal arka planları (`arkaplan5-7.jpg`), `simge.*` (kurulum
   dosyası bunları kökten indirir), `Portal_Kurulumu.bat`.

@@ -12,6 +12,15 @@ const SISTEM_OYUNLARI = [
         vurgu: true, // altın çerçeveli, ışıldayan kart (öne çıkan oyun)
         etiket: "YAKINDA" // kartın köşesindeki rozet; oyun açılınca bu satırı silin
     },
+    // 6. sınıfların okul dünyası: 6. sınıfta hep ilk kart kalsın diye 6. sınıf oyunlarının başında.
+    {
+        id: "oyun-29",
+        title: "Matematik Dünyası",
+        grade: "6",
+        image: "./oyunlar/matematik_dunyasi/matematik_dunyasi.jpg",
+        url: "./oyunlar/matematik_dunyasi/matematik_dunyasi.html",
+        vurgu: true
+    },
     {
         id: "oyun-1",
         title: "Çarpanlar ve Katlar",
