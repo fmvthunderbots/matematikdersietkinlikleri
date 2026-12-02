@@ -284,21 +284,21 @@ input{font-family:inherit}
 .top .golge{position:absolute;left:8%;right:8%;bottom:-14%;height:30%;border-radius:50%;background:rgba(0,0,0,.3)}
 .top-ic,.top-ic svg{width:100%;height:100%;display:block}
 .golyazi{position:absolute;left:25%;top:60%;transform:translate(-50%,-50%);font-family:'Baloo 2';font-size:2.4rem;font-weight:800;color:#fff;text-shadow:0 3px 0 #1b2140;pointer-events:none;animation:belir .3s;z-index:5001}
-.ipucu{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5002;padding:8px 16px;border-radius:999px;background:rgba(11,21,51,.78);font-weight:800;font-size:.95rem;white-space:nowrap;pointer-events:none;transition:opacity .6s}
-.soru{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5003;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:22px;
+.bh-ipucu{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5002;padding:8px 16px;border-radius:999px;background:rgba(11,21,51,.78);font-weight:800;font-size:.95rem;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.bh-soru{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5003;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:22px;
   background:rgba(255,255,255,.97);color:#1e293b;box-shadow:0 14px 34px rgba(0,0,0,.35);animation:soruGel .3s cubic-bezier(.2,1.3,.4,1);max-width:calc(100% - 20px)}
 @keyframes soruGel{from{opacity:0;transform:translate(-50%,-12px) scale(.95)}}
-.soru .s-ikon{font-size:1.9rem}
-.soru b{font-family:'Baloo 2',sans-serif;font-size:1.25rem;line-height:1.15}
-.soru button{flex:none;width:52px;height:52px;border-radius:50%;font-size:1.6rem;font-weight:900;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
-.soru .evet{background:#22c55e}.soru .hayir{background:#ef4444}
-.soru button:active{transform:translateY(3px);box-shadow:none}
+.bh-soru .s-ikon{font-size:1.9rem}
+.bh-soru b{font-family:'Baloo 2',sans-serif;font-size:1.25rem;line-height:1.15}
+.bh-soru button{flex:none;width:52px;height:52px;border-radius:50%;font-size:1.6rem;font-weight:900;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.bh-soru .evet{background:#22c55e}.bh-soru .hayir{background:#ef4444}
+.bh-soru button:active{transform:translateY(3px);box-shadow:none}
 #btnAyril{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5003;padding:12px 30px;font-size:1.1rem}
 .saha .bos{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:#1b2140;text-align:center;padding:20px}
 @media (max-width:767px){
   #ekBahce{padding:12px 60px 12px 10px}
-  .soru{gap:8px;padding:8px 8px 8px 12px;top:8px}.soru b{font-size:1rem}.soru .s-ikon{font-size:1.4rem}
-  .soru button{width:42px;height:42px;font-size:1.3rem}
+  .bh-soru{gap:8px;padding:8px 8px 8px 12px;top:8px}.bh-soru b{font-size:1rem}.bh-soru .s-ikon{font-size:1.4rem}
+  .bh-soru button{width:42px;height:42px;font-size:1.3rem}
 }
 
 /* Sıralama */
@@ -557,7 +557,7 @@ input{font-family:inherit}
     </div>
     <div class="saha-kap">
       <div class="saha" id="saha"></div>
-      <div class="soru gizli" id="soru"><span class="s-ikon" id="soruIkon"></span><b id="soruYazi"></b><button class="evet" id="soruEvet" aria-label="Evet">✓</button><button class="hayir" id="soruHayir" aria-label="Hayır">✕</button></div>
+      <div class="bh-soru gizli" id="bhSoru"><span class="s-ikon" id="bhSoruIkon"></span><b id="bhSoruYazi"></b><button class="evet" id="bhEvet" aria-label="Evet">✓</button><button class="hayir" id="bhHayir" aria-label="Hayır">✕</button></div>
       <button class="btn ana gizli" id="btnAyril">Ayrıl</button>
     </div>
   </div>

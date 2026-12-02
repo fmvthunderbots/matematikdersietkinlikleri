@@ -1,5 +1,6 @@
 // Okul bahçesi: 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) ortak kullanır. Sayfanın ana <script>'inden SONRA yüklenir
-// (yüklenince #saha, #soru, #btnAyril düğmelerine bağlanır). Bahçede değişiklik iki sınıfa birden yansır.
+// (yüklenince #saha, #bhSoru, #btnAyril düğmelerine bağlanır). Bahçede değişiklik iki sınıfa birden yansır.
+// Elemanların adı bh- ile başlar: oyunun kendi .soru / .ipucu kutularıyla çakışmasın.
 // Sayfa şunları tanımlar: $, esc, avatar, ogretmen(ad) ({etiket}), oyuncu, aktifEkran, kisaAd, rasgele, sinirla, sesTik, sesJeton,
 //   bahceAdlari() -> bahçedeki arkadaşların adları (oyuncu ve öğretmenler hariç), bahceGiy(ad) -> giyim nesnesi,
 //   bahcePuan() -> (ad => sayı) kalabalıkta kim önce çıksın, bahceRozet(ad) -> ad etiketinin yanına HTML, kantinAc() -> kantine girince.
@@ -209,8 +210,8 @@ function bahceKur(ilk){
   oyuncuAvatarYenile();
   ['futbol', 'basket', 'voleybol'].forEach(k => { if (say[k]) topEkle(bahce, k); });
   saha.insertAdjacentHTML('beforeend', isikSvg(W, H));
-  if (!adlar.length) saha.insertAdjacentHTML('beforeend', '<div class="ipucu" style="bottom:auto;top:12px">Bahçe şimdilik sakin. Arkadaşların oynadıkça burası dolacak!</div>');
-  if (ilk) { const ip = document.createElement('div'); ip.className = 'ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun' : 'Ok tuşları ya da WASD ile yürü, istediğin yere tıkla'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
+  if (!adlar.length) saha.insertAdjacentHTML('beforeend', '<div class="bh-ipucu" style="bottom:auto;top:12px">Bahçe şimdilik sakin. Arkadaşların oynadıkça burası dolacak!</div>');
+  if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun' : 'Ok tuşları ya da WASD ile yürü, istediğin yere tıkla'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
   bahce.raf = requestAnimationFrame(bahceAdim);
 }
 function oyuncuAvatarYenile(){
@@ -303,10 +304,10 @@ function oyuncuYuru(B, o, dt){
   const bl = bolgeBul(o.x / W, o.y / H);
   if (bl !== o.bolge) { o.bolge = bl; if (bl !== o.reddedilen) o.reddedilen = null; if (bl && !o.reddedilen) soruAc(bl); else soruKapat(); }
 }
-function soruAc(k){ $('soruIkon').textContent = SORU[k][0]; $('soruYazi').textContent = SORU[k][1]; $('soru').classList.remove('gizli'); sesTik(); }
-function soruKapat(){ $('soru').classList.add('gizli'); }
-$('soruHayir').onclick = () => { if (bahce) bahce.P.reddedilen = bahce.P.bolge; soruKapat(); };
-$('soruEvet').onclick = () => { if (bahce && bahce.P.bolge) katil(bahce.P.bolge); soruKapat(); };
+function soruAc(k){ $('bhSoruIkon').textContent = SORU[k][0]; $('bhSoruYazi').textContent = SORU[k][1]; $('bhSoru').classList.remove('gizli'); sesTik(); }
+function soruKapat(){ $('bhSoru').classList.add('gizli'); }
+$('bhHayir').onclick = () => { if (bahce) bahce.P.reddedilen = bahce.P.bolge; soruKapat(); };
+$('bhEvet').onclick = () => { if (bahce && bahce.P.bolge) katil(bahce.P.bolge); soruKapat(); };
 function katil(k){
   const B = bahce, o = B.P, {W, H} = B, Pk = B.park;
   tuslar.clear(); B.hedef = null; o.vx = o.vy = 0;
