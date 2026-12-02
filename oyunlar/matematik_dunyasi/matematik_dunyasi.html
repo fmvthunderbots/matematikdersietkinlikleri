@@ -151,6 +151,8 @@ input{font-family:inherit}
 .ayar-tablo .mini{width:40px;height:44px}.ayar-tablo .mini svg{width:100%;height:100%}
 .ayar-tablo button{padding:6px 12px;border-radius:10px;background:var(--panel2);font-weight:900;white-space:nowrap}
 .ayar-tablo .yok{color:var(--soluk)}
+/* Sınıfa yansıtılırken şifre sütunu gizli; öğretmen 'Şifreleri göster' der */
+.ayar-tablo.sifre-gizli tr>:last-child{display:none}
 
 @media (max-width:900px){
   .giris-ic{grid-template-columns:1fr;gap:20px}
@@ -225,12 +227,12 @@ input{font-family:inherit}
 <section id="ekAyar" class="ekran">
   <div class="ayar-ust">
     <h2>⚙️ Ayarlar · Jetonlar</h2>
-    <select id="ayarSinif" aria-label="Şube"></select>
     <input id="ayarAra" placeholder="Öğrenci ara" autocomplete="off">
+    <button class="btn" id="btnSifreGoster">🔑 Şifreleri göster</button>
     <button class="btn ana" id="btnAyarCik">Bahçeye Dön</button>
   </div>
-  <div class="ayar-kap"><table class="ayar-tablo">
-    <thead><tr><th></th><th data-s="ad">Ad</th><th data-s="sube">Şube</th><th class="say" data-s="kaz">Kazanılan</th><th class="say" data-s="har">Harcanan</th><th class="say" data-s="kal">Kalan</th><th>Şifre</th></tr></thead>
+  <div class="ayar-kap"><table class="ayar-tablo sifre-gizli">
+    <thead><tr><th></th><th data-s="ad">Ad</th><th class="say" data-s="kaz">Kazanılan</th><th class="say" data-s="har">Harcanan</th><th class="say" data-s="kal">Kalan</th><th>Şifre</th></tr></thead>
     <tbody id="ayarListe"></tbody>
   </table></div>
 </section>
@@ -487,27 +489,26 @@ let ayarSira = 'kal';
 function ayarAc(){
   if (!ogretmen(oyuncu)) return;
   bahceDur();
-  const subeler = [...new Set(sinifOf.values())].sort((a, b) => a.localeCompare(b, 'tr'));
-  $('ayarSinif').innerHTML = '<option value="">Bütün şubeler</option>' + subeler.map(c => `<option>${esc(c)}</option>`).join('');
-  ekran('ekAyar'); ayarCiz(); sesAc();
+  sifreGoster(false); ekran('ekAyar'); ayarCiz(); sesAc();
 }
 function ayarCiz(){
-  const ara = adNormal($('ayarAra').value), sube = $('ayarSinif').value;
+  const ara = adNormal($('ayarAra').value);
   const satir = liste.filter(n => !ogretmen(n)).map(ad => {
     const n = adNormal(ad), d = giyim(ad), kaz = kazanilan.get(n) || 0;
-    return {ad, sube: sinifOf.get(n) || '', kaz, har: d.harcanan, kal: Math.max(0, kaz - d.harcanan), giy: d.giy, sifre: !!sifreOzetiIlk(sifreler, ad, ogretmen)};
-  }).filter(r => (!ara || adNormal(r.ad).includes(ara)) && (!sube || r.sube === sube));
-  const metin = ayarSira === 'ad' || ayarSira === 'sube';
+    return {ad, kaz, har: d.harcanan, kal: Math.max(0, kaz - d.harcanan), giy: d.giy, sifre: !!sifreOzetiIlk(sifreler, ad, ogretmen)};
+  }).filter(r => !ara || adNormal(r.ad).includes(ara));
+  const metin = ayarSira === 'ad';
   satir.sort((a, b) => metin ? String(a[ayarSira]).localeCompare(b[ayarSira], 'tr') || a.ad.localeCompare(b.ad, 'tr') : b[ayarSira] - a[ayarSira]);
   document.querySelectorAll('.ayar-tablo th[data-s]').forEach(th => th.textContent = th.textContent.replace(' ▼', '') + (th.dataset.s === ayarSira ? ' ▼' : ''));
-  $('ayarListe').innerHTML = satir.map(r => `<tr><td><div class="mini">${avatar(Object.assign({}, r.giy, {arka: ''}))}</div></td><td>${esc(r.ad)}</td><td>${esc(r.sube)}</td>
+  $('ayarListe').innerHTML = satir.map(r => `<tr><td><div class="mini">${avatar(Object.assign({}, r.giy, {arka: ''}))}</div></td><td>${esc(r.ad)}</td>
     <td class="say">${r.kaz}</td><td class="say">${r.har}</td><td class="say kalan">${r.kal}</td>
-    <td>${r.sifre ? '' : '<span class="yok">yok</span> '}<button data-ad="${esc(r.ad)}">${r.sifre ? 'Şifre değiştir' : 'Şifre koy'}</button></td></tr>`).join('') || '<tr><td colspan="7" class="yok">Öğrenci bulunamadı.</td></tr>';
+    <td>${r.sifre ? '' : '<span class="yok">yok</span> '}<button data-ad="${esc(r.ad)}">${r.sifre ? 'Şifre değiştir' : 'Şifre koy'}</button></td></tr>`).join('') || '<tr><td colspan="6" class="yok">Öğrenci bulunamadı.</td></tr>';
 }
+function sifreGoster(ac){ document.querySelector('.ayar-tablo').classList.toggle('sifre-gizli', !ac); $('btnSifreGoster').textContent = ac ? '🔑 Şifreleri gizle' : '🔑 Şifreleri göster'; }
+$('btnSifreGoster').onclick = () => { sifreGoster(document.querySelector('.ayar-tablo').classList.contains('sifre-gizli')); sesTik(); };
 $('btnAyar').onclick = ayarAc;
 $('btnAyarCik').onclick = () => { ekran('ekBahce'); bahceSurdur(); };
 $('ayarAra').addEventListener('input', ayarCiz);
-$('ayarSinif').addEventListener('change', ayarCiz);
 document.querySelector('.ayar-tablo thead').addEventListener('click', e => { const th = e.target.closest('th[data-s]'); if (th) { ayarSira = th.dataset.s; sesTik(); ayarCiz(); } });
 $('ayarListe').addEventListener('click', async e => {
   const b = e.target.closest('button[data-ad]'); if (!b || !ogretmen(oyuncu)) return;
