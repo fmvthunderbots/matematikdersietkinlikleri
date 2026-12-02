@@ -34,6 +34,24 @@ input{font-family:inherit}
 /* Ekranlar: sağ üst köşe portalın kapatma düğmesine bırakılır */
 .ekran{position:fixed;inset:0;display:none;padding:90px 24px 24px;overflow-y:auto}
 .ekran.aktif{display:flex;animation:belir .45s ease}
+
+/* Ayarlar (öğretmen): kumbara jetonları ve şifre değiştirme */
+#ekAyar{flex-direction:column;gap:14px;align-items:stretch}
+.ayar-ust{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-right:70px}
+.ayar-ust h2{font-family:'Baloo 2';font-size:1.7rem;margin-right:auto}
+.ayar-ust input{padding:10px 14px;border-radius:12px;border:2px solid var(--cizgi);background:rgba(0,0,0,.25);color:#fff;font:800 1rem 'Nunito';outline:none}
+.ayar-kap{width:100%;min-width:0;overflow-x:auto;border-radius:16px}
+.ayar-tablo{width:100%;min-width:640px;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden}
+.ayar-tablo th,.ayar-tablo td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--cizgi);font-weight:800}
+.ayar-tablo th{background:rgba(255,255,255,.08);cursor:pointer;white-space:nowrap}
+.ayar-tablo th.say{text-align:right}
+.ayar-tablo td.say{text-align:right;font-family:'Baloo 2';font-size:1.05rem}
+.ayar-tablo td.say.kalan{color:var(--altin)}
+.ayar-tablo .mini{width:40px;height:44px}.ayar-tablo .mini svg{width:100%;height:100%}
+.ayar-tablo button{padding:6px 12px;border-radius:10px;background:var(--panel2);font-weight:900;white-space:nowrap}
+.ayar-tablo .yok{color:var(--soluk)}
+/* Sınıfa yansıtılırken şifre sütunu gizli; öğretmen 'Şifreleri göster' der */
+.ayar-tablo.sifre-gizli tr>:last-child{display:none}
 @keyframes belir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 .btn{padding:14px 22px;border-radius:16px;font-weight:800;font-size:1.05rem;background:var(--panel2);border:1px solid var(--cizgi);transition:transform .15s,background .2s,box-shadow .2s}
@@ -457,6 +475,7 @@ input{font-family:inherit}
         <button id="btnDolap" class="btn">Dolabım</button>
         <button id="btnSira" class="btn">Sıralama</button>
         <button id="btnBahce" class="btn">Okul Bahçesi</button>
+        <button id="btnAyar" class="btn gizli">⚙️ Ayarlar</button>
       </div>
     </div>
     <div class="sag">
@@ -517,9 +536,9 @@ input{font-family:inherit}
       <div class="buyuk-puan"><b id="sPuan">0</b><small>puan</small></div>
       <div class="istat" id="istat"></div>
       <div class="jeton-bilgi"><span class="jeton-ikon"></span><b id="sJeton">0</b> jeton kazandın</div>
-      <p class="not">Jetonlarını şimdi harcayabilir ya da kendine bir şifre koyup kumbarada biriktirebilirsin.</p>
+      <p class="not">Jetonların kumbarana kondu. Ana menüde <b>Dolabım</b>’a girip şifrenle harcayabilirsin.</p>
       <div class="dugmeler">
-        <button class="btn ana" id="btnDukkan">Dükkana Git</button>
+        <button class="btn ana" id="btnAnaMenu">Ana Menü</button>
         <button class="btn" id="btnSira2">Sıralama</button>
         <button class="btn" id="btnTekrar">Tekrar Oyna</button>
       </div>
@@ -545,6 +564,20 @@ input{font-family:inherit}
       <div class="urunler" id="urunler"></div>
     </div>
   </div>
+</section>
+
+<!-- AYARLAR (yalnız öğretmen) -->
+<section id="ekAyar" class="ekran">
+  <div class="ayar-ust">
+    <h2>⚙️ Ayarlar · Kumbaralar</h2>
+    <input id="ayarAra" placeholder="Öğrenci ara" autocomplete="off">
+    <button class="btn" id="btnSifreGoster">🔑 Şifreleri göster</button>
+    <button class="btn ana" id="btnAyarCik">Geri</button>
+  </div>
+  <div class="ayar-kap"><table class="ayar-tablo sifre-gizli">
+    <thead><tr><th></th><th data-s="ad">Ad</th><th class="say" data-s="oyun">Oyun</th><th class="say" data-s="kaz">Kazanılan jeton</th><th class="say" data-s="yat">Kumbaraya konan</th><th class="say" data-s="har">Kumbaradan harcanan</th><th class="say" data-s="kal">Kumbarada</th><th>Şifre</th></tr></thead>
+    <tbody id="ayarListe"></tbody>
+  </table></div>
 </section>
 
 <!-- OKUL BAHÇESİ: öğrencilerin karakterleri teneffüste -->
@@ -775,9 +808,9 @@ try {
   if (PARAM.get('test') === '1') throw 'test: veritabanına yazma';   // test oyunları canlı sıralamaya karışmasın
   firebase.initializeApp(FIREBASE_CONFIG);
   db = firebase.database();
-  db.ref(SKOR_NODE).on('value', s => { skorlar = Object.values(s.val() || {}); baglandi = true; miniSiraCiz(); if (aktifEkran === 'ekSira') siraCiz(); });
+  db.ref(SKOR_NODE).on('value', s => { skorlar = Object.values(s.val() || {}); baglandi = true; miniSiraCiz(); if (aktifEkran === 'ekSira') siraCiz(); if (aktifEkran === 'ekAyar') ayarCiz(); });
   db.ref(DOLAP_NODE).on('value', s => { dolap = Object.values(s.val() || {}); avatarlariYenile(); });
-  db.ref(KUMBARA_NODE).on('value', s => { kumbaraLog = Object.values(s.val() || {}); if (aktifEkran === 'ekDukkan') dukkanCiz(); });
+  db.ref(KUMBARA_NODE).on('value', s => { kumbaraLog = Object.values(s.val() || {}); if (aktifEkran === 'ekDukkan') dukkanCiz(); if (aktifEkran === 'ekAyar') ayarCiz(); });
   // {"5-A": "ad\nad...", ...}: adın sınıfı. Listede olmayan (öğretmen vb.) sınıf sıralamasına girmez.
   db.ref(SINIF_NODE).once('value', s => {
     sinifOf = {};
@@ -811,61 +844,59 @@ function dolapYaz(r){
   if (db) db.ref(DOLAP_NODE).push(r).catch(() => {}); else { dolap.push(r); avatarlariYenile(); }
 }
 
-/* Kumbara: harcanmayan jeton, öğrencinin kendi koyduğu 4 haneli şifreyle saklanır.
-   Kayıtlar: {islem:'sifre', ozet} (ilk kayıt geçerli), {islem:'yatir'|'cek', miktar}. Bakiye = yatır - çek.
+/* Kumbara: oyunda kazanılan jeton oyun bitince kendiliğinden buraya girer; Dolabım'da (dükkân) bununla eşya alınır.
+   Kayıtlar: {islem:'sifre', ozet} (ilk kayıt geçerli; öğretmenin sıfırlaması geçer), {islem:'yatir'|'cek', miktar}. Bakiye = yatır - çek.
+   Şifre yarışmaya başlamadan belirlenir, Dolabım'a girerken sorulur. Bir cihazda doğru girilince o cihaz hatırlar (localStorage).
    shortcut: şifre kontrolü tarayıcıda; kodu bilen atlatabilir. Sınıf içi kullanım için yeterli. */
 function kumbaraYaz(r){
-  r.name = oyuncu; r.ts = tsSon = Math.max(Date.now(), tsSon + 1);
+  r.name = r.name || oyuncu; r.ts = tsSon = Math.max(Date.now(), tsSon + 1);
   if (db) db.ref(KUMBARA_NODE).push(r).catch(() => {}); else kumbaraLog.push(r);
 }
 const kumbara = ad => kumbaraLog.filter(r => r.name === ad && typeof r.miktar === 'number')
   .reduce((t, r) => t + (r.islem === 'yatir' ? r.miktar : r.islem === 'cek' ? -r.miktar : 0), 0);
-const sifreOzeti = ad => (kumbaraLog.filter(r => r.name === ad && r.islem === 'sifre').sort((a, b) => a.ts - b.ts)[0] || {}).ozet;
+// İlk şifre kaydı geçerli; öğretmenin Ayarlar'dan yazdığı kayıt ({sifirlayan: öğretmen}) öncekileri geçer.
+const sifreOzeti = ad => kumbaraLog.filter(r => r.name === ad && r.islem === 'sifre').sort((a, b) => a.ts - b.ts)
+  .reduce((oz, r) => !oz || (r.sifirlayan && ogretmen(r.sifirlayan)) ? r.ozet : oz, undefined);
 async function pinOzet(ad, pin){
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ad + '|' + pin));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
-let kumbaraAcikAd = '';   // şifresini bu oturumda doğru giren ad
-const cuzdan = () => jeton + (kumbaraAcikAd === oyuncu ? Math.max(0, kumbara(oyuncu)) : 0);
-async function kumbaraAc(){
-  const k = kumbara(oyuncu);
-  if (kumbaraAcikAd === oyuncu || k <= 0 || !sifreOzeti(oyuncu)) return;
+// Cihaz hatırlar: doğru girilen şifrenin özeti saklanır; öğretmen şifreyi değiştirirse özet tutmaz, yeniden sorulur.
+const HAT = ad => 'dibk_pin_' + ad;
+const cihazBiliyor = ad => !!sifreOzeti(ad) && localStorage.getItem(HAT(ad)) === sifreOzeti(ad);
+const cuzdan = () => Math.max(0, kumbara(oyuncu));
+async function sifreBelirle(metin){
+  const dug = ana => [{yazi: 'Vazgeç', deger: null}, {yazi: ana, tur: 'ana'}];
   let hata = '';
   for (;;) {
-    const pin = await pencere({ikon: '🐷', baslik: 'Kumbaranı aç', metin: `Kumbaranda <b>${k}</b> biriktirilmiş jeton var. Kullanmak için 4 rakamlı şifreni yaz.`, sifre: true, hata,
-      dugmeler: [{yazi: 'Şimdi değil', deger: null}, {yazi: 'Aç', tur: 'ana'}]});
-    if (pin === null) return;   // yalnız bu oyunun jetonlarıyla devam
-    if (await pinOzet(oyuncu, pin) === sifreOzeti(oyuncu)) { kumbaraAcikAd = oyuncu; sesJeton(); bildir(`Kumbaran açıldı: ${k} jeton eklendi.`, 'iyi'); return; }
+    const p1 = await pencere({ikon: '🔐', baslik: 'Şifreni belirle', metin, sifre: true, hata, dugmeler: dug('Devam')});
+    if (p1 === null) return false;
+    const p2 = await pencere({ikon: '🔁', baslik: 'Şifreni tekrar yaz', metin: 'Doğru yazdığından emin olalım.', sifre: true, dugmeler: dug('Kaydet')});
+    if (p2 === null) return false;
+    if (p1 === p2) {
+      const oz = await pinOzet(oyuncu, p1);
+      kumbaraYaz({islem: 'sifre', ozet: oz}); localStorage.setItem(HAT(oyuncu), oz); sesJeton();
+      await pencere({ikon: '✅', baslik: 'Şifren kaydedildi', metin: `Şifren: <span class="pin-goster">${p1}</span><br>Bunu unutma! Unutursan öğretmenine söyle.`, dugmeler: [{yazi: 'Anladım', tur: 'ana', deger: true}]});
+      return true;
+    }
+    sesYanlis(); hata = 'İki şifre aynı değil. Baştan yazalım.';
+  }
+}
+// Şifresi yoksa belirletir, varsa (bu cihaz bilmiyorsa) sorar. true: geçebilir.
+async function sifreKapisi(metinYeni){
+  if (cihazBiliyor(oyuncu)) return true;
+  const kayitli = sifreOzeti(oyuncu);
+  if (!kayitli) return sifreBelirle(metinYeni);
+  let hata = '';
+  for (;;) {
+    const p = await pencere({ikon: '🔒', baslik: 'Şifreni yaz', metin: 'Bu cihazda ilk kez giriyorsun. 4 rakamlı şifreni yaz; bu cihazda bir daha sormayacağım.', sifre: true, hata,
+      dugmeler: [{yazi: 'Vazgeç', deger: null}, {yazi: 'Aç', tur: 'ana'}]});
+    if (p === null) return false;
+    if (await pinOzet(oyuncu, p) === kayitli) { localStorage.setItem(HAT(oyuncu), kayitli); return true; }
     sesYanlis(); hata = 'Şifre yanlış. Tekrar dene.';
   }
 }
-// Kalan jetonu kumbaraya koyar. false dönerse öğrenci vazgeçti, ekranda kalınır.
-async function biriktir(){
-  if (jeton <= 0) return true;
-  if (!sifreOzeti(oyuncu)) {
-    let hata = '', p1;
-    for (;;) {
-      p1 = await pencere({ikon: '🔐', baslik: 'Kendine bir şifre belirle', metin: `<b>${jeton}</b> jetonun kaldı. Kumbarana koymak için <b>4 rakamlı</b> bir şifre seç ve unutma! Şifre koymazsan bu jetonlar kaybolur.`, sifre: true, hata,
-        dugmeler: [{yazi: 'Biriktirme', deger: 'gec'}, {yazi: 'Devam', tur: 'ana'}]});
-      if (p1 === 'gec') {
-        const evet = await pencere({ikon: '⚠️', baslik: 'Jetonların kaybolacak', metin: `<b>${jeton}</b> jeton biriktirilmeden silinecek. Emin misin?`,
-          dugmeler: [{yazi: 'Geri dön', deger: false}, {yazi: 'Evet, kaybolsun', tur: 'ana', deger: true}]});
-        if (!evet) return false;
-        jeton = 0; return true;
-      }
-      const p2 = await pencere({ikon: '🔁', baslik: 'Şifreni tekrar yaz', metin: 'Doğru yazdığından emin olalım.', sifre: true, dugmeler: [{yazi: 'Vazgeç', deger: null}, {yazi: 'Kaydet', tur: 'ana'}]});
-      if (p2 === null) return false;
-      if (p1 === p2) break;
-      sesYanlis(); hata = 'İki şifre aynı değil. Baştan yazalım.';
-    }
-    kumbaraYaz({islem:'sifre', ozet: await pinOzet(oyuncu, p1)});
-    await pencere({ikon: '✅', baslik: 'Şifren kaydedildi', metin: `Şifren: <span class="pin-goster">${p1}</span><br>Bunu unutma! Unutursan öğretmenine söyle.`, dugmeler: [{yazi: 'Anladım', tur: 'ana', deger: true}]});
-  }
-  kumbaraYaz({islem:'yatir', miktar: jeton});
-  sesJeton();
-  await pencere({ikon: '🐷', baslik: 'Kumbarana kondu', metin: `<b>${jeton}</b> jeton kumbarana kondu. Bir dahaki oyunda dükkâna girince şifrenle kullanabilirsin.`, dugmeler: [{yazi: 'Tamam', tur: 'ana', deger: true}]});
-  jeton = 0; return true;
-}
+const ILK_SIFRE = 'Yarışmaya başlamadan önce kendine <b>4 rakamlı</b> bir şifre belirle. Kazandığın jetonlar kumbarana girecek; <b>Dolabım</b>’da eşya alırken bu şifreyi kullanacaksın.';
 
 /* =====================  GİRİŞ  ===================== */
 $('hNo').textContent = `${HAFTA}. Hafta`;
@@ -887,7 +918,7 @@ function adKontrol(){
   return ad;
 }
 $('adGir').addEventListener('input', () => { const ad = adCoz(); if (ad) { oyuncu = ad; $('adHata').textContent = ''; } girisAvatarCiz(); });
-function girisAvatarCiz(){ const ad = adCoz(); $('girisAvatar').innerHTML = avatar(ad ? dolapDurum(ad).giy : {}); }
+function girisAvatarCiz(){ const ad = adCoz(); $('girisAvatar').innerHTML = avatar(ad ? dolapDurum(ad).giy : {}); $('btnAyar').classList.toggle('gizli', !ogretmen(ad)); }
 function avatarlariYenile(){
   girisAvatarCiz();
   if (aktifEkran === 'ekDukkan') dukkanCiz();
@@ -899,10 +930,49 @@ function miniSiraCiz(){
   $('miniSira').innerHTML = l.length ? l.map(([n, p], i) => `<li><span>${i + 1}. ${esc(n)}${svEt(n)}${snfEt(n)}</span><span>${f(p)}</span></li>`).join('')
     : `<li class="bos">${baglandi ? 'Bu hafta henüz kimse oynamadı. İlk sen ol!' : 'Sıralama yükleniyor...'}</li>`;
 }
-$('btnBasla').onclick = () => { if (adKontrol()) oyunBaslat(); };
-$('btnDolap').onclick = () => { if (adKontrol()) { dukkanModu = 'dolap'; jeton = 0; dukkanAc(); } };
+$('btnBasla').onclick = async () => { if (adKontrol() && (sifreOzeti(oyuncu) || await sifreKapisi(ILK_SIFRE))) oyunBaslat(); };
+$('btnDolap').onclick = async () => { if (adKontrol() && await sifreKapisi(ILK_SIFRE)) { bahcedenDukkan = false; dukkanAc(); } };
 $('btnSira').onclick = () => { siraTur = 'hafta'; siraAc(); };
 $('adGir').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnBasla').click(); });
+
+/* =====================  AYARLAR (öğretmen)  ===================== */
+// Öğretmen adı seçilince giriş ekranında görünür. Öğretmen kendi şifresiyle girer (ilk girişte belirler; cihaz hatırlar).
+let ayarSira = 'kaz';
+function sifreGoster(ac){ document.querySelector('.ayar-tablo').classList.toggle('sifre-gizli', !ac); $('btnSifreGoster').textContent = ac ? '🔑 Şifreleri gizle' : '🔑 Şifreleri göster'; }
+async function ayarAc(){
+  if (!adKontrol() || !ogretmen(oyuncu) || !(await sifreKapisi('Ayarlar’ı yalnız sen açabilesin diye <b>4 rakamlı</b> bir şifre seç.'))) return;
+  sifreGoster(false); ekran('ekAyar'); ayarCiz();
+}
+function ayarCiz(){
+  const ara = $('ayarAra').value.trim().toLocaleUpperCase('tr-TR');
+  const toplam = (ad, islem) => kumbaraLog.filter(r => r.name === ad && r.islem === islem && typeof r.miktar === 'number').reduce((t, r) => t + r.miktar, 0);
+  const satir = ogrenciler.filter(n => !ogretmen(n) && (!ara || n.toLocaleUpperCase('tr-TR').includes(ara))).map(ad => {
+    const yat = toplam(ad, 'yatir'), har = toplam(ad, 'cek'), oyunlar = skorlar.filter(r => r.name === ad && typeof r.score === 'number');
+    return {ad, oyun: oyunlar.length, kaz: oyunlar.reduce((t, r) => t + Math.round(r.score / 10), 0), yat, har, kal: Math.max(0, yat - har), giy: dolapDurum(ad).giy, sifre: !!sifreOzeti(ad)};
+  });
+  satir.sort((a, b) => ayarSira === 'ad' ? a.ad.localeCompare(b.ad, 'tr') : b[ayarSira] - a[ayarSira] || a.ad.localeCompare(b.ad, 'tr'));
+  document.querySelectorAll('.ayar-tablo th[data-s]').forEach(th => th.textContent = th.textContent.replace(' ▼', '') + (th.dataset.s === ayarSira ? ' ▼' : ''));
+  $('ayarListe').innerHTML = satir.map(r => `<tr><td><div class="mini">${avatar(Object.assign({}, r.giy, {arka: ''}))}</div></td><td>${esc(r.ad)}</td>
+    <td class="say">${r.oyun}</td><td class="say">${r.kaz}</td><td class="say">${r.yat}</td><td class="say">${r.har}</td><td class="say kalan">${r.kal}</td>
+    <td>${r.sifre ? '' : '<span class="yok">yok</span> '}<button data-ad="${esc(r.ad)}">${r.sifre ? 'Şifre değiştir' : 'Şifre koy'}</button></td></tr>`).join('') || '<tr><td colspan="8" class="yok">Öğrenci bulunamadı.</td></tr>';
+}
+$('btnAyar').onclick = ayarAc;
+$('btnAyarCik').onclick = () => ekran('ekGiris');
+$('ayarAra').addEventListener('input', ayarCiz);
+$('btnSifreGoster').onclick = () => { sifreGoster(document.querySelector('.ayar-tablo').classList.contains('sifre-gizli')); sesTik(); };
+document.querySelector('.ayar-tablo thead').addEventListener('click', e => { const th = e.target.closest('th[data-s]'); if (th) { ayarSira = th.dataset.s; sesTik(); ayarCiz(); } });
+$('ayarListe').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-ad]'); if (!b || !ogretmen(oyuncu) || aktifEkran !== 'ekAyar') return;
+  const ad = b.dataset.ad, dug = ana => [{yazi: 'Vazgeç', deger: null}, {yazi: ana, tur: 'ana'}];
+  const p1 = await pencere({ikon: '🔑', baslik: 'Yeni şifre', metin: `<b>${esc(ad)}</b> için 4 rakamlı yeni şifreyi yaz. Eski şifresi artık geçmez.`, sifre: true, dugmeler: dug('Devam')});
+  if (p1 === null) return;
+  const p2 = await pencere({ikon: '🔁', baslik: 'Şifreyi tekrar yaz', metin: 'Doğru yazdığından emin olalım.', sifre: true, dugmeler: dug('Kaydet')});
+  if (p2 === null) return;
+  if (p1 !== p2) { sesYanlis(); bildir('İki şifre aynı değil, kaydedilmedi.', 'kotu'); return; }
+  const r = {islem: 'sifre', ozet: await pinOzet(ad, p1), sifirlayan: oyuncu, name: ad, ts: tsSon = Math.max(Date.now(), tsSon + 1)};
+  if (db) db.ref(KUMBARA_NODE).push(r).catch(() => bildir('Kaydedilemedi, bağlantını kontrol et.', 'kotu')); else kumbaraLog.push(r);
+  sesJeton(); bildir(`${ad} için yeni şifre: ${p1}`, 'iyi'); ayarCiz();
+});
 
 /* =====================  OYUN AKIŞI  ===================== */
 const OPLAR = ['+', '−', '×', '÷'];
@@ -1076,10 +1146,10 @@ function sonrakiAdim(){
 }
 
 /* =====================  SONUÇ  ===================== */
-let jeton = 0, dukkanModu = 'dukkan', dukkanGezildi = false;
 function oyunBitti(){
   clearInterval(sayac);
-  jeton = Math.round(oyun.puan / 10); dukkanGezildi = false;
+  const jeton = Math.round(oyun.puan / 10);
+  if (jeton > 0) kumbaraYaz({islem: 'yatir', miktar: jeton});   // kazanılan jeton kendiliğinden kumbaraya
   const yuzde = (oyun.dogru + oyun.kelimeDogru) / 15;
   $('sonucBaslik').textContent = yuzde >= .9 ? `Muhteşem, ${oyuncu}!` : yuzde >= .7 ? `Çok iyi, ${oyuncu}!` : yuzde >= .45 ? `Güzel oyun, ${oyuncu}!` : `Devam et, ${oyuncu}!`;
   $('sPuan').textContent = f(oyun.puan); $('sJeton').textContent = jeton;
@@ -1109,23 +1179,20 @@ function konfeti(){
     document.body.appendChild(d); setTimeout(() => d.remove(), 5500);
   }
 }
-$('btnDukkan').onclick = async () => { dukkanModu = 'dukkan'; await kumbaraAc(); dukkanAc(); };
+$('btnAnaMenu').onclick = () => { girisAvatarCiz(); ekran('ekGiris'); };
 $('btnSira2').onclick = () => { siraTur = 'hafta'; siraAc(); };
-$('btnTekrar').onclick = async () => {
-  if (!(await biriktir())) return;
-  jeton = 0; oyunBaslat();
-};
+$('btnTekrar').onclick = () => oyunBaslat();
 
 /* =====================  DÜKKAN / DOLAP  ===================== */
 let dukKat = 'karakter';
-function dukkanAc(){ dukkanGezildi = true; ekran('ekDukkan'); dukkanCiz(); }
+function dukkanAc(){ ekran('ekDukkan'); dukkanCiz(); }
 function dukkanCiz(){
-  const {sahip, giy} = dolapDurum(oyuncu), dolapta = dukkanModu === 'dolap';
-  $('rafBaslik').textContent = dolapta ? 'Dolabım' : 'Dükkan';
+  const {sahip, giy} = dolapDurum(oyuncu);
+  $('rafBaslik').textContent = 'Dolabım';
   $('dukAvatar').innerHTML = avatar(giy);
   $('dukAd').textContent = oyuncu;
-  $('dukJeton').innerHTML = dolapta ? `<span class="kucuk">${[...sahip].filter(id => ESYA[id].fiyat).length} eşyan var</span>` : `<span class="jeton-ikon"></span> ${cuzdan()}`;
-  $('btnDukCik').textContent = dolapta ? 'Kapat' : bahcedenDukkan ? 'Bahçeye Dön' : 'Bitir';
+  $('dukJeton').innerHTML = `<span class="jeton-ikon"></span> ${cuzdan()}`;
+  $('btnDukCik').textContent = bahcedenDukkan ? 'Bahçeye Dön' : 'Kapat';
   $('sekmeler').innerHTML = KATEGORI.map(([k, ad]) => `<button data-k="${k}" class="${k === dukKat ? 'aktif' : ''}">${ad}</button>`).join('');
   const gor = Object.assign({}, VARS_GORUNUM, ESYA[giy.karakter] && ESYA[giy.karakter].gor, giy.gorunum), sec = (a, v, ic, renk) => `<button class="gor-sec ${renk ? 'renk' : ''} ${gor[a] === v ? 'aktif' : ''}" data-a="${a}" data-v="${v}" ${renk ? `style="background:${renk}" aria-label="${ic}"` : ''}>${renk ? '' : ic}</button>`;
   const panel = dukKat === 'karakter' && String(giy.karakter).startsWith('ins_') ? `<div class="gorunum"><h4>Kendine benzet <small>(ücretsiz)</small></h4>
@@ -1138,7 +1205,7 @@ function dukkanCiz(){
     let etiket, kapali = false;
     if (giyili) etiket = CIKARILABILIR(e.kat) ? 'Çıkar' : 'Seçili ✓';
     else if (var_) etiket = 'Giy';
-    else { etiket = `<span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}`; kapali = dolapta || cuzdan() < e.fiyat; }
+    else { etiket = `<span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}`; kapali = cuzdan() < e.fiyat; }
     return `<div class="urun ${var_ ? 'sahip' : ''} ${giyili ? 'giyili' : ''}"><div class="urun-on">${avatar(Object.assign({}, giy, {[e.kat]:e.id}))}</div>
       <div class="urun-ad">${e.ad}</div><button class="urun-btn" data-id="${e.id}" ${kapali || (giyili && !CIKARILABILIR(e.kat)) ? 'disabled' : ''}>${etiket}</button></div>`;
   };
@@ -1158,18 +1225,15 @@ $('urunler').addEventListener('click', e => {
   const es = ESYA[b.dataset.id], {sahip, giy} = dolapDurum(oyuncu);
   if (giy[es.kat] === es.id) { if (CIKARILABILIR(es.kat)) dolapYaz({islem:'cikar', esya:es.id, kat:es.kat}); }
   else if (sahip.has(es.id)) dolapYaz({islem:'giy', esya:es.id, kat:es.kat});
-  else if (dukkanModu === 'dukkan' && cuzdan() >= es.fiyat) {
-    const buOyun = Math.min(jeton, es.fiyat);   // önce bu oyunun jetonu, kalanı kumbaradan
-    jeton -= buOyun; if (es.fiyat > buOyun) kumbaraYaz({islem:'cek', miktar: es.fiyat - buOyun});
+  else if (cuzdan() >= es.fiyat) {
+    kumbaraYaz({islem:'cek', miktar: es.fiyat});
     sesJeton();
     dolapYaz({islem:'al', esya:es.id, kat:es.kat, fiyat:es.fiyat});
     dolapYaz({islem:'giy', esya:es.id, kat:es.kat});
   }
   dukkanCiz();
 });
-$('btnDukCik').onclick = async () => {
-  if (dukkanModu === 'dukkan' && !(await biriktir())) return;
-  jeton = 0;
+$('btnDukCik').onclick = () => {
   if (bahcedenDukkan) { bahcedenDukkan = false; ekran('ekBahce'); bahceSurdur(); return; }
   girisAvatarCiz(); ekran('ekGiris');
 };
@@ -1196,7 +1260,7 @@ const bahceGiy = ad => dolapDurum(ad).giy;
 const bahcePuan = () => { const p = Object.fromEntries(sezonToplam(SEZON)); return ad => p[ad] || 0; };
 const bahceRozet = ad => svEt(ad);
 let bahcedenDukkan = false;
-async function kantinAc(){ dukkanModu = 'dukkan'; bahcedenDukkan = true; sesTik(); await kumbaraAc(); dukkanAc(); }
+async function kantinAc(){ sesTik(); if (!(await sifreKapisi(ILK_SIFRE))) { bahceSurdur(); return; } bahcedenDukkan = true; dukkanAc(); }   // vazgeçerse bahçe sürer
 function bahceAc(){
   const og = ogretmen(oyuncu);
   $('bahceSinif').textContent = og ? og.siniflar.join(', ') + ' sınıfları' : sinifOf[oyuncu] ? sinifOf[oyuncu] + ' sınıfı' : 'Tüm okul';
