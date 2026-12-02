@@ -17,7 +17,7 @@ const SISTEM_OYUNLARI = [
         id: "oyun-29",
         title: "Matematik Dünyası",
         grade: "6",
-        image: "./oyunlar/matematik_dunyasi/matematik_dunyasi.jpg",
+        image: "./oyunlar/matematik_dunyasi/matematik_dunyasi.jpg?v=2",
         url: "./oyunlar/matematik_dunyasi/matematik_dunyasi.html",
         vurgu: true
     },
