@@ -1,0 +1,65 @@
+// node --test oyunlar/matematik_dunyasi/  — jeton, dolap ve şifre hesabı.
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), vm = require('vm'), nodeCrypto = require('crypto');
+const ctx = vm.createContext({crypto: globalThis.crypto, TextEncoder});
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../../ortak/karakter.js'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, 'jeton.js'), 'utf8'), ctx);
+const {YIL_BAS, adNormal, jetonKazanilan, dolapDurumu, sifreOzetiIlk, pinOzet, ESYA} =
+  vm.runInContext('({YIL_BAS, adNormal, jetonKazanilan, dolapDurumu, sifreOzetiIlk, pinOzet, ESYA})', ctx);
+
+const T = YIL_BAS + 1000, ALI = 'ALİ ATİLA', liste = new Set([ALI]);
+
+test('adNormal boşlukları toplar ve Türkçe büyük harfe çevirir', () => {
+  assert.strictEqual(adNormal('  ali   atila '), ALI);
+});
+
+test('farklı yazılmış ad tek kişiye toplanır, tavan 300', () => {
+  const j = jetonKazanilan({scores_bolunebilme: {a: {name: 'Ali Atila', score: 250, timestamp: T}, b: {name: 'ALİ ATİLA', score: 2500, timestamp: T}}}, liste);
+  assert.strictEqual(j.get(ALI), 400);
+});
+
+test('Yazılı Arenası adSoyad ve puan alanlarını okur', () => {
+  const j = jetonKazanilan({scores_yaziliarenasi_6: {a: {adSoyad: 'Ali ATİLA', puan: 6814, timestamp: T}}}, liste);
+  assert.strictEqual(j.get(ALI), 100);
+});
+
+test('okul yılından önceki kayıt ve listede olmayan ad sayılmaz', () => {
+  const j = jetonKazanilan({scores_bolunebilme: {a: {name: 'Ali ATİLA', score: 250, timestamp: YIL_BAS - 1}, b: {name: 'Test Deneme', score: 250, timestamp: T}}}, liste);
+  assert.strictEqual(j.get(ALI) || 0, 0);
+  assert.strictEqual(j.has('TEST DENEME'), false);
+});
+
+test('Perili Köşk kişi başına yalnız en yüksek kayıt', () => {
+  const j = jetonKazanilan({meb_perilikosk_top10: {a: {name: 'Ali ATİLA', score: 2125, timestamp: T}, b: {name: 'Ali ATİLA', score: 4250, timestamp: T}}}, liste);
+  assert.strictEqual(j.get(ALI), 100);
+});
+
+test('Zeka her modun rekorunu bir kez sayar', () => {
+  const j = jetonKazanilan({zeka_skor_grade_6: {cit: {ali_atila: {name: 'Ali ATİLA', score: 2000, date: T}}, mix: {ali_atila: {name: 'Ali ATİLA', score: 4000, date: T}}}}, liste);
+  assert.strictEqual(j.get(ALI), 300);
+});
+
+test('dolapDurumu: satın alma fiyatı ESYA\'dan, giyme sahipliğe bağlı', () => {
+  const d = dolapDurumu([
+    {name: 'Ali ATİLA', islem: 'al', esya: 'kar_kurbaga', kat: 'karakter', fiyat: 1, ts: T},
+    {name: 'Ali ATİLA', islem: 'giy', esya: 'kar_kurbaga', kat: 'karakter', ts: T + 1},
+    {name: 'Ali ATİLA', islem: 'giy', esya: 'kar_ejderha', kat: 'karakter', ts: T + 2},
+  ], 'Ali ATİLA');
+  assert.strictEqual(d.harcanan, ESYA.kar_kurbaga.fiyat);
+  assert.ok(d.sahip.has('kar_kurbaga'));
+  assert.strictEqual(d.giy.karakter, 'kar_kurbaga');
+});
+
+test('dolapDurumu okul yılından önceki kaydı yok sayar', () => {
+  const d = dolapDurumu([{name: 'Ali ATİLA', islem: 'al', esya: 'kar_kurbaga', kat: 'karakter', ts: YIL_BAS - 1}], 'Ali ATİLA');
+  assert.strictEqual(d.harcanan, 0);
+});
+
+test('sifreOzetiIlk ilk kaydı verir, eski yılı yok sayar', () => {
+  const s = [{name: 'Ali ATİLA', ozet: 'eski', ts: YIL_BAS - 5}, {name: 'Ali ATİLA', ozet: 'ikinci', ts: T + 5}, {name: 'Ali ATİLA', ozet: 'ilk', ts: T}];
+  assert.strictEqual(sifreOzetiIlk(s, 'Ali ATİLA'), 'ilk');
+  assert.strictEqual(sifreOzetiIlk(s, 'Başka'), undefined);
+});
+
+test('pinOzet = SHA-256(ad|pin)', async () => {
+  assert.strictEqual(await pinOzet('Ali ATİLA', '0427'), nodeCrypto.createHash('sha256').update('Ali ATİLA|0427').digest('hex'));
+});

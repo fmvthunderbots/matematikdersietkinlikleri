@@ -1,0 +1,68 @@
+// Matematik Dünyası: 6. sınıf oyunlarının puanlarından jeton, kantin dolabı ve şifre hesabı.
+// ortak/karakter.js'ten sonra yüklenir (ESYA, VARSAYILAN, CIKARILABILIR). Saf fonksiyonlar; jeton.test.js dener.
+
+// Okul yılı başı: daha eski kayıtlar sayılmaz. Her eylül güncellenir.
+const YIL_BAS = Date.parse('2026-09-01T00:00:00+03:00');
+
+// Tipik puan = 2026-12-02'deki medyan; tipik bir oyun 100 jeton eder. Yeni 6. sınıf oyunu = yeni satır.
+// tur: 'her' her kayıt sayılır, 'rekor' kişi başı en yüksek tek kayıt, 'zeka' her modda kişinin rekoru.
+const OYUNLAR = [
+  {dugum: 'scores_carpanlar', tipik: 795, tur: 'her'},
+  {dugum: 'scores_bolunebilme', tipik: 250, tur: 'her'},
+  {dugum: 'scores_asalfirtina', tipik: 305, tur: 'her'},
+  {dugum: 'scores_asalkutup', tipik: 850, tur: 'her'},
+  {dugum: 'scores_olasilikfabrikasi', tipik: 200, tur: 'her'},
+  {dugum: 'scores_cumhuriyetmesalesi', tipik: 64, tur: 'her'},
+  {dugum: 'scores_yaziliarenasi_6', tipik: 6814, tur: 'her'},
+  {dugum: 'scores_ondalik_madeni', tipik: 101, tur: 'her'},
+  {dugum: 'scores_mercan_hiz', tipik: 173, tur: 'her'},
+  {dugum: 'meb_perilikosk_top10', tipik: 4250, tur: 'rekor'},
+  {dugum: 'zeka_skor_grade_6', tipik: 2000, tur: 'zeka'},
+];
+const JETON_TAVAN = 300;
+
+const adNormal = s => String(s || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr-TR');
+const kayitAd = r => r.name || r.adSoyad || r.fullName;
+const kayitPuan = r => typeof r.score === 'number' ? r.score : r.puan;
+const kayitZaman = r => +(r.timestamp ?? r.ts ?? r.date) || 0;
+const puanJeton = (puan, tipik) => Math.min(JETON_TAVAN, Math.round(100 * puan / tipik));
+
+// veri: {düğüm adı: Firebase'den okunan ham değer}; liste: adNormal'lenmiş 6. sınıf adları. Döner: Map(normAd -> jeton)
+function jetonKazanilan(veri, liste){
+  const top = new Map(), ekle = (n, j) => top.set(n, (top.get(n) || 0) + j);
+  const gecerli = r => r && typeof r === 'object' && typeof kayitPuan(r) === 'number' && kayitZaman(r) >= YIL_BAS && liste.has(adNormal(kayitAd(r)));
+  OYUNLAR.forEach(({dugum, tipik, tur}) => {
+    const d = veri[dugum]; if (!d || typeof d !== 'object') return;
+    const kayitlar = tur === 'zeka' ? Object.values(d).flatMap(mod => Object.values(mod || {})) : Object.values(d);
+    if (tur === 'rekor') {
+      const enIyi = new Map();
+      kayitlar.filter(gecerli).forEach(r => { const n = adNormal(kayitAd(r)); enIyi.set(n, Math.max(enIyi.get(n) || 0, kayitPuan(r))); });
+      enIyi.forEach((p, n) => ekle(n, puanJeton(p, tipik)));
+    } else kayitlar.filter(gecerli).forEach(r => ekle(adNormal(kayitAd(r)), puanJeton(kayitPuan(r), tipik)));
+  });
+  return top;
+}
+
+// 4 İşlem 1 Kelime'deki dolapDurum mantığı + okul yılı süzgeci + harcanan jeton (fiyat kayıttan değil ESYA'dan).
+function dolapDurumu(dolap, ad){
+  const n = adNormal(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
+  let harcanan = 0;
+  dolap.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).forEach(r => {
+    if (r.islem === 'al' && ESYA[r.esya]) { if (!sahip.has(r.esya)) harcanan += ESYA[r.esya].fiyat || 0; sahip.add(r.esya); }
+    else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
+    else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
+    else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};
+  });
+  return {sahip, giy, harcanan};
+}
+
+// Adın bu okul yılındaki ilk şifre kaydı geçerli; sonradan yazılan (başkasının) kayıt yok sayılır.
+function sifreOzetiIlk(sifreler, ad){
+  const n = adNormal(ad), r = sifreler.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts)[0];
+  return r && r.ozet;
+}
+
+async function pinOzet(ad, pin){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ad + '|' + pin));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
