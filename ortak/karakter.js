@@ -159,10 +159,12 @@ const KARAKTER_CIZ = {
     <ellipse cx="100" cy="126" rx="50" ry="64" fill="url(#gk)"/><ellipse cx="100" cy="150" rx="32" ry="34" fill="#f3e3c8"/>
     <path d="M84 152 q4 4 8 0 M100 152 q4 4 8 0 M92 164 q4 4 8 0 M108 164 q4 4 8 0" stroke="#b58a5e" stroke-width="2" fill="none"/>
     <circle cx="80" cy="106" r="17" fill="#f3e3c8"/><circle cx="120" cy="106" r="17" fill="#f3e3c8"/>` + GOZ(80, 120, 106, 11) + `<path d="M94 118 L106 118 L100 130 Z" fill="#f4a259"/>`,
-  kar_yesilkus: c2 => AYAK('#f59e0b') + `<ellipse cx="50" cy="138" rx="13" ry="28" fill="${c2}" transform="rotate(18 50 138)"/><ellipse cx="150" cy="138" rx="13" ry="28" fill="${c2}" transform="rotate(-18 150 138)"/>
-    <path d="M84 70 Q84 44 98 58 Q106 40 116 70 Z" fill="${c2}"/><rect x="52" y="62" width="96" height="126" rx="48" fill="url(#gk)"/>
-    <ellipse cx="100" cy="156" rx="32" ry="27" fill="#ecfccb" opacity=".9"/>` + GOZ(81, 119, 106, 15) +
-    `<path d="M89 121 Q100 115 111 121 Q106 136 100 136 Q94 136 89 121 Z" fill="#f59e0b"/><path d="M92 124 Q100 128 108 124" stroke="#c2410c" stroke-width="2" fill="none"/>` + YANAK,
+  kar_yesilkus: c2 => AYAK('#f59e0b') + `<path d="M48 112 Q22 132 34 168 Q46 160 52 144 Z" fill="${c2}"/><path d="M152 112 Q178 132 166 168 Q154 160 148 144 Z" fill="${c2}"/>
+    <path d="M50 80 L52 46 L76 64 Z M150 80 L148 46 L124 64 Z" fill="url(#gk)"/><rect x="46" y="56" width="108" height="132" rx="34" fill="url(#gk)"/>
+    <path d="M62 140 Q100 124 138 140 L138 160 Q138 184 100 184 Q62 184 62 160 Z" fill="#d9f99d"/>
+    <circle cx="78" cy="104" r="21" fill="#fff"/><circle cx="122" cy="104" r="21" fill="#fff"/><circle cx="82" cy="106" r="11" fill="#1b2140"/><circle cx="118" cy="106" r="11" fill="#1b2140"/>
+    <circle cx="86" cy="101" r="4" fill="#fff"/><circle cx="122" cy="101" r="4" fill="#fff"/>
+    <path d="M90 122 Q100 116 110 122 Q108 134 100 138 Q92 134 90 122 Z" fill="#f59e0b"/><path d="M93 126 Q100 130 107 126" stroke="#c2410c" stroke-width="2" fill="none"/>`,
   kar_papagan: c2 => AYAK('#64748b') + `<path d="M118 168 Q152 196 164 216 Q140 210 108 182 Z" fill="${c2}"/><path d="M122 174 Q148 198 156 212" stroke="#ef4444" stroke-width="4" fill="none"/>
     <ellipse cx="52" cy="140" rx="12" ry="28" fill="${c2}" transform="rotate(16 52 140)"/><ellipse cx="148" cy="140" rx="12" ry="28" fill="${c2}" transform="rotate(-16 148 140)"/>
     <path d="M90 68 Q82 40 98 48 Q102 32 114 46 Q120 58 110 68 Z" fill="${c2}"/><rect x="52" y="62" width="96" height="126" rx="48" fill="url(#gk)"/>
