@@ -20,7 +20,8 @@
 - Okul yılı: `YIL_BAS = Date.parse('2026-09-01T00:00:00+03:00')`; daha eski kayıt sayılmaz (skor, dolap, şifre).
 - Jeton: oyun başına `min(300, round(100 × puan / TİPİK))`; her kayıt sayılır; Perili Köşk kişi başı en yüksek tek kayıt; Zeka her modda kişinin rekoru, `TİPİK = 2000`.
 - Commit mesajı Türkçe, biçim `<Oyun adı>: <değişiklik>`. `main`'e push = canlı yayın; yayın yalnız Task 6'da.
-- Şifrelerin açık hâli repoya girmez, yayınlanmaz.
+- Sayfada `alert`/`prompt`/`confirm` yok; bütün uyarılar sayfanın kendi `pencere()`/`bildir()` bileşeniyle.
+- Şifre: öğrenci ilk satın almada kendisi belirler; o adın **ilk** şifre kaydı geçerli. Girişte şifre sorulmaz.
 
 ## Review Focus
 
@@ -67,7 +68,7 @@
   - `adNormal(s: string) -> string`
   - `jetonKazanilan(veri: {[dugum]: object|null}, liste: Set<string>) -> Map<normAd, number>` — `veri` Firebase'den okunan düğümlerin ham değerleri.
   - `dolapDurumu(dolap: Array<kayit>, ad: string) -> {sahip: Set<id>, giy: object, harcanan: number}` — 5. sınıf `dolapDurum` mantığı (al/giy/cikar/gorunum, `ts` sırası) + `YIL_BAS` süzgeci + `harcanan` = `al` kayıtlarının `ESYA[esya].fiyat` toplamı (kayıttaki `fiyat`'a güvenilmez).
-  - `sifreOzetiSon(sifreler: Array<{name, ozet, ts}>, ad) -> string|undefined` — o adın `YIL_BAS` sonrası en son kaydı.
+  - `sifreOzetiIlk(sifreler: Array<{name, ozet, ts}>, ad) -> string|undefined` — o adın `YIL_BAS` sonrası ilk (`ts` en küçük) kaydı.
   - `pinOzet(ad, pin) -> Promise<string>` — SHA-256(`ad + '|' + pin`) hex (5. sınıftaki gibi; `crypto.subtle`).
 
 - [ ] **Step 1: Test yaz** (`jeton.test.js`; `vm` ile önce `ortak/karakter.js`, sonra `jeton.js`):
@@ -78,7 +79,7 @@
   - Perili Köşk aynı kişiye 2125 ve 4250 → yalnız 100.
   - `zeka_skor_grade_6: {cit:{ali_atila:{name:'Ali ATİLA',score:2000}}, mix:{ali_atila:{name:'Ali ATİLA',score:4000}}}` → 100 + 200 = 300.
   - `dolapDurumu`: `al kar_kurbaga` (fiyat kaydı 1) → `harcanan === ESYA.kar_kurbaga.fiyat`, `sahip.has('kar_kurbaga')`; ardından `giy` → `giy.karakter === 'kar_kurbaga'`; sahip olunmayan eşyanın `giy`'i yok sayılır.
-  - `sifreOzetiSon`: aynı ada iki kayıt → `ts`'si büyük olanın `ozet`'i.
+  - `sifreOzetiIlk`: aynı ada iki kayıt → `ts`'si küçük olanın `ozet`'i; `YIL_BAS` öncesi kayıt yok sayılır.
 - [ ] **Step 2: Çalıştır, başarısız olsun** — `node --test oyunlar/matematik_dunyasi/` → FAIL.
 - [ ] **Step 3: Uygula** (`jeton.js`). Ad alanı `name || adSoyad || fullName`, puan `score ?? puan`, zaman `timestamp ?? ts ?? date` (sayısal). Zeka kayıtlarında zaman `date` alanı.
 - [ ] **Step 4: Test geçsin** — PASS.
@@ -91,14 +92,14 @@
 
 **Interfaces:**
 - Consumes: Task 1 ve Task 2 globalleri.
-- Produces (sayfa içi, Task 4–5 kullanır): `oyuncu: string` (listedeki yazılışıyla ad), `dolap: Array`, `kazanilan: Map`, `cuzdan() -> number` (= kazanılan − harcanan; öğretmende `Infinity`), `dolapYaz(r)`, `ekran(id)`, `$`, `esc`, `nota`, `sesJeton`, `sesYanlis`, `sinifOf: {ad: şube}`, `OGRETMEN` (6. sınıf: `'BATIKAN ÖZTUNALI': {siniflar: [], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'}`, `'DERYA ATICI': {siniflar: [], etiket: 'Derya Öğretmen', kar: 'ogr_derya'}`), `ogretmen(ad)`.
+- Produces (sayfa içi, Task 4–5 kullanır): `pencere({ikon, baslik, metin, dugmeler: [{yazi, tur: 'ana'|'ikincil', deger}], sifre?: true}) -> Promise<deger|string|null>` (sayfanın kendi modal penceresi; `sifre: true` ise 4 rakam kutusu, dönen değer 4 rakamlık metin ya da iptalde `null`), `bildir(metin, tur: 'iyi'|'kotu')` (üstte büyük bildirim, 3 sn), `oyuncu: string` (listedeki yazılışıyla ad), `dolap: Array`, `kazanilan: Map`, `cuzdan() -> number` (= kazanılan − harcanan; öğretmende `Infinity`), `dolapYaz(r)`, `ekran(id)`, `$`, `esc`, `nota`, `sesJeton`, `sesYanlis`, `sinifOf: {ad: şube}`, `OGRETMEN` (6. sınıf: `'BATIKAN ÖZTUNALI': {siniflar: [], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'}`, `'DERYA ATICI': {siniflar: [], etiket: 'Derya Öğretmen', kar: 'ogr_derya'}`), `ogretmen(ad)`.
 
-- [ ] **Step 1: Ekranlar.** `ekGiris` (logo/başlık "Matematik Dünyası", ad için `datalist`'li girdi, 4 haneli şifre girdisi `inputmode="numeric"`, "Dünyaya Gir" düğmesi, hata satırı), `ekBahce`, `ekKantin`. Stil 5. sınıf dosyasındaki değişkenler ve sınıflardan (`.btn`, `.urun`, `.gorunum`, `.jeton-ikon`) alınır.
-- [ ] **Step 2: Veri.** Açılışta `students_grade_6`, `students_grade_6_siniflar`, `scores_matdunya_sifre`, `scores_matdunya_dolap` (`on('value')`) ve `OYUNLAR`'daki 11 düğüm (`once('value')`). Hepsi gelene kadar düğme "Yükleniyor…" ve pasif; 10 sn içinde gelmezse "Bağlanılamadı, sayfayı yenile." (Review Focus 4).
-- [ ] **Step 3: Giriş.** Ad listede değilse "Adını listeden seç."; o adın şifre özeti yoksa "Şifren henüz yok, öğretmenine sor."; `pinOzet` tutmazsa `sesYanlis()` + "Şifre yanlış."; tutarsa `oyuncu` atanır (bellekte, `localStorage`'a yazılmaz) ve bahçe açılır.
-- [ ] **Step 4: Kantin.** 5. sınıf `dukkanCiz` + tıklama işleyicisinin uyarlaması: `kumbara`, `jeton`, `biriktir` yok; satın alma `cuzdan() >= fiyat` ise `dolapYaz({islem:'al', esya, kat, fiyat})` + `giy`; "Kendine benzet" paneli aynen. Üstte jeton ve "Bahçeye dön" düğmesi. Öğretmen girişinde karakter sekmesi gizli, karakteri sabit `og.kar`.
-- [ ] **Step 5: Tarayıcıda dene** — gerçek veriyle: listeden bir ad + Task 6'dan önceki test için `scores_matdunya_sifre`'ye yazılmış kendi deneme şifren (Batıkan ÖZTUNALI); jeton görünür; bir eşya alınca jeton düşer, sayfa yenilenince eşya hâlâ var. Konsol hatasız.
-- [ ] **Step 6: Commit** — `"Matematik Dünyası: giriş, şifre ve kantin"`
+- [ ] **Step 1: Ekranlar ve pencere.** `ekGiris` (kapak görseli, başlık "Matematik Dünyası", ad için `datalist`'li girdi, "Dünyaya Gir" düğmesi), `ekBahce`, `ekKantin`. Stil 5. sınıf dosyasındaki değişkenler ve sınıflardan (`.btn`, `.urun`, `.gorunum`, `.jeton-ikon`). `pencere()`: karartılmış ve bulanık arka plan, ortada büyük kart, büyük ikon, kalın başlık, okunaklı metin, büyük düğmeler; şifrede 4 ayrı rakam kutusu (`inputmode="numeric"`, yazınca sonrakine geçer, silince öncekine döner, yapıştırma çalışır); Enter ana düğme, Esc iptal; açılış animasyonu. `bildir()`: üstte ortada büyük renkli şerit. Sayfada `alert(`/`prompt(`/`confirm(` yok (`grep` ile doğrulanır).
+- [ ] **Step 2: Veri.** Açılışta `students_grade_6`, `students_grade_6_siniflar`, `scores_matdunya_sifre`, `scores_matdunya_dolap` (`on('value')`) ve `OYUNLAR`'daki 11 düğüm (`once('value')`). Hepsi gelene kadar düğme "Yükleniyor…" ve pasif; 10 sn içinde gelmezse `pencere` ile "Bağlanılamadı" + "Yeniden dene" (Review Focus 4). `?yerel=1` adres parametresi: Firebase'e yazmaz (`dolapYaz` ve şifre kaydı yalnız bellekte); deneme için.
+- [ ] **Step 3: Giriş.** Ad listede değilse `pencere` ile "Adını listeden seç"; listedeyse `oyuncu` atanır ve bahçe açılır (şifre sorulmaz). Son seçilen ad `localStorage` `matdunya_ad`'da yalnız girdiyi önceden doldurmak için tutulur.
+- [ ] **Step 4: Kantin.** 5. sınıf `dukkanCiz` + tıklama işleyicisinin uyarlaması: `kumbara`, `jeton`, `biriktir` yok; "Kendine benzet" paneli aynen; üstte jeton ve "Bahçeye dön" düğmesi; giymek/çıkarmak şifresiz. Satın almadan önce `sifreKapisi() -> Promise<boolean>`: bu oturumda açıldıysa `true`. Adın şifre kaydı yoksa "Şifreni belirle" penceresi (4 rakam), ardından "Şifreni tekrar yaz" (eşleşmezse `sesYanlis()` ve baştan), özet `scores_matdunya_sifre`'ye `push`, "Şifreni unutma!" penceresi. Kayıt varsa "Şifreni yaz" penceresi; yanlışsa `sesYanlis()` + pencere içinde sallanma + "Şifre yanlış". Sonra `cuzdan() >= fiyat` ise `dolapYaz({islem:'al', esya, kat, fiyat})` + `giy` + `sesJeton()` + `bildir('Satın alındı', 'iyi')`. Öğretmen: şifre yok, karakter sekmesi gizli, karakteri sabit `og.kar`.
+- [ ] **Step 5: Tarayıcıda dene** — `?yerel=1` ile (gerçek öğrencinin adına kayıt yazılmaz): listeden bir ad; jeton görünür; ilk satın almada şifre belirleme (iki kez), sonraki satın almada şifre sorulmaz; sayfa yenilenip şifre yanlış girilince ret. Listede olmayan ad reddedilir. Telefonda (375×812) pencere ve rakam kutuları sığar. Konsol hatasız.
+- [ ] **Step 6: Commit** — `"Matematik Dünyası: giriş, şifre penceresi ve kantin"`
 
 ### Task 4: Bahçe sahnesi ve oyuncu kontrolü
 
@@ -129,16 +130,12 @@
 - [ ] **Step 3: Tarayıcıda dene** — her alan için katıl, oynuyor mu, Ayrıl; ✕ sonrası tekrar sormuyor; telefonda kutu ve Ayrıl düğmesi dokunulabilir.
 - [ ] **Step 4: Commit** — `"Matematik Dünyası: basket, voleybol, futbol ve parka katılma"`
 
-### Task 6: Şifreler, portal kartı, belgeler ve yayın
+### Task 6: Portal kartı, belgeler ve yayın
 
 **Files:**
-- Create (repo DIŞI): `C:\Users\b.oztunali\Desktop\Claude Dosyaları\matematik_dunyasi_sifreler.html` (yazdırılabilir liste)
-- Create (scratchpad, repo dışı): şifre üretme betiği (node)
-- Modify: `oyunlar.js` (6. sınıf bloklarının en başına), `CLAUDE.md` (Yapı + yeni düğümler + şifre yenileme)
+- Modify: `oyunlar.js` (6. sınıf bloklarının en başına), `CLAUDE.md` (Yapı + yeni düğümler + şifre sıfırlama)
 
-- [ ] **Step 1: Şifreler.** `students_grade_6`'daki her ad için `crypto.randomInt(0, 10000)` → 4 hane (baştaki sıfırlar korunur); `pinOzet` ile aynı özet; her biri `scores_matdunya_sifre`'ye REST `POST` `{name: <listedeki yazılış>, ozet, ts: Date.now()}`. Kayıt sayısı = liste uzunluğu (118) doğrulanır.
-- [ ] **Step 2: Liste.** Şubeye göre (şube bilinmiyorsa tek liste, ada göre sıralı) kesilebilir kartlar: "Matematik Dünyası — Ad Soyad — Şifre: 0427". Kullanıcıya yolu söylenir; yayınlanmaz.
-- [ ] **Step 3: Kart.** `oyunlar.js`'te 6. sınıfın ilk bloğu: `{id: "oyun-29", title: "Matematik Dünyası", grade: "6", image: "./oyunlar/matematik_dunyasi/matematik_dunyasi.jpg", url: "./oyunlar/matematik_dunyasi/matematik_dunyasi.html", vurgu: true}` (`etiket` yok). Portalda 6. sınıf seçilince ilk kart, altın ışıma ve parıltı görünür; tıklayınca açılır.
-- [ ] **Step 4: Son deneme** — portaldan açarak: gerçek bir öğrencinin şifresiyle giriş, kantin, bahçe, katılma; 5. sınıf 4 İşlem 1 Kelime hâlâ çalışıyor. `node --test ortak/ oyunlar/matematik_dunyasi/` PASS.
-- [ ] **Step 5: CLAUDE.md** — `ortak/karakter.js`, `matematik_dunyasi/`, `scores_matdunya_*`, şifre yenileme yolu (yeni özet kaydı `push`; en son kayıt geçerli), `YIL_BAS` her eylül güncellenir, `students_grade_6_siniflar` yazılınca bahçe şubeye göre dolar.
-- [ ] **Step 6: Commit ve yayın** — `"Matematik Dünyası: 6. sınıf okulu yayında"`; `git push origin main`; `firebase.cmd deploy --only hosting --project zihindencarpma`; canlı adreste kart ve sayfa açılıyor.
+- [ ] **Step 1: Kart.** `oyunlar.js`'te 6. sınıfın ilk bloğu: `{id: "oyun-29", title: "Matematik Dünyası", grade: "6", image: "./oyunlar/matematik_dunyasi/matematik_dunyasi.jpg", url: "./oyunlar/matematik_dunyasi/matematik_dunyasi.html", vurgu: true}` (`etiket` yok). Portalda 6. sınıf seçilince ilk kart, altın ışıma ve parıltı görünür; tıklayınca açılır.
+- [ ] **Step 2: Son deneme** — portaldan açarak (`?yerel=1` ile): giriş, kantin ve şifre, bahçe, katılma; 5. sınıf 4 İşlem 1 Kelime hâlâ çalışıyor. `node --test ortak/ oyunlar/matematik_dunyasi/` PASS.
+- [ ] **Step 3: CLAUDE.md** — `ortak/karakter.js`, `matematik_dunyasi/`, `scores_matdunya_*`; şifre unutulunca o adın `scores_matdunya_sifre` kaydı CLI ile silinir (önce yedek; ilk kayıt geçerli); `YIL_BAS` her eylül güncellenir; `students_grade_6_siniflar` yazılınca bahçe şubeye göre dolar.
+- [ ] **Step 4: Commit ve yayın** — `"Matematik Dünyası: 6. sınıf okulu yayında"`; `git push origin main`; `firebase.cmd deploy --only hosting --project zihindencarpma`; canlı adreste kart ve sayfa açılıyor.

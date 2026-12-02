@@ -12,7 +12,7 @@ benzerini alır. 5. ve 6. sınıflar farklı öğrencilerdir; hiçbir kayıt akt
 ## Hedefler
 
 1. Portalda 6. sınıf listesinin başında öne çıkan (altın çerçeveli) bir kart: okula giriş.
-2. Giriş: öğrenci adını listeden seçer, kendi 4 haneli şifresini koyar ya da girer.
+2. Giriş: öğrenci adını listeden seçer ve doğrudan bahçeye girer. Şifre yalnız jeton harcarken (kantin) istenir.
 3. Jeton: 6. sınıf oyunlarındaki puanlardan hesaplanır (kural aşağıda). Daha önce oynamış olan, ilk girişte
    birikmiş jetonuyla başlar. Yeni oynadıkça jeton kendiliğinden artar.
 4. Bahçe: öğrenci kendi karakterini yürütür (bilgisayarda ok tuşları ve WASD, telefonda dokunulan yere yürür).
@@ -112,11 +112,13 @@ Okunan düğümler (6. sınıf, puan kaydeden 11 oyun; ad alanı `name`, yoksa `
 
 - `scores_matdunya_dolap`: ekleme günlüğü `{name, islem:'al'|'giy'|'cikar'|'gorunum', esya, kat, fiyat, ts}`
   (5. sınıftaki `dolapDurum` mantığı aynen). Harcanan = `al` kayıtlarındaki `fiyat` toplamı.
-- `scores_matdunya_sifre`: `{name, ozet, ts}`; o adın **en son** kaydı geçerli (şifre yenileme = yeni kayıt).
-  Özet = SHA-256(ad + '|' + şifre). Şifreleri öğrenci koymaz: 118 öğrenciye (öğretmenler dahil) rastgele
-  4 haneli şifre üretilir, özetleri bu düğüme REST ile yazılır, açık şifreler şube şube yazdırılabilir bir
-  listede öğretmene verilir (repoya girmez, yayınlanmaz). Unutulan şifre: öğretmen söyler, yenisi üretilip yazılır.
-  Şifre cihazda hatırlanmaz (okulda ortak cihaz var); her girişte sorulur, sayfa açık kaldıkça yeniden sorulmaz.
+- `scores_matdunya_sifre`: `{name, ozet, ts}`; o adın **ilk** kaydı geçerli (sonradan yazılan yok sayılır,
+  böylece başkası şifreyi değiştiremez). Özet = SHA-256(ad + '|' + şifre).
+  Şifreyi öğrenci kendisi koyar: girişte şifre sorulmaz; ad seçilir, bahçede gezilir. **İlk alışverişte** (kantinde
+  ilk "Satın al") şifre belirleme penceresi açılır: 4 rakam, iki kez yazılır. Sonraki alışverişlerde şifre bir kez
+  sorulur, sayfa açık kaldıkça yeniden sorulmaz. Cihazda hatırlanmaz. Giymek/çıkarmak şifresizdir (jeton harcamaz).
+  Unutulan şifre: öğretmen söyler, o adın şifre kaydı Firebase CLI ile silinir (önce yedek); öğrenci yeniden belirler.
+  Bilinen risk (öğretmen kabul etti): okula hiç girmemiş bir öğrencinin adıyla başkası ilk şifreyi koyabilir.
   shortcut: 4 haneli şifrenin özeti herkese açık düğümde; kodu bilen kaba kuvvetle bulabilir. Sınıf içi için yeterli.
 - `students_grade_6_siniflar`: `{"6-A": "ad\nad...", ...}` (5. sınıftaki biçim). Şu an yok; öğretmenden
   şube listesi alınıp Firebase CLI ile yazılır. Yoksa bahçe, okulu ziyaret etmiş öğrencilerden karışık en çok 20 kişi gösterir.
@@ -132,6 +134,14 @@ Okunan düğümler (6. sınıf, puan kaydeden 11 oyun; ad alanı `name`, yoksa `
 - `oyunlar/matematik_dunyasi/matematik_dunyasi.html` (yeni): giriş, bahçe, kantin, oyun alanları.
 - `oyunlar.js`: 6. sınıfın başına öne çıkan kart (`vurgu: true`, `etiket` yok: doğrudan açık), kapak
   `matematik_dunyasi.jpg`.
+
+## Uyarılar ve pencereler
+
+Tarayıcının kendi `alert`/`prompt`/`confirm` kutuları kullanılmaz. Bütün uyarılar, sorular ve şifre girişi sayfanın
+kendi penceresiyle gelir: ekranı karartan arka plan, ortada büyük kart, ikon, kalın başlık, okunaklı açıklama,
+büyük düğmeler; şifrede 4 ayrı rakam kutusu ve telefonda rakam klavyesi; yumuşak açılış animasyonu ve ses.
+Kısa bilgiler ("Satın alındı", "Şifre yanlış") ekranın üstünde birkaç saniye kalan büyük bildirim olarak gelir.
+5. sınıf oyunu bu işten etkilenmez (orada `prompt`/`alert` kalır; öğretmen "çalışıyorsa kalsın" dedi).
 
 ## Öğretmenler
 
