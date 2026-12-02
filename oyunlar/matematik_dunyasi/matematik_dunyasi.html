@@ -136,14 +136,16 @@ input{font-family:inherit}
 .kapak .on-ad{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);padding:4px 16px;border-radius:999px;background:var(--altin);color:#3a2300;font-weight:900;white-space:nowrap}
 
 /* Ayarlar (öğretmen) */
-#ekAyar{flex-direction:column;gap:14px}
+#ekAyar{flex-direction:column;gap:14px;align-items:stretch}
 .ayar-ust{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-right:70px}
 .ayar-ust h2{font-family:'Baloo 2';font-size:1.7rem;margin-right:auto}
 .ayar-ust input,.ayar-ust select{padding:10px 14px;border-radius:12px;border:2px solid var(--cizgi);background:rgba(0,0,0,.25);color:#fff;font:800 1rem 'Nunito';outline:none}
 .ayar-ust select option{color:#000}
-.ayar-tablo{width:100%;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden}
+.ayar-kap{width:100%;min-width:0;overflow-x:auto;border-radius:16px}
+.ayar-tablo{width:100%;min-width:640px;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden}
 .ayar-tablo th,.ayar-tablo td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--cizgi);font-weight:800}
 .ayar-tablo th{background:rgba(255,255,255,.08);cursor:pointer;white-space:nowrap}
+.ayar-tablo th.say{text-align:right}
 .ayar-tablo td.say{text-align:right;font-family:'Baloo 2';font-size:1.05rem}
 .ayar-tablo td.say.kalan{color:var(--altin)}
 .ayar-tablo .mini{width:40px;height:44px}.ayar-tablo .mini svg{width:100%;height:100%}
@@ -227,10 +229,10 @@ input{font-family:inherit}
     <input id="ayarAra" placeholder="Öğrenci ara" autocomplete="off">
     <button class="btn ana" id="btnAyarCik">Bahçeye Dön</button>
   </div>
-  <table class="ayar-tablo">
-    <thead><tr><th></th><th data-s="ad">Ad</th><th data-s="sube">Şube</th><th data-s="kaz">Kazanılan</th><th data-s="har">Harcanan</th><th data-s="kal">Kalan</th><th>Şifre</th></tr></thead>
+  <div class="ayar-kap"><table class="ayar-tablo">
+    <thead><tr><th></th><th data-s="ad">Ad</th><th data-s="sube">Şube</th><th class="say" data-s="kaz">Kazanılan</th><th class="say" data-s="har">Harcanan</th><th class="say" data-s="kal">Kalan</th><th>Şifre</th></tr></thead>
     <tbody id="ayarListe"></tbody>
-  </table>
+  </table></div>
 </section>
 
 <!-- KANTİN -->

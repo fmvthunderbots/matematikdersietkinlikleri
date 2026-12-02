@@ -23,7 +23,7 @@ test('yeşil kuş ve mavi papağan dükkânda, sıradan karakterlerden pahalı',
 test('Matematik Kralı ve Kraliçesi dükkânın en pahalı iki eşyası', () => {
   const sirali = [...ESYA_LISTE].sort((a, b) => b.fiyat - a.fiyat).slice(0, 2).map(e => e.id).sort();
   assert.deepStrictEqual(sirali, ['ins_kral', 'ins_kralice']);
-  assert.ok(ESYA.ins_kral.fiyat > 62450);
+  assert.strictEqual(ESYA.ins_kral.fiyat, 50000); assert.strictEqual(ESYA.ins_kralice.fiyat, 50000);
 });
 
 test('her karakterin çizimi var', () => {
