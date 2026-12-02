@@ -29,6 +29,9 @@ Yayın adresi: https://fmvthunderbots.github.io/matematikdersietkinlikleri/ (Git
 - `ortak/`: birden fazla oyunun kullandığı görseller; oyunlardan `../../ortak/...` ile çağrılır.
   `ortak/karakter.js` (karakter/eşya çizimleri, 101 eşya) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
   `pencere()` ve `bildir()`; alert/prompt yerine) 4 İşlem 1 Kelime ile Matematik Dünyası'nın ortak kodudur.
+  `ortak/bahce.js` iki oyunun okul bahçesidir (öğrenci karakterini yürütür, sahalara katılır, kantine girer); sayfanın ana
+  betiğinden sonra yüklenir, sayfa `bahceAdlari`, `bahceGiy`, `bahcePuan`, `bahceRozet`, `kantinAc` tanımlar.
+  Bahçede yapılan değişiklik iki sınıfa birden yansır.
   Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
 - `oyunlar/matematik_dunyasi/`: 6. sınıfların okul dünyası. Jeton = 6. sınıf oyunlarının puanları (`jeton.js`
   `OYUNLAR`; yeni 6. sınıf oyunu skor kaydediyorsa oraya bir satır ekleyin). Kantinde eşya alınır, bahçede gezilir.

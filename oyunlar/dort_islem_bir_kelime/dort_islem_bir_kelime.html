@@ -261,28 +261,45 @@ input{font-family:inherit}
 .urun.giyili .urun-btn{background:var(--topla);color:#fff}
 .urun-btn:disabled{background:rgba(255,255,255,.1);color:var(--soluk)}
 
-/* Okul bahçesi */
+/* Okul bahçesi (Matematik Dünyası ile aynı) */
 #ekBahce{padding:16px 90px 16px 16px}
 .bahce-etiket{font-weight:900;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.12)}
 .bahce-ic{width:100%;display:flex;flex-direction:column;gap:10px}
-.saha{position:relative;flex:1;min-height:380px;border-radius:20px;overflow:hidden;background:#7cc96b;border:3px solid rgba(255,255,255,.15)}
-.saha>svg.park{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.saha>svg.zemin{position:absolute;inset:0;width:100%;height:100%}
+.saha-kap{position:relative;flex:1;display:flex}
+.saha{position:relative;flex:1;min-height:380px;border-radius:20px;overflow:hidden;background:#7cc96b;border:3px solid rgba(255,255,255,.15);cursor:pointer;touch-action:none}
+.saha>svg.zemin,.saha>svg.park,.saha>svg.isik{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.saha>svg.isik{z-index:5000}
 .ogr{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
-.ogr svg{width:100%;display:block;transform-origin:50% 100%}
+.ogr svg{width:100%;display:block;transform-origin:50% 100%;position:relative}
 .ogr.sola svg{transform:scaleX(-1)}
 .ogr.yuru svg{animation:yuru var(--adim,.5s) ease-in-out infinite}
 .ogr.sola.yuru svg{animation:yuruSol var(--adim,.5s) ease-in-out infinite}
 @keyframes yuru{50%{transform:translateY(-6%) rotate(3deg)}}
 @keyframes yuruSol{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-6%) rotate(3deg)}}
-.ogr .ad{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:11px;font-weight:900;background:rgba(11,21,51,.75);color:#fff;padding:1px 7px;border-radius:8px;white-space:nowrap}
-.ogr.ben .ad{background:var(--altin);color:#3a2300}
+.ogr .ad{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:11px;font-weight:900;background:rgba(11,21,51,.75);color:#fff;padding:1px 7px;border-radius:8px;white-space:nowrap;z-index:1}
+.ogr.oyuncu .ad{background:var(--altin);color:#3a2300;font-size:13px;padding:2px 10px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.ogr .halka{position:absolute;left:8%;right:8%;bottom:-3%;height:16%;border-radius:50%;border:3px solid var(--altin);box-shadow:0 0 12px rgba(255,201,77,.8);animation:halka 1.6s ease-in-out infinite}
+@keyframes halka{50%{opacity:.45;transform:scale(1.08)}}
 .top{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .top .golge{position:absolute;left:8%;right:8%;bottom:-14%;height:30%;border-radius:50%;background:rgba(0,0,0,.3)}
 .top-ic,.top-ic svg{width:100%;height:100%;display:block}
-.golyazi{position:absolute;left:25%;top:60%;transform:translate(-50%,-50%);font-family:'Baloo 2';font-size:2.4rem;font-weight:800;color:#fff;text-shadow:0 3px 0 #1b2140;pointer-events:none;animation:belir .3s}
+.golyazi{position:absolute;left:25%;top:60%;transform:translate(-50%,-50%);font-family:'Baloo 2';font-size:2.4rem;font-weight:800;color:#fff;text-shadow:0 3px 0 #1b2140;pointer-events:none;animation:belir .3s;z-index:5001}
+.ipucu{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5002;padding:8px 16px;border-radius:999px;background:rgba(11,21,51,.78);font-weight:800;font-size:.95rem;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.soru{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5003;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:22px;
+  background:rgba(255,255,255,.97);color:#1e293b;box-shadow:0 14px 34px rgba(0,0,0,.35);animation:soruGel .3s cubic-bezier(.2,1.3,.4,1);max-width:calc(100% - 20px)}
+@keyframes soruGel{from{opacity:0;transform:translate(-50%,-12px) scale(.95)}}
+.soru .s-ikon{font-size:1.9rem}
+.soru b{font-family:'Baloo 2',sans-serif;font-size:1.25rem;line-height:1.15}
+.soru button{flex:none;width:52px;height:52px;border-radius:50%;font-size:1.6rem;font-weight:900;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.soru .evet{background:#22c55e}.soru .hayir{background:#ef4444}
+.soru button:active{transform:translateY(3px);box-shadow:none}
+#btnAyril{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5003;padding:12px 30px;font-size:1.1rem}
 .saha .bos{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:#1b2140;text-align:center;padding:20px}
-@media (max-width:767px){#ekBahce{padding:12px 60px 12px 10px}}
+@media (max-width:767px){
+  #ekBahce{padding:12px 60px 12px 10px}
+  .soru{gap:8px;padding:8px 8px 8px 12px;top:8px}.soru b{font-size:1rem}.soru .s-ikon{font-size:1.4rem}
+  .soru button{width:42px;height:42px;font-size:1.3rem}
+}
 
 /* Sıralama */
 .sira-ic{margin:0 auto;width:min(900px,100%);display:flex;flex-direction:column;gap:16px}
@@ -538,7 +555,11 @@ input{font-family:inherit}
       <span class="bahce-etiket" id="bahceSinif"></span>
       <button class="btn" id="btnBahceCik">Geri</button>
     </div>
-    <div class="saha" id="saha"></div>
+    <div class="saha-kap">
+      <div class="saha" id="saha"></div>
+      <div class="soru gizli" id="soru"><span class="s-ikon" id="soruIkon"></span><b id="soruYazi"></b><button class="evet" id="soruEvet" aria-label="Evet">✓</button><button class="hayir" id="soruHayir" aria-label="Hayır">✕</button></div>
+      <button class="btn ana gizli" id="btnAyril">Ayrıl</button>
+    </div>
   </div>
 </section>
 
@@ -1104,7 +1125,7 @@ function dukkanCiz(){
   $('dukAvatar').innerHTML = avatar(giy);
   $('dukAd').textContent = oyuncu;
   $('dukJeton').innerHTML = dolapta ? `<span class="kucuk">${[...sahip].filter(id => ESYA[id].fiyat).length} eşyan var</span>` : `<span class="jeton-ikon"></span> ${cuzdan()}`;
-  $('btnDukCik').textContent = dolapta ? 'Kapat' : 'Bitir';
+  $('btnDukCik').textContent = dolapta ? 'Kapat' : bahcedenDukkan ? 'Bahçeye Dön' : 'Bitir';
   $('sekmeler').innerHTML = KATEGORI.map(([k, ad]) => `<button data-k="${k}" class="${k === dukKat ? 'aktif' : ''}">${ad}</button>`).join('');
   const gor = Object.assign({}, VARS_GORUNUM, ESYA[giy.karakter] && ESYA[giy.karakter].gor, giy.gorunum), sec = (a, v, ic, renk) => `<button class="gor-sec ${renk ? 'renk' : ''} ${gor[a] === v ? 'aktif' : ''}" data-a="${a}" data-v="${v}" ${renk ? `style="background:${renk}" aria-label="${ic}"` : ''}>${renk ? '' : ic}</button>`;
   const panel = dukKat === 'karakter' && String(giy.karakter).startsWith('ins_') ? `<div class="gorunum"><h4>Kendine benzet <small>(ücretsiz)</small></h4>
@@ -1148,324 +1169,41 @@ $('urunler').addEventListener('click', e => {
 });
 $('btnDukCik').onclick = async () => {
   if (dukkanModu === 'dukkan' && !(await biriktir())) return;
-  jeton = 0; girisAvatarCiz(); ekran('ekGiris');
+  jeton = 0;
+  if (bahcedenDukkan) { bahcedenDukkan = false; ekran('ekBahce'); bahceSurdur(); return; }
+  girisAvatarCiz(); ekran('ekGiris');
 };
 
-/* =====================  OKUL BAHÇESİ  ===================== */
-// Karakterler teneffüste: futbol, basketbol, voleybol ve bahçede gezinti. Konumlar piksel, alanlar sahanın oranı.
-const ALAN = {gezi:[.03,.25,.46,.5], voleybol:[.53,.25,.97,.5], futbol:[.03,.56,.5,.97], basket:[.55,.56,.97,.97]};
-const KAPASITE = {futbol:8, voleybol:4, basket:5, gezi:99}, BAHCE_EN_COK = 20, SIRA_AKT = ['futbol','gezi','voleybol','basket','futbol','gezi','voleybol','basket','gezi','futbol'];
-// gezi grubundakiler sırayla: salıncak, kaydırak, tahterevalli ya da bahçede gezinti
-const PARK_ROL = ['sal0', 'gez', 'tah0', 'tah1', 'kay', 'gez', 'sal1', 'gez'];
-const GEZI_YOL = [[.03, .235, .97, .25], [.465, .27, .525, .5], [.03, .51, .97, .545]];   // kaldırım ve sahalar arası yollar
-let bahce = null;
+/* =====================  OKUL BAHÇESİ (ortak/bahce.js)  ===================== */
+// Öğrenci kendi karakterini yürütür (ok tuşları/WASD ya da dokunarak), sahalara ve park aletlerine katılır;
+// kantine girince dükkân açılır (kumbaradaki jetonla), "Bahçeye Dön" bahçeye geri getirir.
 const kisaAd = ad => { const p = ad.split(' '); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : ad; };
 const rasgele = (a, b) => a + Math.random() * (b - a);
+const sinirla = (v, a, c) => Math.max(a, Math.min(c, v));
+// Öğrenci kendi sınıf arkadaşlarını, öğretmen kendi sınıflarını görür; sınıf listesinde olmayan: oynamış ya da eşya almışlar (en çok 40).
 function bahceAdlari(){
   const og = ogretmen(oyuncu);
-  if (og) return Object.keys(sinifOf).filter(n => og.siniflar.includes(sinifOf[n]));
-  const snf = sinifOf[oyuncu];
-  if (snf) return Object.keys(sinifOf).filter(n => sinifOf[n] === snf);   // öğrenci yalnız kendi sınıf arkadaşlarını görür
-  const s = new Set();   // sınıf listesinde olmayan (öğretmen): oynamış ya da eşya almış öğrencilerden karışık (en çok 40)
-  skorlar.forEach(x => x.yil === YIL && s.add(x.name)); dolap.forEach(x => s.add(x.name));
-  return [...s].filter(n => !Object.keys(sinifOf).length || sinifOf[n]).slice(0, 40);
-}
-function zeminSvg(W, H){
-  const X = f => f * W, Y = f => f * H, [fx0, fy0, fx1, fy1] = ALAN.futbol, [bx0, by0, bx1, by1] = ALAN.basket, [vx0, vy0, vx1, vy1] = ALAN.voleybol;
-  // Okul logosu (meşale): yuvarlak kırpılır; kapının üstünde büyük, kapı kanatlarında küçük
-  let lgNo = 0;
-  const logo = (cx, cy, r) => { const id = 'bhLogo' + lgNo++;
-    return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${r + 1.5}" fill="#e2e8f0"/><image href="okul_logo.jpg" x="${cx - r / .49 / 2}" y="${cy - r / .49 / 2}" width="${r / .49}" height="${r / .49}" clip-path="url(#${id})"/>`; };
-  const kutu = (x0, y0, x1, y1, ek = '') => `<rect x="${X(x0)}" y="${Y(y0)}" width="${X(x1 - x0)}" height="${Y(y1 - y0)}" ${ek}/>`;
-  const pencere = [[.2, .42], [.58, .8]].map(([p, q]) => [.097, .148].map(y => Array.from({length: 5}, (_, i) =>
-    kutu(p + i * (q - p) / 5 + .007, y, p + (i + 1) * (q - p) / 5 - .007, y + .034, 'rx="2" fill="url(#bhCam)" stroke="#94a3b8" stroke-width="1.5"')).join('')).join('')).join('');
-  const agac = (x, y, s) => `<ellipse cx="${X(x)}" cy="${Y(y) + s}" rx="${s * .9}" ry="${s * .28}" fill="#000" opacity=".13"/><rect x="${X(x) - 3}" y="${Y(y)}" width="6" height="${s}" fill="#7a4b2c"/>
-    <circle cx="${X(x)}" cy="${Y(y) - s * .15}" r="${s}" fill="#2b8a3e"/><circle cx="${X(x) - s * .35}" cy="${Y(y) - s * .45}" r="${s * .55}" fill="#40c057"/>`;
-  const bank = (x, y) => `<rect x="${X(x)}" y="${Y(y) - 7}" width="${X(.055)}" height="4" rx="2" fill="#b45309"/><rect x="${X(x)}" y="${Y(y)}" width="${X(.055)}" height="5" rx="2" fill="#d97706"/>
-    <rect x="${X(x) + 3}" y="${Y(y) + 5}" width="3" height="6" fill="#475569"/><rect x="${X(x + .055) - 6}" y="${Y(y) + 5}" width="3" height="6" fill="#475569"/>`;
-  const cicek = (x, y) => `<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${X(.035)}" ry="${Y(.012)}" fill="#7c4a2d"/>` + [-.022, -.008, .008, .022].map((d, i) =>
-    `<circle cx="${X(x + d)}" cy="${Y(y) - 3}" r="3.5" fill="${['#f43f5e', '#facc15', '#f43f5e', '#a855f7'][i]}"/>`).join('');
-  // Türk bayrağı: yükseklik G, en 1,5G; hilal merkezi gönderden G/2, iç daire 0,0625G sağda; yıldız hilalin ağzında, bir ucu gönder yönünde.
-  const G = Math.max(18, Math.min(Y(.075), 44)), px = X(.115), py = Y(.012);
-  const yildiz = (cx, cy, rr) => Array.from({length: 10}, (_, i) => { const a = Math.PI + i * Math.PI / 5, q = i % 2 ? rr * .382 : rr; return `${cx + q * Math.cos(a)},${cy + q * Math.sin(a)}`; }).join(' ');
-  const bez = `M0 0 H${1.5 * G} Q${1.42 * G} ${G * .5} ${1.5 * G} ${G} H0Z`;
-  const bayrak = `<rect x="${px - 2}" y="${py - 2}" width="4" height="${Y(.235) - py}" rx="2" fill="#94a3b8"/><circle cx="${px}" cy="${py - 3}" r="3.5" fill="#facc15"/>
-    <g transform="translate(${px + 2} ${py})"><path d="${bez}" fill="#e30a17"/>
-    <circle cx="${.5 * G}" cy="${.5 * G}" r="${.25 * G}" fill="#fff"/><circle cx="${.5625 * G}" cy="${.5 * G}" r="${.2 * G}" fill="#e30a17"/>
-    <polygon points="${yildiz(.7312 * G, .5 * G, .125 * G)}" fill="#fff"/><path d="${bez}" fill="url(#bhBayrak)"/></g>`;
-  const fs = Math.min(Y(.027), X(.44) / 14), fm = (fx0 + fx1) / 2;
-  return `<svg class="zemin" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
-    <linearGradient id="bhGok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4f5"/><stop offset="1" stop-color="#d9f0ff"/></linearGradient>
-    <linearGradient id="bhDuvar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfdfb"/><stop offset="1" stop-color="#e5e1d8"/></linearGradient>
-    <linearGradient id="bhKule" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e11d2e"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>
-    <linearGradient id="bhCam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset=".5" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
-    <linearGradient id="bhBayrak" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
-    <pattern id="bhCim" width="${X(.1)}" height="10" patternUnits="userSpaceOnUse"><rect width="${X(.05)}" height="10" fill="#8bd173"/><rect x="${X(.05)}" width="${X(.05)}" height="10" fill="#80c868"/></pattern>
-    <pattern id="bhSaha" x="${X(fx0)}" width="${X((fx1 - fx0) / 5)}" height="10" patternUnits="userSpaceOnUse"><rect width="${X((fx1 - fx0) / 10)}" height="10" fill="#3f9b4a"/><rect x="${X((fx1 - fx0) / 10)}" width="${X((fx1 - fx0) / 10)}" height="10" fill="#48a853"/></pattern>
-    <pattern id="bhTas" width="22" height="12" patternUnits="userSpaceOnUse"><rect width="22" height="12" fill="#e7dcc6"/><path d="M0 11.5 H22 M11 0 V6 M0 6 H22 M21.5 6 V12" stroke="#cfc1a6" stroke-width="1"/></pattern>
-    <pattern id="bhAg" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0 L5 5 M5 0 L0 5" stroke="#fff" stroke-width=".8" opacity=".8"/></pattern>
-  </defs>
-    <rect width="${W}" height="${Y(.24)}" fill="url(#bhGok)"/>
-    <ellipse cx="${X(.29)}" cy="${Y(.02)}" rx="${X(.05)}" ry="${Y(.014)}" fill="#fff" opacity=".85"/><ellipse cx="${X(.7)}" cy="${Y(.018)}" rx="${X(.06)}" ry="${Y(.013)}" fill="#fff" opacity=".8"/>
-    ${kutu(.19, .045, .81, .205, 'fill="url(#bhDuvar)"')}${kutu(.18, .035, .82, .05, 'rx="3" fill="#334155"')}
-    ${kutu(.19, .19, .81, .205, 'fill="#cbd5e1"')}${pencere}
-    ${kutu(.425, .015, .575, .205, 'fill="url(#bhKule)"')}${kutu(.415, .008, .585, .022, 'rx="3" fill="#7f1d1d"')}
-    ${kutu(.27, .05, .73, .086, 'rx="7" fill="#1d2f7a" stroke="#facc15" stroke-width="2"')}
-    <text x="${X(.5)}" y="${Y(.068) + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" letter-spacing="1" class="tabela" font-family="Baloo 2,sans-serif">FMV ISPARTAKULE IŞIK ORTAOKULU</text>
-    ${kutu(.465, .125, .535, .205, 'fill="url(#bhCam)" stroke="#f8fafc" stroke-width="3"')}<path d="M${X(.5)} ${Y(.125)} V${Y(.205)}" stroke="#f8fafc" stroke-width="2"/>
-    ${logo(X(.5), Y(.106), Math.min(Y(.017), X(.03)))}${logo(X(.4825), Y(.16), Math.min(Y(.011), X(.012)))}${logo(X(.5175), Y(.16), Math.min(Y(.011), X(.012)))}
-    ${kutu(.45, .205, .55, .215, 'fill="#cbd5e1"')}${kutu(.44, .215, .56, .225, 'fill="#e2e8f0"')}
-    ${kutu(0, .225, 1, .25, 'fill="url(#bhTas)"')}${kutu(0, .25, 1, 1, 'fill="url(#bhCim)"')}
-    ${kutu(.19, .2, .44, .222, 'rx="9" fill="#2f9e44"')}${kutu(.56, .2, .81, .222, 'rx="9" fill="#2f9e44"')}
-    ${bayrak}${agac(.04, .12, Y(.05))}${agac(.955, .12, Y(.05))}
-    ${kutu(fx0 - .012, fy0 - .016, fx1 + .012, fy1 + .016, 'rx="12" fill="#2f7d3a"')}
-    ${kutu(fx0, fy0, fx1, fy1, 'fill="url(#bhSaha)" stroke="#fff" stroke-width="3"')}
-    <path d="M${X(fm)} ${Y(fy0)} V${Y(fy1)}" stroke="#fff" stroke-width="3"/><circle cx="${X(fm)}" cy="${Y((fy0 + fy1) / 2)}" r="${Math.min(Y(.07), X(.06))}" fill="none" stroke="#fff" stroke-width="3"/>
-    <circle cx="${X(fm)}" cy="${Y((fy0 + fy1) / 2)}" r="3.5" fill="#fff"/>
-    ${kutu(fx0, .655, fx0 + .055, .875, 'fill="none" stroke="#fff" stroke-width="2.5"')}${kutu(fx1 - .055, .655, fx1, .875, 'fill="none" stroke="#fff" stroke-width="2.5"')}
-    ${kutu(fx0 - .014, .7, fx0, .83, 'fill="url(#bhAg)" stroke="#fff" stroke-width="3"')}${kutu(fx1, .7, fx1 + .014, .83, 'fill="url(#bhAg)" stroke="#fff" stroke-width="3"')}
-    ${kutu(bx0 - .012, by0 - .016, bx1 + .012, by1 + .016, 'rx="12" fill="#1e3a8a"')}
-    ${kutu(bx0, by0, bx1, by1, 'fill="#e0894c" stroke="#fff" stroke-width="3"')}
-    ${kutu(.885, .69, bx1, .84, 'fill="#2563eb" stroke="#fff" stroke-width="2.5"')}<circle cx="${X(.885)}" cy="${Y(.765)}" r="${Math.min(Y(.075), X(.05))}" fill="none" stroke="#fff" stroke-width="2.5"/>
-    <path d="M${X(bx1)} ${Y(.62)} A${X(.15)} ${Y(.145)} 0 0 0 ${X(bx1)} ${Y(.91)}" fill="none" stroke="#fff" stroke-width="3"/>
-    <path d="M${X(bx0)} ${Y(.69)} A${X(.05)} ${Y(.075)} 0 0 1 ${X(bx0)} ${Y(.84)}" fill="none" stroke="#fff" stroke-width="3"/>
-    <rect x="${X(.955)}" y="${Y(.58)}" width="6" height="${Y(.19)}" rx="2" fill="#334155"/><rect x="${X(.932)}" y="${Y(.555)}" width="${X(.034)}" height="${Y(.065)}" rx="2" fill="#fff" stroke="#334155" stroke-width="2"/>
-    <rect x="${X(.942)}" y="${Y(.575)}" width="${X(.014)}" height="${Y(.025)}" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-    <ellipse cx="${X(.93)}" cy="${Y(.625)}" rx="${X(.014)}" ry="4" fill="none" stroke="#ef4444" stroke-width="3"/>
-    ${kutu(vx0 - .012, vy0 - .014, vx1 + .012, vy1 + .014, 'rx="12" fill="#e6c27d"')}
-    ${kutu(vx0 + .015, vy0 + .012, vx1 - .015, vy1 - .008, 'fill="#f3d79f" stroke="#fff" stroke-width="3"')}
-    <rect x="${X((vx0 + vx1) / 2) - 3}" y="${Y(vy0) - 12}" width="6" height="${Y(vy1 - vy0) + 12}" rx="2" fill="#334155"/>
-    <path d="M${X((vx0 + vx1) / 2)} ${Y(vy0) - 4} V${Y(vy1) - 4}" stroke="#fff" stroke-width="9" stroke-dasharray="3 3" opacity=".75"/>
-    ${kutu(.05, .29, .43, .485, 'rx="16" fill="#f2a98b"')}${kutu(.06, .3, .42, .475, 'rx="12" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" opacity=".7"')}
-    <path d="M${X(.08)} ${Y(.33)} h${X(.08)} M${X(.08)} ${Y(.33)} l${X(.02)} ${Y(.12)} M${X(.16)} ${Y(.33)} l-${X(.02)} ${Y(.12)}" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
-    
-    <path d="M${X(.325)} ${Y(.42)} l-7 ${Y(.05)} h14z" fill="#475569"/>
-    <path d="M${X(.2)} ${Y(.31)} v${Y(.07)} M${X(.215)} ${Y(.31)} v${Y(.07)}" stroke="#475569" stroke-width="3"/><path d="M${X(.215)} ${Y(.315)} Q${X(.25)} ${Y(.32)} ${X(.27)} ${Y(.375)}" stroke="#3b82f6" stroke-width="7" fill="none" stroke-linecap="round"/>
-    ${bank(.475, .3)}${bank(.475, .42)}${bank(.2, .535)}${bank(.72, .535)}${cicek(.5, .535)}${cicek(.08, .535)}${cicek(.9, .535)}
-  </svg>`;
-}
-function topSvg(tur){
-  if (tur === 'futbol') {   // klasik top: ortada beşgen, kenarlarda yarım beşgenler, dikiş çizgileri
-    const P = (cx, cy, r, a0) => Array.from({length: 5}, (_, i) => { const a = (a0 + 72 * i) * Math.PI / 180; return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`; }).join(' ');
-    const yon = i => (-54 + 72 * i) * Math.PI / 180, kose = i => (-90 + 72 * i) * Math.PI / 180;
-    const dis = [0, 1, 2, 3, 4].map(i => `<polygon points="${P(10 + 8.4 * Math.cos(yon(i)), 10 + 8.4 * Math.sin(yon(i)), 2.9, -54 + 72 * i + 180)}" fill="#1f2937"/>`).join('');
-    const dikis = [0, 1, 2, 3, 4].map(i => `<path d="M${10 + 2.9 * Math.cos(kose(i))} ${10 + 2.9 * Math.sin(kose(i))} L${10 + 6.4 * Math.cos(kose(i))} ${10 + 6.4 * Math.sin(kose(i))}" stroke="#9ca3af" stroke-width=".55"/>`).join('');
-    return `<svg viewBox="0 0 20 20"><defs><radialGradient id="ftG" cx=".5" cy=".5" r=".55"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#c7ccd4"/></radialGradient><clipPath id="ftK"><circle cx="10" cy="10" r="9"/></clipPath></defs>
-      <circle cx="10" cy="10" r="9" fill="url(#ftG)"/><g clip-path="url(#ftK)">${dikis}${dis}<polygon points="${P(10, 10, 3, -90)}" fill="#1f2937"/></g><circle cx="10" cy="10" r="9" fill="none" stroke="#475569" stroke-width=".6"/></svg>`;
+  let adlar;
+  if (og) adlar = Object.keys(sinifOf).filter(n => og.siniflar.includes(sinifOf[n]));
+  else if (sinifOf[oyuncu]) adlar = Object.keys(sinifOf).filter(n => sinifOf[n] === sinifOf[oyuncu]);
+  else {
+    const s = new Set(); skorlar.forEach(x => x.yil === YIL && s.add(x.name)); dolap.forEach(x => s.add(x.name));
+    adlar = [...s].filter(n => !Object.keys(sinifOf).length || sinifOf[n]).slice(0, 40);
   }
-  if (tur === 'basket') return '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#f97316" stroke="#7c2d12" stroke-width="1.2"/><path d="M1 10 H19 M10 1 V19 M4 3 Q10 10 4 17 M16 3 Q10 10 16 17" stroke="#7c2d12" stroke-width="1" fill="none"/></svg>';
-  return '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#1e3a8a" stroke-width="1.2"/><path d="M10 1 Q6 10 10 19 M2 7 Q10 9 18 7 M3 14 Q10 11 17 15" stroke="#facc15" stroke-width="1.6" fill="none"/></svg>';
+  return adlar.filter(n => n !== oyuncu && !ogretmen(n));
 }
-function bahceKur(){
-  bahceDur();
-  const saha = $('saha'), W = saha.clientWidth, H = saha.clientHeight, adlar = bahceAdlari();
-  saha.innerHTML = zeminSvg(W, H);
-  const tb = saha.querySelector('.tabela'), tbMax = W * .43;   // tabela yazısı doğal genişlikte; sığmazsa daralt
-  if (tb && tb.getComputedTextLength() > tbMax) { tb.setAttribute('textLength', tbMax); tb.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
-  if (!adlar.length) { saha.insertAdjacentHTML('beforeend', `<div class="bos">${baglandi ? 'Bu bahçe henüz boş. Oyna, karakterini giydir, bahçeye çık!' : 'Yükleniyor...'}</div>`); return; }
-  const b = Math.max(44, Math.min(84, W / 11)), say = {futbol:0, voleybol:0, basket:0, gezi:0};
-  // Kalabalıksa en yüksek dönem puanlılar bahçede başlar (eşitler karışık), geri kalanlar içeride sıra bekler.
-  const puan = Object.fromEntries(sezonToplam(SEZON)), kar = adlar.map(ad => [ad, (puan[ad] || 0) + Math.random()]).sort((a, c) => c[1] - a[1]).map(x => x[0]);
-  const icerde = kar.slice(BAHCE_EN_COK);
-  const yap = ad => {
-    const el = document.createElement('div');
-    el.className = 'ogr' + (ad === oyuncu ? ' ben' : ''); el.style.width = b + 'px';
-    el.innerHTML = `<span class="ad">${esc(kisaAd(ad))}${svEt(ad)}</span>` + avatar(Object.assign({}, dolapDurum(ad).giy, {arka:''}));
-    saha.appendChild(el); return el;
-  };
-  const ogr = kar.slice(0, BAHCE_EN_COK).sort(() => Math.random() - .5).map((ad, i) => {
-    let akt = SIRA_AKT[i % SIRA_AKT.length]; if (say[akt] >= KAPASITE[akt]) akt = 'gezi'; say[akt]++;
-    const [x0, y0, x1, y1] = ALAN[akt], el = yap(ad), takim = say[akt] % 2;
-    // Futbol ve voleybolda her takım kendi yarısında durur (takım 0 solda, sağ kaleye hücum eder).
-    let ex0 = x0 + .015, ex1 = x1 - .015;
-    if (akt === 'futbol' || akt === 'voleybol') { const m = (x0 + x1) / 2; if (takim) ex0 = m + .03; else ex1 = m - .03; }
-    const ev = [ex0, y0 + .07, ex1, y1 - .01], x = rasgele(ev[0], ev[2]) * W, y = rasgele(ev[1], ev[3]) * H;
-    return {ad, el, akt, takim, ev, evX: x, evY: y, x, y, vx: 0, vy: 0, tx: x, ty: y, bekle: rasgele(0, 3), hiz: rasgele(1.1, 1.5) * b, kos: 1, kesik: 0, gel: Math.random()};
-  });
-  const gz = ogr.filter(o => o.akt === 'gezi');
-  gz.forEach((o, i) => { o.rol = PARK_ROL[i] || 'gez'; });
-  const tah = gz.filter(o => o.rol.startsWith('tah')); if (tah.length === 1) tah[0].rol = 'gez';   // tahterevalli iki kişilik
-  if (W * .046 < b * .75) gz.filter(o => o.rol === 'sal1').forEach(o => o.rol = 'gez');           // dar ekranda tek salıncak
-  gz.forEach(o => {
-    o.el.style.transformOrigin = '50% 100%';
-    if (o.rol === 'gez') { const y = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)]; o.ev = y; o.x = rasgele(y[0], y[2]) * W; o.y = rasgele(y[1], y[3]) * H; o.tx = o.x; o.ty = o.y; }
-    if (o.rol === 'kay') { o.kd = 'git'; o.bekle = rasgele(0, 2); }
-    if (o.rol.startsWith('sal')) { o.salA = 0; o.hedefA = rasgele(.3, .6); o.salT = 0; o.salSure = rasgele(5, 9); }
-  });
-  saha.insertAdjacentHTML('beforeend', '<svg class="park" xmlns="http://www.w3.org/2000/svg"><path class="z0" stroke="#334155" stroke-width="1.6" fill="none"/><path class="o0" stroke="#facc15" stroke-width="5" stroke-linecap="round"/><path class="z1" stroke="#334155" stroke-width="1.6" fill="none"/><path class="o1" stroke="#facc15" stroke-width="5" stroke-linecap="round"/><path class="tt" stroke="#facc15" stroke-width="8" stroke-linecap="round"/></svg>');
-  const pk = saha.querySelector('.park'), sw = Math.max(8, W * .013);
-  const park = {
-    sal: [[.097, 0], [.143, 1]].map(([x, i]) => ({px: x * W, py: .33 * H, L: .084 * H, w: sw, z: pk.querySelector('.z' + i), ot: pk.querySelector('.o' + i), o: gz.find(o => o.rol === 'sal' + i)})),
-    tah: {px: .325 * W, py: .42 * H, hx: .075 * W, hy: -.04 * H, el: pk.querySelector('.tt'), sol: gz.find(o => o.rol === 'tah0'), sag: gz.find(o => o.rol === 'tah1')},
-    merdiven: null
-  };
-  const og = ogretmen(oyuncu);
-  if (og) {   // öğretmen bahçede gezer, öğrencilerden biraz büyük
-    const el = document.createElement('div'), bb = b * 1.25, yol = GEZI_YOL[0], x = rasgele(.3, .7) * W, y = rasgele(yol[1], yol[3]) * H;
-    el.className = 'ogr ben'; el.style.width = bb + 'px'; el.style.transformOrigin = '50% 100%';
-    el.innerHTML = `<span class="ad">${og.etiket}</span>` + avatar(Object.assign({}, dolapDurum(oyuncu).giy, {arka: ''}));
-    saha.appendChild(el);
-    ogr.push({ad: oyuncu, el, akt: 'gezi', rol: 'gez', bb, ev: yol, x, y, vx: 0, vy: 0, tx: x, ty: y, bekle: 1, hiz: b * 1.1, kos: .7, kesik: 0});
-  }
-  const toplar = {}, s = b * .28;
-  ['futbol', 'basket', 'voleybol'].forEach(k => {
-    if (!say[k]) return;
-    const el = document.createElement('div'); el.className = 'top'; el.style.width = el.style.height = s + 'px';
-    el.innerHTML = `<i class="golge"></i><div class="top-ic">${topSvg(k)}</div>`; saha.appendChild(el);
-    const [x0, y0, x1, y1] = ALAN[k];
-    toplar[k] = {el, ic: el.lastChild, golge: el.firstChild, x: (x0 + x1) / 2 * W, y: (y0 + y1) / 2 * H + b * .3, vx: 0, vy: 0, h: 0, rot: 0, ucus: null, sahip: null, bekle: 1};
-  });
-  bahce = {W, H, b, s, ogr, toplar, park, icerde, yap, degis: rasgele(8, 12), son: performance.now(), raf: 0};
-  bahce.raf = requestAnimationFrame(bahceAdim);
-}
-function bahceDur(){ if (bahce) cancelAnimationFrame(bahce.raf); bahce = null; }
-// yukseklik: yayın tepe noktası, karakter boyu (b) cinsinden
-function ucur(top, x, y, sure, yukseklik){ top.ucus = {x0: top.x, y0: top.y, x, y, t: 0, sure, yuk: yukseklik}; top.sahip = null; }
-const sinirla = (v, a, c) => Math.max(a, Math.min(c, v));
-// Park: salıncakta sallanma, tahterevallide inip kalkma, kaydırakta merdivene tırmanıp kayma.
-function parkAdim(B, now, dt){
-  const P = B.park, {W, H, b} = B, t = now / 1000;
-  P.sal.forEach((s, i) => {
-    const o = s.o;
-    if (o) { if ((o.salT += dt) > o.salSure) { o.salT = 0; o.salSure = rasgele(5, 9); o.hedefA = rasgele(.15, .65); } o.salA += (o.hedefA - o.salA) * Math.min(1, dt * .6); }
-    const th = o ? o.salA * Math.sin(t * 2.3 + i * 1.7) : 0, sx = s.px + Math.sin(th) * s.L, sy = s.py + Math.cos(th) * s.L, w = s.w / 2;
-    s.z.setAttribute('d', `M${s.px - w} ${s.py} L${sx - w} ${sy} M${s.px + w} ${s.py} L${sx + w} ${sy}`);
-    s.ot.setAttribute('d', `M${sx - w - 2} ${sy} L${sx + w + 2} ${sy}`);
-    if (o) { o.sabit = true; o.x = sx; o.y = sy + b * .14; o.don = -th * 57.3; o.sola = false; }
-  });
-  const T = P.tah, fi = Math.atan2(T.hy, T.hx) * Math.sin(t * 1.4), L = Math.hypot(T.hx, T.hy), cx = Math.cos(fi) * L, cy = Math.sin(fi) * L;
-  T.el.setAttribute('d', `M${T.px - cx} ${T.py - cy} L${T.px + cx} ${T.py + cy}`);
-  [[T.sol, -1], [T.sag, 1]].forEach(([o, k]) => { if (!o) return; o.sabit = true; o.x = T.px + k * cx * .82; o.y = T.py + k * cy * .82 + b * .06; o.don = fi * 57.3 * .5; o.sola = k > 0; });
-  // Kaydırak: merdiven dibi (.207,.39), tepe (.209,.322); kayma eğrisi (.215,.315) -> (.25,.32) -> (.275,.385)
-  const dip = [.207 * W, .39 * H], tepe = [.209 * W, .322 * H];
-  B.ogr.filter(o => o.rol === 'kay').forEach(o => {
-    if (o.kd === 'git') { o.tx = dip[0] - b * .2; o.ty = dip[1] + b * .1; if (Math.hypot(o.x - o.tx, o.y - o.ty) < 10 && (o.bekle -= dt) <= 0) o.kd = 'sira'; }
-    if (o.kd === 'sira' && !P.merdiven) { P.merdiven = o; o.kd = 'tirman'; o.k = 0; }
-    else if (o.kd === 'sira') { o.tx = dip[0] - b * .6; o.ty = dip[1] + b * .25; }
-    if (o.kd === 'tirman') {
-      o.k += dt / 1.5; const s = Math.min(1, o.k); o.sabit = true; o.x = dip[0] + (tepe[0] - dip[0]) * s; o.y = dip[1] + (tepe[1] - dip[1]) * s + Math.sin(o.k * 25) * 1.5; o.don = 0;
-      if (s >= 1) { o.kd = 'kay'; o.k = 0; }
-    } else if (o.kd === 'kay') {
-      o.k += dt / .9; const s = Math.min(1, o.k * o.k), u = 1 - s;   // giderek hızlanır
-      o.sabit = true; o.sola = false;
-      o.x = (u * u * .215 + 2 * u * s * .25 + s * s * .275) * W; o.y = (u * u * .315 + 2 * u * s * .32 + s * s * .385) * H + b * .1; o.don = 25 * s;
-      if (o.k >= 1) { P.merdiven = null; o.kd = 'dolas'; o.sabit = false; o.don = 0; o.vx = o.vy = 0; o.tx = rasgele(.17, .23) * W; o.ty = rasgele(.43, .475) * H; o.bekle = rasgele(1, 3); }
-    } else if (o.kd === 'dolas' && Math.hypot(o.x - o.tx, o.y - o.ty) < 10 && (o.bekle -= dt) <= 0) { o.kd = 'git'; o.bekle = 0; }
-  });
-}
-function bahceAdim(now){
-  if (!bahce || aktifEkran !== 'ekBahce') return bahceDur();
-  const B = bahce, {W, H, b} = B, dt = Math.min(.05, (now - B.son) / 1000); B.son = now;
-  // Sıra bekleyen varsa arada bir, en uzun süredir bahçede olan (salıncak/kaydırak/tahterevallide olmayan) öğrenci okula girer,
-  // içeriden sıradaki çıkıp onun yerini alır. Böylece herkes bir süre bahçede görünür.
-  const kapi = [.5 * W, .21 * H];
-  if (B.icerde.length && (B.degis -= dt) <= 0) {
-    B.degis = rasgele(10, 16);
-    const aday = B.ogr.filter(o => !o.bb && !o.cikis && !o.giris && (!o.rol || o.rol === 'gez')).sort((a, c) => a.gel - c.gel)[0];
-    if (aday) { aday.cikis = true; aday.tx = kapi[0]; aday.ty = kapi[1]; aday.kos = .9; Object.values(B.toplar).forEach(tp => { if (tp.sahip === aday) tp.sahip = null; }); }
-  }
-  B.ogr.filter(o => o.cikis && Math.hypot(o.x - kapi[0], o.y - kapi[1]) < b * .3).forEach(o => {
-    o.el.remove(); B.ogr.splice(B.ogr.indexOf(o), 1); B.icerde.push(o.ad);
-    Object.values(B.toplar).forEach(tp => { if (tp.sahip === o) tp.sahip = null; if (tp.ucus && tp.ucus.alan === o) tp.ucus.alan = null; });
-    const ad = B.icerde.shift(), n = Object.assign({}, o, {ad, el: B.yap(ad), cikis: false, giris: true, x: kapi[0], y: kapi[1], vx: 0, vy: 0, bekle: 1, kos: .9, gel: now / 1000, kesik: 0});
-    if (n.rol === 'gez') n.ev = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)];
-    n.tx = rasgele(n.ev[0], n.ev[2]) * W; n.ty = rasgele(n.ev[1], n.ev[3]) * H; if (n.akt === 'futbol') { n.tx = n.evX; n.ty = n.evY; }
-    n.el.style.transformOrigin = '50% 100%'; B.ogr.push(n);
-  });
-  const grup = k => B.ogr.filter(o => o.akt === k && !o.cikis && !o.giris), uzak = (o, p) => Math.hypot(o.x - p.x, o.y - p.y);
-  // Futbol: her takımdan topa en yakın oyuncu topun arkasına geçip sürer; kaleye yakınsa şut çeker. Diğerleri mevkisinde topla birlikte kayar.
-  const ft = B.toplar.futbol;
-  if (ft) {
-    const [x0, y0, x1, y1] = ALAN.futbol.map((v, i) => v * (i % 2 ? H : W)), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-    ft.x += ft.vx * dt; ft.y += ft.vy * dt;
-    const sur = Math.pow(.4, dt); ft.vx *= sur; ft.vy *= sur;   // çim sürtünmesi
-    ft.rot += ft.vx * dt / (B.s / 2) * 57.3;
-    if (ft.y < y0 + 8 || ft.y > y1 - 4) { ft.vy *= -.6; ft.y = sinirla(ft.y, y0 + 8, y1 - 4); }
-    if ((ft.x < x0 + 4 || ft.x > x1 - 4) && ft.y > .7 * H && ft.y < .83 * H) {   // GOL
-      const g = document.createElement('div'); g.className = 'golyazi'; g.textContent = 'GOL!'; $('saha').appendChild(g); setTimeout(() => g.remove(), 1500);
-      ft.x = mx; ft.y = my; ft.vx = ft.vy = 0; grup('futbol').forEach(o => { o.x = o.evX; o.y = o.evY; o.vx = o.vy = 0; o.kesik = .8; });
-    } else if (ft.x < x0 + 8 || ft.x > x1 - 8) { ft.vx *= -.6; ft.x = sinirla(ft.x, x0 + 8, x1 - 8); }
-    const oy = grup('futbol');
-    [0, 1].forEach(tk => oy.filter(o => o.takim === tk).sort((a, c) => uzak(a, ft) - uzak(c, ft)).forEach((o, i) => {
-      if (i === 0) { o.tx = ft.x + (tk ? 1 : -1) * b * .3; o.ty = ft.y; o.kos = 1.7; }
-      else { o.tx = sinirla(o.evX + (ft.x - mx) * .5, x0 + 10, x1 - 10); o.ty = sinirla(o.evY + (ft.y - my) * .3, y0 + b * .5, y1 - 4); o.kos = 1; }
-      if (o.kesik <= 0 && uzak(o, ft) < b * .4 && Math.hypot(ft.vx, ft.vy) < b * 1.5) {
-        const hx = tk ? x0 : x1, hy = rasgele(.73, .8) * H, dx = hx - ft.x, dy = hy - ft.y, d = Math.hypot(dx, dy) || 1, sut = Math.abs(dx) < W * .15;
-        const g = sut ? rasgele(6.5, 8.5) * b : rasgele(2.2, 3.5) * b;
-        ft.vx = dx / d * g; ft.vy = dy / d * g + (sut ? 0 : rasgele(-.8, .8) * b); o.kesik = .5;
-      }
-    }));
-  }
-  // Basketbol ve voleybol: top yay çizerek uçar; basketbolda elde sektirilir, potaya atılınca fileden düşer.
-  [['basket', 1.4, 1.5], ['voleybol', 1.1, 2.4]].forEach(([k, bekleme, yay]) => {
-    const tp = B.toplar[k]; if (!tp) return;
-    const oy = grup(k);
-    if (tp.ucus) {
-      const u = tp.ucus; u.t += dt / u.sure; const s = Math.min(1, u.t);
-      tp.x = u.x0 + (u.x - u.x0) * s; tp.y = u.y0 + (u.y - u.y0) * s; tp.h = 4 * s * (1 - s) * u.yuk * b; tp.rot += dt * 300;
-      if (s >= 1) {
-        tp.ucus = null; tp.h = 0;
-        if (u.pota) ucur(tp, .925 * W, .77 * H, .45, 0);   // fileden aşağı
-        else { tp.bekle = bekleme * rasgele(.6, 1); tp.sahip = u.alan || null; }
-      }
-    } else if ((tp.bekle -= dt) <= 0) {
-      const ag = (ALAN[k][0] + ALAN[k][2]) / 2 * W;
-      let alan = oy[Math.floor(Math.random() * oy.length)];
-      if (k === 'voleybol') { const karsi = oy.filter(o => (o.x < ag) !== (tp.x < ag)); if (karsi.length) alan = karsi[Math.floor(Math.random() * karsi.length)]; }
-      if (k === 'basket' && tp.sahip && Math.random() < .4) { ucur(tp, .93 * W, .625 * H, 1.1, yay * 1.6); tp.ucus.pota = true; }
-      else if (alan) {
-        const hx = sinirla(alan.x + rasgele(-.4, .4) * b, alan.ev[0] * W, alan.ev[2] * W), hy = sinirla(alan.y + rasgele(-.3, .3) * b, alan.ev[1] * H, alan.ev[3] * H);
-        alan.tx = hx; alan.ty = hy; alan.bekle = 1.5; alan.kos = 1.3;
-        ucur(tp, hx + b * .25, hy - b * .25, k === 'voleybol' ? rasgele(1.2, 1.6) : rasgele(.8, 1.1), yay); tp.ucus.alan = alan;
-      }
-    } else if (tp.sahip) { tp.x = tp.sahip.x + b * .25; tp.y = tp.sahip.y - b * .25; tp.h = k === 'basket' ? Math.abs(Math.sin(now / 220)) * b * .35 : 0; }
-  });
-  B.ogr.forEach(o => { o.sabit = false; });
-  parkAdim(B, now, dt);
-  // Yürüme: hız yumuşakça değişir, hedefe yaklaşınca yavaşlar, arkadaşlarının üstüne binmez.
-  const yum = 1 - Math.pow(.03, dt);
-  B.ogr.forEach(o => {
-    o.kesik -= dt;
-    if (o.sabit) {
-      o.el.classList.remove('yuru'); o.el.classList.toggle('sola', !!o.sola);
-      o.el.style.transform = `translate(${o.x - (o.bb || b) / 2}px, ${o.y - (o.bb || b) * 1.1}px) rotate(${o.don || 0}deg)`; o.el.style.zIndex = Math.round(o.y); return;
-    }
-    const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy), hh = d > 4 ? Math.min(o.hiz * o.kos, d * 2) : 0;
-    let ix = d ? dx / d * hh : 0, iy = d ? dy / d * hh : 0;
-    B.ogr.forEach(p => {
-      if (p === o || p.akt !== o.akt || p.sabit) return;
-      const ax = o.x - p.x, ay = (o.y - p.y) * 1.6, m = Math.hypot(ax, ay), r0 = b * .7;
-      if (m < r0 && m > .01) { const k = (r0 - m) / r0 * o.hiz * 1.4; ix += ax / m * k; iy += ay / m * k; }
-    });
-    o.vx += (ix - o.vx) * yum; o.vy += (iy - o.vy) * yum;
-    if (o.giris && d <= 6) o.giris = false;
-    const gez = o.rol === 'gez', serbest = gez || o.cikis || o.giris, [x0, y0, x1, y1] = serbest ? [.02, .16, .98, .99] : ALAN[o.akt];
-    o.x = sinirla(o.x + o.vx * dt, x0 * W + 8, x1 * W - 8); o.y = sinirla(o.y + o.vy * dt, (y0 + .05) * H, y1 * H - 2);
-    if (o.cikis || o.giris) {}
-    else if (gez && d <= 6 && (o.bekle -= dt) <= 0) { o.ev = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)]; o.tx = rasgele(o.ev[0], o.ev[2]) * W; o.ty = rasgele(o.ev[1], o.ev[3]) * H; o.bekle = rasgele(1, 4); o.kos = rasgele(.6, .9); }
-    else if (!o.rol && d <= 6 && o.akt !== 'futbol' && (o.bekle -= dt) <= 0) { o.tx = rasgele(o.ev[0], o.ev[2]) * W; o.ty = rasgele(o.ev[1], o.ev[3]) * H; o.bekle = rasgele(1.5, 4.5); o.kos = rasgele(.7, 1); }
-    const v = Math.hypot(o.vx, o.vy);
-    if (Math.abs(o.vx) > b * .15) o.sola = o.vx < 0;
-    o.el.classList.toggle('yuru', v > b * .15); o.el.classList.toggle('sola', !!o.sola);
-    o.el.style.setProperty('--adim', (v > o.hiz * 1.2 ? .34 : .52) + 's');
-    o.el.style.transform = `translate(${o.x - (o.bb || b) / 2}px, ${o.y - (o.bb || b) * 1.1}px) rotate(${o.don || 0}deg)`; o.el.style.zIndex = Math.round(o.y);
-  });
-  Object.values(B.toplar).forEach(tp => {
-    const s = B.s, h = tp.h || 0;
-    tp.el.style.transform = `translate(${tp.x - s / 2}px, ${tp.y - s}px)`; tp.el.style.zIndex = Math.round(tp.y) + 1;
-    tp.ic.style.transform = `translateY(${-h}px) rotate(${tp.rot}deg) scale(${1 + h / (b * 10)})`;
-    tp.golge.style.transform = `scale(${1 - Math.min(.5, h / (b * 3))})`; tp.golge.style.opacity = 1 - Math.min(.6, h / (b * 3));
-  });
-  B.raf = requestAnimationFrame(bahceAdim);
-}
+const bahceGiy = ad => dolapDurum(ad).giy;
+const bahcePuan = () => { const p = Object.fromEntries(sezonToplam(SEZON)); return ad => p[ad] || 0; };
+const bahceRozet = ad => svEt(ad);
+let bahcedenDukkan = false;
+async function kantinAc(){ dukkanModu = 'dukkan'; bahcedenDukkan = true; sesTik(); await kumbaraAc(); dukkanAc(); }
 function bahceAc(){
   const og = ogretmen(oyuncu);
   $('bahceSinif').textContent = og ? og.siniflar.join(', ') + ' sınıfları' : sinifOf[oyuncu] ? sinifOf[oyuncu] + ' sınıfı' : 'Tüm okul';
-  ekran('ekBahce'); requestAnimationFrame(bahceKur);
+  ekran('ekBahce'); requestAnimationFrame(() => bahceKur(true));
 }
 $('btnBahce').onclick = () => { const ad = adCoz(); if (!ad) { $('adHata').textContent = 'Bahçeye çıkmak için önce adını yaz.'; return; } oyuncu = ad; bahceAc(); };
 $('btnBahceCik').onclick = () => { bahceDur(); ekran('ekGiris'); };
-addEventListener('resize', () => { if (aktifEkran === 'ekBahce') bahceKur(); });
 
 /* =====================  SIRALAMA  ===================== */
 function haftalikEnIyi(h){
@@ -1530,5 +1268,6 @@ if (PARAM.get('test') === '1') {
   window.TEST_SONUC = hatalar;
 }
 </script>
+<script src="../../ortak/bahce.js"></script>
 </body>
 </html>
