@@ -10,6 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../../ortak/karakter.js"></script>
+<script src="../../ortak/pencere.js"></script>
 <style>
 :root{
   --lacivert:#0b1533; --lacivert2:#12214d; --panel:rgba(255,255,255,.07); --panel2:rgba(255,255,255,.12);
@@ -808,23 +809,40 @@ const cuzdan = () => jeton + (kumbaraAcikAd === oyuncu ? Math.max(0, kumbara(oyu
 async function kumbaraAc(){
   const k = kumbara(oyuncu);
   if (kumbaraAcikAd === oyuncu || k <= 0 || !sifreOzeti(oyuncu)) return;
-  const pin = prompt(`Kumbaranda ${k} biriktirilmiş jeton var. Kullanmak için şifreni yaz (boş bırakırsan yalnız bu oyunun jetonları):`);
-  if (!pin) return;
-  if (await pinOzet(oyuncu, pin.trim()) === sifreOzeti(oyuncu)) { kumbaraAcikAd = oyuncu; sesJeton(); }
-  else alert('Şifre yanlış. Şimdilik yalnız bu oyunun jetonlarını kullanabilirsin.');
+  let hata = '';
+  for (;;) {
+    const pin = await pencere({ikon: '🐷', baslik: 'Kumbaranı aç', metin: `Kumbaranda <b>${k}</b> biriktirilmiş jeton var. Kullanmak için 4 rakamlı şifreni yaz.`, sifre: true, hata,
+      dugmeler: [{yazi: 'Şimdi değil', deger: null}, {yazi: 'Aç', tur: 'ana'}]});
+    if (pin === null) return;   // yalnız bu oyunun jetonlarıyla devam
+    if (await pinOzet(oyuncu, pin) === sifreOzeti(oyuncu)) { kumbaraAcikAd = oyuncu; sesJeton(); bildir(`Kumbaran açıldı: ${k} jeton eklendi.`, 'iyi'); return; }
+    sesYanlis(); hata = 'Şifre yanlış. Tekrar dene.';
+  }
 }
 // Kalan jetonu kumbaraya koyar. false dönerse öğrenci vazgeçti, ekranda kalınır.
 async function biriktir(){
   if (jeton <= 0) return true;
   if (!sifreOzeti(oyuncu)) {
-    const pin = prompt(`${jeton} jetonun kaldı. Biriktirmek için kendine 4 rakamlı bir şifre belirle ve unutma!\nBoş bırakırsan bu jetonlar kaybolur.`);
-    if (pin === null) return false;
-    if (pin.trim() === '') { if (!confirm('Jetonların kaybolacak. Emin misin?')) return false; jeton = 0; return true; }
-    if (!/^\d{4}$/.test(pin.trim())) { alert('Şifre 4 rakam olmalı (ör. 2580).'); return false; }
-    kumbaraYaz({islem:'sifre', ozet: await pinOzet(oyuncu, pin.trim())});
+    let hata = '', p1;
+    for (;;) {
+      p1 = await pencere({ikon: '🔐', baslik: 'Kendine bir şifre belirle', metin: `<b>${jeton}</b> jetonun kaldı. Kumbarana koymak için <b>4 rakamlı</b> bir şifre seç ve unutma! Şifre koymazsan bu jetonlar kaybolur.`, sifre: true, hata,
+        dugmeler: [{yazi: 'Biriktirme', deger: 'gec'}, {yazi: 'Devam', tur: 'ana'}]});
+      if (p1 === 'gec') {
+        const evet = await pencere({ikon: '⚠️', baslik: 'Jetonların kaybolacak', metin: `<b>${jeton}</b> jeton biriktirilmeden silinecek. Emin misin?`,
+          dugmeler: [{yazi: 'Geri dön', deger: false}, {yazi: 'Evet, kaybolsun', tur: 'ana', deger: true}]});
+        if (!evet) return false;
+        jeton = 0; return true;
+      }
+      const p2 = await pencere({ikon: '🔁', baslik: 'Şifreni tekrar yaz', metin: 'Doğru yazdığından emin olalım.', sifre: true, dugmeler: [{yazi: 'Vazgeç', deger: null}, {yazi: 'Kaydet', tur: 'ana'}]});
+      if (p2 === null) return false;
+      if (p1 === p2) break;
+      sesYanlis(); hata = 'İki şifre aynı değil. Baştan yazalım.';
+    }
+    kumbaraYaz({islem:'sifre', ozet: await pinOzet(oyuncu, p1)});
+    await pencere({ikon: '✅', baslik: 'Şifren kaydedildi', metin: `Şifren: <span class="pin-goster">${p1}</span><br>Bunu unutma! Unutursan öğretmenine söyle.`, dugmeler: [{yazi: 'Anladım', tur: 'ana', deger: true}]});
   }
   kumbaraYaz({islem:'yatir', miktar: jeton});
-  alert(`${jeton} jeton kumbarana kondu. Bir dahaki oyunda dükkana girince şifrenle kullanabilirsin.`);
+  sesJeton();
+  await pencere({ikon: '🐷', baslik: 'Kumbarana kondu', metin: `<b>${jeton}</b> jeton kumbarana kondu. Bir dahaki oyunda dükkâna girince şifrenle kullanabilirsin.`, dugmeler: [{yazi: 'Tamam', tur: 'ana', deger: true}]});
   jeton = 0; return true;
 }
 
