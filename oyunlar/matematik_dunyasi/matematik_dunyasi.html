@@ -333,6 +333,7 @@ async function gir(){
   const ad = adCoz();
   if (!ad) { sesYanlis(); await pencere({ikon: '🙋', baslik: 'Adını listeden seç', metin: 'Yazmaya başlayınca açılan listeden kendi adını ve soyadını seç.'}); $('adGir').focus(); return; }
   oyuncu = ad; localStorage.setItem('matdunya_ad', ad); sifreAcik = '';
+  if (!(await sifreKapisi())) { oyuncu = ''; return; }   // ilk girişte şifre belirlenir, sonra her girişte sorulur
   const og = ogretmen(ad), snf = sinifOf.get(adNormal(ad));
   $('bahceSinif').textContent = og ? og.etiket : snf ? snf + ' sınıfı' : '6. sınıflar';
   jetonGoster(); sesAc();
@@ -343,7 +344,7 @@ $('adGir').addEventListener('keydown', e => { if (e.key === 'Enter') gir(); });
 $('btnCikis').onclick = () => { bahceDur(); oyuncu = ''; ekran('ekGiris'); };
 
 /* =====================  ŞİFRE  ===================== */
-// Şifre yalnız jeton harcarken sorulur. İlk alışverişte öğrenci kendisi belirler; adın ilk şifre kaydı geçerlidir.
+// Şifre dünyaya girerken sorulur (alışverişte de kontrol edilir). İlk girişte öğrenci kendisi belirler; adın ilk şifre kaydı geçerlidir.
 // shortcut: kontrol tarayıcıda ve 4 haneli şifrenin özeti herkese açık; sınıf içi kullanım için yeterli.
 let sifreAcik = '';
 async function sifreKapisi(){
@@ -353,7 +354,7 @@ async function sifreKapisi(){
   if (!kayitli) {
     let hata = '', p1;
     for (;;) {
-      p1 = await pencere({ikon: '🔐', baslik: 'Kendine bir şifre belirle', metin: 'İlk alışverişini yapıyorsun! Jetonlarını senden başkası harcayamasın diye <b>4 rakamlı</b> bir şifre seç. Sonraki alışverişlerde bu şifreyi soracağım.', sifre: true, hata, dugmeler: dug('Devam')});
+      p1 = await pencere({ikon: '🔐', baslik: 'Kendine bir şifre belirle', metin: 'Matematik Dünyası’na ilk kez giriyorsun! Jetonlarını senden başkası harcayamasın diye <b>4 rakamlı</b> bir şifre seç. Her girişte bu şifreyi soracağım.', sifre: true, hata, dugmeler: dug('Devam')});
       if (p1 === null) return false;
       const p2 = await pencere({ikon: '🔁', baslik: 'Şifreni tekrar yaz', metin: 'Doğru yazdığından emin olalım.', sifre: true, dugmeler: dug('Kaydet')});
       if (p2 === null) return false;
@@ -367,7 +368,7 @@ async function sifreKapisi(){
   }
   let hata = '';
   for (;;) {
-    const p = await pencere({ikon: '🔒', baslik: 'Şifreni yaz', metin: 'Alışveriş yapmak için 4 rakamlı şifreni gir.', sifre: true, hata, dugmeler: dug('Aç')});
+    const p = await pencere({ikon: '🔒', baslik: 'Şifreni yaz', metin: 'Girmek için 4 rakamlı şifreni yaz.', sifre: true, hata, dugmeler: dug('Aç')});
     if (p === null) return false;
     if (await pinOzet(oyuncu, p) === kayitli) { sifreAcik = oyuncu; return true; }
     sesYanlis(); hata = 'Şifre yanlış. Tekrar dene.';
