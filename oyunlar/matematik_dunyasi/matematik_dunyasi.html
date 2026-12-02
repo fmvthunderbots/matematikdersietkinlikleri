@@ -267,7 +267,7 @@ const bekleyen = new Set(['liste', 'sinif', 'dolap', 'sifre', 'skor']);
 function geldi(k){
   bekleyen.delete(k);
   if (skorHam && listeSet.size) kazanilan = jetonKazanilan(skorHam, listeSet);
-  if (!bekleyen.size && !hazir) { hazir = true; const b = $('btnGir'); b.disabled = false; b.textContent = 'Dünyaya Gir'; }
+  if (!bekleyen.size && !hazir) { hazir = true; const b = $('btnGir'); b.disabled = false; b.textContent = 'Matematik Dünyası’na Gir'; }
   if (hazir) { jetonGoster(); if (aktifEkran === 'ekKantin') kantinCiz(); }
 }
 try {
