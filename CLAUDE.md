@@ -43,6 +43,9 @@ Yayın adresi: https://fmvthunderbots.github.io/matematikdersietkinlikleri/ (Git
   Derya ATICI). Öğretmenler de ilk girişte kendi şifresini koyar; jetonu sınırsız, dükkândaki her şeyi alabilir.
   Karakterin kendi elindeki eşya `ELDE()` ile yazılır; el eşyası giyilince kalkar (üst üste binmesin).
   Denemek için `?yerel=1`: Firebase'e hiçbir şey yazmaz.
+  `ortak/jeton_bilgi.js`: 6. sınıf oyunları puanı kaydedince üstte "+N jeton kazandın" yazar (Firebase push/transaction'ı
+  sarar, hesap `jeton.js` `oyunJetonu`). OYUNLAR'daki her oyunun firebase-database satırından hemen sonra yüklenir;
+  yeni 6. sınıf oyununa da aynı satırı ekleyin.
   Şifre bir cihazda doğru girilince o cihaz hatırlar (localStorage `matdunya_pin_<AD>`), bir daha sormaz.
 - `oyunlar/dort_islem_bir_kelime/` (5. sınıf): yarışmaya başlamadan şifre belirlenir; oyun sonunda kazanılan jeton
   (puan/10) kendiliğinden kumbaraya (`scores_4islem1kelime_kumbara`) girer; Dolabım = dükkân, şifreyle açılır, cihaz

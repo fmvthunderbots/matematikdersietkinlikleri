@@ -27,6 +27,14 @@ const kayitPuan = r => typeof r.score === 'number' ? r.score : r.puan;
 const kayitZaman = r => +(r.timestamp ?? r.ts ?? r.date) || 0;
 const puanJeton = (puan, tipik) => Math.min(JETON_TAVAN, Math.round(100 * puan / tipik));
 
+// Oyun sonunda gösterilen jeton: bu kaydın toplama eklediği. onceki = rekor/zeka türünde kişinin önceki en iyi puanı.
+// Oyun listede yoksa null. ortak/jeton_bilgi.js kullanır.
+function oyunJetonu(dugum, puan, onceki = 0){
+  const o = OYUNLAR.find(x => x.dugum === dugum); if (!o) return null;
+  const j = puanJeton(puan, o.tipik);
+  return o.tur === 'her' ? j : Math.max(0, j - puanJeton(onceki, o.tipik));
+}
+
 // veri: {düğüm adı: Firebase'den okunan ham değer}; liste: adNormal'lenmiş 6. sınıf adları. Döner: Map(normAd -> jeton)
 function jetonKazanilan(veri, liste){
   const top = new Map(), ekle = (n, j) => top.set(n, (top.get(n) || 0) + j);

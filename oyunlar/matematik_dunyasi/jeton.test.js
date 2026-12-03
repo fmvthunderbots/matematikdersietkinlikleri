@@ -3,8 +3,8 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const ctx = vm.createContext({crypto: globalThis.crypto, TextEncoder});
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../../ortak/karakter.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'jeton.js'), 'utf8'), ctx);
-const {YIL_BAS, adNormal, jetonKazanilan, dolapDurumu, sifreOzetiIlk, pinOzet, ESYA} =
-  vm.runInContext('({YIL_BAS, adNormal, jetonKazanilan, dolapDurumu, sifreOzetiIlk, pinOzet, ESYA})', ctx);
+const {YIL_BAS, adNormal, jetonKazanilan, oyunJetonu, dolapDurumu, sifreOzetiIlk, pinOzet, ESYA} =
+  vm.runInContext('({YIL_BAS, adNormal, jetonKazanilan, oyunJetonu, dolapDurumu, sifreOzetiIlk, pinOzet, ESYA})', ctx);
 
 const T = YIL_BAS + 1000, ALI = 'ALİ ATİLA', liste = new Set([ALI]);
 
@@ -73,4 +73,16 @@ test('pinOzet = SHA-256(adNormal(ad)|pin): listede adın yazımı düzeltilse de
   const beklenen = nodeCrypto.createHash('sha256').update('ALİ ATİLA|0427').digest('hex');
   assert.strictEqual(await pinOzet('Ali ATİLA', '0427'), beklenen);
   assert.strictEqual(await pinOzet(' ali  atila', '0427'), beklenen);
+});
+
+test('oyunJetonu: her oyunda puanın jetonu, tavan 300; listede olmayan oyun null', () => {
+  assert.strictEqual(oyunJetonu('scores_bolunebilme', 250), 100);
+  assert.strictEqual(oyunJetonu('scores_bolunebilme', 2500), 300);
+  assert.strictEqual(oyunJetonu('scores_yok', 250), null);
+});
+
+test('oyunJetonu: rekor ve zeka türünde yalnız önceki rekordan fazlası', () => {
+  assert.strictEqual(oyunJetonu('meb_perilikosk_top10', 4250, 2125), 50);
+  assert.strictEqual(oyunJetonu('zeka_skor_grade_6', 3000, 4000), 0);
+  assert.strictEqual(oyunJetonu('zeka_skor_grade_6', 2000), 100);
 });
