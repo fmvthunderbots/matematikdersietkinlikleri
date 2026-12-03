@@ -427,32 +427,6 @@ input{font-family:inherit}
 </style>
 </head>
 <body>
-<!-- Yakında kilidi: şifreyi bir kez giren cihaz bir daha sormaz (localStorage). Kaldırmak için bu div ve KİLİT betiğini silin. -->
-<div id="kilit" style="position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#0b1030">
-  <form id="kilitForm" style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:360px;width:100%">
-    <span style="padding:6px 16px;border-radius:999px;background:#ef233c;color:#fff;font-weight:900;letter-spacing:2px">YAKINDA</span>
-    <h2 style="font-family:'Baloo 2',sans-serif;font-size:2rem;color:#fff;margin:0">4 İşlem 1 Kelime</h2>
-    <p style="color:#aab4d6;font-weight:700;margin:0">Oyun hazırlanıyor. Deneme için şifreyi gir.</p>
-    <input id="kilitSifre" type="password" autocomplete="off" placeholder="Şifre" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #33407a;background:#151c45;color:#fff;font-size:1.1rem">
-    <button type="submit" style="width:100%;padding:12px;border-radius:12px;border:0;font-weight:900;font-size:1.05rem;background:linear-gradient(180deg,#ffd76a,#f5a524);color:#3a2300;cursor:pointer">Gir</button>
-    <small id="kilitHata" style="color:#ff8a8a;font-weight:800;min-height:1.2em"></small>
-  </form>
-</div>
-<script>
-// KİLİT: kaynakta şifre değil SHA-256 özeti durur. shortcut: tarayıcı içi kilit, kodu bilen atlatabilir; gizli veri korumaz.
-(function(){
-  const OZET = 'b0be847bb768fc502a94f7e78eb5442af0f0ee243e11f525a96a128edb123462', kilit = document.getElementById('kilit');
-  if (localStorage.getItem('dibk_kilit') === OZET) { kilit.remove(); return; }
-  document.getElementById('kilitForm').onsubmit = async e => {
-    e.preventDefault();
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(document.getElementById('kilitSifre').value.trim()));
-    const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-    if (h === OZET) { localStorage.setItem('dibk_kilit', OZET); kilit.remove(); }
-    else document.getElementById('kilitHata').textContent = 'Şifre yanlış.';
-  };
-})();
-</script>
-
 <!-- GİRİŞ -->
 <section id="ekGiris" class="ekran aktif">
   <div class="giris-ic">
