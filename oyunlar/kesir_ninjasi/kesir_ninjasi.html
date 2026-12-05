@@ -1597,7 +1597,8 @@ let oyunOnce = performance.now();
 function oyunDongu(simdi) {
   const dt = Math.min(.045, (simdi - oyunOnce) / 1000); oyunOnce = simdi;
   if (durum === 'oyun' && AW > 0 && AH > 0) {
-    cx.clearRect(0, 0, AW, AH);
+    // Kesirli ekran ölçeklemesinde (ör. %125) en alt 1px satırda iz kalmaması için tüm fiziksel tuvali temizle
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, tv.width, tv.height); cx.restore();
 
     // Arka plandaki meyve suyu sıçrama lekeleri (Fruit Ninja splat)
     lekeler = lekeler.filter(l => {
