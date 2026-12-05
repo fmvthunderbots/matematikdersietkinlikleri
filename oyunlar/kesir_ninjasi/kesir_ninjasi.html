@@ -8,7 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="../../ortak/jeton_bilgi.js"></script>
 <style>
 :root {
   --altin: #ffd166;
@@ -489,7 +488,7 @@ button { font-family: inherit; cursor: pointer; }
         <input id="adSoyad" class="girdi" list="ogrenciListe" placeholder="Listeden adını seç…" autocomplete="off">
         <datalist id="ogrenciListe"></datalist>
         <div id="girisHata" class="hata"></div>
-        <div class="bilgi">⏱️ <b>60 sn!</b> Alttaki soruyu kafadan çöz, fırlayan doğru meyveyi <b>kaydırarak ya da dokunarak</b> kes! Hız ve seri bonusu, yanlış −5. Parlayan sürprizlere dikkat!</div>
+        <div class="bilgi">⏱️ <b>60 sn!</b> Alttaki soruyu kafadan çöz, fırlayan doğru meyveyi <b>kaydırarak ya da dokunarak</b> yakala! Hız ve seri bonusu, yanlış −50. Parlayan ninja sürprizlerine dikkat!</div>
       </div>
       <div id="duelloForm" class="gizli">
         <div class="bilgi">⚔️ Ekran ikiye bölünür: 🔴 <b>Kırmızı Ninja</b> solda, 🔵 <b>Mavi Ninja</b> sağda. <b>60 sn</b> boyunca kendi meyveni kes! Puanı yüksek olan kazanır.</div>
@@ -999,7 +998,7 @@ function anaMenu() {
 ['bMenu', 'sMenu', 'sonucMenu', 'kazananMenu'].forEach(id => $(id).onclick = anaMenu);
 
 /* ================= FRUIT NINJA ARENASI (60 SN BİREYSEL & DÜELLO) ================= */
-const SURE = 60, JETON_TIPIK = 140, JETON_TAVAN = 300;
+const SURE = 60, JETON_TIPIK = 300, JETON_TAVAN = 300;
 const MEYVELER = [
   { ad: 'karpuz', dis: '#1e8449', ic: '#ff4757', su: '#ff5263' },
   { ad: 'muz', dis: '#f1c40f', ic: '#fff3a1', su: '#ffe066' },
@@ -1009,12 +1008,12 @@ const MEYVELER = [
   { ad: 'elma', dis: '#27ae60', ic: '#7bed58', su: '#6ee755' }
 ];
 const SURPRIZLER = [
-  { e: '💎', a: 'Altın Parşömen', p: 40 },
-  { e: '🏮', a: 'Şans Feneri', p: 25 },
+  { e: '💎', a: 'Altın Parşömen', p: 400 },
+  { e: '🏮', a: 'Şans Feneri', p: 250 },
   { e: '⏳', a: '5 saniye kazandın', sn: 5 },
   { e: '✖️2', a: 'Sıradaki doğru 2 kat', x2: true },
-  { e: '💨', a: 'Duman Bombası', p: -15 },
-  { e: '🪵', a: 'Kırık Bambu', p: -20 },
+  { e: '💨', a: 'Duman Bombası', p: -150 },
+  { e: '🪵', a: 'Kırık Bambu', p: -200 },
   { e: '🌪️', a: 'Rüzgâr: 5 sn gitti', sn: -5 }
 ];
 const SURPRIZ_TURLER = ['shuriken', 'parsomen', 'fener'];
@@ -1181,10 +1180,10 @@ function meyveKes(P, m, aci) {
   P.kilit = true;
   m.kesildi = true;
   if (m.dogru) {
-    const hiz = Math.max(0, Math.round(6 - (performance.now() - P.soruBas) / 1000));
+    const hiz = Math.max(0, Math.round(6 - (performance.now() - P.soruBas) / 1000)) * 10;
     P.seri++;
-    const seri = Math.min(P.seri - 1, 5) * 2;
-    const p = (10 + hiz + seri) * (P.x2 ? 2 : 1);
+    const seri = Math.min(P.seri - 1, 5) * 20;
+    const p = (100 + hiz + seri) * (P.x2 ? 2 : 1);
     P.x2 = false; P.dogru++; P.puan += p;
     meyveBol(m, aci);
     dogruSes();
@@ -1193,10 +1192,10 @@ function meyveKes(P, m, aci) {
     if (bolge !== Math.round(sahne.hedef)) bolgeyeGit(bolge);
     setTimeout(() => yeniSoru(P), 460);
   } else {
-    P.yanlis++; P.seri = 0; P.puan = Math.max(0, P.puan - 5);
+    P.yanlis++; P.seri = 0; P.puan = Math.max(0, P.puan - 50);
     m.yanlisVurgu = 1;
     yanlisSes();
-    ucanPuan(m.x, m.y, '−5', false);
+    ucanPuan(m.x, m.y, '−50', false);
     const dogruM = P.meyveler.find(x => x.dogru);
     if (dogruM) { dogruM.parlat = true; dogruM.vy = Math.min(dogruM.vy, -30); }
     setTimeout(() => yeniSoru(P), 1000);
