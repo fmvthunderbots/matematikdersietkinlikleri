@@ -471,7 +471,7 @@ input{font-family:inherit}
     </div>
     <div class="sag">
       <div class="sahne" id="girisAvatar"></div>
-      <div class="mini-sira"><h3>Bu haftanın ilk 5'i</h3><ol id="miniSira"><li class="bos">Yükleniyor...</li></ol><div class="mini-ogr gizli" id="miniOgr"></div></div>
+      <div class="mini-sira"><h3>Bu haftanın ilk 5'i</h3><ol id="miniSira"><li class="bos">Yükleniyor...</li></ol></div>
     </div>
   </div>
 </section>
@@ -599,6 +599,7 @@ input{font-family:inherit}
       <button class="btn" id="btnSiraCik">Geri</button>
     </div>
     <div class="sekmeler kapsam" id="siraKapsam"></div>
+    <div class="sekmeler kapsam gizli" id="siraHafta"></div>
     <div class="kucuk" id="siraAciklama"></div>
     <div class="ogr-kutu gizli" id="siraOgr"></div>
     <div class="podyum" id="podyum"></div>
@@ -621,13 +622,14 @@ const FIREBASE_CONFIG = {
 const SKOR_NODE = 'scores_4islem1kelime', DOLAP_NODE = 'scores_4islem1kelime_dolap', KUMBARA_NODE = 'scores_4islem1kelime_kumbara', OGR_NODE = 'students_grade_5', SINIF_NODE = 'students_grade_5_siniflar';
 const SINIFLAR = ['5-A', '5-B', '5-C', '5-D', '5-E'];
 const YIL = '2026-27';
-// Yıllık plandaki haftaların pazartesileri (tatil haftaları yok). Sıra = hafta numarası.
+// Yıllık plandaki haftaların başlangıç günleri (tatil haftaları yok). Sıra = hafta numarası.
+// 11. hafta (yarışmanın ilk haftası) 11 Aralık Cuma sonuna kadar sürer; 12 Aralık Cumartesi 12. (2. yarışma) haftaya geçer.
 const HAFTA_BAS = ['2026-09-14','2026-09-21','2026-09-28','2026-10-05','2026-10-12','2026-10-19','2026-10-26','2026-11-02','2026-11-09',
-  '2026-11-23','2026-11-30','2026-12-07','2026-12-14','2026-12-21','2026-12-28','2027-01-04','2027-01-11','2027-01-18',
+  '2026-11-23','2026-11-30','2026-12-12','2026-12-21','2026-12-28','2027-01-04','2027-01-11','2027-01-18',
   '2027-02-08','2027-02-15','2027-02-22','2027-03-01','2027-03-15','2027-03-22','2027-03-29','2027-04-05','2027-04-12',
   '2027-04-19','2027-04-26','2027-05-03','2027-05-10','2027-05-17','2027-05-24','2027-05-31','2027-06-07','2027-06-14','2027-06-21'];
 // Dönem (kodda sezon) = auditoryum yarışmasına kadar geçen haftalar. Değiştirmek için yalnız bu satırı düzenleyin.
-const SEZONLAR = [{ad:'1. Dönem',bas:1,son:9},{ad:'2. Dönem',bas:10,son:18},{ad:'3. Dönem',bas:19,son:25},{ad:'4. Dönem',bas:26,son:37}];
+const SEZONLAR = [{ad:'1. Dönem',bas:1,son:9},{ad:'2. Dönem',bas:10,son:17},{ad:'3. Dönem',bas:18,son:24},{ad:'4. Dönem',bas:25,son:36}];
 
 const PARAM = new URLSearchParams(location.search);
 function haftaBul(){
@@ -909,7 +911,7 @@ function adKontrol(){
   if (ad) { oyuncu = ad; localStorage.setItem('dibk_ad', ad); }
   return ad;
 }
-$('adGir').addEventListener('input', () => { const ad = adCoz(); if (ad) { oyuncu = ad; $('adHata').textContent = ''; } girisAvatarCiz(); miniSiraCiz(); });
+$('adGir').addEventListener('input', () => { const ad = adCoz(); if (ad) { oyuncu = ad; $('adHata').textContent = ''; } girisAvatarCiz(); });
 function girisAvatarCiz(){ const ad = adCoz(); $('girisAvatar').innerHTML = avatar(ad ? dolapDurum(ad).giy : {}); $('btnAyar').classList.toggle('gizli', !ogretmen(ad)); }
 function avatarlariYenile(){
   girisAvatarCiz();
@@ -921,13 +923,6 @@ function miniSiraCiz(){
   const l = haftalikEnIyi(HAFTA).slice(0, 5);
   $('miniSira').innerHTML = l.length ? l.map(([n, p], i) => `<li><span>${i + 1}. ${esc(n)}${svEt(n)}${snfEt(n)}</span><span>${f(p)}</span></li>`).join('')
     : `<li class="bos">${baglandi ? 'Bu hafta henüz kimse oynamadı. İlk sen ol!' : 'Sıralama yükleniyor...'}</li>`;
-  const benSnf = sinifOf[oyuncu] || null;
-  const ogr = haftalikOgretmenEnIyi(HAFTA, benSnf);
-  const kutu = $('miniOgr');
-  if (!ogr.length) { kutu.classList.add('gizli'); kutu.innerHTML = ''; return; }
-  kutu.classList.remove('gizli');
-  kutu.innerHTML = `<h4>👩‍🏫 Bu hafta öğretmenler${benSnf ? ' (' + esc(benSnf) + ')' : ''}</h4>` +
-    ogr.map(([n, p, og]) => `<div class="mo-satir"><span>${esc(og.etiket)}</span><b>${f(p)}</b></div>`).join('');
 }
 $('btnBasla').onclick = async () => { if (adKontrol() && (sifreOzeti(oyuncu) || await sifreKapisi(ILK_SIFRE))) oyunBaslat(); };
 $('btnDolap').onclick = async () => { if (adKontrol() && await sifreKapisi(ILK_SIFRE)) { bahcedenDukkan = false; dukkanAc(); } };
@@ -1299,7 +1294,22 @@ function sezonToplam(sz){
 // Seviye: bu yıl oyun oynadığı farklı hafta sayısı (her yeni hafta +1).
 function seviye(n){ const s = new Set(); skorlar.forEach(x => { if (x.name === n && x.yil === YIL) s.add(x.hafta); }); return s.size; }
 const svEt = n => { const v = seviye(n); return v ? `<span class="sv" title="Seviye ${v}: ${v} farklı haftada oynadı">★${v}</span>` : ''; };
-let siraTur = 'hafta', siraKapsam = 'genel';
+let siraTur = 'hafta', siraKapsam = 'genel', seciliHafta = HAFTA;
+const AYLAR_KISA = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+function haftaTarihEtiket(h){
+  const s = HAFTA_BAS[h - 1]; if (!s) return `${h}. Hafta`;
+  const d1 = new Date(s + 'T00:00:00');
+  const s2 = HAFTA_BAS[h];
+  const d2 = s2 ? new Date(new Date(s2 + 'T00:00:00').getTime() - 86400000) : new Date(d1.getTime() + 6 * 86400000);
+  const t1 = `${d1.getDate()} ${AYLAR_KISA[d1.getMonth()]}`;
+  const t2 = `${d2.getDate()} ${AYLAR_KISA[d2.getMonth()]}`;
+  return `${h}. Hafta (${t1}–${t2})`;
+}
+function mevcutHaftalar(){
+  const s = new Set([HAFTA]);
+  skorlar.forEach(x => { if (x.yil === YIL && typeof x.hafta === 'number' && x.hafta >= 1 && x.hafta <= HAFTA) s.add(x.hafta); });
+  return [...s].sort((a, b) => b - a);
+}
 const snfEt = n => sinifOf[n] ? `<span class="snf">${sinifOf[n]}</span>` : '';
 // Sezonda her sınıfın ilk 2'si o dönemin finalisti.
 function finalistler(){
@@ -1307,26 +1317,35 @@ function finalistler(){
   sezonToplam(SEZON).forEach(([n]) => { const c = sinifOf[n]; if (c && (say[c] = (say[c] || 0) + 1) <= 2) s.add(n); });
   return s;
 }
-function siraAc(){ if (siraKapsam !== 'genel' && !SINIFLAR.includes(siraKapsam)) siraKapsam = 'genel'; ekran('ekSira'); siraCiz(); }
+function siraAc(){ if (siraKapsam !== 'genel' && !SINIFLAR.includes(siraKapsam)) siraKapsam = 'genel'; seciliHafta = HAFTA; ekran('ekSira'); siraCiz(); }
 function siraCiz(){
   document.querySelectorAll('#siraSekme button').forEach(b => b.classList.toggle('aktif', b.dataset.t === siraTur));
   $('siraKapsam').innerHTML = [['genel', 'Tüm 5. Sınıflar'], ...SINIFLAR.map(c => [c, c])]
     .map(([k, ad]) => `<button data-k="${k}" class="${k === siraKapsam ? 'aktif' : ''}">${ad}</button>`).join('');
+  const haftalar = mevcutHaftalar();
+  if (!haftalar.includes(seciliHafta)) seciliHafta = HAFTA;
+  const hBar = $('siraHafta');
+  if (siraTur === 'hafta') {
+    hBar.classList.remove('gizli');
+    hBar.innerHTML = haftalar.map(h => `<button data-h="${h}" class="${h === seciliHafta ? 'aktif' : ''}">${h === HAFTA ? 'Bu Hafta · ' : ''}${haftaTarihEtiket(h)}</button>`).join('');
+  } else {
+    hBar.classList.add('gizli'); hBar.innerHTML = '';
+  }
   const sinif = siraKapsam !== 'genel', adet = sinif ? 5 : 10;
   let liste, aciklama;
-  if (siraTur === 'sezon') { liste = sezonToplam(SEZON); aciklama = `${SEZON.ad} (${SEZON.bas}.–${SEZON.son}. haftalar): her haftanın en iyi skoru toplanır; eşitlikte daha çok hafta oynayan (★ seviye) önde. Her sınıfın ilk 2'si bu dönemin finalisti olur ve auditoryum yarışmasına katılır.`; }
-  else { const h = HAFTA; liste = h >= 1 ? haftalikEnIyi(h) : []; aciklama = `${h}. hafta: her öğrencinin o haftaki en iyi oyunu sayılır.`; }
+  if (siraTur === 'sezon') { liste = sezonToplam(SEZON); aciklama = `${SEZON.ad} (${SEZON.bas}.–${SEZON.son}. haftalar): her haftanın en iyi skoru toplanır (11. hafta 11 Aralık Cuma sonuna kadar ilk hafta olarak sayılır); eşitlikte daha çok hafta oynayan (★ seviye) önde. Her sınıfın ilk 2'si bu dönemin finalisti olur ve auditoryum yarışmasına katılır.`; }
+  else { const h = seciliHafta; liste = h >= 1 ? haftalikEnIyi(h) : []; aciklama = `${haftaTarihEtiket(h)}: her öğrencinin o haftaki en iyi oyunu sayılır.`; }
   if (sinif) { liste = liste.filter(([n]) => sinifOf[n] === siraKapsam); aciklama = `${siraKapsam} ilk 5. ` + aciklama; }
   else aciklama = 'Tüm 5. sınıflar ilk 10. ' + aciklama;
   $('siraAciklama').textContent = aciklama;
-  // Ayrı öğretmen haftalık puan kutusu: yalnız bu hafta oynamış ve ilgili şubeye giren öğretmenler görünür
+  // Ayrı öğretmen haftalık puan kutusu: yalnız şube sekmelerinde (5-A..5-E) ve o hafta oynamış öğretmenler görünür
   const ogrKutu = $('siraOgr');
-  const ogrListe = siraTur === 'hafta' && HAFTA >= 1 ? haftalikOgretmenEnIyi(HAFTA, sinif ? siraKapsam : null) : [];
+  const ogrListe = siraTur === 'hafta' && sinif && seciliHafta >= 1 ? haftalikOgretmenEnIyi(seciliHafta, siraKapsam) : [];
   if (ogrListe.length) {
     const benKayit = !ogretmen(oyuncu) ? liste.find(([n]) => n === oyuncu) : null;
     const benPuan = benKayit ? benKayit[1] : null;
     ogrKutu.classList.remove('gizli');
-    ogrKutu.innerHTML = `<h4>👩‍🏫 Bu Hafta Öğretmenler ${sinif ? '(' + esc(siraKapsam) + ')' : ''} — Öğretmenini geçebildin mi?</h4>` +
+    ogrKutu.innerHTML = `<h4>👩‍🏫 ${seciliHafta === HAFTA ? 'Bu Hafta' : seciliHafta + '. Hafta'} Öğretmenler (${esc(siraKapsam)}) — Öğretmenini geçebildin mi?</h4>` +
       `<div class="ogr-satirlar">${ogrListe.map(([n, p, og]) => {
         const snfYazi = og.siniflar.length >= 5 ? 'Tüm 5. Sınıflar' : og.siniflar.join(', ');
         const durum = benPuan === null ? '' : (benPuan > p ? '<span class="ogr-durum gecti">🎉 Geçtin!</span>' : benPuan === p ? '<span class="ogr-durum gecti">🤝 Eşit!</span>' : `<span class="ogr-durum hedef">🎯 +${f(p - benPuan)} kaldı</span>`);
@@ -1346,6 +1365,7 @@ function siraCiz(){
     : `<li><span></span><span class="bos">${baglandi ? 'Henüz skor yok.' : 'Yükleniyor...'}</span><b></b></li>`;
 }
 $('siraKapsam').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { siraKapsam = b.dataset.k; siraCiz(); } });
+$('siraHafta').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { seciliHafta = parseInt(b.dataset.h, 10); siraCiz(); } });
 $('siraSekme').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { siraTur = b.dataset.t; siraCiz(); } });
 $('btnSiraCik').onclick = () => ekran(oncekiEkran === 'ekSira' ? 'ekGiris' : oncekiEkran);
 
