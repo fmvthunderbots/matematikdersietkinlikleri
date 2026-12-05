@@ -1291,9 +1291,10 @@ function sezonToplam(sz){
   for (let h = sz.bas; h <= Math.min(sz.son, HAFTA); h++) haftalikEnIyi(h).forEach(([n, p, ts]) => { const x = m[n] || (m[n] = {p: 0, ts: 0}); x.p += p; x.ts = Math.max(x.ts, ts); });
   return Object.entries(m).sort((a, b) => b[1].p - a[1].p || seviye(b[0]) - seviye(a[0]) || a[1].ts - b[1].ts).map(([n, x]) => [n, x.p]);
 }
-// Seviye: bu yıl oyun oynadığı farklı hafta sayısı (her yeni hafta +1).
-function seviye(n){ const s = new Set(); skorlar.forEach(x => { if (x.name === n && x.yil === YIL) s.add(x.hafta); }); return s.size; }
-const svEt = n => { const v = seviye(n); return v ? `<span class="sv" title="Seviye ${v}: ${v} farklı haftada oynadı">★${v}</span>` : ''; };
+// Seviye: bu yıl oynadığı toplam oyun sayısına göre (her 10 oyunda +1 yıldız).
+function oyunSayisi(n){ let c = 0; skorlar.forEach(x => { if (x.name === n && x.yil === YIL) c++; }); return c; }
+function seviye(n){ return Math.floor(oyunSayisi(n) / 10); }
+const svEt = n => { const c = oyunSayisi(n), v = Math.floor(c / 10); return v ? `<span class="sv" title="Seviye ${v}: bu yıl ${c} oyun oynadı (her 10 oyunda +1 ★)">★${v}</span>` : ''; };
 let siraTur = 'hafta', siraKapsam = 'genel', seciliHafta = HAFTA;
 const AYLAR_KISA = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 function haftaTarihEtiket(h){
@@ -1333,7 +1334,7 @@ function siraCiz(){
   }
   const sinif = siraKapsam !== 'genel', adet = sinif ? 5 : 10;
   let liste, aciklama;
-  if (siraTur === 'sezon') { liste = sezonToplam(SEZON); aciklama = `${SEZON.ad} (${SEZON.bas}.–${SEZON.son}. haftalar): her haftanın en iyi skoru toplanır (11. hafta 11 Aralık Cuma sonuna kadar ilk hafta olarak sayılır); eşitlikte daha çok hafta oynayan (★ seviye) önde. Her sınıfın ilk 2'si bu dönemin finalisti olur ve auditoryum yarışmasına katılır.`; }
+  if (siraTur === 'sezon') { liste = sezonToplam(SEZON); aciklama = `${SEZON.ad} (${SEZON.bas}.–${SEZON.son}. haftalar): her haftanın en iyi skoru toplanır (11. hafta 11 Aralık Cuma sonuna kadar ilk hafta olarak sayılır); eşitlikte daha çok oyun oynayan (★ seviye: her 10 oyunda +1) önde. Her sınıfın ilk 2'si bu dönemin finalisti olur ve auditoryum yarışmasına katılır.`; }
   else { const h = seciliHafta; liste = h >= 1 ? haftalikEnIyi(h) : []; aciklama = `${haftaTarihEtiket(h)}: her öğrencinin o haftaki en iyi oyunu sayılır.`; }
   if (sinif) { liste = liste.filter(([n]) => sinifOf[n] === siraKapsam); aciklama = `${siraKapsam} ilk 5. ` + aciklama; }
   else aciklama = 'Tüm 5. sınıflar ilk 10. ' + aciklama;
