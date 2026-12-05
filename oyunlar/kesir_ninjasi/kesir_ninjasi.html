@@ -1024,7 +1024,7 @@ const aktifOyuncular = () => mod === 'duello' ? [B, B2] : [B];
 
 const tv = $('oyunTuval'); let cx = tv.getContext('2d');
 let AW = 0, AH = 0, DPR = 1;
-let yariParcalar = [], damlalar = [], izler = new Map();
+let yariParcalar = [], damlalar = [], lekeler = [], kesimler = [], izler = new Map();
 
 function arenaBoyutla() {
   const r = $('arena').getBoundingClientRect();
@@ -1116,7 +1116,7 @@ function bireyselBasla() {
   B.renk = mod === 'duello' ? '#ff6b6b' : '#64f0ff';
   B2.renk = '#5cc8ff';
   Object.assign(B, { kayitli: false, bitis: performance.now() + SURE * 1000 });
-  yariParcalar = []; damlalar = []; izler.clear();
+  yariParcalar = []; damlalar = []; lekeler = []; kesimler = []; izler.clear();
   durum = 'oyun';
   ekranlar(['bireysel']);
   $('bireysel').classList.toggle('duello', mod === 'duello');
@@ -1156,21 +1156,40 @@ function ucanPuan(ax, ay, html, iyi) {
   setTimeout(() => d.remove(), 1150);
 }
 
-function meyveBol(m, aci) {
-  const cos = Math.cos(aci), sin = Math.sin(aci);
+function kilicDarbesiEkle(x, y, aci, r, renk) {
+  // Tek dokunuşta aci 0 gelir; o zaman dinamik çapraz katana açısı ver
+  const a = aci === 0 ? (Math.random() < .5 ? -1 : 1) * (.32 + Math.random() * .38) : aci;
+  kesimler.push({ x, y, aci: a, boy: Math.max(120, r * 3.6), kal: Math.max(14, r * .32), renk, omur: .32, max: .32 });
+  // Kıvılcım çizgileri
+  for (let i = 0; i < 8; i++) {
+    const ka = a + (Math.random() - .5) * .9 + (i % 2 ? Math.PI : 0), h = 220 + Math.random() * 260;
+    damlalar.push({ x, y, vx: Math.cos(ka) * h, vy: Math.sin(ka) * h, r: 2.5 + Math.random() * 2.5, renk: '#fff8d6', omur: .28 + Math.random() * .16 });
+  }
+  return a;
+}
+
+function meyveBol(m, aci, kilicRenk) {
+  const a = kilicDarbesiEkle(m.x, m.y, aci, m.r, kilicRenk || '#64f0ff');
+  // Arka planda kısa süre kalan meyve suyu sıçrama lekesi (Fruit Ninja splat)
+  const damlacik = Array.from({ length: 7 }, () => ({
+    a: Math.random() * Math.PI * 2, d: m.r * (.45 + Math.random() * .95), r: m.r * (.1 + Math.random() * .2)
+  }));
+  lekeler.push({ x: m.x, y: m.y, r: m.r * .85, renk: m.tur.su, damlacik, omur: 1.35, max: 1.35 });
+
+  const cos = Math.cos(a), sin = Math.sin(a);
   [-1, 1].forEach(yon => {
     yariParcalar.push({
-      x: m.x + (-sin) * yon * 6, y: m.y + cos * yon * 6,
-      vx: m.vx + (-sin) * yon * 130 + (Math.random() - .5) * 40,
-      vy: m.vy - 60 + Math.random() * 40,
-      g: AH * 1.15, r: m.r, tur: m.tur, aci, don: yon * 3.2, yon, alfa: 1
+      x: m.x + (-sin) * yon * 8, y: m.y + cos * yon * 8,
+      vx: m.vx + (-sin) * yon * 170 + (Math.random() - .5) * 45,
+      vy: m.vy - 95 + Math.random() * 40,
+      g: AH * 1.05, r: m.r, tur: m.tur, aci: a, don: yon * 3.8, yon, alfa: 1
     });
   });
-  for (let i = 0; i < 18; i++) {
-    const a = Math.random() * Math.PI * 2, h = 90 + Math.random() * 240;
+  for (let i = 0; i < 24; i++) {
+    const da = Math.random() * Math.PI * 2, h = 110 + Math.random() * 280;
     damlalar.push({
-      x: m.x, y: m.y, vx: Math.cos(a) * h, vy: Math.sin(a) * h - 40,
-      r: 3 + Math.random() * 6, renk: i % 4 === 0 ? '#fff' : m.tur.su, omur: .65 + Math.random() * .25
+      x: m.x, y: m.y, vx: Math.cos(da) * h, vy: Math.sin(da) * h - 55,
+      r: 3 + Math.random() * 6.5, renk: i % 4 === 0 ? '#fff' : m.tur.su, omur: .68 + Math.random() * .28
     });
   }
 }
@@ -1185,7 +1204,7 @@ function meyveKes(P, m, aci) {
     const seri = Math.min(P.seri - 1, 5) * 20;
     const p = (100 + hiz + seri) * (P.x2 ? 2 : 1);
     P.x2 = false; P.dogru++; P.puan += p;
-    meyveBol(m, aci);
+    meyveBol(m, aci, P.renk);
     dogruSes();
     ucanPuan(m.x, m.y, `+${p}${hiz || seri ? `<small>${hiz ? `⚡ hız +${hiz}` : ''}${hiz && seri ? ' · ' : ''}${seri ? `🔥 seri +${seri}` : ''}</small>` : ''}`, true);
     const bolge = Math.min(3, Math.floor(Math.max(...aktifOyuncular().map(o => o.dogru)) / 5));
@@ -1215,6 +1234,7 @@ function surprizKes(P, s) {
   bUst();
   const iyi = o.x2 || (o.p || o.sn) > 0;
   iyi ? iyiSurprizSes() : kotuSurprizSes();
+  kilicDarbesiEkle(s.x, s.y, 0, s.r, iyi ? '#ffd166' : '#ff6b6b');
   for (let i = 0; i < 16; i++) {
     const a = Math.random() * Math.PI * 2, h = 80 + Math.random() * 200;
     damlalar.push({ x: s.x, y: s.y, vx: Math.cos(a) * h, vy: Math.sin(a) * h, r: 4 + Math.random() * 4, renk: iyi ? '#ffd166' : '#ff8f85', omur: .6 });
@@ -1436,6 +1456,20 @@ function oyunDongu(simdi) {
   if (durum === 'oyun' && AW > 0 && AH > 0) {
     cx.clearRect(0, 0, AW, AH);
 
+    // Arka plandaki meyve suyu sıçrama lekeleri (Fruit Ninja splat)
+    lekeler = lekeler.filter(l => {
+      l.omur -= dt;
+      if (l.omur <= 0) return false;
+      const a = Math.min(1, l.omur / l.max) * .36;
+      cx.save(); cx.globalAlpha = a; cx.fillStyle = l.renk;
+      cx.beginPath(); cx.arc(l.x, l.y, l.r, 0, 7); cx.fill();
+      l.damlacik.forEach(d => {
+        cx.beginPath(); cx.arc(l.x + Math.cos(d.a) * d.d, l.y + Math.sin(d.a) * d.d, d.r, 0, 7); cx.fill();
+      });
+      cx.restore();
+      return true;
+    });
+
     // Meyveleri güncelle & çiz
     for (const P of aktifOyuncular()) {
       const { x0, w } = bolgeAlani(P);
@@ -1566,6 +1600,35 @@ function oyunDongu(simdi) {
       if (d.omur <= 0) return false;
       cx.save(); cx.globalAlpha = Math.min(1, d.omur * 1.6);
       cx.fillStyle = d.renk; cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 7); cx.fill();
+      cx.restore();
+      return true;
+    });
+
+    // Kesim anı parlak katana şimşeği (iki ucu sivri jilet kesim çizgisi + parlama)
+    kesimler = kesimler.filter(k => {
+      k.omur -= dt;
+      if (k.omur <= 0) return false;
+      const p = k.omur / k.max, yarim = k.boy * (.65 + (1 - p) * .45), kal = k.kal * p;
+      cx.save(); cx.translate(k.x, k.y); cx.rotate(k.aci);
+      // Merkez kesim parlaması
+      if (p > .45) {
+        const fg = cx.createRadialGradient(0, 0, 2, 0, 0, k.boy * .42);
+        fg.addColorStop(0, `rgba(255,255,255,${(p - .45) * 1.6})`);
+        fg.addColorStop(1, 'rgba(255,255,255,0)');
+        cx.fillStyle = fg; cx.beginPath(); cx.arc(0, 0, k.boy * .42, 0, 7); cx.fill();
+      }
+      // Dış renkli katana ışıması (elmas/sivri uçlu şerit)
+      cx.globalAlpha = Math.min(1, p * 1.4);
+      cx.shadowColor = k.renk; cx.shadowBlur = 24;
+      cx.fillStyle = k.renk;
+      cx.beginPath();
+      cx.moveTo(-yarim, 0); cx.quadraticCurveTo(0, -kal, yarim, 0); cx.quadraticCurveTo(0, kal, -yarim, 0);
+      cx.closePath(); cx.fill();
+      // İç bembeyaz keskin çekirdek
+      cx.shadowBlur = 0; cx.fillStyle = '#ffffff';
+      cx.beginPath();
+      cx.moveTo(-yarim * .88, 0); cx.quadraticCurveTo(0, -kal * .45, yarim * .88, 0); cx.quadraticCurveTo(0, kal * .45, -yarim * .88, 0);
+      cx.closePath(); cx.fill();
       cx.restore();
       return true;
     });
