@@ -116,6 +116,34 @@ button { font-family: inherit; cursor: pointer; }
   background: rgba(255, 255, 255, .06); color: #fff; font-weight: 900; font-size: 14px;
 }
 .zorluk button.secili { border-color: var(--altin); background: rgba(255, 209, 102, .2); color: var(--altin); }
+/* Düello hızlı şube & öğrenci seçici */
+.subeBar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+.subeBtn {
+  padding: 5px 10px; border-radius: 10px; border: 2px solid rgba(255, 209, 102, .3);
+  background: rgba(255, 255, 255, .06); color: #fff; font-weight: 900; font-size: 13px;
+}
+.subeBtn.secili { border-color: var(--altin); background: rgba(255, 209, 102, .22); color: var(--altin); }
+.duelloSecili { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.oyuncuSlot {
+  padding: 6px 9px; border-radius: 11px; border: 2px solid rgba(255, 255, 255, .22);
+  background: rgba(5, 14, 28, .75); font-size: 12.5px; font-weight: 900; text-align: left;
+  color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.oyuncuSlot.kirmizi { border-color: rgba(255, 90, 90, .65); }
+.oyuncuSlot.mavi { border-color: rgba(90, 195, 255, .65); }
+.oyuncuSlot.aktif { box-shadow: 0 0 0 2px var(--altin); }
+.subeOgrenciler {
+  display: flex; flex-wrap: wrap; gap: 5px; max-height: 112px; overflow-y: auto;
+  padding: 6px; border-radius: 12px; background: rgba(4, 12, 24, .55);
+  border: 1.5px solid rgba(255, 209, 102, .2);
+}
+.ogrCip {
+  padding: 4px 8px; border-radius: 8px; border: 1.5px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .07); color: #fff; font-size: 12px; font-weight: 800;
+}
+.ogrCip.p1 { background: rgba(239, 68, 68, .35); border-color: #ff6b6b; color: #fff; }
+.ogrCip.p2 { background: rgba(56, 189, 248, .35); border-color: #5cc8ff; color: #fff; }
+.canlar { font-size: 14px; letter-spacing: 1px; margin-left: 4px; }
 .buyukDugme {
   width: 100%; margin-top: 12px; padding: 12px 18px; border: none; border-radius: 18px;
   font-family: 'Baloo 2', sans-serif; font-size: 22px; font-weight: 800; color: #2b1100;
@@ -155,6 +183,13 @@ button { font-family: inherit; cursor: pointer; }
 #bireysel { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; height: 100dvh; }
 #bireysel:not(.duello) .sadeceDuello { display: none; }
 #bireysel.duello .sadeceTek { display: none; }
+#bireysel.duello .ust {
+  display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 8px;
+}
+#bireysel.duello #bMenu { order: 1; }
+#bireysel.duello .rozet.kirmizi { order: 2; justify-self: center; max-width: 100%; }
+#bireysel.duello #bSureRozet { order: 3; justify-self: center; }
+#bireysel.duello .rozet.mavi { order: 4; justify-self: center; max-width: 100%; }
 .rozet.kirmizi { border-color: rgba(255, 90, 90, .7); }
 .rozet.kirmizi b { color: #ff8c8c; }
 .rozet.mavi { border-color: rgba(90, 195, 255, .7); }
@@ -488,10 +523,16 @@ button { font-family: inherit; cursor: pointer; }
         <input id="adSoyad" class="girdi" list="ogrenciListe" placeholder="Listeden adını seç…" autocomplete="off">
         <datalist id="ogrenciListe"></datalist>
         <div id="girisHata" class="hata"></div>
-        <div class="bilgi">⏱️ <b>60 sn!</b> Alttaki soruyu kafadan çöz, fırlayan doğru meyveyi <b>kaydırarak ya da dokunarak</b> yakala! Hız ve seri bonusu, yanlış −50. Parlayan ninja sürprizlerine dikkat!</div>
+        <div class="bilgi">⏱️ <b>60 sn!</b> Alttaki soruyu kafadan çöz, fırlayan doğru meyveyi yakala! Yanlış −50, <b>üst üste 3 yanlışta</b> oyun biter (1 doğru canları sıfırlar ❤️❤️❤️).</div>
       </div>
       <div id="duelloForm" class="gizli">
-        <div class="bilgi">⚔️ Ekran ikiye bölünür: 🔴 <b>Kırmızı Ninja</b> solda, 🔵 <b>Mavi Ninja</b> sağda. <b>60 sn</b> boyunca kendi meyveni kes! Puanı yüksek olan kazanır.</div>
+        <div class="subeBar" id="subeBar"></div>
+        <div class="duelloSecili">
+          <button type="button" class="oyuncuSlot kirmizi aktif" id="slot0">🔴 1. Oyuncu seç…</button>
+          <button type="button" class="oyuncuSlot mavi" id="slot1">🔵 2. Oyuncu seç…</button>
+        </div>
+        <div class="subeOgrenciler" id="subeOgrenciler"><div class="bos" style="padding:6px;width:100%">Şubeler yükleniyor…</div></div>
+        <div id="duelloHata" class="hata"></div>
       </div>
       <div id="sinifForm" class="gizli">
         <div class="bilgi">🐉 <b>Ejderhalar</b>, 🦊 <b>Tilkiler</b> ve 🐼 <b>Pandalar</b> sırayla fener açar. Fenerlerde kesirlerle çarpma-bölme soruları ve ninja sürprizleri var!</div>
@@ -512,10 +553,11 @@ button { font-family: inherit; cursor: pointer; }
     <button class="ikonDugme" id="bMenu" title="Ana menü">🏠</button>
     <div class="rozet sadeceTek"><small>Ninja</small><b id="bAd" style="font-size:16px;color:#fff"></b></div>
     <div class="rozet" id="bSureRozet"><small>Süre</small><b id="bSure">60</b></div>
+    <div class="rozet sadeceTek"><small>Can</small><b id="bCan" style="font-size:15px">❤️❤️❤️</b></div>
     <div class="rozet sadeceTek"><small>Doğru</small><b id="bDogru">0</b></div>
     <div class="rozet sadeceTek"><small>Puan</small><b id="bPuan">0</b></div>
-    <div class="rozet kirmizi sadeceDuello"><small>🔴 Kırmızı</small><b id="dPuan0">0</b></div>
-    <div class="rozet mavi sadeceDuello"><small>🔵 Mavi</small><b id="dPuan1">0</b></div>
+    <div class="rozet kirmizi sadeceDuello"><small id="dAd0">🔴 Kırmızı</small><b id="dPuan0">0</b><span class="canlar" id="dCan0">❤️❤️❤️</span></div>
+    <div class="rozet mavi sadeceDuello"><small id="dAd1">🔵 Mavi</small><b id="dPuan1">0</b><span class="canlar" id="dCan1">❤️❤️❤️</span></div>
   </div>
   <div id="arena">
     <canvas id="oyunTuval"></canvas>
@@ -960,8 +1002,8 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "111639321624",
   appId: "1:111639321624:web:b6d14149d55b3982d6376d"
 };
-const DB_NODE = 'scores_kesir_ninjasi', STUDENTS_NODE = 'students_grade_6';
-let db = null, ogrenciler = [], ilk10 = [], oyuncu = '';
+const DB_NODE = 'scores_kesir_ninjasi', STUDENTS_NODE = 'students_grade_6', SINIF_NODE = 'students_grade_6_siniflar';
+let db = null, ogrenciler = [], subeler = {}, aktifSube = '', duelloSecim = ['', ''], aktifSlot = 0, ilk10 = [], oyuncu = '';
 try {
   firebase.initializeApp(FIREBASE_CONFIG); db = firebase.database();
   db.ref(DB_NODE).on('value', s => listeGuncelle(Object.values(s.val() || {})));
@@ -969,8 +1011,61 @@ try {
     const v = s.val();
     ogrenciler = typeof v === 'string' ? v.split('\n').map(x => x.trim()).filter(Boolean) : [];
     $('ogrenciListe').innerHTML = ogrenciler.map(x => `<option value="${temiz(x)}">`).join('');
+    if (!Object.keys(subeler).length) subeCiz();
+  });
+  db.ref(SINIF_NODE).on('value', s => {
+    const v = s.val() || {}, yeni = {};
+    Object.entries(v).sort(([a], [b]) => a.localeCompare(b, 'tr-TR')).forEach(([k, val]) => {
+      const list = String(val || '').split('\n').map(x => x.trim()).filter(Boolean);
+      if (list.length) yeni[k] = list;
+    });
+    subeler = yeni;
+    if (!aktifSube || (aktifSube !== 'TÜMÜ' && !subeler[aktifSube])) aktifSube = Object.keys(subeler)[0] || 'TÜMÜ';
+    subeCiz();
   });
 } catch (e) { $('liste1').innerHTML = '<div class="bos">Sıralamaya bağlanılamadı.</div>'; }
+
+const kisaAd = ad => {
+  const p = String(ad || '').trim().split(/\s+/);
+  return p.length <= 2 ? p.join(' ') : p.slice(0, 2).join(' ');
+};
+function slotlariCiz() {
+  $('slot0').textContent = duelloSecim[0] ? `🔴 ${kisaAd(duelloSecim[0])}` : '🔴 1. Oyuncu seç…';
+  $('slot1').textContent = duelloSecim[1] ? `🔵 ${kisaAd(duelloSecim[1])}` : '🔵 2. Oyuncu seç…';
+  $('slot0').classList.toggle('aktif', aktifSlot === 0);
+  $('slot1').classList.toggle('aktif', aktifSlot === 1);
+}
+function subeCiz() {
+  const adlar = Object.keys(subeler);
+  const tuslar = [...adlar, 'TÜMÜ'];
+  if (!aktifSube) aktifSube = adlar[0] || 'TÜMÜ';
+  $('subeBar').innerHTML = tuslar.map(s => `<button type="button" class="subeBtn${s === aktifSube ? ' secili' : ''}" data-sube="${temiz(s)}">${temiz(s)}</button>`).join('');
+  $('subeBar').querySelectorAll('.subeBtn').forEach(b => b.onclick = () => {
+    aktifSube = b.dataset.sube; subeCiz();
+  });
+  const liste = aktifSube === 'TÜMÜ' ? ogrenciler : (subeler[aktifSube] || ogrenciler);
+  $('subeOgrenciler').innerHTML = liste.length
+    ? liste.map(ad => {
+        const cls = ad === duelloSecim[0] ? ' p1' : ad === duelloSecim[1] ? ' p2' : '';
+        return `<button type="button" class="ogrCip${cls}" data-ad="${temiz(ad)}">${temiz(ad)}</button>`;
+      }).join('')
+    : '<div class="bos" style="padding:6px;width:100%">Liste yükleniyor…</div>';
+  $('subeOgrenciler').querySelectorAll('.ogrCip').forEach(b => b.onclick = () => {
+    const ad = b.dataset.ad;
+    if (duelloSecim[0] === ad) { duelloSecim[0] = ''; aktifSlot = 0; }
+    else if (duelloSecim[1] === ad) { duelloSecim[1] = ''; aktifSlot = 1; }
+    else {
+      duelloSecim[aktifSlot] = ad;
+      if (aktifSlot === 0 && !duelloSecim[1]) aktifSlot = 1;
+      else if (aktifSlot === 1 && !duelloSecim[0]) aktifSlot = 0;
+    }
+    $('duelloHata').textContent = '';
+    slotlariCiz(); subeCiz();
+  });
+  slotlariCiz();
+}
+$('slot0').onclick = () => { if (duelloSecim[0]) duelloSecim[0] = ''; aktifSlot = 0; slotlariCiz(); subeCiz(); };
+$('slot1').onclick = () => { if (duelloSecim[1]) duelloSecim[1] = ''; aktifSlot = 1; slotlariCiz(); subeCiz(); };
 
 function listeGuncelle(kayitlar) {
   const enIyi = {};
@@ -1014,7 +1109,10 @@ document.querySelectorAll('.zorluk button').forEach(b => b.onclick = () => {
 $('basla').onclick = () => {
   sesHazir();
   if (mod === 'bireysel') { const h = isimDogrula(); $('girisHata').textContent = h; if (h) return; bireyselBasla(); }
-  else if (mod === 'duello') bireyselBasla();
+  else if (mod === 'duello') {
+    if (!duelloSecim[0] || !duelloSecim[1]) { $('duelloHata').textContent = 'Şubeden 2 oyuncu seç!'; return; }
+    $('duelloHata').textContent = ''; bireyselBasla();
+  }
   else sinifBasla();
 };
 $('adSoyad').addEventListener('keydown', e => { if (e.key === 'Enter') $('basla').click(); });
@@ -1049,8 +1147,9 @@ const SURPRIZLER = [
 ];
 const SURPRIZ_TURLER = ['shuriken', 'parsomen', 'fener'];
 
-const B = { id: 0, puan: 0, dogru: 0, yanlis: 0, seri: 0, x2: false, kayitli: false, bitis: 0, zaman: null, kilit: true, soru: null, liste: [], son: [], soruBas: 0, surprizSonra: 2, meyveler: [], surpriz: null, soruEl: $('hSoru'), renk: '#64f0ff' };
-const B2 = { id: 1, puan: 0, dogru: 0, yanlis: 0, seri: 0, x2: false, kilit: true, soru: null, liste: [], son: [], soruBas: 0, surprizSonra: 2, meyveler: [], surpriz: null, soruEl: $('hSoru2'), renk: '#64c8ff' };
+const B = { id: 0, ad: '', puan: 0, dogru: 0, yanlis: 0, seri: 0, hataSeri: 0, x2: false, kayitli: false, bitis: 0, zaman: null, kilit: true, soru: null, liste: [], son: [], soruBas: 0, surprizSonra: 2, meyveler: [], surpriz: null, soruEl: $('hSoru'), renk: '#64f0ff' };
+const B2 = { id: 1, ad: '', puan: 0, dogru: 0, yanlis: 0, seri: 0, hataSeri: 0, x2: false, kilit: true, soru: null, liste: [], son: [], soruBas: 0, surprizSonra: 2, meyveler: [], surpriz: null, soruEl: $('hSoru2'), renk: '#64c8ff' };
+const canMetin = h => '❤️'.repeat(Math.max(0, 3 - h)) + '🖤'.repeat(Math.min(3, h));
 const aktifOyuncular = () => mod === 'duello' ? [B, B2] : [B];
 
 const tv = $('oyunTuval'); let cx = tv.getContext('2d');
@@ -1103,7 +1202,7 @@ function yeniSoru(P) {
   P.kilit = false;
   P.soruBas = performance.now();
 
-  const etiket = mod === 'duello' ? (P.id === 0 ? '🔴 Kırmızı' : '🔵 Mavi') : s.ipucu;
+  const etiket = mod === 'duello' ? (P.id === 0 ? `🔴 ${kisaAd(B.ad)}` : `🔵 ${kisaAd(B2.ad)}`) : s.ipucu;
   P.soruEl.className = 'soruBant' + (mod === 'duello' ? (P.id === 0 ? ' kirmizi' : ' mavi') : '');
   P.soruEl.innerHTML = `<span class="ipucuEtiket">${etiket}</span>${s.html} <span>=</span> <span class="bosKutu">?</span>` +
     (P.seri >= 2 ? `<span class="seriRozet">🔥 ${P.seri}</span>` : '') +
@@ -1141,9 +1240,11 @@ function surprizFirlat(P) {
 function bireyselBasla() {
   clearInterval(B.zaman);
   aktifOyuncular().forEach(P => Object.assign(P, {
-    puan: 0, dogru: 0, yanlis: 0, seri: 0, x2: false,
+    puan: 0, dogru: 0, yanlis: 0, seri: 0, hataSeri: 0, x2: false,
     surprizSonra: 2, meyveler: [], surpriz: null, son: []
   }));
+  B.ad = mod === 'duello' ? duelloSecim[0] : oyuncu;
+  B2.ad = mod === 'duello' ? duelloSecim[1] : '';
   B.renk = mod === 'duello' ? '#ff6b6b' : '#64f0ff';
   B2.renk = '#5cc8ff';
   Object.assign(B, { kayitli: false, bitis: performance.now() + SURE * 1000 });
@@ -1152,6 +1253,8 @@ function bireyselBasla() {
   ekranlar(['bireysel']);
   $('bireysel').classList.toggle('duello', mod === 'duello');
   $('bAd').textContent = oyuncu;
+  $('dAd0').textContent = `🔴 ${kisaAd(B.ad)}`;
+  $('dAd1').textContent = `🔵 ${kisaAd(B2.ad)}`;
   bolgeyeGit(0, false);
   bUst(); sureAkit();
   requestAnimationFrame(() => {
@@ -1164,8 +1267,11 @@ function bireyselBasla() {
 function bUst() {
   $('bDogru').textContent = B.dogru;
   $('bPuan').textContent = B.puan;
+  $('bCan').textContent = canMetin(B.hataSeri);
   $('dPuan0').textContent = B.puan;
   $('dPuan1').textContent = B2.puan;
+  $('dCan0').textContent = canMetin(B.hataSeri);
+  $('dCan1').textContent = canMetin(B2.hataSeri);
 }
 
 function sureAkit() {
@@ -1231,7 +1337,7 @@ function meyveKes(P, m, aci) {
   m.kesildi = true;
   if (m.dogru) {
     const hiz = Math.max(0, Math.round(6 - (performance.now() - P.soruBas) / 1000)) * 10;
-    P.seri++;
+    P.seri++; P.hataSeri = 0;
     const seri = Math.min(P.seri - 1, 5) * 20;
     const p = (100 + hiz + seri) * (P.x2 ? 2 : 1);
     P.x2 = false; P.dogru++; P.puan += p;
@@ -1242,13 +1348,18 @@ function meyveKes(P, m, aci) {
     if (bolge !== Math.round(sahne.hedef)) bolgeyeGit(bolge);
     setTimeout(() => yeniSoru(P), 460);
   } else {
-    P.yanlis++; P.seri = 0; P.puan = Math.max(0, P.puan - 50);
+    P.yanlis++; P.seri = 0; P.hataSeri++; P.puan = Math.max(0, P.puan - 50);
     m.yanlisVurgu = 1;
     yanlisSes();
-    ucanPuan(m.x, m.y, '−50', false);
+    ucanPuan(m.x, m.y, P.hataSeri >= 3 ? '💔 3 HATA!' : '−50', false);
     const dogruM = P.meyveler.find(x => x.dogru);
     if (dogruM) { dogruM.parlat = true; dogruM.vy = Math.min(dogruM.vy, -30); }
-    setTimeout(() => yeniSoru(P), 1000);
+    if (P.hataSeri >= 3) {
+      B.kilit = B2.kilit = true;
+      setTimeout(() => { if (durum === 'oyun') bBitir(P); }, 650);
+    } else {
+      setTimeout(() => yeniSoru(P), 1000);
+    }
   }
   bUst();
 }
@@ -1688,29 +1799,44 @@ function oyunDongu(simdi) {
 requestAnimationFrame(oyunDongu);
 
 /* ================= BİTİŞ VE KAYIT ================= */
-const kayitYap = () => ({
-  name: oyuncu, fullName: oyuncu,
-  score: Math.max(0, Math.min(B.puan, 1000000)),
-  dogru: B.dogru, yanlis: B.yanlis,
+const kayitYapOyuncu = P => ({
+  name: P.ad, fullName: P.ad,
+  score: Math.max(0, Math.min(P.puan, 1000000)),
+  dogru: P.dogru, yanlis: P.yanlis,
   date: new Date().toLocaleString('tr-TR'),
   timestamp: Date.now()
 });
+const jetonHesap = puan => Math.min(JETON_TAVAN, Math.round(100 * puan / JETON_TIPIK));
 
-function bBitir() {
+function bBitir(hataBiten = null) {
   clearInterval(B.zaman); B.kilit = B2.kilit = true;
   durum = 'sonuc'; ekranlar(['sonuc']); kutlamaSesi();
   if (mod === 'duello') {
-    $('sonucAd').textContent = B.puan === B2.puan ? '🤝 Berabere!' : B.puan > B2.puan ? '🔴 Kırmızı Ninja kazandı!' : '🔵 Mavi Ninja kazandı!';
+    const berabere = B.puan === B2.puan;
+    const kazanan = B.puan > B2.puan ? B : B2;
+    const hataNot = hataBiten ? `💔 ${kisaAd(hataBiten.ad)} 3 kez üst üste hata yaptı! · ` : '';
+    $('sonucAd').textContent = hataNot + (berabere ? '🤝 Berabere!' : `🏆 ${kazanan.ad} kazandı!`);
     $('sPuan').textContent = `${B.puan} – ${B2.puan}`;
     $('sDogru').textContent = `${B.dogru} – ${B2.dogru}`;
     $('sYanlis').textContent = `${B.yanlis} – ${B2.yanlis}`;
-    $('sKayit').textContent = 'Düelloda puan ilk 10\'a yazılmaz.';
-    $('sJeton').classList.add('gizli');
+    const j0 = jetonHesap(B.puan), j1 = jetonHesap(B2.puan);
+    $('sJeton').innerHTML = `🪙 🔴 ${temiz(kisaAd(B.ad))}: +${j0} jeton &nbsp;·&nbsp; 🔵 ${temiz(kisaAd(B2.ad))}: +${j1} jeton<span style="font-size:12px;font-weight:800;display:block;opacity:.85">İki oyuncunun jetonları Matematik Dünyası hesaplarına eklendi!</span>`;
+    $('sJeton').classList.remove('gizli');
+    if (db && !B.kayitli) {
+      B.kayitli = true;
+      $('sKayit').textContent = 'İki oyuncunun puanları kaydediliyor…';
+      Promise.all([B, B2].filter(P => P.ad).map(P => db.ref(DB_NODE).push(kayitYapOyuncu(P))))
+        .then(() => { $('sKayit').textContent = '✅ İki oyuncunun puanı ve jetonları kaydedildi!'; })
+        .catch(() => { $('sKayit').textContent = 'Puan kaydedilemedi.'; });
+    }
+    if (!berabere) {
+      kutlamaAc({ name: kazanan.ad, score: kazanan.puan }, 0, `Düellonun şampiyonu! 🔴 ${kisaAd(B.ad)} (+${j0} jeton) ve 🔵 ${kisaAd(B2.ad)} (+${j1} jeton) puanları kaydedildi.`);
+    }
     return;
   }
-  $('sonucAd').textContent = oyuncu;
+  $('sonucAd').textContent = hataBiten ? `💔 ${oyuncu} · 3 kez üst üste hata!` : oyuncu;
   $('sPuan').textContent = B.puan; $('sDogru').textContent = B.dogru; $('sYanlis').textContent = B.yanlis;
-  const jeton = Math.min(JETON_TAVAN, Math.round(100 * B.puan / JETON_TIPIK));
+  const jeton = jetonHesap(B.puan);
   if (jeton > 0) {
     $('sJeton').innerHTML = `🪙 +${jeton} jeton kazandın! <span style="font-size:12.5px;font-weight:800;display:block;opacity:.85">Matematik Dünyası kantininde harcayabilirsin</span>`;
     $('sJeton').classList.remove('gizli');
@@ -1721,18 +1847,22 @@ function bBitir() {
   if (B.kayitli) { $('sKayit').textContent = 'Puanın kaydedildi.'; return; }
   if (!db) { $('sKayit').textContent = 'Puan kaydedilemedi (bağlantı yok).'; return; }
   B.kayitli = true;
-  const kayit = kayitYap();
+  const kayit = kayitYapOyuncu(B);
   db.ref(DB_NODE).push(kayit).then(() => {
     const sira = [...ilk10].filter(k => k.name !== oyuncu || k.score > kayit.score).concat(kayit)
       .sort((a, b) => b.score - a.score).indexOf(kayit) + 1;
-    $('sKayit').textContent = sira && sira <= 10 ? `🎉 İlk 10'dasın! Sıran: ${sira}` : 'Puanın kaydedildi. İlk 10 için yeniden kes!';
+    $('sKayit').textContent = sira && sira <= 10 ? `🎉 İlk 10'dasın! Sıran: ${sira}` : 'Puanın kaydedildi. İlk 10 için tekrar oyna!';
   }).catch(() => { $('sKayit').textContent = 'Puan kaydedilemedi.'; });
 }
 
 function erkenKaydet() {
-  if (mod !== 'bireysel' || durum !== 'oyun' || B.kayitli || !oyuncu || B.puan <= 0) return;
+  if (durum !== 'oyun' || B.kayitli) return;
+  const kayitlik = aktifOyuncular().filter(P => P.ad && P.puan > 0);
+  if (!kayitlik.length) return;
   B.kayitli = true;
-  try { fetch(`${FIREBASE_CONFIG.databaseURL}/${DB_NODE}.json`, { method: 'POST', body: JSON.stringify(kayitYap()), keepalive: true }); } catch (e) {}
+  kayitlik.forEach(P => {
+    try { fetch(`${FIREBASE_CONFIG.databaseURL}/${DB_NODE}.json`, { method: 'POST', body: JSON.stringify(kayitYapOyuncu(P)), keepalive: true }); } catch (e) {}
+  });
 }
 addEventListener('pagehide', erkenKaydet);
 $('tekrarOyna').onclick = () => { sesHazir(); bireyselBasla(); };
