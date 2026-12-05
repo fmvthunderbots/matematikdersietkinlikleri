@@ -357,7 +357,7 @@ const dolapYaz = r => kayitYaz(DOLAP_NODE, r, dolap);
 function giyim(ad){
   const d = dolapDurumu(dolap, ad), og = ogretmen(ad);
   if (og) {
-    d.sahip.add(og.kar);
+    ESYA_LISTE.forEach(e => d.sahip.add(e.id)); d.sahip.add(og.kar);   // öğretmenin dolabında her şey var
     const n = adNormal(ad), son = dolap.filter(r => r && adNormal(r.name) === n && r.islem === 'giy' && r.kat === 'karakter' && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).pop();
     if (!son || son.esya === og.kar) d.giy.karakter = og.kar;
   }

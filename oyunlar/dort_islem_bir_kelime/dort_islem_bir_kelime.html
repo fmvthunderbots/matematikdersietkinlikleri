@@ -808,7 +808,7 @@ function dolapDurum(ad){
     else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};
   });
   const og = ogretmen(ad);   // öğretmen adı seçilince her ekranda öğretmen karakteri görünür
-  if (og) { sahip.add(og.kar); giy.karakter = og.kar; }
+  if (og) { ESYA_LISTE.forEach(e => sahip.add(e.id)); sahip.add(og.kar); giy.karakter = og.kar; }   // öğretmenin dolabında her şey var
   return {sahip, giy};
 }
 // shortcut: fiyat kontrolü yalnız tarayıcıda; kurallar eşyanın parasının ödendiğini denetlemez. Hile olursa Cloud Function gerekir.
@@ -838,7 +838,7 @@ async function pinOzet(ad, pin){
 // Cihaz hatırlar: doğru girilen şifrenin özeti saklanır; öğretmen şifreyi değiştirirse özet tutmaz, yeniden sorulur.
 const HAT = ad => 'dibk_pin_' + ad;
 const cihazBiliyor = ad => !!sifreOzeti(ad) && localStorage.getItem(HAT(ad)) === sifreOzeti(ad);
-const cuzdan = () => Math.max(0, kumbara(oyuncu));
+const cuzdan = () => ogretmen(oyuncu) ? Infinity : Math.max(0, kumbara(oyuncu));   // öğretmenin jetonu sınırsız
 async function sifreBelirle(metin){
   const dug = ana => [{yazi: 'Vazgeç', deger: null}, {yazi: ana, tur: 'ana'}];
   let hata = '';
@@ -1164,8 +1164,9 @@ function dukkanCiz(){
   const {sahip, giy} = dolapDurum(oyuncu);
   $('rafBaslik').textContent = 'Dolabım';
   $('dukAvatar').innerHTML = avatar(giy);
-  $('dukAd').textContent = oyuncu;
-  $('dukJeton').innerHTML = `<span class="jeton-ikon"></span> ${cuzdan()}`;
+  const og = ogretmen(oyuncu);
+  $('dukAd').textContent = og ? og.etiket : oyuncu;
+  $('dukJeton').innerHTML = og ? 'Öğretmen' : `<span class="jeton-ikon"></span> ${cuzdan()}`;
   $('btnDukCik').textContent = bahcedenDukkan ? 'Bahçeye Dön' : 'Kapat';
   $('sekmeler').innerHTML = KATEGORI.map(([k, ad]) => `<button data-k="${k}" class="${k === dukKat ? 'aktif' : ''}">${ad}</button>`).join('');
   const gor = Object.assign({}, VARS_GORUNUM, ESYA[giy.karakter] && ESYA[giy.karakter].gor, giy.gorunum), sec = (a, v, ic, renk) => `<button class="gor-sec ${renk ? 'renk' : ''} ${gor[a] === v ? 'aktif' : ''}" data-a="${a}" data-v="${v}" ${renk ? `style="background:${renk}" aria-label="${ic}"` : ''}>${renk ? '' : ic}</button>`;

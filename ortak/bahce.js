@@ -16,6 +16,22 @@ const YOL_DIKEY = [.47, .25, .53, 1], YOL_YATAY = [0, .505, 1, .555];
 const GEZI_YOL = [[.03, .235, .97, .25], [.48, .27, .52, .97], [.03, .515, .97, .545]];   // kaldırım, dikey yol, yatay yol
 const KANTIN = [.78, .285, .91, .44], KANTIN_KAPI = [.845, .48];   // kulübe gövdesi (geçilmez) ve önündeki giriş
 const OYUNCU_SINIR = [.02, .235, .98, .99];
+// Matematik Kralı ve Kraliçesi: aksesuarla benzeyenlerden ayrılsın diye arkada nabız gibi altın ışık, önde yükselen yıldızcıklar
+const KRALIYET = new Set(['ins_kral', 'ins_kralice']);
+const kraliyet = giy => KRALIYET.has(giy.karakter) ? ['<i class="kr-isik"></i>', '<i class="kr-yildiz">' + '<b>✦</b>'.repeat(5) + '</i>'] : ['', ''];
+document.head.insertAdjacentHTML('beforeend', `<style>
+.ogr .kr-isik{position:absolute;left:-35%;right:-35%;top:-12%;bottom:-18%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,236,140,.95),rgba(255,200,50,.6) 45%,rgba(255,190,40,.2) 65%,transparent 75%);animation:krIsik 2.2s ease-in-out infinite}
+.ogr .kr-isik ~ svg{filter:drop-shadow(0 0 4px #fde047) drop-shadow(0 0 10px rgba(250,204,21,.8))}
+@keyframes krIsik{50%{transform:scale(1.18);opacity:.75}}
+.ogr .kr-yildiz{position:absolute;inset:0;pointer-events:none}
+.ogr .kr-yildiz b{position:absolute;bottom:10%;color:#fef08a;font-size:17px;line-height:1;text-shadow:0 0 6px #facc15,0 0 2px #fff;opacity:0;animation:krYildiz 2.4s ease-out infinite}
+.ogr .kr-yildiz b:nth-child(1){left:2%}.ogr .kr-yildiz b:nth-child(2){left:24%;animation-delay:.5s;font-size:12px}
+.ogr .kr-yildiz b:nth-child(3){left:48%;animation-delay:1s}.ogr .kr-yildiz b:nth-child(4){left:72%;animation-delay:1.5s;font-size:12px}
+.ogr .kr-yildiz b:nth-child(5){left:92%;animation-delay:1.9s}
+@keyframes krYildiz{0%{bottom:10%;opacity:0;transform:scale(.4)}20%{opacity:1}100%{bottom:105%;opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.ogr .kr-isik,.ogr .kr-yildiz b{animation:none}.ogr .kr-yildiz{display:none}}
+</style>`);
 // Oyuncu için katılınabilir yerler: sahalar ve park aletleri
 const BOLGE = {salincak: [.065, .3, .175, .47], kaydirak: [.18, .3, .28, .45], tahterevalli: [.28, .37, .39, .47]};
 const SORU = {basket: ['🏀', 'Basket oynamak ister misin?'], voleybol: ['🏐', 'Voleybol oynamak ister misin?'], futbol: ['⚽', 'Futbol oynamak ister misin?'],
@@ -169,7 +185,8 @@ function bahceKur(ilk){
   const yap = ad => {
     const el = document.createElement('div');
     el.className = 'ogr'; el.style.width = b + 'px';
-    el.innerHTML = `<span class="ad">${esc(kisaAd(ad))}${bahceRozet(ad)}</span>` + avatar(Object.assign({}, bahceGiy(ad), {arka: ''}));
+    const giy = bahceGiy(ad), [arkasi, onu] = kraliyet(giy);
+    el.innerHTML = `<span class="ad">${esc(kisaAd(ad))}${bahceRozet(ad)}</span>` + arkasi + avatar(Object.assign({}, giy, {arka: ''})) + onu;
     saha.appendChild(el); return el;
   };
   const ogr = kar.slice(0, BAHCE_EN_COK).sort(() => Math.random() - .5).map((ad, i) => {
@@ -217,7 +234,8 @@ function bahceKur(ilk){
 function oyuncuAvatarYenile(){
   if (!bahce) return;
   const og = ogretmen(oyuncu);
-  bahce.P.el.innerHTML = `<span class="ad">${og ? esc(og.etiket) : 'Sen'}</span><i class="halka"></i>` + avatar(Object.assign({}, bahceGiy(oyuncu), {arka: ''}));
+  const giy = bahceGiy(oyuncu), [arkasi, onu] = kraliyet(giy);
+  bahce.P.el.innerHTML = `<span class="ad">${og ? esc(og.etiket) : 'Sen'}</span><i class="halka"></i>` + arkasi + avatar(Object.assign({}, giy, {arka: ''})) + onu;
 }
 function bahceDur(){ if (bahce) cancelAnimationFrame(bahce.raf); bahce = null; }
 // Kantinden dönünce bahçe kaldığı yerden sürer; ekran boyutu değiştiyse yeniden kurulur.
