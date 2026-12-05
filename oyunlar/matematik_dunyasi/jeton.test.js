@@ -44,7 +44,9 @@ test('dolapDurumu: satın alma fiyatı ESYA\'dan, giyme sahipliğe bağlı', () 
     {name: 'Ali ATİLA', islem: 'giy', esya: 'kar_kurbaga', kat: 'karakter', ts: T + 1},
     {name: 'Ali ATİLA', islem: 'giy', esya: 'kar_ejderha', kat: 'karakter', ts: T + 2},
   ], 'Ali ATİLA');
-  assert.strictEqual(d.harcanan, ESYA.kar_kurbaga.fiyat);
+  assert.strictEqual(d.harcanan, ESYA.kar_kurbaga.eskiFiyat);   // zamdan önce alındı
+  const z = vm.runInContext('FIYAT_ZAM_TS', ctx);
+  assert.strictEqual(dolapDurumu([{name: 'Ali ATİLA', islem: 'al', esya: 'kar_kurbaga', kat: 'karakter', fiyat: 1, ts: z + 1}], 'Ali ATİLA').harcanan, ESYA.kar_kurbaga.fiyat);
   assert.ok(d.sahip.has('kar_kurbaga'));
   assert.strictEqual(d.giy.karakter, 'kar_kurbaga');
 });

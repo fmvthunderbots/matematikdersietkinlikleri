@@ -11,8 +11,8 @@ test('avatarHam tam bir SVG döndürür', () => {
   assert.ok(s.trim().endsWith('</svg>'));
 });
 
-test('105 eşya var, öğretmen karakterleri de ESYA içinde', () => {
-  assert.strictEqual(ESYA_LISTE.length, 105);
+test('115 eşya var, öğretmen karakterleri de ESYA içinde', () => {
+  assert.strictEqual(ESYA_LISTE.length, 115);
   assert.strictEqual(ESYA.ogr_batikan.kat, 'karakter');
 });
 
@@ -24,6 +24,15 @@ test('Matematik Kralı ve Kraliçesi dükkânın en pahalı iki eşyası', () =>
   const sirali = [...ESYA_LISTE].sort((a, b) => b.fiyat - a.fiyat).slice(0, 2).map(e => e.id).sort();
   assert.deepStrictEqual(sirali, ['ins_kral', 'ins_kralice']);
   assert.strictEqual(ESYA.ins_kral.fiyat, 50000); assert.strictEqual(ESYA.ins_kralice.fiyat, 50000);
+});
+
+test('zam: karakter 3 kat, aksesuar 2 kat (300+ 2,5 kat), eski fiyat saklanır, yeni eşyalara zam yok', () => {
+  assert.deepStrictEqual([ESYA.kar_kurbaga.eskiFiyat, ESYA.kar_kurbaga.fiyat], [140, 420]);
+  assert.deepStrictEqual([ESYA.el_kalem.eskiFiyat, ESYA.el_kalem.fiyat], [60, 120]);
+  assert.deepStrictEqual([ESYA.el_asa.eskiFiyat, ESYA.el_asa.fiyat], [350, 880]);
+  assert.strictEqual(ESYA.kar_damla.fiyat, 0);
+  assert.strictEqual(ESYA.el_lego.fiyat, 600);
+  assert.ok(ESYA_LISTE.every(e => e.fiyat % 10 === 0 && e.fiyat >= e.eskiFiyat), 'yuvarlama');
 });
 
 test('her karakterin çizimi var', () => {

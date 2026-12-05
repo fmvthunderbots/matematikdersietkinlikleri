@@ -52,11 +52,12 @@ function jetonKazanilan(veri, liste){
 }
 
 // 4 İşlem 1 Kelime'deki dolapDurum mantığı + okul yılı süzgeci + harcanan jeton (fiyat kayıttan değil ESYA'dan).
+// Zamdan (FIYAT_ZAM_TS) önceki alım eski fiyattan sayılır.
 function dolapDurumu(dolap, ad){
   const n = adNormal(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
   let harcanan = 0;
   dolap.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).forEach(r => {
-    if (r.islem === 'al' && ESYA[r.esya]) { if (!sahip.has(r.esya)) harcanan += ESYA[r.esya].fiyat || 0; sahip.add(r.esya); }
+    if (r.islem === 'al' && ESYA[r.esya]) { if (!sahip.has(r.esya)) harcanan += (kayitZaman(r) < FIYAT_ZAM_TS ? ESYA[r.esya].eskiFiyat : ESYA[r.esya].fiyat) || 0; sahip.add(r.esya); }
     else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
     else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
     else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};
