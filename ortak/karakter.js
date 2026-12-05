@@ -151,7 +151,8 @@ Object.assign(ESYA, {
   ogr_batikan: {id:'ogr_batikan', kat:'karakter', c:'#dbeafe', c2:'#93c5fd'},
   ogr_yesim: {id:'ogr_yesim', kat:'karakter', c:'#db2777', c2:'#9d174d'},
   ogr_derya: {id:'ogr_derya', kat:'karakter', c:'#0d9488', c2:'#115e59'},
-  ogr_meryem: {id:'ogr_meryem', kat:'karakter', c:'#c2410c', c2:'#9a3412'}
+  ogr_meryem: {id:'ogr_meryem', kat:'karakter', c:'#c2410c', c2:'#9a3412'},
+  ogr_dilara: {id:'ogr_dilara', kat:'karakter', c:'#7c3aed', c2:'#5b21b6'}
 });
 const KATEGORI = [['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar']];
 const AKSESUAR = [['sapka','Şapkalar'],['gozluk','Gözlükler'],['yaka','Kolye ve Rozetler'],['pelerin','Pelerin ve Kanatlar'],['el','Ekipmanlar']];   // her biri ayrı katman, birlikte giyilir
@@ -314,7 +315,10 @@ Object.assign(KARAKTER_CIZ, {
     govde: '<path d="M90 140 L100 152 L110 140" stroke="#fff" stroke-width="3" fill="none"/>' + ELDE('<rect x="140" y="156" width="22" height="28" rx="3" fill="#f59e0b"/><rect x="146" y="152" width="10" height="6" rx="2" fill="#94a3b8"/>')}),
   // Meryem Öğretmen: örgülü kahverengi saç, kiremit hırka, beyaz bluz, elinde cetvel
   ogr_meryem: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 1, bicim: 1}, {alt: '#44403c',
-    govde: '<path d="M92 140 L100 154 L108 140 Z" fill="#fff"/><path d="M92 140 V190 M108 140 V190" stroke="#fed7aa" stroke-width="2.5"/><circle cx="92" cy="162" r="1.8" fill="#fed7aa"/><circle cx="92" cy="174" r="1.8" fill="#fed7aa"/>' + ELDE('<rect x="146" y="132" width="9" height="54" rx="1.5" fill="#facc15" stroke="#a16207" stroke-width="1.5" transform="rotate(14 150 160)"/><path d="M147 140 h4 M147 148 h6 M147 156 h4 M147 164 h6 M147 172 h4" stroke="#a16207" stroke-width="1.2" transform="rotate(14 150 160)"/>')})
+    govde: '<path d="M92 140 L100 154 L108 140 Z" fill="#fff"/><path d="M92 140 V190 M108 140 V190" stroke="#fed7aa" stroke-width="2.5"/><circle cx="92" cy="162" r="1.8" fill="#fed7aa"/><circle cx="92" cy="174" r="1.8" fill="#fed7aa"/>' + ELDE('<rect x="146" y="132" width="9" height="54" rx="1.5" fill="#facc15" stroke="#a16207" stroke-width="1.5" transform="rotate(14 150 160)"/><path d="M147 140 h4 M147 148 h6 M147 156 h4 M147 164 h6 M147 172 h4" stroke="#a16207" stroke-width="1.2" transform="rotate(14 150 160)"/>')}),
+  // Dilara Öğretmen: uzun kızıl/turuncu saç, beyaz ten, mor hırka, beyaz yaka, elinde yeşil defter
+  ogr_dilara: c2 => INSAN(c2, {cins: 'kiz', ten: 0, sac: 5, bicim: 2}, {alt: '#334155',
+    govde: '<path d="M90 140 L100 155 L110 140 Z" fill="#fff"/><path d="M92 140 V190 M108 140 V190" stroke="#ddd6fe" stroke-width="2.2"/><circle cx="92" cy="162" r="1.8" fill="#ddd6fe"/><circle cx="92" cy="174" r="1.8" fill="#ddd6fe"/>' + ELDE('<rect x="141" y="156" width="21" height="27" rx="3" fill="#10b981" stroke="#065f46" stroke-width="1.4"/><path d="M145 163 h13 M145 169 h13 M145 175 h9" stroke="#fff" stroke-width="2"/>')})
 });
 function govde(kar, renk, gor){
   const k = ESYA[kar] && KARAKTER_CIZ[kar] ? ESYA[kar] : ESYA.kar_damla;

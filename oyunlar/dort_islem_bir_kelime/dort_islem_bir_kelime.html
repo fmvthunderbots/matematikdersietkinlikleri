@@ -425,6 +425,22 @@ input{font-family:inherit}
   .harf-tus button{height:30px;font-size:.95rem}
   .kelime-alt .btn{padding:8px 12px}
 }
+.ogr-kutu{margin:10px 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(245,158,11,.16));border:2px solid rgba(255,201,77,.42)}
+.ogr-kutu h4{margin:0 0 8px;font-family:'Baloo 2',sans-serif;font-size:1.05rem;color:var(--altin);display:flex;align-items:center;gap:6px}
+.ogr-satirlar{display:flex;flex-wrap:wrap;gap:8px}
+.ogr-kart{flex:1 1 200px;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.14)}
+.ogr-kart .mini-av{width:38px;height:42px;flex-shrink:0}.ogr-kart .mini-av svg{width:100%;height:100%}
+.ogr-kart .ogr-bilgi{flex:1;min-width:0}
+.ogr-kart .ogr-ad{font-weight:900;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ogr-kart .ogr-alt{font-size:.76rem;color:var(--soluk);font-weight:800}
+.ogr-kart .ogr-puan{font-family:'Baloo 2',sans-serif;font-size:1.2rem;font-weight:800;color:var(--altin);text-align:right;flex-shrink:0}
+.ogr-kart .ogr-durum{display:block;font-family:'Nunito',sans-serif;font-size:.7rem;font-weight:900;padding:2px 7px;border-radius:999px;margin-top:2px}
+.ogr-kart .ogr-durum.gecti{background:rgba(34,197,94,.24);color:#86efac}
+.ogr-kart .ogr-durum.hedef{background:rgba(251,191,36,.2);color:#fde68a}
+.mini-ogr{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.18);font-size:.82rem}
+.mini-ogr h4{margin:0 0 5px;font-size:.82rem;color:var(--altin);letter-spacing:.3px}
+.mini-ogr .mo-satir{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;font-weight:800}
+.mini-ogr .mo-satir b{color:var(--altin);font-family:'Baloo 2',sans-serif;font-size:.98rem}
 </style>
 </head>
 <body>
@@ -455,7 +471,7 @@ input{font-family:inherit}
     </div>
     <div class="sag">
       <div class="sahne" id="girisAvatar"></div>
-      <div class="mini-sira"><h3>Bu haftanın ilk 5'i</h3><ol id="miniSira"><li class="bos">Yükleniyor...</li></ol></div>
+      <div class="mini-sira"><h3>Bu haftanın ilk 5'i</h3><ol id="miniSira"><li class="bos">Yükleniyor...</li></ol><div class="mini-ogr gizli" id="miniOgr"></div></div>
     </div>
   </div>
 </section>
@@ -584,6 +600,7 @@ input{font-family:inherit}
     </div>
     <div class="sekmeler kapsam" id="siraKapsam"></div>
     <div class="kucuk" id="siraAciklama"></div>
+    <div class="ogr-kutu gizli" id="siraOgr"></div>
     <div class="podyum" id="podyum"></div>
     <ol class="liste" id="siraListe"></ol>
   </div>
@@ -740,7 +757,8 @@ const katla = s => s.toLocaleUpperCase('tr-TR').replace(/\s+/g, '').replace(/[Ç
 const OGRETMEN = {
   'BATIKAN ÖZTUNALI': {siniflar: ['5-D', '5-E'], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'},
   'YEŞİM İNCE KARADAN': {siniflar: ['5-A'], etiket: 'Yeşim Öğretmen', kar: 'ogr_yesim'},
-  'DERYA ATICI': {siniflar: ['5-B', '5-C'], etiket: 'Derya Öğretmen', kar: 'ogr_derya'}
+  'DERYA ATICI': {siniflar: ['5-B', '5-C'], etiket: 'Derya Öğretmen', kar: 'ogr_derya'},
+  'DİLARA GÜZELBAŞI': {siniflar: ['5-A', '5-B', '5-C', '5-D', '5-E'], etiket: 'Dilara Öğretmen', kar: 'ogr_dilara'}
 };
 const ogretmen = ad => OGRETMEN[String(ad || '').toLocaleUpperCase('tr-TR')];
 
@@ -891,7 +909,7 @@ function adKontrol(){
   if (ad) { oyuncu = ad; localStorage.setItem('dibk_ad', ad); }
   return ad;
 }
-$('adGir').addEventListener('input', () => { const ad = adCoz(); if (ad) { oyuncu = ad; $('adHata').textContent = ''; } girisAvatarCiz(); });
+$('adGir').addEventListener('input', () => { const ad = adCoz(); if (ad) { oyuncu = ad; $('adHata').textContent = ''; } girisAvatarCiz(); miniSiraCiz(); });
 function girisAvatarCiz(){ const ad = adCoz(); $('girisAvatar').innerHTML = avatar(ad ? dolapDurum(ad).giy : {}); $('btnAyar').classList.toggle('gizli', !ogretmen(ad)); }
 function avatarlariYenile(){
   girisAvatarCiz();
@@ -903,6 +921,13 @@ function miniSiraCiz(){
   const l = haftalikEnIyi(HAFTA).slice(0, 5);
   $('miniSira').innerHTML = l.length ? l.map(([n, p], i) => `<li><span>${i + 1}. ${esc(n)}${svEt(n)}${snfEt(n)}</span><span>${f(p)}</span></li>`).join('')
     : `<li class="bos">${baglandi ? 'Bu hafta henüz kimse oynamadı. İlk sen ol!' : 'Sıralama yükleniyor...'}</li>`;
+  const benSnf = sinifOf[oyuncu] || null;
+  const ogr = haftalikOgretmenEnIyi(HAFTA, benSnf);
+  const kutu = $('miniOgr');
+  if (!ogr.length) { kutu.classList.add('gizli'); kutu.innerHTML = ''; return; }
+  kutu.classList.remove('gizli');
+  kutu.innerHTML = `<h4>👩‍🏫 Bu hafta öğretmenler${benSnf ? ' (' + esc(benSnf) + ')' : ''}</h4>` +
+    ogr.map(([n, p, og]) => `<div class="mo-satir"><span>${esc(og.etiket)}</span><b>${f(p)}</b></div>`).join('');
 }
 $('btnBasla').onclick = async () => { if (adKontrol() && (sifreOzeti(oyuncu) || await sifreKapisi(ILK_SIFRE))) oyunBaslat(); };
 $('btnDolap').onclick = async () => { if (adKontrol() && await sifreKapisi(ILK_SIFRE)) { bahcedenDukkan = false; dukkanAc(); } };
@@ -1139,6 +1164,10 @@ function skorKaydet(){
   if (!db) { skorlar.push(kayit); $('kayitDurum').textContent = 'Bağlantı yok: skor bu cihazda kaldı.'; return; }
   $('kayitDurum').textContent = 'Skor kaydediliyor...';
   db.ref(SKOR_NODE).push(kayit).then(() => {
+    if (ogretmen(oyuncu)) {
+      $('kayitDurum').textContent = `Skor kaydedildi. Bu haftaki öğretmen puanın: ${f(oyun.puan)}!`;
+      return;
+    }
     const sira = haftalikEnIyi(HAFTA).findIndex(([n]) => n === oyuncu) + 1;
     $('kayitDurum').textContent = `Skor kaydedildi. Bu hafta ${sira}. sıradasın.`;
   }).catch(() => { $('kayitDurum').textContent = 'Skor kaydedilemedi. İnternet bağlantını kontrol et.'; });
@@ -1248,8 +1277,19 @@ $('btnBahceCik').onclick = () => { bahceDur(); ekran('ekGiris'); };
 function haftalikEnIyi(h){
   const m = {};
   const sinifVar = Object.keys(sinifOf).length > 0;   // sınıf listesi geldiyse öğretmen/test adları sıralamaya girmez
-  skorlar.forEach(s => { if ((!sinifVar || sinifOf[s.name]) && s.yil === YIL && s.hafta === h && typeof s.score === 'number' && (!m[s.name] || s.score > m[s.name].p)) m[s.name] = {p: s.score, ts: s.ts || 0}; });
+  skorlar.forEach(s => { if (!ogretmen(s.name) && (!sinifVar || sinifOf[s.name]) && s.yil === YIL && s.hafta === h && typeof s.score === 'number' && (!m[s.name] || s.score > m[s.name].p)) m[s.name] = {p: s.score, ts: s.ts || 0}; });
   return Object.entries(m).sort((a, b) => b[1].p - a[1].p || a[1].ts - b[1].ts).map(([n, x]) => [n, x.p, x.ts]);
+}
+// Öğretmenlerin o haftaki en iyi puanları (oynamamış öğretmen listede yer almaz; şube verilirse yalnız o şubeye girenler).
+function haftalikOgretmenEnIyi(h, snf = null){
+  const m = {};
+  skorlar.forEach(s => {
+    const og = ogretmen(s.name);
+    if (!og || s.yil !== YIL || s.hafta !== h || typeof s.score !== 'number') return;
+    if (snf && !og.siniflar.includes(snf)) return;
+    if (!m[s.name] || s.score > m[s.name].p) m[s.name] = {p: s.score, ts: s.ts || 0, og};
+  });
+  return Object.entries(m).sort((a, b) => b[1].p - a[1].p || a[1].ts - b[1].ts).map(([n, x]) => [n, x.p, x.og]);
 }
 function sezonToplam(sz){
   const m = {};
@@ -1279,6 +1319,22 @@ function siraCiz(){
   if (sinif) { liste = liste.filter(([n]) => sinifOf[n] === siraKapsam); aciklama = `${siraKapsam} ilk 5. ` + aciklama; }
   else aciklama = 'Tüm 5. sınıflar ilk 10. ' + aciklama;
   $('siraAciklama').textContent = aciklama;
+  // Ayrı öğretmen haftalık puan kutusu: yalnız bu hafta oynamış ve ilgili şubeye giren öğretmenler görünür
+  const ogrKutu = $('siraOgr');
+  const ogrListe = siraTur === 'hafta' && HAFTA >= 1 ? haftalikOgretmenEnIyi(HAFTA, sinif ? siraKapsam : null) : [];
+  if (ogrListe.length) {
+    const benKayit = !ogretmen(oyuncu) ? liste.find(([n]) => n === oyuncu) : null;
+    const benPuan = benKayit ? benKayit[1] : null;
+    ogrKutu.classList.remove('gizli');
+    ogrKutu.innerHTML = `<h4>👩‍🏫 Bu Hafta Öğretmenler ${sinif ? '(' + esc(siraKapsam) + ')' : ''} — Öğretmenini geçebildin mi?</h4>` +
+      `<div class="ogr-satirlar">${ogrListe.map(([n, p, og]) => {
+        const snfYazi = og.siniflar.length >= 5 ? 'Tüm 5. Sınıflar' : og.siniflar.join(', ');
+        const durum = benPuan === null ? '' : (benPuan > p ? '<span class="ogr-durum gecti">🎉 Geçtin!</span>' : benPuan === p ? '<span class="ogr-durum gecti">🤝 Eşit!</span>' : `<span class="ogr-durum hedef">🎯 +${f(p - benPuan)} kaldı</span>`);
+        return `<div class="ogr-kart"><div class="mini-av">${avatar(dolapDurum(n).giy)}</div><div class="ogr-bilgi"><div class="ogr-ad">${esc(og.etiket)}</div><div class="ogr-alt">${esc(snfYazi)}</div></div><div class="ogr-puan">${f(p)}${durum}</div></div>`;
+      }).join('')}</div>`;
+  } else {
+    ogrKutu.classList.add('gizli'); ogrKutu.innerHTML = '';
+  }
   const fin = siraTur === 'sezon' ? finalistler() : new Set();
   const et = n => svEt(n) + (sinif ? '' : snfEt(n)) + (fin.has(n) ? '<span class="fin">Finalist</span>' : '');
   const ilk = liste.slice(0, adet), ilk3 = ilk.slice(0, 3), sira = [1, 0, 2].filter(i => ilk3[i]);
