@@ -347,6 +347,26 @@ button { font-family: inherit; cursor: pointer; }
 #kPuan { font-family: 'Baloo 2', sans-serif; font-size: 24px; color: var(--altin); font-weight: 800; }
 #kMesaj { font-size: 15px; line-height: 1.45; opacity: .92; margin: 8px 0 14px; }
 
+/* Sınıf modu büyük sonuç & meyve kesme katmanı */
+#sinifEfekt {
+  position: fixed; inset: 0; z-index: 55; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 10, 22, .42);
+}
+#sinifTuval { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#sinifBanner {
+  position: relative; z-index: 2; text-align: center; padding: 18px 34px; border-radius: 26px;
+  background: rgba(10, 22, 42, .9); border: 3px solid var(--altin);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .6); animation: gir .28s ease; max-width: 90vw;
+}
+#sinifBanner.iyi { border-color: #58d68d; box-shadow: 0 0 48px rgba(88, 214, 141, .45); }
+#sinifBanner.kotu { border-color: #ff6b6b; box-shadow: 0 0 44px rgba(255, 107, 107, .4); }
+#sinifBanner .ustYazi { font-size: clamp(18px, 3vw, 26px); font-weight: 900; opacity: .92; }
+#sinifBanner .anaYazi { font-family: 'Baloo 2', sans-serif; font-size: clamp(36px, 6.5vw, 62px); font-weight: 800; line-height: 1.1; margin-top: 4px; }
+#sinifBanner.iyi .anaYazi { color: #8dffb5; }
+#sinifBanner.kotu .anaYazi { color: #ff9c92; }
+#sinifBanner .altYazi { font-size: clamp(22px, 3.6vw, 34px); font-weight: 900; margin-top: 6px; color: #fff; }
+
 .bildirim {
   position: fixed; z-index: 70; left: 50%; top: 72px; transform: translateX(-50%);
   padding: 9px 18px; border-radius: 14px; font-weight: 900; background: #1c2f4d;
@@ -478,7 +498,7 @@ button { font-family: inherit; cursor: pointer; }
         <div class="bilgi">🐉 <b>Ejderhalar</b>, 🦊 <b>Tilkiler</b> ve 🐼 <b>Pandalar</b> sırayla fener açar. Fenerlerde kesirlerle çarpma-bölme soruları ve ninja sürprizleri var!</div>
         <div class="zorluk"><button data-z="kolay">Kolay</button><button data-z="orta" class="secili">Orta</button><button data-z="zor">Zor</button></div>
       </div>
-      <button id="basla" class="buyukDugme">Eğitime Başla ⚔️</button>
+      <button id="basla" class="buyukDugme">Oyuna Başla 🥷</button>
     </div>
     <div class="ilk10">
       <h3>🏆 En Hızlı Ninjalar</h3>
@@ -523,13 +543,17 @@ button { font-family: inherit; cursor: pointer; }
 </div>
 <div id="soruModal" class="modalArka gizli"><div class="kart" id="smKart"></div></div>
 <div id="olayModal" class="modalArka gizli"><div class="kart" id="olayKart"></div></div>
+<div id="sinifEfekt" class="gizli">
+  <canvas id="sinifTuval"></canvas>
+  <div id="sinifBanner"></div>
+</div>
 
 <!-- ============ SONUÇ ============ -->
 <div id="sonuc" class="perde gizli">
   <div class="kart">
     <div>
       <div style="font-size:48px;line-height:1">🏮</div>
-      <h2 class="baslik" style="margin:2px 0 0;font-size:30px">Eğitim Tamamlandı!</h2>
+      <h2 class="baslik" style="margin:2px 0 0;font-size:30px">Tur Tamamlandı!</h2>
       <div id="sonucAd" style="opacity:.9;font-weight:900;color:var(--camgobegi)"></div>
     </div>
     <div class="sonucSayilar">
@@ -541,7 +565,7 @@ button { font-family: inherit; cursor: pointer; }
     <div id="sJeton" class="gizli" style="background:linear-gradient(135deg,#fde68a,#f59e0b);color:#422006;border:2px solid #fff;border-radius:14px;padding:7px 14px;font-weight:900;font-size:15px;box-shadow:0 6px 18px rgba(245,158,11,.35)"></div>
     <div class="ilk10"><h3>🏆 En Hızlı Ninjalar</h3><ol id="liste2"></ol></div>
     <div class="dugmeSatir">
-      <button class="buyukDugme" id="tekrarOyna" style="width:auto;padding:9px 24px;font-size:19px;margin:0">Yeniden Kes ⚔️</button>
+      <button class="buyukDugme" id="tekrarOyna" style="width:auto;padding:9px 24px;font-size:19px;margin:0">Tekrar Oyna 🥷</button>
       <button class="ikinciDugme" id="sonucMenu">🏠 Ana Menü</button>
     </div>
   </div>
@@ -600,7 +624,7 @@ function hizSoruUret(sonListe = [], zorluk = 'orta') {
     const r = Math.random();
     let html = '', cevap, hataAday = [], ipucu = '';
 
-    if (zorluk === 'kolay' ? r < .65 : r < .32) {
+    if (zorluk === 'kolay' ? r < .65 : r < .35) {
       // 1) Basit kesir × basit kesir
       const a = basitKesir(2, zorluk === 'kolay' ? 7 : 9);
       const b = basitKesir(2, zorluk === 'kolay' ? 7 : 9);
@@ -616,7 +640,7 @@ function hizSoruUret(sonListe = [], zorluk = 'orta') {
         { n: Math.max(1, a.n * b.n - 1), d: a.d * b.d },
         { n: a.n * b.n, d: a.d * b.d + 2 }
       ];
-    } else if (zorluk === 'kolay' ? r < .90 : r < .50) {
+    } else if (zorluk === 'kolay' ? r < .90 : r < .56) {
       // 2) Doğal sayı × kesir veya kesir × doğal sayı
       const k = rnd(2, 6), f = basitKesir(2, 9);
       const solda = Math.random() < .5;
@@ -631,8 +655,8 @@ function hizSoruUret(sonListe = [], zorluk = 'orta') {
         { n: k * f.n + 1, d: f.d },
         { n: Math.max(1, k * f.n - 1), d: f.d }
       ];
-    } else if (zorluk !== 'kolay' && r < .62) {
-      // 3) Küçük tam sayılı kesir × basit kesir (çevirip çarpma)
+    } else if (zorluk !== 'kolay' && r < .60) {
+      // 3) Küçük tam sayılı kesir × basit kesir (nadir: ~%4)
       const t = rnd(1, 2), d1 = sec([2, 3, 4]), n1 = rnd(1, d1 - 1);
       const b = basitKesir(2, 6);
       const bilesikN = t * d1 + n1;
@@ -950,7 +974,7 @@ document.querySelectorAll('.mod').forEach(b => b.onclick = () => {
   $('bireyselForm').classList.toggle('gizli', mod !== 'bireysel');
   $('duelloForm').classList.toggle('gizli', mod !== 'duello');
   $('sinifForm').classList.toggle('gizli', mod !== 'sinif');
-  $('basla').textContent = mod === 'bireysel' ? 'Eğitime Başla ⚔️' : mod === 'duello' ? 'Düelloyu Başlat ⚔️' : 'Yarışmayı Başlat 🏮';
+  $('basla').textContent = mod === 'bireysel' ? 'Oyuna Başla 🥷' : mod === 'duello' ? 'Düelloyu Başlat ⚔️' : 'Yarışmayı Başlat 🏮';
   sesHazir(); nota(660, 0, .09, 'sine', .05);
 });
 document.querySelectorAll('.zorluk button').forEach(b => b.onclick = () => {
@@ -975,7 +999,7 @@ function anaMenu() {
 ['bMenu', 'sMenu', 'sonucMenu', 'kazananMenu'].forEach(id => $(id).onclick = anaMenu);
 
 /* ================= FRUIT NINJA ARENASI (60 SN BİREYSEL & DÜELLO) ================= */
-const SURE = 60, JETON_TIPIK = 173, JETON_TAVAN = 300;
+const SURE = 60, JETON_TIPIK = 140, JETON_TAVAN = 300;
 const MEYVELER = [
   { ad: 'karpuz', dis: '#1e8449', ic: '#ff4757', su: '#ff5263' },
   { ad: 'muz', dis: '#f1c40f', ic: '#fff3a1', su: '#ffe066' },
@@ -993,13 +1017,13 @@ const SURPRIZLER = [
   { e: '🪵', a: 'Kırık Bambu', p: -20 },
   { e: '🌪️', a: 'Rüzgâr: 5 sn gitti', sn: -5 }
 ];
-const SURPRIZ_SIMGE = ['🎁', '❓', '🃏'];
+const SURPRIZ_TURLER = ['shuriken', 'parsomen', 'fener'];
 
 const B = { id: 0, puan: 0, dogru: 0, yanlis: 0, seri: 0, x2: false, kayitli: false, bitis: 0, zaman: null, kilit: true, soru: null, liste: [], son: [], soruBas: 0, surprizSonra: 2, meyveler: [], surpriz: null, soruEl: $('hSoru'), renk: '#64f0ff' };
 const B2 = { id: 1, puan: 0, dogru: 0, yanlis: 0, seri: 0, x2: false, kilit: true, soru: null, liste: [], son: [], soruBas: 0, surprizSonra: 2, meyveler: [], surpriz: null, soruEl: $('hSoru2'), renk: '#64c8ff' };
 const aktifOyuncular = () => mod === 'duello' ? [B, B2] : [B];
 
-const tv = $('oyunTuval'), cx = tv.getContext('2d');
+const tv = $('oyunTuval'); let cx = tv.getContext('2d');
 let AW = 0, AH = 0, DPR = 1;
 let yariParcalar = [], damlalar = [], izler = new Map();
 
@@ -1026,12 +1050,12 @@ function meyveFirlat(P, m, sira, toplam) {
   // 5 şeride dengeli dağıt
   const serit = (sira + .5) / toplam;
   const x = x0 + pay + serit * icW + (Math.random() - .5) * Math.min(22, icW * .08);
-  // Yavaş, okunaklı yay: tepe noktası ekranın üst %14–%36 arasında
-  const g = AH * .52;
-  const hedefY = AH * (.15 + (sira % 2) * .11 + Math.random() * .09);
+  // Yavaş, okunaklı yay: tepe noktasında rahatça çözüp yakalanabilsin
+  const g = AH * .30;
+  const hedefY = AH * (.14 + (sira % 2) * .11 + Math.random() * .09);
   const mesafe = (AH + r + 10) - hedefY;
   const vy = -Math.sqrt(2 * g * mesafe);
-  const merkeze = (x0 + w / 2 - x) * (.18 + Math.random() * .16);
+  const merkeze = (x0 + w / 2 - x) * (.14 + Math.random() * .12);
   Object.assign(m, {
     x, y: AH + r + 14, vx: merkeze, vy, g,
     aci: (Math.random() - .5) * .35,
@@ -1075,11 +1099,11 @@ function surprizFirlat(P) {
   const { x0, w } = bolgeAlani(P);
   const r = Math.max(30, Math.min(44, w / 12, AH / 8));
   const x = x0 + w * (.22 + Math.random() * .56);
-  const g = AH * .36;
+  const g = AH * .26;
   const vy = -Math.sqrt(2 * g * (AH * .76));
   P.surpriz = {
-    x, y: AH + r + 14, vx: (x0 + w / 2 - x) * .32, vy, g, r,
-    simge: sec(SURPRIZ_SIMGE), omur: 5.8, aci: 0
+    x, y: AH + r + 14, vx: (x0 + w / 2 - x) * .25, vy, g, r,
+    tur: sec(SURPRIZ_TURLER), omur: 6.8, aci: 0
   };
   nota(1175, 0, .18, 'sine', .045); nota(1568, .1, .24, 'sine', .045);
 }
@@ -1419,8 +1443,8 @@ function oyunDongu(simdi) {
       P.meyveler.forEach((m, i) => {
         if (m.kesildi && !m.yanlisVurgu) return;
         if (m.gecikme > 0) { m.gecikme -= dt; return; }
-        // Tepe noktasında hafif yavaş süzülme (okuma kolaylığı)
-        const tepeKatsayi = Math.abs(m.vy) < AH * .22 ? .58 : 1;
+        // Tepe noktasında yumuşak süzülme (soruyu çözüp yakalamak için)
+        const tepeKatsayi = Math.abs(m.vy) < AH * .24 ? .42 : 1;
         m.vy += m.g * tepeKatsayi * dt;
         m.x += m.vx * dt;
         m.y += m.vy * dt;
@@ -1450,48 +1474,77 @@ function oyunDongu(simdi) {
         cx.restore();
       });
 
-      // Sürpriz / Joker uçan nesne (joker olduğu hemen anlaşılır)
+      // Sürpriz ninja nesnesi (Altın Shuriken, Gizemli Parşömen, Büyülü Fener)
       if (P.surpriz) {
         const s = P.surpriz;
         s.omur -= dt;
         s.vy += s.g * .6 * dt;
-        s.x += s.vx * dt; s.y += s.vy * dt; s.aci += 2.6 * dt;
+        s.x += s.vx * dt; s.y += s.vy * dt; s.aci += (s.tur === 'shuriken' ? 6.5 : 1.4) * dt;
         if (s.x < x0 + s.r + 6) { s.x = x0 + s.r + 6; s.vx = Math.abs(s.vx); }
         if (s.x > x0 + w - s.r - 6) { s.x = x0 + w - s.r - 6; s.vx = -Math.abs(s.vx); }
         if (s.omur <= 0 || (s.y > AH + s.r + 36 && s.vy > 0)) {
           P.surpriz = null;
         } else {
           cx.save(); cx.translate(s.x, s.y);
-          const nabiz = 1 + Math.sin(simdi * .014) * .12;
-          // Dönen ışık huzmeleri
-          cx.save(); cx.rotate(s.aci * .7);
-          for (let k = 0; k < 8; k++) {
-            cx.rotate(Math.PI / 4);
-            cx.fillStyle = k % 2 === 0 ? 'rgba(255,215,90,.28)' : 'rgba(195,120,255,.24)';
-            cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(-7, -s.r * 1.55 * nabiz); cx.lineTo(7, -s.r * 1.55 * nabiz); cx.closePath(); cx.fill();
+          const nabiz = 1 + Math.sin(simdi * .014) * .12, R = s.r;
+          // Parlayan altın aura
+          const gr = cx.createRadialGradient(0, 0, R * .15, 0, 0, R * 1.55 * nabiz);
+          gr.addColorStop(0, 'rgba(255,230,120,.72)');
+          gr.addColorStop(.55, 'rgba(255,130,60,.25)');
+          gr.addColorStop(1, 'rgba(255,100,40,0)');
+          cx.fillStyle = gr; cx.beginPath(); cx.arc(0, 0, R * 1.55 * nabiz, 0, 7); cx.fill();
+
+          if (s.tur === 'shuriken') {
+            // Dönen 4 köşeli Altın Ninja Yıldızı (Shuriken)
+            cx.save(); cx.rotate(s.aci);
+            const sg = cx.createRadialGradient(-R * .2, -R * .2, 2, 0, 0, R);
+            sg.addColorStop(0, '#fff9d6'); sg.addColorStop(.55, '#ffd166'); sg.addColorStop(1, '#c97a16');
+            cx.fillStyle = sg; cx.strokeStyle = '#3b1d06'; cx.lineWidth = 2.5;
+            cx.beginPath();
+            for (let k = 0; k < 4; k++) {
+              const a = k * Math.PI / 2;
+              cx.lineTo(Math.cos(a) * R * 1.05, Math.sin(a) * R * 1.05);
+              cx.lineTo(Math.cos(a + .45) * R * .34, Math.sin(a + .45) * R * .34);
+            }
+            cx.closePath(); cx.fill(); cx.stroke();
+            cx.fillStyle = '#0b1628'; cx.beginPath(); cx.arc(0, 0, R * .2, 0, 7); cx.fill();
+            cx.strokeStyle = '#fff4b8'; cx.lineWidth = 2; cx.stroke();
+            cx.restore();
+          } else if (s.tur === 'parsomen') {
+            // Kırmızı kurdeleli Gizemli Ninja Parşömeni
+            cx.save(); cx.rotate(Math.sin(s.aci) * .35 - .25);
+            cx.fillStyle = '#8b4513';
+            cx.beginPath(); cx.roundRect(-R * 1.05, -R * .26, R * 2.1, R * .52, 6); cx.fill();
+            cx.fillStyle = '#ffd166';
+            cx.fillRect(-R * 1.05, -R * .22, R * .16, R * .44);
+            cx.fillRect(R * .89, -R * .22, R * .16, R * .44);
+            cx.fillStyle = '#fff3d6'; cx.strokeStyle = '#b97729'; cx.lineWidth = 2;
+            cx.beginPath(); cx.roundRect(-R * .82, -R * .44, R * 1.64, R * .88, 9); cx.fill(); cx.stroke();
+            // Kırmızı kurdele & mühür
+            cx.fillStyle = '#e53935'; cx.fillRect(-R * .16, -R * .46, R * .32, R * .92);
+            cx.fillStyle = '#ffd166'; cx.beginPath(); cx.arc(0, 0, R * .22, 0, 7); cx.fill();
+            cx.fillStyle = '#9b1c1c'; cx.font = `900 ${Math.round(R * .34)}px Nunito, sans-serif`;
+            cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('?', 0, 1);
+            cx.restore();
+          } else {
+            // Büyülü Kırmızı-Altın Ninja Feneri
+            cx.save(); cx.rotate(Math.sin(s.aci) * .25);
+            cx.fillStyle = '#2b1313';
+            cx.fillRect(-R * .34, -R * .92, R * .68, R * .18);
+            cx.fillRect(-R * .3, R * .74, R * .6, R * .16);
+            const fg = cx.createRadialGradient(0, 0, 2, 0, 0, R * .85);
+            fg.addColorStop(0, '#fff3b0'); fg.addColorStop(.5, '#ff6b4a'); fg.addColorStop(1, '#b71c1c');
+            cx.fillStyle = fg; cx.strokeStyle = '#ffd166'; cx.lineWidth = 2;
+            cx.beginPath(); cx.ellipse(0, 0, R * .72, R * .82, 0, 0, 7); cx.fill(); cx.stroke();
+            // Fener dilim çizgileri ve püskül
+            cx.strokeStyle = 'rgba(80,10,10,.45)'; cx.lineWidth = 1.6;
+            cx.beginPath(); cx.ellipse(0, 0, R * .34, R * .82, 0, 0, 7); cx.stroke();
+            cx.strokeStyle = '#ffd166'; cx.lineWidth = 3;
+            cx.beginPath(); cx.moveTo(0, R * .9); cx.lineTo(0, R * 1.24); cx.stroke();
+            cx.fillStyle = '#fff9d6'; cx.font = `900 ${Math.round(R * .52)}px Nunito, sans-serif`;
+            cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('?', 0, 1);
+            cx.restore();
           }
-          cx.restore();
-          // Parlayan altın-mor küre
-          const mg = cx.createRadialGradient(-s.r * .25, -s.r * .25, 3, 0, 0, s.r);
-          mg.addColorStop(0, '#fff3b0'); mg.addColorStop(.55, '#a855f7'); mg.addColorStop(1, '#4c1d95');
-          cx.fillStyle = mg;
-          cx.strokeStyle = '#ffd166'; cx.lineWidth = 3.5;
-          cx.beginPath(); cx.arc(0, 0, s.r * .92, 0, 7); cx.fill(); cx.stroke();
-          // Dönen kesikli yıldız halkası
-          cx.strokeStyle = '#fff3b0'; cx.lineWidth = 2; cx.setLineDash([5, 5]);
-          cx.save(); cx.rotate(-s.aci); cx.beginPath(); cx.arc(0, 0, s.r * 1.08, 0, 7); cx.stroke(); cx.restore();
-          cx.setLineDash([]);
-          // Ortada büyük simge
-          cx.font = `${Math.round(s.r * .9)}px serif`;
-          cx.textAlign = 'center'; cx.textBaseline = 'middle';
-          cx.fillText(s.simge, 0, -2);
-          // Altında net JOKER etiketi
-          const ew = s.r * 1.75, eh = Math.max(17, s.r * .44);
-          cx.fillStyle = '#ffd166';
-          cx.beginPath(); cx.roundRect(-ew / 2, s.r * .62, ew, eh, 8); cx.fill();
-          cx.fillStyle = '#2b1100';
-          cx.font = `900 ${Math.round(eh * .68)}px Nunito, sans-serif`;
-          cx.fillText('JOKER ?', 0, s.r * .62 + eh / 2 + 1);
           cx.restore();
         }
       }
@@ -1649,12 +1702,11 @@ function fenerAc(i) {
       </div>
       <div class="tusTakimi">
         ${['1','2','3','sil','4','5','6','gec','7','8','9','0'].map(x => x === 'sil' ? '<button class="sil" data-t="sil">⌫</button>' : x === 'gec' ? '<button data-t="gec">⇅</button>' : `<button data-t="${x}">${x}</button>`).join('')}
-        <button class="onay" data-t="onay">Kes! ⚔️</button>
+        <button class="onay" data-t="onay">Cevapla ✓</button>
       </div>
     </div>
     <div style="text-align:center;font-size:12px;opacity:.75;margin-top:6px">Tam sayı sonuçlarda paydayı boş bırakabilir ya da 1 yazabilirsin. Sadeleştirme gerekmez.</div>
     <div class="geriBildirim" id="smGb"></div>
-    <div style="text-align:right;margin-top:6px"><button class="ikinciDugme gizli" id="smDevam">Devam ▸</button></div>
   </div>`;
   $('soruModal').classList.remove('gizli');
 
@@ -1687,20 +1739,94 @@ function fenerAc(i) {
     }
     kilit = true; pay.disabled = payda.disabled = true;
     const dogru = esitDeger({ n, d }, s.cevap);
+    const x2Mi = t.x2;
     let p = 0;
     if (dogru) {
       p = s.puan * (t.x2 ? 2 : 1); t.x2 = false; t.puan += p;
-      dogruSes(); gb.className = 'geriBildirim iyi'; gb.innerHTML = `Doğru! ${t.e} +${p} puan`;
     } else {
-      yanlisSes(); gb.className = 'geriBildirim kotu'; gb.innerHTML = `Olmadı. Doğru cevap: ${s.cevapH}`;
+      yanlisSes();
     }
     el.disabled = true; el.style.borderColor = dogru ? t.renk : '';
     el.innerHTML = `<span class="e">${dogru ? t.e : '💨'}</span>${dogru ? '+' + p : 'kaçtı'}`;
     takimCiz();
-    $('smDevam').classList.remove('gizli'); $('smDevam').focus();
-    $('smDevam').onclick = () => { $('soruModal').classList.add('gizli'); siradaki(); };
+    $('soruModal').classList.add('gizli');
+    sinifSonucGoster(dogru, t, p, x2Mi, s.cevapH, () => siradaki());
   }
   setTimeout(() => odakla(pay), 60);
+}
+
+/* Sınıf modunda doğru cevapta meyve fırlayıp otomatik kesilir; devam tuşu olmadan akıcı geçer */
+function sinifSonucGoster(dogru, takim, puan, x2Mi, cevapH, bitti) {
+  const katman = $('sinifEfekt'), st = $('sinifTuval'), stx = st.getContext('2d'), banner = $('sinifBanner');
+  st.width = innerWidth; st.height = innerHeight;
+  const W2 = st.width, H2 = st.height, r = Math.max(54, Math.min(86, Math.min(W2, H2) * .13));
+  katman.classList.remove('gizli');
+  banner.className = dogru ? 'iyi' : 'kotu';
+  banner.innerHTML = dogru
+    ? `<div class="ustYazi">${takim.e} ${takim.ad}${x2Mi ? ' · 2× KATANA!' : ''}</div><div class="anaYazi">+${puan} PUAN!</div>`
+    : `<div class="ustYazi">💨 ${takim.e} ${takim.ad} · Puan kazanılamadı</div><div class="anaYazi">Olmadı!</div><div class="altYazi">Doğru cevap: ${cevapH}</div>`;
+
+  if (!dogru) {
+    stx.clearRect(0, 0, W2, H2);
+    setTimeout(() => { katman.classList.add('gizli'); if (durum === 'sinif') bitti(); }, 2500);
+    return;
+  }
+
+  // Doğruysa: büyük meyve alttan fırlar, 0.30 sn'de katana ile otomatik ikiye kesilir!
+  const tur = sec(MEYVELER), bas = performance.now();
+  let kesildi = false, parcalar = [], su = [], cizgiAlfa = 0;
+  const hedefX = W2 * .5, hedefY = H2 * .32;
+
+  function ciz(simdi) {
+    const gecen = (simdi - bas) / 1000;
+    stx.clearRect(0, 0, W2, H2);
+    const eskiCx = cx; cx = stx;
+    if (!kesildi) {
+      const k = Math.min(1, gecen / .30);
+      const ease = 1 - Math.pow(1 - k, 3);
+      const my = H2 + r - (H2 + r - hedefY) * ease;
+      stx.save(); stx.translate(hedefX, my); stx.rotate((1 - k) * -1.1);
+      meyveGovdeCiz(tur, r, 0);
+      stx.restore();
+      if (k >= 1) {
+        kesildi = true; cizgiAlfa = 1; dogruSes();
+        const aci = -.42;
+        [-1, 1].forEach(yon => parcalar.push({ x: hedefX, y: hedefY, vx: yon * 190, vy: -90, aci, don: yon * 3.4, yon, alfa: 1 }));
+        for (let i = 0; i < 28; i++) {
+          const a = Math.random() * Math.PI * 2, h = 120 + Math.random() * 320;
+          su.push({ x: hedefX, y: hedefY, vx: Math.cos(a) * h, vy: Math.sin(a) * h - 60, r: 4 + Math.random() * 8, renk: i % 4 === 0 ? '#fff' : tur.su, omur: .95 });
+        }
+      }
+    } else {
+      const dt = .016;
+      if (cizgiAlfa > 0) {
+        cizgiAlfa = Math.max(0, cizgiAlfa - .055);
+        stx.save(); stx.globalAlpha = cizgiAlfa;
+        stx.strokeStyle = '#64f0ff'; stx.shadowColor = '#64f0ff'; stx.shadowBlur = 24; stx.lineWidth = 14; stx.lineCap = 'round';
+        stx.beginPath(); stx.moveTo(hedefX - r * 2.4, hedefY + r * 1.1); stx.lineTo(hedefX + r * 2.4, hedefY - r * 1.1); stx.stroke();
+        stx.strokeStyle = '#fff'; stx.lineWidth = 5; stx.shadowBlur = 0;
+        stx.beginPath(); stx.moveTo(hedefX - r * 2.4, hedefY + r * 1.1); stx.lineTo(hedefX + r * 2.4, hedefY - r * 1.1); stx.stroke();
+        stx.restore();
+      }
+      parcalar.forEach(q => {
+        q.vy += 680 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.aci += q.don * dt; q.alfa = Math.max(0, q.alfa - .014);
+        stx.save(); stx.globalAlpha = q.alfa; stx.translate(q.x, q.y); stx.rotate(q.aci);
+        meyveGovdeCiz(tur, r, q.yon);
+        stx.restore();
+      });
+      su = su.filter(d => {
+        d.vy += 450 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.omur -= dt;
+        if (d.omur <= 0) return false;
+        stx.save(); stx.globalAlpha = Math.min(1, d.omur * 1.4);
+        stx.fillStyle = d.renk; stx.beginPath(); stx.arc(d.x, d.y, d.r, 0, 7); stx.fill();
+        stx.restore(); return true;
+      });
+    }
+    cx = eskiCx;
+    if (gecen < 2.0 && durum === 'sinif') requestAnimationFrame(ciz);
+    else { katman.classList.add('gizli'); if (durum === 'sinif') bitti(); }
+  }
+  requestAnimationFrame(ciz);
 }
 
 function olayGoster(o, el) {
