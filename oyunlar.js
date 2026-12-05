@@ -209,6 +209,13 @@ const SISTEM_OYUNLARI = [
         image: "./oyunlar/mercan_derinlikleri/mercan_derinlikleri.jpg",
         url: "./oyunlar/mercan_derinlikleri/mercan_derinlikleri.html"
     },
+    {
+        id: "oyun-30",
+        title: "Kesir Ninjası",
+        grade: "6",
+        image: "./oyunlar/kesir_ninjasi/kesir_ninjasi.jpg",
+        url: "./oyunlar/kesir_ninjasi/kesir_ninjasi.html"
+    },
     // YENİ OYUN EKLEMEK İÇİN ALT TARAFA ŞU ŞABLONU KOPYALAYABİLİRSİNİZ:
     /*
     ,

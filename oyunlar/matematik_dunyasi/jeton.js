@@ -16,6 +16,7 @@ const OYUNLAR = [
   {dugum: 'scores_yaziliarenasi_6', tipik: 6814, tur: 'her'},
   {dugum: 'scores_ondalik_madeni', tipik: 101, tur: 'her'},
   {dugum: 'scores_mercan_hiz', tipik: 173, tur: 'her'},
+  {dugum: 'scores_kesir_ninjasi', tipik: 173, tur: 'her'},
   {dugum: 'meb_perilikosk_top10', tipik: 4250, tur: 'rekor'},
   {dugum: 'zeka_skor_grade_6', tipik: 2000, tur: 'zeka'},
 ];
