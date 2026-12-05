@@ -274,6 +274,7 @@ input{font-family:inherit}
 .urun-on{aspect-ratio:200/220;width:100%;max-width:120px;margin:0 auto}
 .urun-on svg{width:100%;height:100%}
 .urun-ad{font-weight:900;font-size:.95rem;min-height:2.4em;display:grid;place-items:center}
+.urun-fiyat{font-weight:900;font-size:.8rem;color:#b45309;display:flex;align-items:center;justify-content:center;gap:4px;margin:-4px 0 4px}
 .urun-btn{padding:9px;border-radius:12px;font-weight:900;background:linear-gradient(180deg,#ffd76a,#f5a524);color:#3a2300}
 .urun.sahip .urun-btn{background:var(--panel2);color:#fff}
 .urun.giyili .urun-btn{background:var(--topla);color:#fff}
@@ -800,15 +801,14 @@ try {
 } catch (e) { db = null; }
 
 function dolapDurum(ad){
-  const sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
+  const og = ogretmen(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || og).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
+  if (og) { sahip.add(og.kar); giy.karakter = og.kar; }   // öğretmenin dolabında her şey var; kendi karakteriyle başlar, başkasını giyip geri dönebilir
   dolap.filter(r => r.name === ad).sort((a, b) => a.ts - b.ts).forEach(r => {
     if (r.islem === 'al' && ESYA[r.esya]) sahip.add(r.esya);
     else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
     else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
     else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};
   });
-  const og = ogretmen(ad);   // öğretmen adı seçilince her ekranda öğretmen karakteri görünür
-  if (og) { ESYA_LISTE.forEach(e => sahip.add(e.id)); sahip.add(og.kar); giy.karakter = og.kar; }   // öğretmenin dolabında her şey var
   return {sahip, giy};
 }
 // shortcut: fiyat kontrolü yalnız tarayıcıda; kurallar eşyanın parasının ödendiğini denetlemez. Hile olursa Cloud Function gerekir.
@@ -1166,7 +1166,7 @@ function dukkanCiz(){
   $('dukAvatar').innerHTML = avatar(giy);
   const og = ogretmen(oyuncu);
   $('dukAd').textContent = og ? og.etiket : oyuncu;
-  $('dukJeton').innerHTML = og ? 'Öğretmen' : `<span class="jeton-ikon"></span> ${cuzdan()}`;
+  $('dukJeton').innerHTML = `<span class="jeton-ikon"></span> ${og ? 'Sınırsız' : cuzdan()}`;
   $('btnDukCik').textContent = bahcedenDukkan ? 'Bahçeye Dön' : 'Kapat';
   $('sekmeler').innerHTML = KATEGORI.map(([k, ad]) => `<button data-k="${k}" class="${k === dukKat ? 'aktif' : ''}">${ad}</button>`).join('');
   const gor = Object.assign({}, VARS_GORUNUM, ESYA[giy.karakter] && ESYA[giy.karakter].gor, giy.gorunum), sec = (a, v, ic, renk) => `<button class="gor-sec ${renk ? 'renk' : ''} ${gor[a] === v ? 'aktif' : ''}" data-a="${a}" data-v="${v}" ${renk ? `style="background:${renk}" aria-label="${ic}"` : ''}>${renk ? '' : ic}</button>`;
@@ -1182,11 +1182,11 @@ function dukkanCiz(){
     else if (var_) etiket = 'Giy';
     else { etiket = `<span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}`; kapali = cuzdan() < e.fiyat; }
     return `<div class="urun ${var_ ? 'sahip' : ''} ${giyili ? 'giyili' : ''}"><div class="urun-on">${avatar(Object.assign({}, giy, {[e.kat]:e.id}))}</div>
-      <div class="urun-ad">${e.ad}</div><button class="urun-btn" data-id="${e.id}" ${kapali || (giyili && !CIKARILABILIR(e.kat)) ? 'disabled' : ''}>${etiket}</button></div>`;
+      <div class="urun-ad">${e.ad}</div>${og && e.fiyat ? `<div class="urun-fiyat"><span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}</div>` : ''}<button class="urun-btn" data-id="${e.id}" ${kapali || (giyili && !CIKARILABILIR(e.kat)) ? 'disabled' : ''}>${etiket}</button></div>`;
   };
   $('urunler').innerHTML = panel + (dukKat === 'aksesuar'
     ? AKSESUAR.map(([k, ad]) => `<h4 class="raf-alt">${ad}</h4>` + ESYA_LISTE.filter(e => e.kat === k).map(kart).join('')).join('')
-    : ESYA_LISTE.filter(e => e.kat === dukKat).map(kart).join(''));
+    : (og && dukKat === 'karakter' ? [Object.assign({}, ESYA[og.kar], {ad: og.etiket, fiyat: 0})] : []).concat(ESYA_LISTE.filter(e => e.kat === dukKat)).map(kart).join(''));
 }
 $('sekmeler').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dukKat = b.dataset.k; dukkanCiz(); } });
 $('urunler').addEventListener('click', e => {
