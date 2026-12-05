@@ -16,7 +16,7 @@ const OYUNLAR = [
   {dugum: 'scores_yaziliarenasi_6', tipik: 6814, tur: 'her'},
   {dugum: 'scores_ondalik_madeni', tipik: 101, tur: 'her'},
   {dugum: 'scores_mercan_hiz', tipik: 173, tur: 'her'},
-  {dugum: 'scores_kesir_ninjasi', tipik: 300, tur: 'her'},
+  {dugum: 'scores_kesir_ninjasi', tipik: 500, tur: 'her', tavan: 400},
   {dugum: 'meb_perilikosk_top10', tipik: 4250, tur: 'rekor'},
   {dugum: 'zeka_skor_grade_6', tipik: 2000, tur: 'zeka'},
 ];
@@ -26,28 +26,28 @@ const adNormal = s => String(s || '').trim().replace(/\s+/g, ' ').toLocaleUpperC
 const kayitAd = r => r.name || r.adSoyad || r.fullName;
 const kayitPuan = r => typeof r.score === 'number' ? r.score : r.puan;
 const kayitZaman = r => +(r.timestamp ?? r.ts ?? r.date) || 0;
-const puanJeton = (puan, tipik) => Math.min(JETON_TAVAN, Math.round(100 * puan / tipik));
+const puanJeton = (puan, tipik, tavan = JETON_TAVAN) => Math.min(tavan, Math.round(100 * puan / tipik));
 
 // Oyun sonunda gösterilen jeton: bu kaydın toplama eklediği. onceki = rekor/zeka türünde kişinin önceki en iyi puanı.
 // Oyun listede yoksa null. ortak/jeton_bilgi.js kullanır.
 function oyunJetonu(dugum, puan, onceki = 0){
   const o = OYUNLAR.find(x => x.dugum === dugum); if (!o) return null;
-  const j = puanJeton(puan, o.tipik);
-  return o.tur === 'her' ? j : Math.max(0, j - puanJeton(onceki, o.tipik));
+  const j = puanJeton(puan, o.tipik, o.tavan);
+  return o.tur === 'her' ? j : Math.max(0, j - puanJeton(onceki, o.tipik, o.tavan));
 }
 
 // veri: {düğüm adı: Firebase'den okunan ham değer}; liste: adNormal'lenmiş 6. sınıf adları. Döner: Map(normAd -> jeton)
 function jetonKazanilan(veri, liste){
   const top = new Map(), ekle = (n, j) => top.set(n, (top.get(n) || 0) + j);
   const gecerli = r => r && typeof r === 'object' && typeof kayitPuan(r) === 'number' && kayitZaman(r) >= YIL_BAS && liste.has(adNormal(kayitAd(r)));
-  OYUNLAR.forEach(({dugum, tipik, tur}) => {
+  OYUNLAR.forEach(({dugum, tipik, tur, tavan}) => {
     const d = veri[dugum]; if (!d || typeof d !== 'object') return;
     const kayitlar = tur === 'zeka' ? Object.values(d).flatMap(mod => Object.values(mod || {})) : Object.values(d);
     if (tur === 'rekor') {
       const enIyi = new Map();
       kayitlar.filter(gecerli).forEach(r => { const n = adNormal(kayitAd(r)); enIyi.set(n, Math.max(enIyi.get(n) || 0, kayitPuan(r))); });
-      enIyi.forEach((p, n) => ekle(n, puanJeton(p, tipik)));
-    } else kayitlar.filter(gecerli).forEach(r => ekle(adNormal(kayitAd(r)), puanJeton(kayitPuan(r), tipik)));
+      enIyi.forEach((p, n) => ekle(n, puanJeton(p, tipik, tavan)));
+    } else kayitlar.filter(gecerli).forEach(r => ekle(adNormal(kayitAd(r)), puanJeton(kayitPuan(r), tipik, tavan)));
   });
   return top;
 }
