@@ -757,16 +757,28 @@ function bildir(m) {
   document.body.appendChild(e); setTimeout(() => e.remove(), 1800);
 }
 
-/* ================= SES (Web Audio, dosya yok — yumuşak zil kuralına %100 uygun) ================= */
+/* ================= SES (Gerçek kılıç .mp3 efektleri + Web Audio) ================= */
 let AC = null, ana = null, sesAcik = true;
+const SES_HAVUZ = {
+  kes: Array.from({ length: 4 }, () => { const a = new Audio('kilic_kes.mp3'); a.preload = 'auto'; a.volume = 1; return a; }),
+  takil: Array.from({ length: 3 }, () => { const a = new Audio('kilic_takil.mp3'); a.preload = 'auto'; a.volume = .9; return a; })
+};
+const SES_IDX = { kes: 0, takil: 0 };
+function dosyaCal(ad) {
+  if (!sesAcik) return true;
+  const h = SES_HAVUZ[ad];
+  if (!h) return false;
+  const a = h[SES_IDX[ad]++ % h.length];
+  try { a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); return true; } catch (e) { return false; }
+}
 function sesHazir() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-  ana = AC.createGain(); ana.gain.value = sesAcik ? .8 : 0; ana.connect(AC.destination);
+  ana = AC.createGain(); ana.gain.value = sesAcik ? 1 : 0; ana.connect(AC.destination);
 }
 function sesAyarla(acik) {
   sesAcik = acik; $('sesDugme').textContent = acik ? '🔊' : '🔇';
-  if (ana) ana.gain.setTargetAtTime(acik ? .8 : 0, AC.currentTime, .05);
+  if (ana) ana.gain.setTargetAtTime(acik ? 1 : 0, AC.currentTime, .05);
 }
 $('sesDugme').onclick = () => { sesHazir(); sesAyarla(!sesAcik); };
 
@@ -780,25 +792,44 @@ function nota(f, bas, sure, tip = 'sine', hacim = .1, f2) {
   g.gain.exponentialRampToValueAtTime(.0008, t + sure);
   o.connect(g); g.connect(ana); o.start(t); o.stop(t + sure + .04);
 }
-function kilicSesi() {
+function kilicSesi(guclu = false) {
   if (!AC) return;
-  const t = AC.currentTime, uz = Math.floor(AC.sampleRate * .14);
+  const t = AC.currentTime, sure = guclu ? .24 : .15, uz = Math.floor(AC.sampleRate * sure);
   const b = AC.createBuffer(1, uz, AC.sampleRate), v = b.getChannelData(0);
-  for (let i = 0; i < uz; i++) v[i] = (Math.random() * 2 - 1) * (1 - i / uz);
-  const n = AC.createBufferSource(); n.buffer = b;
-  const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.6;
-  f.frequency.setValueAtTime(1900, t); f.frequency.exponentialRampToValueAtTime(620, t + .13);
-  const g = AC.createGain(); g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t + .14);
-  n.connect(f); f.connect(g); g.connect(ana); n.start(t);
+  for (let i = 0; i < uz; i++) {
+    const k = i / uz;
+    v[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(k * Math.PI), .55);
+  }
+  // 1) Geniş hava yarma ("VUUŞŞ!")
+  const n1 = AC.createBufferSource(); n1.buffer = b;
+  const f1 = AC.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = .85;
+  f1.frequency.setValueAtTime(guclu ? 6200 : 3200, t);
+  f1.frequency.exponentialRampToValueAtTime(guclu ? 520 : 680, t + sure);
+  const g1 = AC.createGain();
+  g1.gain.setValueAtTime(.001, t);
+  g1.gain.linearRampToValueAtTime(guclu ? .9 : .24, t + .018);
+  g1.gain.exponentialRampToValueAtTime(.001, t + sure);
+  n1.connect(f1); f1.connect(g1); g1.connect(ana); n1.start(t);
+
+  // 2) Keskin bıçak kenarı havası (yüksek frekans parlaklığı)
+  if (guclu) {
+    const n2 = AC.createBufferSource(); n2.buffer = b;
+    const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200;
+    const g2 = AC.createGain();
+    g2.gain.setValueAtTime(.001, t);
+    g2.gain.linearRampToValueAtTime(.42, t + .012);
+    g2.gain.exponentialRampToValueAtTime(.001, t + .14);
+    n2.connect(hp); hp.connect(g2); g2.connect(ana); n2.start(t);
+  }
 }
 function dogruSes() {
-  kilicSesi();
-  [587, 784, 1047].forEach((f, i) => nota(f, .04 + i * .065, .36, 'sine', .075));
+  if (dosyaCal('kes')) return;
+  kilicSesi(true);
 }
 function yanlisSes() {
-  // Yumuşak iki notalı inen zil (kalın sawtooth/square yok)
-  nota(520, 0, .22, 'sine', .1);
-  nota(390, .16, .32, 'sine', .09);
+  if (dosyaCal('takil')) return;
+  nota(520, 0, .2, 'sine', .09);
+  nota(390, .14, .28, 'sine', .08);
 }
 function iyiSurprizSes() {
   [1047, 1319, 1568, 2093].forEach((f, i) => nota(f, i * .065, .55, 'sine', .06));
