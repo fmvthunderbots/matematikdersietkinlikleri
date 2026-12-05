@@ -1203,7 +1203,7 @@ function yeniSoru(P) {
   P.soruBas = performance.now();
 
   const etiket = mod === 'duello' ? (P.id === 0 ? `🔴 ${kisaAd(B.ad)}` : `🔵 ${kisaAd(B2.ad)}`) : s.ipucu;
-  P.soruEl.className = 'soruBant' + (mod === 'duello' ? (P.id === 0 ? ' kirmizi' : ' mavi') : '');
+  P.soruEl.className = 'soruBant' + (P.id === 1 ? ' mavi sadeceDuello' : (mod === 'duello' ? ' kirmizi' : ''));
   P.soruEl.innerHTML = `<span class="ipucuEtiket">${etiket}</span>${s.html} <span>=</span> <span class="bosKutu">?</span>` +
     (P.seri >= 2 ? `<span class="seriRozet">🔥 ${P.seri}</span>` : '') +
     (P.x2 ? `<span class="seriRozet x2">✖️2</span>` : '');
@@ -1239,10 +1239,11 @@ function surprizFirlat(P) {
 
 function bireyselBasla() {
   clearInterval(B.zaman);
-  aktifOyuncular().forEach(P => Object.assign(P, {
+  [B, B2].forEach(P => Object.assign(P, {
     puan: 0, dogru: 0, yanlis: 0, seri: 0, hataSeri: 0, x2: false,
     surprizSonra: 2, meyveler: [], surpriz: null, son: []
   }));
+  $('hSoru2').innerHTML = '';
   B.ad = mod === 'duello' ? duelloSecim[0] : oyuncu;
   B2.ad = mod === 'duello' ? duelloSecim[1] : '';
   B.renk = mod === 'duello' ? '#ff6b6b' : '#64f0ff';
