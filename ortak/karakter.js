@@ -123,7 +123,7 @@ const ESYA_LISTE = [
 ];
 // 2026-12 zammı: yukarıdaki fiyatlar eski fiyattır (eskiFiyat'ta saklanır). Karakterler 3 kat, aksesuarlar 2 kat
 // (300 ve üstü 2,5 kat), en yakın 10'a yuvarlanır. Kral/Kraliçe değişmez. Zamdan önceki alımlar eski fiyattan sayılır.
-const FIYAT_ZAM_TS = Date.parse('2026-12-05T07:09:00+03:00');
+const FIYAT_ZAM_TS = Date.parse('2026-12-05T07:10:00Z');
 ESYA_LISTE.forEach(e => {
   e.eskiFiyat = e.fiyat;
   if (e.fiyat && e.fiyat < 10000) e.fiyat = Math.round(e.fiyat * (e.kat === 'karakter' ? 3 : e.fiyat >= 300 ? 2.5 : 2) / 10) * 10;
