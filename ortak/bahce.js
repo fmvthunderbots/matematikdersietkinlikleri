@@ -18,7 +18,7 @@ const KENDI = new Set(['futbol', 'kartopu', 'kardan', 'paten']);   // hedefini k
 const PARK_ROL = ['sal0', 'gez', 'tah0', 'tah1', 'kay', 'gez', 'sal1', 'gez'];
 const YOL_DIKEY = [.47, .25, .53, 1], YOL_YATAY = [0, .505, 1, .555];
 const GEZI_YOL = [[.03, .235, .97, .25], [.48, .27, .52, .97], [.03, .515, .97, .545], [.03, .565, .97, .605], [.03, .945, .97, .985]];   // kaldırım, yollar, boş şeritler
-const KANTIN = [.78, .285, .91, .44], KANTIN_KAPI = [.845, .48];   // kulübe gövdesi (geçilmez) ve önündeki giriş
+const KANTIN = [.803, .34, .887, .44], KANTIN_KAPI = [.845, .48];   // kulübe gövdesi (geçilmez) ve önündeki giriş
 const OYUNCU_SINIR = [.02, .235, .98, .99];
 // Park eskiden [.05,.29,.43,.485] kutusuna göre ölçülmüştü; o ölçüler yeni park kutusuna (ALAN.gezi) oranla taşınır.
 const PK_S = [.579, .923], PKX = x => .03 + (x - .05) * PK_S[0], PKY = y => .29 + (y - .29) * PK_S[1];
@@ -108,13 +108,14 @@ function zeminSvg(W, H, b){
   }
   const catiIsik = `<path d="${isikYol}" stroke="#1f2937" stroke-width="1.2" fill="none"/>${ampul}`;
   // Yazlık kantin kulübesi: ahşap gövde, çizgili dalgalı tente (üstü karlı), tabela, tezgâhta renkli ürünler, önünde paspas
-  const [kx0, ky0, kx1, ky1] = KANTIN, kw = kx1 - kx0, serit = 8, sw = (kw + .02) / serit, tY0 = ky0 - .005, tY1 = ky0 + .05;
+  // Kulübe bu kutuya çizilir, sonra alt-ortasından KANTIN kutusuna küçültülür (karakterlere göre devasa durmasın); paspas küçülmez.
+  const [kx0, ky0, kx1, ky1] = [.78, .285, .91, .44], ks = (KANTIN[2] - KANTIN[0]) / (kx1 - kx0), kw = kx1 - kx0, serit = 8, sw = (kw + .02) / serit, tY0 = ky0 - .005, tY1 = ky0 + .05;
   const tente = Array.from({length: serit}, (_, i) => { const a = kx0 - .01 + i * sw;
     return `<path d="M${X(a)} ${Y(tY0)} H${X(a + sw)} L${X(a + sw)} ${Y(tY1)} Q${X(a + sw / 2)} ${Y(tY1 + .025)} ${X(a)} ${Y(tY1)} Z" fill="${i % 2 ? '#fff' : '#ef4444'}"/>`; }).join('');
   const urunler = ['#f472b6', '#facc15', '#60a5fa', '#34d399', '#fb923c', '#a78bfa'].map((c, i) =>
     `<circle cx="${X(kx0 + .02 + i * (kw - .04) / 5)}" cy="${Y(ky1 - .075)}" r="${Math.min(X(.008), Y(.014))}" fill="${c}"/>`).join('');
   const kfs = Math.min(Y(.028), X(kw) / 5.2);
-  const kantin = `<ellipse cx="${X((kx0 + kx1) / 2)}" cy="${Y(ky1) + 2}" rx="${X(kw * .62)}" ry="${Y(.02)}" fill="#000" opacity=".18"/>
+  const kantin = `<g transform="translate(${X(KANTIN_KAPI[0])} ${Y(ky1)}) scale(${ks}) translate(${-X(KANTIN_KAPI[0])} ${-Y(ky1)})"><ellipse cx="${X((kx0 + kx1) / 2)}" cy="${Y(ky1) + 2}" rx="${X(kw * .62)}" ry="${Y(.02)}" fill="#000" opacity=".18"/>
     ${kutu(kx0, ky0 + .03, kx1, ky1, 'rx="6" fill="url(#bhAhsap)" stroke="#7c4a1d" stroke-width="2"')}
     ${[.33, .66].map(f => `<path d="M${X(kx0)} ${Y(ky0 + .03 + (ky1 - ky0 - .03) * f)} H${X(kx1)}" stroke="#9a6434" stroke-width="1.5" opacity=".6"/>`).join('')}
     ${kutu(kx0 + .012, ky0 + .062, kx1 - .012, ky1 - .055, 'rx="4" fill="#3b2a1a"')}
@@ -122,7 +123,7 @@ function zeminSvg(W, H, b){
     ${urunler}${kutu(kx0 - .006, ky1 - .058, kx1 + .006, ky1 - .04, 'rx="3" fill="#f5e6c8" stroke="#c8a774" stroke-width="1.5"')}
     ${tente}<path d="M${X(kx0 - .01)} ${Y(tY0)} H${X(kx1 + .01)}" stroke="#991b1b" stroke-width="3"/>${kutu(kx0 - .013, tY0 - .009, kx1 + .013, tY0 + .004, 'rx="4" fill="#fff"')}
     ${kutu(kx0 + .005, ky0 - .045, kx1 - .005, ky0 - .006, 'rx="8" fill="#1d4ed8" stroke="#fde68a" stroke-width="2"')}${kutu(kx0 + .007, ky0 - .052, kx1 - .007, ky0 - .04, 'rx="5" fill="#fff"')}
-    <text x="${X((kx0 + kx1) / 2)}" y="${Y(ky0 - .0255) + kfs * .36}" text-anchor="middle" font-size="${kfs}" font-weight="800" fill="#fff" letter-spacing="1.5" font-family="Baloo 2,sans-serif">KANTİN</text>
+    <text x="${X((kx0 + kx1) / 2)}" y="${Y(ky0 - .0255) + kfs * .36}" text-anchor="middle" font-size="${kfs}" font-weight="800" fill="#fff" letter-spacing="1.5" font-family="Baloo 2,sans-serif">KANTİN</text></g>
     <ellipse cx="${X(KANTIN_KAPI[0])}" cy="${Y(ky1 + .025)}" rx="${X(.032)}" ry="${Y(.014)}" fill="#b45309" opacity=".85"/>
     <ellipse cx="${X(KANTIN_KAPI[0])}" cy="${Y(ky1 + .025)}" rx="${X(.024)}" ry="${Y(.009)}" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   // Taş yollar (kar küreklenmiş, kenarlarında kar); ortada yuvarlak meydan, kantin kapısına kısa patika

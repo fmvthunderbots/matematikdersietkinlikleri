@@ -11,8 +11,8 @@ test('avatarHam tam bir SVG döndürür', () => {
   assert.ok(s.trim().endsWith('</svg>'));
 });
 
-test('128 eşya var, öğretmen karakterleri de ESYA içinde', () => {
-  assert.strictEqual(ESYA_LISTE.length, 128);
+test('131 eşya var, öğretmen karakterleri de ESYA içinde', () => {
+  assert.strictEqual(ESYA_LISTE.length, 131);
   assert.strictEqual(ESYA.ogr_batikan.kat, 'karakter');
 });
 
@@ -45,17 +45,22 @@ test('avatar her çağrıda farklı id üretir', () => {
 });
 
 test('el eşyası giyilince karakterin kendi elindeki eşya kalkar (üst üste binmez)', () => {
-  [['ins_kral', 'M150 184 L162 104'], ['ins_kralice', 'M150 184 L162 104'], ['ogr_batikan', 'x="140" y="164"'], ['ogr_yesim', 'x="142" y="158"'], ['ogr_derya', 'x="140" y="156"'], ['ogr_meryem', 'x="146" y="132"']].forEach(([k, iz]) => {
+  [['ins_kral', 'M150 184 L162 104'], ['ins_kralice', 'M150 184 L162 104'], ['ogr_yesim', 'x="142" y="158"'], ['ogr_derya', 'x="140" y="156"'], ['ogr_meryem', 'x="146" y="132"']].forEach(([k, iz]) => {
     assert.ok(avatarHam({karakter: k}).includes(iz), k);
     const s = avatarHam({karakter: k, el: 'el_kalem'});
     assert.ok(!s.includes(iz) && s.includes(ESYA.el_kalem.svg), k);
   });
 });
 
-test('yılbaşı: 13 eşya kendi sekmesinde, her biri gerçek bir katmanda, zamsız son fiyat', () => {
+test('yılbaşı: 16 eşya kendi sekmesinde, her biri gerçek bir katmanda, zamsız son fiyat', () => {
   const y = ESYA_LISTE.filter(e => e.yilbasi);
-  assert.strictEqual(y.length, 13);
+  assert.strictEqual(y.length, 16);
   assert.ok(KATEGORI.some(([k]) => k === 'yilbasi'));
   y.forEach(e => { assert.ok(['karakter', 'arka', 'sapka', 'gozluk', 'yaka', 'pelerin', 'el'].includes(e.kat), e.id); assert.strictEqual(e.fiyat, e.eskiFiyat, e.id); });
-  ['kar_kardanadam', 'kar_rengeyik'].forEach(id => assert.ok(avatarHam({karakter: id}).includes('</svg>'), id));
+  ['kar_kardanadam', 'kar_rengeyik', 'kar_noelbaba', 'ins_elf', 'kar_kurabiye'].forEach(id => { assert.strictEqual(ESYA[id].kat, 'karakter', id); assert.ok(avatarHam({karakter: id}).includes('</svg>'), id); });
+});
+
+test('Batıkan Öğretmenin LEGO parçası çizime gömülü değil: el_lego ile giyilir, çıkarılınca elde LEGO kalmaz', () => {
+  assert.ok(!KARAKTER_CIZ.ogr_batikan(ESYA.ogr_batikan.c2).includes('<!--el-->'));
+  assert.ok(avatarHam({karakter: 'ogr_batikan', el: 'el_lego'}).includes(ESYA.el_lego.svg));
 });

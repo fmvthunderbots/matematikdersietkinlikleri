@@ -94,7 +94,7 @@ const ESYA_LISTE = [
   // Aksesuar (boyun)
   {id:'yaka_papyon', kat:'yaka', ad:'Papyon', fiyat:60, svg:'<path d="M100 160 L78 148 L78 172 Z M100 160 L122 148 L122 172 Z" fill="#ef233c"/><circle cx="100" cy="160" r="6" fill="#a4161a"/>'},
   {id:'yaka_kravat', kat:'yaka', ad:'Kravat', fiyat:80, svg:'<path d="M93 150 H107 L103 159 L111 182 L100 192 L89 182 L97 159 Z" fill="#3a86ff"/><path d="M95 170 L105 166 M93 178 L107 172" stroke="#fff" stroke-width="2" opacity=".6"/>'},
-  {id:'yaka_atki', kat:'yaka', ad:'Atkı', fiyat:100, svg:'<path d="M54 150 Q100 168 146 150 L146 164 Q100 182 54 164 Z" fill="#f77f00"/><rect x="116" y="162" width="16" height="32" rx="5" fill="#f77f00"/><path d="M58 157 Q100 173 142 157" stroke="#fcbf49" stroke-width="3" fill="none"/>'},
+  {id:'yaka_atki', kat:'yaka', ad:'Atkı', fiyat:100, svg:'<rect x="112" y="149" width="15" height="32" rx="5" fill="#f77f00"/><path d="M112 165 h15" stroke="#fcbf49" stroke-width="3"/><path d="M60 135 Q100 153 140 135 L140 149 Q100 167 60 149 Z" fill="#f77f00"/><path d="M64 142 Q100 160 136 142" stroke="#fcbf49" stroke-width="3" fill="none"/>'},
   {id:'yaka_pi', kat:'yaka', ad:'Pi Kolye', fiyat:250, svg:'<path d="M70 146 Q100 172 130 146" stroke="#d4a017" stroke-width="3" fill="none"/><circle cx="100" cy="170" r="13" fill="#fff" stroke="#d4a017" stroke-width="3"/><text x="100" y="176" font-size="17" font-weight="800" text-anchor="middle" fill="#7c3aed" font-family="serif">π</text>'},
   {id:'yaka_kalp', kat:'yaka', ad:'Kalp Kolye', fiyat:90, svg:'<path d="M74 146 Q100 166 126 146" stroke="#fbbf24" stroke-width="2.5" fill="none"/><path d="M100 174 C86 163 90 151 100 158 C110 151 114 163 100 174Z" fill="#ef4444"/>'},
   {id:'yaka_rozet', kat:'yaka', ad:'Yıldız Rozet', fiyat:120, svg:`<circle cx="120" cy="158" r="11" fill="#facc15" stroke="#d97706" stroke-width="3"/><path d="${yildiz(120, 158, 6, 2.6)}" fill="#fff"/>`},
@@ -159,7 +159,7 @@ ESYA_LISTE.push(...[
   {id:'sapka_geyik', kat:'sapka', ad:'Geyik Boynuzları', fiyat:500, svg:'<path d="M58 92 Q58 50 100 48 Q142 50 142 92" stroke="#7c2d12" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M72 58 Q62 38 54 22 M60 38 Q48 37 42 28 M65 46 Q72 32 76 24 M128 58 Q138 38 146 22 M140 38 Q152 37 158 28 M135 46 Q128 32 124 24" stroke="#a16207" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M84 50 l8 -7 l-1 9z M116 50 l-8 -7 l1 9z" fill="#16a34a"/><circle cx="96" cy="49" r="4.5" fill="#dc2626"/><circle cx="104" cy="49" r="4.5" fill="#dc2626"/>'},
   {id:'sapka_kisbere', kat:'sapka', ad:'Kış Beresi', fiyat:300, svg:'<path d="M58 80 Q58 30 100 30 Q142 30 142 80Z" fill="#16a34a"/><path d="M66 60 Q100 50 134 60 M76 44 Q100 37 124 44" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="54" y="72" width="92" height="16" rx="7" fill="#dc2626"/><path d="M64 74 v12 M74 74 v12 M84 74 v12 M94 74 v12 M104 74 v12 M114 74 v12 M124 74 v12 M134 74 v12" stroke="#b91c1c" stroke-width="2"/><circle cx="100" cy="26" r="10" fill="#fff"/><circle cx="97" cy="23" r="3" fill="#f1f5f9"/>'},
   {id:'goz_kar', kat:'gozluk', ad:'Kar Tanesi Gözlük', fiyat:450, svg:KAR_GOZ(82, 108, 1) + KAR_GOZ(118, 108, -1) + '<path d="M96 106 Q100 102 104 106" stroke="#0ea5e9" stroke-width="3" fill="none"/>'},
-  {id:'yaka_kisatki', kat:'yaka', ad:'Yılbaşı Atkısı', fiyat:300, svg:'<path d="M54 150 Q100 168 146 150 L146 164 Q100 182 54 164 Z" fill="#dc2626"/><path d="M68 155 V169 M86 159 V174 M104 160 V175 M122 158 V172 M138 153 V166" stroke="#16a34a" stroke-width="6"/><rect x="116" y="162" width="16" height="32" rx="5" fill="#dc2626"/><path d="M116 172 h16 M116 182 h16" stroke="#16a34a" stroke-width="5"/><path d="M119 194 v6 M123 194 v6 M127 194 v6 M131 194 v6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'},
+  {id:'yaka_kisatki', kat:'yaka', ad:'Yılbaşı Atkısı', fiyat:300, svg:'<rect x="112" y="149" width="15" height="32" rx="5" fill="#dc2626"/><path d="M112 161 h15 M112 171 h15" stroke="#16a34a" stroke-width="4"/><path d="M115 181 v6 M119.5 181 v6 M124 181 v6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M60 135 Q100 153 140 135 L140 149 Q100 167 60 149 Z" fill="#dc2626"/><path d="M72 140 V153 M88 143 V157 M104 144 V158 M120 142 V156 M134 138 V151" stroke="#16a34a" stroke-width="6"/>'},
   {id:'yaka_cingirak', kat:'yaka', ad:'Çıngıraklı Kolye', fiyat:350, svg:'<path d="M70 146 Q100 170 130 146" stroke="#dc2626" stroke-width="4" fill="none"/><path d="M93 153 l7 -6 l7 6 l-7 3z" fill="#16a34a"/>' + CINGIRAK(84, 160) + CINGIRAK(100, 167) + CINGIRAK(116, 160)},
   {id:'pel_kis', kat:'pelerin', ad:'Kış Pelerini', fiyat:1000, svg:PEL('#b91c1c', '#7f1d1d', '<path d="M30 202 H170" stroke="#fff" stroke-width="10" stroke-linecap="round"/>' + KAR_TANESI(42, 176, 7) + KAR_TANESI(160, 160, 6) + KAR_TANESI(150, 186, 4.5))},
   {id:'el_hediye', kat:'el', ad:'Hediye Paketi', fiyat:300, svg:'<rect x="148" y="134" width="40" height="34" rx="3" fill="#dc2626"/><rect x="164" y="134" width="8" height="34" fill="#facc15"/><rect x="146" y="128" width="44" height="10" rx="2" fill="#ef4444"/><rect x="164" y="128" width="8" height="10" fill="#facc15"/><path d="M168 128 Q152 112 157 124 Q160 131 168 128 Q184 112 179 124 Q176 131 168 128Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>'},
@@ -171,6 +171,9 @@ ESYA_LISTE.push(...[
     [[18, 182, '#ef4444'], [30, 178, '#facc15'], [22, 164, '#60a5fa']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="${c}"/>`).join('') + KAR_TANESI(176, 106, 6, '#fff', 1.5) + KAR_TANESI(30, 120, 5, '#fff', 1.5))},
   {id:'kar_kardanadam', kat:'karakter', ad:'Kardan Adam', fiyat:1500, c:'#ffffff', c2:'#cbd5e1'},
   {id:'kar_rengeyik', kat:'karakter', ad:'Ren Geyiği', fiyat:1500, c:'#c08457', c2:'#7c4a2d'},
+  {id:'kar_noelbaba', kat:'karakter', ad:'Noel Baba', fiyat:2000, c:'#ef4444', c2:'#b91c1c'},
+  {id:'ins_elf', kat:'karakter', ad:'Yılbaşı Elfi', fiyat:1200, c:'#22c55e', c2:'#15803d'},
+  {id:'kar_kurabiye', kat:'karakter', ad:'Zencefilli Kurabiye', fiyat:1000, c:'#d97706', c2:'#9a3412'},
 ].map(e => Object.assign(e, {eskiFiyat: e.fiyat, yilbasi: true})));
 const ESYA = Object.fromEntries(ESYA_LISTE.map(e => [e.id, e]));
 Object.assign(ESYA, {
@@ -326,13 +329,11 @@ Object.assign(KARAKTER_CIZ, {
   ins_pilot: (c2, g) => INSAN(c2, g, {alt: '#1e3a8a', govde: '<path d="M100 140 L94 150 L100 172 L106 150Z" fill="#1e3a8a"/><path d="M74 150 h14 M112 150 h14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>', bas: '<path d="M60 84 Q62 54 100 54 Q138 54 140 84 Z" fill="#1e3a8a"/><rect x="56" y="80" width="88" height="9" rx="4" fill="#111827"/><circle cx="100" cy="68" r="6" fill="#facc15"/>'}),
 });
 Object.assign(KARAKTER_CIZ, {
-  // Batıkan Öğretmen: robotik öğretmeni; kısa saç, gömlek, lacivert kravat (kemerin üstünde biter), kumaş pantolon, elinde kırmızı LEGO parçası
+  // Batıkan Öğretmen: robotik öğretmeni; kısa saç, gömlek, lacivert kravat (kemerin üstünde biter), kumaş pantolon (LEGO parçası çizimde değil: dükkândaki LEGO Tuğlası ile giyilip çıkarılır)
   ogr_batikan: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: 1, bicim: 0}, {kol: '#bfdbfe', alt: '#1e293b',
     govde: '<path d="M86 137 L100 150 L92 156 Z M114 137 L100 150 L108 156 Z" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>' +
       '<path d="M96 147 h8 l-1.5 5 l3.5 13 l-6 6 l-6 -6 l3.5 -13z" fill="#1e3a8a"/><path d="M97.5 152 h5" stroke="#172554" stroke-width="1.5"/><path d="M96.5 159 l7 -2 M95.5 165 l8 -2" stroke="#3b5bb5" stroke-width="1.5"/>' +
-      '<rect x="66" y="174" width="68" height="4" fill="#0f172a"/>' +
-      ELDE([143, 150.5, 158].map(x => `<rect x="${x}" y="160" width="5" height="4.5" rx="1" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>`).join('') +
-      '<rect x="140" y="164" width="26" height="15" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/><rect x="141.5" y="165.5" width="23" height="3" rx="1" fill="#fca5a5" opacity=".7"/>')}),
+      '<rect x="66" y="174" width="68" height="4" fill="#0f172a"/>'}),
   // Yeşim Öğretmen: uzun siyah saç, hırka, kitap
   ogr_yesim: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 0, bicim: 2}, {alt: '#334155',
     govde: '<path d="M100 140 V190" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="100" cy="156" r="2.2" fill="#fff"/><circle cx="100" cy="170" r="2.2" fill="#fff"/>' + ELDE('<rect x="142" y="158" width="20" height="26" rx="2" fill="#2563eb"/><path d="M146 164 h12 M146 170 h12" stroke="#fff" stroke-width="2"/>')}),
@@ -346,7 +347,7 @@ Object.assign(KARAKTER_CIZ, {
   ogr_dilara: c2 => INSAN(c2, {cins: 'kiz', ten: 0, sac: 5, bicim: 2}, {alt: '#334155',
     govde: '<path d="M90 140 L100 155 L110 140 Z" fill="#fff"/><path d="M92 140 V190 M108 140 V190" stroke="#ddd6fe" stroke-width="2.2"/><circle cx="92" cy="162" r="1.8" fill="#ddd6fe"/><circle cx="92" cy="174" r="1.8" fill="#ddd6fe"/>' + ELDE('<rect x="141" y="156" width="21" height="27" rx="3" fill="#10b981" stroke="#065f46" stroke-width="1.4"/><path d="M145 163 h13 M145 169 h13 M145 175 h9" stroke="#fff" stroke-width="2"/>')})
 });
-// Yılbaşı karakterleri: Kardan Adam (iki kar topu, kömür gözler, havuç burun, atkı) ve Ren Geyiği (boynuzlar, kırmızı parlak burun)
+// Yılbaşı karakterleri: Kardan Adam (iki kar topu, kömür gözler, havuç burun, atkı), Ren Geyiği (boynuzlar, kırmızı parlak burun), Noel Baba, Elf, Zencefilli Kurabiye
 Object.assign(KARAKTER_CIZ, {
   kar_kardanadam: c2 => AYAK(c2) + `<path d="M62 150 L28 124 M38 132 L30 120 M138 150 L172 124 M162 132 L170 120" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/>
     <circle cx="100" cy="158" r="40" fill="url(#gk)"/><ellipse cx="100" cy="176" rx="28" ry="14" fill="${c2}" opacity=".3"/><circle cx="100" cy="100" r="38" fill="url(#gk)"/>
@@ -362,7 +363,25 @@ Object.assign(KARAKTER_CIZ, {
     <rect x="52" y="62" width="96" height="126" rx="48" fill="url(#gk)"/><ellipse cx="100" cy="160" rx="28" ry="22" fill="#fde7c8" opacity=".75"/>` + GOZ(82, 118, 104, 11) +
     `<ellipse cx="100" cy="130" rx="22" ry="15" fill="#f5deb3"/><circle cx="100" cy="123" r="13" fill="#ef4444" opacity=".25"/><circle cx="100" cy="123" r="8.5" fill="#ef4444"/><circle cx="97" cy="120" r="2.8" fill="#fff" opacity=".75"/>
     <path d="M92 137 Q100 143 108 137" stroke="#1b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M70 168 Q100 180 130 168" stroke="#dc2626" stroke-width="6" fill="none" stroke-linecap="round"/>${CINGIRAK(100, 178)}` + YANAK
+    <path d="M70 168 Q100 180 130 168" stroke="#dc2626" stroke-width="6" fill="none" stroke-linecap="round"/>${CINGIRAK(100, 178)}` + YANAK,
+  // Noel Baba: kırmızı kürk yakalı giysi, siyah kemer, beyaz sakal-bıyık, ponponlu şapka
+  kar_noelbaba: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: 0, bicim: 0}, {alt: '#7f1d1d', eldiven: '#f8fafc', saclarGizli: true,
+    govde: '<path d="M94 137 H106 V176 H94Z" fill="#f8fafc"/><rect x="66" y="162" width="68" height="9" fill="#111827"/><rect x="91" y="159.5" width="18" height="14" rx="2" fill="none" stroke="#facc15" stroke-width="3"/><rect x="64" y="174" width="72" height="8" rx="4" fill="#f8fafc"/>',
+    bas: '<circle cx="62" cy="100" r="9" fill="#f1f5f9"/><circle cx="138" cy="100" r="9" fill="#f1f5f9"/><path d="M64 106 Q60 156 100 162 Q140 156 136 106 Q130 130 100 132 Q70 130 64 106 Z" fill="#f8fafc"/>' +
+      '<path d="M80 124 Q90 114 100 121 Q110 114 120 124 Q110 130 100 125 Q90 130 80 124 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1"/><path d="M95 130 Q100 134 105 130" stroke="#9f1239" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="100" cy="114" r="5" fill="#f87171"/>' +
+      '<path d="M76 95 Q84 90 92 95 M108 95 Q116 90 124 95" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M64 80 Q68 36 106 32 Q142 30 160 66 L150 72 Q136 52 134 80 Z" fill="#dc2626"/><rect x="58" y="74" width="84" height="15" rx="7.5" fill="#f8fafc"/><circle cx="156" cy="72" r="9" fill="#f8fafc"/>'}),
+  // Yılbaşı Elfi: kendine benzetilir (ins_); sivri kulak, çıngıraklı yeşil külah, kırmızı yaka, kemer
+  ins_elf: (c2, g) => INSAN(c2, g, {alt: '#dc2626',
+    govde: '<path d="M70 140 L84 152 L92 140 Z M108 140 L116 152 L130 140 Z" fill="#dc2626"/><circle cx="100" cy="152" r="2.5" fill="#facc15"/><rect x="66" y="164" width="68" height="8" fill="#111827"/><rect x="93" y="162" width="14" height="12" rx="2" fill="none" stroke="#facc15" stroke-width="3"/>',
+    bas: `<path d="M64 98 L42 82 L60 112 Z M136 98 L158 82 L140 112 Z" fill="${gorunumCoz(g).ten}"/><path d="M62 82 Q70 34 112 20 Q140 10 156 18 Q134 30 138 82 Z" fill="#16a34a"/><path d="M60 80 Q100 62 140 80 L140 90 Q100 72 60 90 Z" fill="#dc2626"/><circle cx="157" cy="20" r="6" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>`}),
+  // Zencefilli Kurabiye: kurabiye adam; şekerli kenarlar, şeker düğmeler
+  kar_kurabiye: c2 => `<ellipse cx="100" cy="206" rx="46" ry="6" fill="#000" opacity=".15"/>
+    <path d="M72 170 L64 198 Q62 206 72 206 L84 206 Q92 206 94 198 L100 182 L106 198 Q108 206 116 206 L128 206 Q138 206 136 198 L128 170Z M70 142 L36 156 Q26 160 30 170 Q34 178 44 174 L74 162Z M130 142 L164 156 Q174 160 170 170 Q166 178 156 174 L126 162Z" fill="url(#gk)"/>
+    <rect x="66" y="128" width="68" height="52" rx="24" fill="url(#gk)"/><circle cx="100" cy="100" r="38" fill="url(#gk)"/>
+    <path d="M40 158 l4 4 l-4 4 l4 4 l-4 4 M160 158 l-4 4 l4 4 l-4 4 l4 4 M68 196 l5 -3 l5 3 l5 -3 l5 3 M112 196 l5 -3 l5 3 l5 -3 l5 3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="100" cy="100" r="33" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5" opacity=".85"/>
+    <circle cx="100" cy="148" r="5.5" fill="#ef4444"/><circle cx="100" cy="164" r="5.5" fill="#22c55e"/>` + GOZ(84, 116, 98, 8) +
+    `<path d="M86 118 Q100 130 114 118" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="74" cy="112" r="5" fill="#ff6b9a" opacity=".5"/><circle cx="126" cy="112" r="5" fill="#ff6b9a" opacity=".5"/>`,
 });
 function govde(kar, renk, gor){
   const k = ESYA[kar] && KARAKTER_CIZ[kar] ? ESYA[kar] : ESYA.kar_damla;
