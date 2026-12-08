@@ -54,8 +54,10 @@ function jetonKazanilan(veri, liste){
 
 // 4 İşlem 1 Kelime'deki dolapDurum mantığı + okul yılı süzgeci + harcanan jeton (fiyat kayıttan değil ESYA'dan).
 // Zamdan (FIYAT_ZAM_TS) önceki alım eski fiyattan sayılır.
-function dolapDurumu(dolap, ad){
-  const n = adNormal(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
+// ogretmenKar verilirse (öğretmen): dolabında her şey var, satın almadan giyer; kendi karakteriyle başlar, başkasını giyip geri dönebilir.
+function dolapDurumu(dolap, ad, ogretmenKar){
+  const n = adNormal(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || ogretmenKar).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
+  if (ogretmenKar) { sahip.add(ogretmenKar); giy.karakter = ogretmenKar; }
   let harcanan = 0;
   dolap.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).forEach(r => {
     if (r.islem === 'al' && ESYA[r.esya]) { if (!sahip.has(r.esya)) harcanan += (kayitZaman(r) < FIYAT_ZAM_TS ? ESYA[r.esya].eskiFiyat : ESYA[r.esya].fiyat) || 0; sahip.add(r.esya); }

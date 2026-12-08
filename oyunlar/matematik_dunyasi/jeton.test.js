@@ -51,6 +51,18 @@ test('dolapDurumu: satın alma fiyatı ESYA\'dan, giyme sahipliğe bağlı', () 
   assert.strictEqual(d.giy.karakter, 'kar_kurbaga');
 });
 
+test('dolapDurumu: öğretmen satın almadan her eşyayı giyer, kendi karakteriyle başlar', () => {
+  const B = 'Batıkan ÖZTUNALI', s = ESYA.sapka_noel;
+  assert.strictEqual(dolapDurumu([], B, 'ogr_batikan').giy.karakter, 'ogr_batikan');
+  const k = [{name: B, islem: 'giy', esya: s.id, kat: s.kat, ts: T}, {name: B, islem: 'giy', esya: 'kar_ejderha', kat: 'karakter', ts: T + 1}];
+  const d = dolapDurumu(k, B, 'ogr_batikan');
+  assert.strictEqual(d.giy[s.kat], s.id);
+  assert.strictEqual(d.giy.karakter, 'kar_ejderha');
+  assert.strictEqual(d.harcanan, 0);
+  assert.strictEqual(dolapDurumu(k.concat({name: B, islem: 'giy', esya: 'ogr_batikan', kat: 'karakter', ts: T + 2}), B, 'ogr_batikan').giy.karakter, 'ogr_batikan');
+  assert.notStrictEqual(dolapDurumu(k, B).giy[s.kat], s.id);   // öğrenci almadan giyemez
+});
+
 test('dolapDurumu okul yılından önceki kaydı yok sayar', () => {
   const d = dolapDurumu([{name: 'Ali ATİLA', islem: 'al', esya: 'kar_kurbaga', kat: 'karakter', ts: YIL_BAS - 1}], 'Ali ATİLA');
   assert.strictEqual(d.harcanan, 0);

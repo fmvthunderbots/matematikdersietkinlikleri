@@ -355,15 +355,7 @@ function kayitYaz(dugum, r, yerelDizi){
 }
 const dolapYaz = r => kayitYaz(DOLAP_NODE, r, dolap);
 // Giyim: öğretmen kendi karakteriyle başlar; dükkândan başka karakter giyebilir, kendi karakterine geri dönebilir.
-function giyim(ad){
-  const d = dolapDurumu(dolap, ad), og = ogretmen(ad);
-  if (og) {
-    ESYA_LISTE.forEach(e => d.sahip.add(e.id)); d.sahip.add(og.kar);   // öğretmenin dolabında her şey var
-    const n = adNormal(ad), son = dolap.filter(r => r && adNormal(r.name) === n && r.islem === 'giy' && r.kat === 'karakter' && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).pop();
-    if (!son || son.esya === og.kar) d.giy.karakter = og.kar;
-  }
-  return d;
-}
+function giyim(ad){ const og = ogretmen(ad); return dolapDurumu(dolap, ad, og && og.kar); }
 function cuzdan(){
   if (ogretmen(oyuncu)) return Infinity;
   return Math.max(0, (kazanilan.get(adNormal(oyuncu)) || 0) - dolapDurumu(dolap, oyuncu).harcanan);
