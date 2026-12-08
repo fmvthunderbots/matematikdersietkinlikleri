@@ -304,13 +304,13 @@ function bahceKur(ilk){
   bahceDur(); soruKapat(); $('btnAyril').classList.add('gizli');
   const saha = $('saha'), W = saha.clientWidth, H = saha.clientHeight, adlar = bahceAdlari();
   // Karakterler küçük: bahçeye daha çok etkinlik ve boş alan sığsın
-  const b = Math.max(28, Math.min(46, W / 26, H / 13)), say = {futbol: 0, voleybol: 0, basket: 0, gezi: 0, kartopu: 0, kardan: 0, paten: 0};
+  const b = Math.max(24, Math.min(38, W / 31, H / 15.5)), say = {futbol: 0, voleybol: 0, basket: 0, gezi: 0, kartopu: 0, kardan: 0, paten: 0};
   saha.innerHTML = zeminSvg(W, H, b);
   const tb = saha.querySelector('.tabela'), tbMax = W * .43;   // tabela yazısı doğal genişlikte; sığmazsa daralt
   if (tb && tb.getComputedTextLength() > tbMax) { tb.setAttribute('textLength', tbMax); tb.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   const dekor = (cls, x, y, w, h, svg) => { const el = document.createElement('div'); el.className = 'bh-dekor ' + cls;
     el.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x - w / 2}px,${y - h}px);z-index:${Math.round(y)}`; el.innerHTML = svg; saha.appendChild(el); return el; };
-  dekor('bh-agac', .5 * W, .553 * H, b * 2.1, b * 3, AGAC_SVG);
+  dekor('bh-agac', .5 * W, .553 * H, b * 2.5, b * 3.57, AGAC_SVG);   // ağaç küçülmesin
   [[.955, .465, 2], [.75, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
   [[.445, .5], [.555, .5], [.2, .585], [.8, .585]].forEach(([x, y]) => dekor('', x * W, y * H, b * .42, b * 1.26, FENER_SVG));
   [[.1, .6], [.9, .6], [.72, .6]].forEach(([x, y]) => dekor('', x * W, y * H, b * 1.1, b * .57, BANK_SVG));
@@ -344,7 +344,7 @@ function bahceKur(ilk){
     const ev = akt === 'kartopu' ? kartopuSira(B0, takim) : [ex0, y0 + .07, ex1, y1 - .01];
     let x = rasgele(ev[0], ev[2]) * W, y = rasgele(ev[1], ev[3]) * H;
     if (akt === 'paten') [x, y] = pistNokta(B0, rasgele(0, 6.3), rasgele(.4, .82));
-    return {ad, el, akt, takim, ev, evX: x, evY: y, x, y, vx: 0, vy: 0, tx: x, ty: y, bekle: rasgele(0, 3), hiz: rasgele(1.7, 2.3) * b, kos: 1, kesik: 0, gel: Math.random()};
+    return {ad, el, akt, takim, ev, evX: x, evY: y, x, y, vx: 0, vy: 0, tx: x, ty: y, bekle: rasgele(0, 3), hiz: rasgele(2, 2.75) * b, kos: 1, kesik: 0, gel: Math.random()};
   });
   const gz = ogr.filter(o => o.akt === 'gezi');
   gz.forEach((o, i) => { o.rol = PARK_ROL[i] || 'gez'; });
@@ -370,7 +370,7 @@ function bahceKur(ilk){
   el.className = 'ogr oyuncu'; el.style.width = bb + 'px'; el.style.transformOrigin = '50% 100%';
   saha.appendChild(el);
   const [px0, py0] = oyuncuKonum || [.42, .53];   // ilk giriş: meydanın yanı
-  const P = {ad: oyuncu, el, ben: true, akt: 'oyuncu', bb, x: px0 * W, y: py0 * H, vx: 0, vy: 0, tx: px0 * W, ty: py0 * H, hiz: b * 3, kos: 1, kesik: 0, bekle: 0, katildi: null, bolge: null, reddedilen: null};
+  const P = {ad: oyuncu, el, ben: true, akt: 'oyuncu', bb, x: px0 * W, y: py0 * H, vx: 0, vy: 0, tx: px0 * W, ty: py0 * H, hiz: b * 3.6, kos: 1, kesik: 0, bekle: 0, katildi: null, bolge: null, reddedilen: null};
   ogr.push(P);
   const toplar = {}, s = b * .28;
   bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0};
@@ -568,19 +568,19 @@ function katil(k){
     if (!yan) { yan = 'sag'; kalk(T.sag); }
     T[yan] = o; Object.assign(o, {akt: 'gezi', rol: yan === 'sol' ? 'tah0' : 'tah1'});
   } else if (k === 'kaydirak') {
-    Object.assign(o, {akt: 'gezi', rol: 'kay', kd: 'git', bekle: 0, ev: ALAN.gezi, kos: 1, hiz: B.b * 2});
+    Object.assign(o, {akt: 'gezi', rol: 'kay', kd: 'git', bekle: 0, ev: ALAN.gezi, kos: 1, hiz: B.b * 2.4});
   } else if (k === 'kartopu') {
     const takim = takimSec(), ev = kartopuSira(B, takim);
-    Object.assign(o, {akt: k, rol: undefined, takim, ev, tx: sinirla(o.x, ev[0] * W, ev[2] * W), ty: (ev[1] + ev[3]) / 2 * H, kt: null, vur: 0, bekle: .5, kos: 1, hiz: B.b * 2});
+    Object.assign(o, {akt: k, rol: undefined, takim, ev, tx: sinirla(o.x, ev[0] * W, ev[2] * W), ty: (ev[1] + ev[3]) / 2 * H, kt: null, vur: 0, bekle: .5, kos: 1, hiz: B.b * 2.4});
   } else if (k === 'kardan' || k === 'paten') {
     const [x0, y0, x1, y1] = ALAN[k];
-    Object.assign(o, {akt: k, rol: undefined, ev: [x0 + .015, y0 + .07, x1 - .015, y1 - .01], tx: o.x, ty: o.y, ksp: null, pa: null, bekle: 0, kos: 1, hiz: B.b * 2});
+    Object.assign(o, {akt: k, rol: undefined, ev: [x0 + .015, y0 + .07, x1 - .015, y1 - .01], tx: o.x, ty: o.y, ksp: null, pa: null, bekle: 0, kos: 1, hiz: B.b * 2.4});
   } else {
     const [x0, y0, x1, y1] = ALAN[k], m = (x0 + x1) / 2;
     let ex0 = x0 + .015, ex1 = x1 - .015, takim = 0;
     if (k === 'futbol' || k === 'voleybol') { takim = takimSec(); if (takim) ex0 = m + .03; else ex1 = m - .03; }
     const ev = [ex0, y0 + .07, ex1, y1 - .01], x = sinirla(o.x, ev[0] * W, ev[2] * W), y = sinirla(o.y, ev[1] * H, ev[3] * H);
-    Object.assign(o, {akt: k, rol: undefined, takim, ev, evX: x, evY: y, tx: x, ty: y, bekle: .5, kos: 1, hiz: B.b * 2});
+    Object.assign(o, {akt: k, rol: undefined, takim, ev, evX: x, evY: y, tx: x, ty: y, bekle: .5, kos: 1, hiz: B.b * 2.4});
     topEkle(B, k);
   }
   o.katildi = k; soruKapat(); sesJeton();
@@ -594,7 +594,7 @@ function ayril(){
   if (Pk.merdiven === o) Pk.merdiven = null;
   Object.values(B.toplar).forEach(tp => { if (tp.sahip === o) tp.sahip = null; if (tp.ucus && tp.ucus.alan === o) tp.ucus.alan = null; });
   const eski = o.katildi;
-  Object.assign(o, {akt: 'oyuncu', rol: undefined, kd: undefined, kt: null, ksp: null, pa: null, vur: 0, spin: 0, katildi: null, sabit: false, don: 0, vx: 0, vy: 0, hiz: B.b * 3, kos: 1});
+  Object.assign(o, {akt: 'oyuncu', rol: undefined, kd: undefined, kt: null, ksp: null, pa: null, vur: 0, spin: 0, katildi: null, sabit: false, don: 0, vx: 0, vy: 0, hiz: B.b * 3.6, kos: 1});
   o.el.classList.remove('egil');
   o.y = .53 * H; o.x = sinirla(o.x, .03 * W, .97 * W);   // alanın kenarındaki yola çıkar
   o.bolge = null; o.reddedilen = null; B.kapidaydi = true;   // yola inince kantin kapısındaysa hemen içeri girmesin
