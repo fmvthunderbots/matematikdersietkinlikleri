@@ -464,7 +464,7 @@ function kantinCiz(){
   };
   $('urunler').innerHTML = panel + (kanKat === 'aksesuar'
     ? AKSESUAR.map(([k, ad]) => `<h4 class="raf-alt">${ad}</h4>` + ESYA_LISTE.filter(e => e.kat === k).map(kart).join('')).join('')
-    : (og && kanKat === 'karakter' ? [Object.assign({}, ESYA[og.kar], {ad: og.etiket, fiyat: 0})] : []).concat(ESYA_LISTE.filter(e => e.kat === kanKat)).map(kart).join(''));
+    : (og && kanKat === 'karakter' ? [Object.assign({}, ESYA[og.kar], {ad: og.etiket, fiyat: 0})] : []).concat(ESYA_LISTE.filter(e => kanKat === 'yilbasi' ? e.yilbasi : e.kat === kanKat)).map(kart).join(''));
 }
 $('sekmeler').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kanKat = b.dataset.k; sesTik(); kantinCiz(); } });
 let alisverisSuruyor = false;

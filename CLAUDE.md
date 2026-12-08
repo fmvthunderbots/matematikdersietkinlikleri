@@ -27,11 +27,13 @@ Yayın adresi: https://fmvthunderbots.github.io/matematikdersietkinlikleri/ (Git
   (`yazili_arenasi/` 5-6-7, `anitkabir_yolu/` 5-6). Oyun içi yollar klasöre göre göreli (`url('bg.jpg')`).
   Yeni oyun: `oyunlar/<yeni_oyun>/` klasörü açın, `oyunlar.js` içinde `./oyunlar/<yeni_oyun>/...` yazın.
 - `ortak/`: birden fazla oyunun kullandığı görseller; oyunlardan `../../ortak/...` ile çağrılır.
-  `ortak/karakter.js` (karakter/eşya çizimleri, 105 eşya) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
+  `ortak/karakter.js` (karakter/eşya çizimleri, 128 eşya; `yilbasi: true` olanlar dükkânın "🎄 Yılbaşı" sekmesinde) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
   `pencere()` ve `bildir()`; alert/prompt yerine) 4 İşlem 1 Kelime ile Matematik Dünyası'nın ortak kodudur.
   `ortak/bahce.js` iki oyunun okul bahçesidir (öğrenci karakterini yürütür, sahalara katılır, kantine girer); sayfanın ana
   betiğinden sonra yüklenir, sayfa `bahceAdlari`, `bahceGiy`, `bahcePuan`, `bahceRozet`, `kantinAc` tanımlar.
   Bahçede yapılan değişiklik iki sınıfa birden yansır.
+  2026-12: kış teması (karlı zemin, kar yağışı, yılbaşı ağacı; kar topu, kardan adam, buz pateni alanları), karakterler küçültüldü,
+  bahçe kaydırmasız tek ekrana sığar. Kış bitince zemin ve etkinlikler `zeminSvg`/`kisAdim` içinden geri alınabilir.
   Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
 - `oyunlar/matematik_dunyasi/`: 6. sınıfların okul dünyası. Jeton = 6. sınıf oyunlarının puanları (`jeton.js`
   `OYUNLAR`; yeni 6. sınıf oyunu skor kaydediyorsa oraya bir satır ekleyin). Kantinde eşya alınır, bahçede gezilir.

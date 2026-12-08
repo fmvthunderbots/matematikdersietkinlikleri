@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 // const ile tanımlananlar küresel nesneye düşmez; aynı bağlamda bir ifadeyle dışarı alınır.
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'karakter.js'), 'utf8'), ctx);
-const {ESYA_LISTE, ESYA, KARAKTER_CIZ, avatar, avatarHam} = vm.runInContext('({ESYA_LISTE, ESYA, KARAKTER_CIZ, avatar, avatarHam})', ctx);
+const {ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam} = vm.runInContext('({ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam})', ctx);
 
 test('avatarHam tam bir SVG döndürür', () => {
   const s = avatarHam({});
@@ -11,8 +11,8 @@ test('avatarHam tam bir SVG döndürür', () => {
   assert.ok(s.trim().endsWith('</svg>'));
 });
 
-test('115 eşya var, öğretmen karakterleri de ESYA içinde', () => {
-  assert.strictEqual(ESYA_LISTE.length, 115);
+test('128 eşya var, öğretmen karakterleri de ESYA içinde', () => {
+  assert.strictEqual(ESYA_LISTE.length, 128);
   assert.strictEqual(ESYA.ogr_batikan.kat, 'karakter');
 });
 
@@ -50,4 +50,12 @@ test('el eşyası giyilince karakterin kendi elindeki eşya kalkar (üst üste b
     const s = avatarHam({karakter: k, el: 'el_kalem'});
     assert.ok(!s.includes(iz) && s.includes(ESYA.el_kalem.svg), k);
   });
+});
+
+test('yılbaşı: 13 eşya kendi sekmesinde, her biri gerçek bir katmanda, zamsız son fiyat', () => {
+  const y = ESYA_LISTE.filter(e => e.yilbasi);
+  assert.strictEqual(y.length, 13);
+  assert.ok(KATEGORI.some(([k]) => k === 'yilbasi'));
+  y.forEach(e => { assert.ok(['karakter', 'arka', 'sapka', 'gozluk', 'yaka', 'pelerin', 'el'].includes(e.kat), e.id); assert.strictEqual(e.fiyat, e.eskiFiyat, e.id); });
+  ['kar_kardanadam', 'kar_rengeyik'].forEach(id => assert.ok(avatarHam({karakter: id}).includes('</svg>'), id));
 });

@@ -1210,7 +1210,7 @@ function dukkanCiz(){
   };
   $('urunler').innerHTML = panel + (dukKat === 'aksesuar'
     ? AKSESUAR.map(([k, ad]) => `<h4 class="raf-alt">${ad}</h4>` + ESYA_LISTE.filter(e => e.kat === k).map(kart).join('')).join('')
-    : (og && dukKat === 'karakter' ? [Object.assign({}, ESYA[og.kar], {ad: og.etiket, fiyat: 0})] : []).concat(ESYA_LISTE.filter(e => e.kat === dukKat)).map(kart).join(''));
+    : (og && dukKat === 'karakter' ? [Object.assign({}, ESYA[og.kar], {ad: og.etiket, fiyat: 0})] : []).concat(ESYA_LISTE.filter(e => dukKat === 'yilbasi' ? e.yilbasi : e.kat === dukKat)).map(kart).join(''));
 }
 $('sekmeler').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dukKat = b.dataset.k; dukkanCiz(); } });
 $('urunler').addEventListener('click', e => {
