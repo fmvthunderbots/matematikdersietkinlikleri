@@ -30,15 +30,15 @@ Yayın adresi: https://fmvthunderbots.github.io/matematikdersietkinlikleri/ (Git
   `ortak/karakter.js` (karakter/eşya çizimleri, 131 eşya; `yilbasi: true` olanlar dükkânın "🎄 Yılbaşı" sekmesinde) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
   `pencere()` ve `bildir()`; alert/prompt yerine) 4 İşlem 1 Kelime ile Matematik Dünyası'nın ortak kodudur.
   `ortak/bahce.js` iki oyunun okul bahçesidir (öğrenci karakterini yürütür, sahalara katılır, kantine girer); sayfanın ana
-  betiğinden sonra yüklenir, sayfa `bahceAdlari`, `bahceGiy`, `bahceSahip`, `bahcePuan`, `bahceRozet`, `kantinAc` tanımlar.
+  betiğinden sonra yüklenir, sayfa `bahceAdlari`, `bahceGiy`, `bahceSahip`, `bahceOdul`, `bahcePuan`, `bahceRozet`, `kantinAc` tanımlar.
   Bahçede yapılan değişiklik iki sınıfa birden yansır.
   2026-12: kış teması (karlı zemin, kar yağışı, yılbaşı ağacı; kar topu, kardan adam, buz pateni alanları), karakterler küçültüldü,
   bahçe kaydırmasız tek ekrana sığar. Tema tarihle kendiliğinden biter (`ortak/karakter.js`): `YILBASI_BITIS` (4 Ocak 2027) gelince
   dükkânın Yılbaşı sekmesi ve alınmamış yılbaşı eşyaları (`satista`), bahçedeki ağaç, kemer, çatı ışıkları ve Noel Baba kalkar; kar sürer.
   `KIS_BITIS` (1 Mart 2027) gelince sayfalar `bahce.js` yerine kış öncesi bahçeyi (`ortak/bahce_yaz.js`) yükler (`document.write` satırı).
-  Akşam 17.00–07.00 bahçe kararır, pencereler ve fenerler yanar (`geceSvg`; iki bahçe dosyasında da aynı).
-  Noel Baba bahçede dolaşır, yanına gelene günde bir soru (`noelSoru`) sorar; doğru cevaba `NOEL_HEDIYE`'den öğrencide olmayan
-  bir süs verir: dolaba `{islem: 'hediye'}` kaydı, jeton harcatmaz. Soru hakkı cihazda (localStorage `noel_<ad>_<gün>`).
+  Noel Baba bahçede dolaşır, yanına gelene günde bir soru (`noelSoru`) sorar; doğru cevaba `NOEL_JETON` (50) jeton ve `NOEL_HEDIYE`'den
+  öğrencide olmayan bir süs verir: dolaba `{islem: 'hediye'}` kaydı (süs yoksa `esya: 'jeton'`). 6. sınıfta jeton bu kayıttan
+  günde bir kez sayılır (`dolapDurumu` `odul`), 5. sınıfta kumbaraya `yatir` girer (sayfanın `bahceOdul`). Soru hakkı cihazda (localStorage `noel_<ad>_<gün>`).
   Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
 - `oyunlar/matematik_dunyasi/`: 6. sınıfların okul dünyası. Jeton = 6. sınıf oyunlarının puanları (`jeton.js`
   `OYUNLAR`; yeni 6. sınıf oyunu skor kaydediyorsa oraya bir satır ekleyin). Kantinde eşya alınır, bahçede gezilir.

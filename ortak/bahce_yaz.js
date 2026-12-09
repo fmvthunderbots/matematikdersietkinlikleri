@@ -172,17 +172,6 @@ function topEkle(B, k){
   B.toplar[k] = {el, ic: el.lastChild, golge: el.firstChild, x: (x0 + x1) / 2 * B.W, y: (y0 + y1) / 2 * B.H + B.b * .3, vx: 0, vy: 0, h: 0, rot: 0, ucus: null, sahip: null, bekle: 1};
 }
 let oyuncuKonum = null;   // yeniden kurulumda (ekran döndürme) oyuncu aynı yerde kalsın: oran
-// ortak/bahce.js ile aynı gece katmanı. Akşam 17.00'den sabah 7.00'ye kadar bahçe kararır. havuz: [x, y, r] aydınlık kalan yerler; yanan: üstte parlayan SVG (pencere, ampul).
-const geceMi = (d = new Date()) => d.getHours() >= 17 || d.getHours() < 7;
-const geceSvg = (W, H, havuz, yanan) => `<svg class="isik" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
-  <radialGradient id="bhDelik"><stop offset=".3" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-  <radialGradient id="bhSari"><stop offset="0" stop-color="#fde68a" stop-opacity=".35"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
-  <filter id="bhParla" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter>
-  <mask id="bhGece"><rect width="${W}" height="${H}" fill="#fff"/>${havuz.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#bhDelik)"/>`).join('')}</mask></defs>
-  <rect width="${W}" height="${H}" fill="#0b1640" opacity=".6" mask="url(#bhGece)"/>${havuz.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * .8}" fill="url(#bhSari)"/>`).join('')}
-  <circle cx="${W * .9}" cy="${H * .045}" r="${Math.min(H * .05, 22)}" fill="#fef9c3" opacity=".35" filter="url(#bhParla)"/><circle cx="${W * .9}" cy="${H * .045}" r="${Math.min(H * .028, 13)}" fill="#fef9c3"/>
-  ${[[.03, .04], [.16, .07], [.84, .03], [.96, .08], [.87, .11], [.06, .1]].map(([x, y]) => `<circle cx="${W * x}" cy="${H * y}" r="1.3" fill="#fff"/>`).join('')}
-  <g filter="url(#bhParla)">${yanan}</g>${yanan}</svg>`;
 function bahceKur(ilk){
   if (bahce && bahce.P) oyuncuKonum = [bahce.P.x / bahce.W, bahce.P.y / bahce.H];
   if (ilk) oyuncuKonum = null;
@@ -239,10 +228,7 @@ function bahceKur(ilk){
   bahce = {W, H, b, s, ogr, toplar, park, icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0};
   oyuncuAvatarYenile();
   ['futbol', 'basket', 'voleybol'].forEach(k => { if (say[k]) topEkle(bahce, k); });
-  bahce.gece = geceMi(); bahce.saat = 60;
-  if (bahce.gece) saha.insertAdjacentHTML('beforeend', geceSvg(W, H, [[.5 * W, .19 * H, b * 2.4], [KANTIN_KAPI[0] * W, .4 * H, b * 2.2]],
-    [...saha.querySelectorAll('.zemin rect[fill="url(#bhCam)"]')].map(e => e.outerHTML.replace('url(#bhCam)', '#fde68a')).join('')));   // akşam pencereler sarı yanar
-  else saha.insertAdjacentHTML('beforeend', isikSvg(W, H));
+  saha.insertAdjacentHTML('beforeend', isikSvg(W, H));
   if (!adlar.length) saha.insertAdjacentHTML('beforeend', '<div class="bh-ipucu" style="bottom:auto;top:12px">Bahçe şimdilik sakin. Arkadaşların oynadıkça burası dolacak!</div>');
   if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun' : 'Ok tuşları ya da WASD ile yürü, istediğin yere tıkla'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
   bahce.raf = requestAnimationFrame(bahceAdim);
@@ -390,7 +376,6 @@ function bahceAdim(now){
   if (!bahce) return;
   if (aktifEkran !== 'ekBahce') { bahce.raf = 0; return; }
   const B = bahce, {W, H, b} = B, dt = Math.min(.05, (now - B.son) / 1000); B.son = now;
-  if ((B.saat -= dt) <= 0) { B.saat = 60; if (geceMi() !== B.gece) return bahceKur(false); }   // akşam oldu ya da sabah oldu
   // Sıra bekleyen varsa arada bir, en uzun süredir bahçede olan (salıncak/kaydırak/tahterevallide olmayan) öğrenci okula girer,
   // içeriden sıradaki çıkıp onun yerini alır. Böylece herkes bir süre bahçede görünür.
   const kapi = [.5 * W, .21 * H];

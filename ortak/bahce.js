@@ -300,24 +300,13 @@ function kartopuSira(B, takim){ const {H, b} = B, K = B.kis.kt, y = takim ? K.du
 function kardanCiz(a){ a.el.innerHTML = kardanSvg(a.evre); a.el.classList.remove('bh-pop'); void a.el.offsetWidth; a.el.classList.add('bh-pop'); }
 const pistNokta = (B, a, r) => { const R = B.kis.pist; return [R.cx + Math.cos(a) * r * R.rx, R.cy + Math.sin(a) * r * R.ry]; };
 let oyuncuKonum = null;   // yeniden kurulumda (ekran döndürme) oyuncu aynı yerde kalsın: oran
-// Akşam 17.00'den sabah 7.00'ye kadar bahçe kararır. havuz: [x, y, r] aydınlık kalan yerler; yanan: üstte parlayan SVG (pencere, ampul).
-const geceMi = (d = new Date()) => d.getHours() >= 17 || d.getHours() < 7;
-const geceSvg = (W, H, havuz, yanan) => `<svg class="isik" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
-  <radialGradient id="bhDelik"><stop offset=".3" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-  <radialGradient id="bhSari"><stop offset="0" stop-color="#fde68a" stop-opacity=".35"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
-  <filter id="bhParla" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter>
-  <mask id="bhGece"><rect width="${W}" height="${H}" fill="#fff"/>${havuz.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#bhDelik)"/>`).join('')}</mask></defs>
-  <rect width="${W}" height="${H}" fill="#0b1640" opacity=".6" mask="url(#bhGece)"/>${havuz.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * .8}" fill="url(#bhSari)"/>`).join('')}
-  <circle cx="${W * .9}" cy="${H * .045}" r="${Math.min(H * .05, 22)}" fill="#fef9c3" opacity=".35" filter="url(#bhParla)"/><circle cx="${W * .9}" cy="${H * .045}" r="${Math.min(H * .028, 13)}" fill="#fef9c3"/>
-  ${[[.03, .04], [.16, .07], [.84, .03], [.96, .08], [.87, .11], [.06, .1]].map(([x, y]) => `<circle cx="${W * x}" cy="${H * y}" r="1.3" fill="#fff"/>`).join('')}
-  <g filter="url(#bhParla)">${yanan}</g>${yanan}</svg>`;
 function bahceKur(ilk){
   if (bahce && bahce.P) oyuncuKonum = [bahce.P.x / bahce.W, bahce.P.y / bahce.H];
   if (ilk) oyuncuKonum = null;
   bahceDur(); soruKapat(); $('btnAyril').classList.add('gizli');
   const saha = $('saha'), W = saha.clientWidth, H = saha.clientHeight, adlar = bahceAdlari();
   // Karakterler küçük: bahçeye daha çok etkinlik ve boş alan sığsın
-  const yb = yilbasiMi(), gece = geceMi();
+  const yb = yilbasiMi();
   const b = Math.max(24, Math.min(38, W / 31, H / 15.5)), say = {futbol: 0, voleybol: 0, basket: 0, gezi: 0, kartopu: 0, kardan: 0, paten: 0};
   saha.innerHTML = zeminSvg(W, H, b);
   const tb = saha.querySelector('.tabela'), tbMax = W * .43;   // tabela yazısı doğal genişlikte; sığmazsa daralt
@@ -327,8 +316,7 @@ function bahceKur(ilk){
   if (yb) dekor('bh-agac', .5 * W, .553 * H, b * 2.5, b * 3.57, AGAC_SVG);   // ağaç küçülmesin
   else dekor('', .5 * W, .553 * H, b * 2.2, b * 3.4, CAM_SVG);   // yılbaşı bitince meydanda süssüz çam
   [[.955, .465, 2], [.75, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
-  const fenerler = [[.445, .5], [.555, .5], [.2, .585], [.8, .585]];
-  fenerler.forEach(([x, y]) => dekor('', x * W, y * H, b * .42, b * 1.26, FENER_SVG));
+  [[.445, .5], [.555, .5], [.2, .585], [.8, .585]].forEach(([x, y]) => dekor('', x * W, y * H, b * .42, b * 1.26, FENER_SVG));
   [[.1, .6], [.9, .6], [.72, .6]].forEach(([x, y]) => dekor('', x * W, y * H, b * 1.1, b * .57, BANK_SVG));
   const [kx0, , kx1] = ALAN.kartopu, kw = (kx1 - kx0 - .03) * W, kcx = (kx0 + kx1) / 2 * W;
   const kis = {pist: pistYeri(W, H), kt: {duvar: [.35 * H, .43 * H]}, toplar: [], adam: []};
@@ -393,19 +381,16 @@ function bahceKur(ilk){
   if (yb) {
     const el = document.createElement('div'), nb = b * 1.15;
     el.className = 'ogr noel'; el.style.width = nb + 'px'; el.style.transformOrigin = '50% 100%';
-    el.innerHTML = '<span class="ad">🎅 Noel Baba</span>' + avatar({karakter: 'kar_noelbaba', el: 'el_hediye'});
+    el.innerHTML = '<span class="ad">🎅 Noel Baba</span>' + avatar({karakter: 'kar_noelbaba', el: 'el_hediye', arka: ''});
     saha.appendChild(el);
     noel = {el, bb: nb, x: .5 * W, y: .76 * H, tx: .5 * W, ty: .76 * H, hiz: b * 1.3, dur: 1, yakin: false};
   }
   const toplar = {}, s = b * .28;
-  bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0, noel, gece, yb, saat: 60};
+  bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0, noel, yb, saat: 60};
   oyuncuAvatarYenile();
   ['futbol', 'basket', 'voleybol'].forEach(k => { if (say[k]) topEkle(bahce, k); });
   saha.appendChild(cv);
-  if (gece) {   // akşam: fenerlerin, okul kapısının, kantinin (ve ağacın) çevresi aydınlık; pencereler ve çatı ampulleri yanar
-    const havuz = fenerler.map(([x, y]) => [x * W, y * H - b * 1.1, b * 2.2]).concat([[.5 * W, .19 * H, b * 2.4], [KANTIN_KAPI[0] * W, .4 * H, b * 2.2]], yb ? [[.5 * W, .553 * H - b * 1.8, b * 2.6]] : []);
-    saha.insertAdjacentHTML('beforeend', geceSvg(W, H, havuz, [...saha.querySelectorAll('.zemin .bh-ampul, .zemin rect[fill="url(#bhCam)"]')].map(e => e.outerHTML).join('')));
-  } else saha.insertAdjacentHTML('beforeend', isikSvg(W, H));
+  saha.insertAdjacentHTML('beforeend', isikSvg(W, H));
   if (!adlar.length) saha.insertAdjacentHTML('beforeend', '<div class="bh-ipucu" style="bottom:auto;top:12px">Bahçe şimdilik sakin. Arkadaşların oynadıkça burası dolacak!</div>');
   if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun' : 'Ok tuşları ya da WASD ile yürü, istediğin yere tıkla'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
   bahce.raf = requestAnimationFrame(bahceAdim);
@@ -590,7 +575,7 @@ function noelAdim(B, dt){
   if (yakin && !N.yakin && !document.querySelector('.pen-arka')) noelKonus(B);
   N.yakin = yakin;
 }
-// Günde bir soru (bu cihazda); doğru cevaba öğrencide olmayan bir yılbaşı süsü (günde bir hediye, dolap kaydıyla). Öğretmene yalnız tebrik.
+// Günde bir soru (bu cihazda); doğru cevaba NOEL_JETON jeton ve öğrencide olmayan bir yılbaşı süsü (günde bir, dolapta 'hediye' kaydı). Öğretmene yalnız tebrik.
 // shortcut: soru hakkı cihazda tutulur, hediye sınırı tarayıcıda denetlenir; sınıf içi kullanım için yeterli.
 const noelHakki = () => 'noel_' + oyuncu + '_' + new Date().toDateString();
 async function noelKonus(B){
@@ -608,10 +593,13 @@ async function noelKonus(B){
     if (c !== q.cevap) { sesYanlis(); await pencere({ikon: '🎅', baslik: 'Olmadı, ama üzülme!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Yarın yeni bir soruyla gelirim!`}); return; }
     sesJeton();
     const sahip = bahceSahip(oyuncu), aday = og ? [] : NOEL_HEDIYE.filter(id => !sahip.has(id)), id = aday[Math.floor(Math.random() * aday.length)];
-    if (!id) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: og ? 'Ho ho ho! Harikasınız öğretmenim!' : 'Noel Baba’nın bütün hediyeleri zaten sende. Kocaman bir aferin!'}); return; }
-    const e = ESYA[id];
-    dolapYaz({islem: 'hediye', esya: id, kat: e.kat});
-    const giy = await pencere({ikon: '🎁', baslik: 'Aferin, doğru!', metin: `Noel Baba sana <b>${e.ad}</b> hediye etti. Dolabına koydum.`, dugmeler: [{yazi: 'Sonra', deger: false}, {yazi: 'Hemen giy', tur: 'ana', deger: true}]});
+    if (og) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: 'Ho ho ho! Harikasınız öğretmenim!'}); return; }
+    const e = id && ESYA[id];
+    dolapYaz({islem: 'hediye', esya: e ? id : 'jeton', kat: e ? e.kat : 'jeton'});   // jeton bu kayıttan sayılır (6. sınıf) ya da kumbaraya girer (5. sınıf)
+    bahceOdul(NOEL_JETON);
+    const jt = `<b>${NOEL_JETON} jeton</b>`;
+    if (!e) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: `Noel Baba sana ${jt} hediye etti. Süslerinin hepsi zaten sende!`}); return; }
+    const giy = await pencere({ikon: '🎁', baslik: 'Aferin, doğru!', metin: `Noel Baba sana ${jt} ve <b>${e.ad}</b> hediye etti. Dolabına koydum.`, dugmeler: [{yazi: 'Sonra', deger: false}, {yazi: 'Hemen giy', tur: 'ana', deger: true}]});
     if (giy) { dolapYaz({islem: 'giy', esya: id, kat: e.kat}); oyuncuAvatarYenile(); }
   } finally { N.dur = 1.5; }
 }
@@ -673,7 +661,7 @@ function bahceAdim(now){
   if (!bahce) return;
   if (aktifEkran !== 'ekBahce') { bahce.raf = 0; return; }
   const B = bahce, {W, H, b} = B, dt = Math.min(.05, (now - B.son) / 1000); B.son = now;
-  if ((B.saat -= dt) <= 0) { B.saat = 60; if (geceMi() !== B.gece || yilbasiMi() !== B.yb) return bahceKur(false); }   // akşam oldu ya da yılbaşı bitti
+  if ((B.saat -= dt) <= 0) { B.saat = 60; if (yilbasiMi() !== B.yb) return bahceKur(false); }   // yılbaşı bitti: süsler ve Noel Baba kalksın
   // Sıra bekleyen varsa arada bir, en uzun süredir bahçede olan (salıncak/kaydırak/tahterevallide olmayan) öğrenci okula girer,
   // içeriden sıradaki çıkıp onun yerini alır. Böylece herkes bir süre bahçede görünür.
   const kapi = [.5 * W, .21 * H];

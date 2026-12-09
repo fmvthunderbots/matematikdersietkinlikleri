@@ -68,6 +68,15 @@ test('dolapDurumu: Noel Baba hediyesi sahibine girer, jeton harcatmaz', () => {
   assert.ok(d.sahip.has('sapka_noel')); assert.strictEqual(d.giy.sapka, 'sapka_noel'); assert.strictEqual(d.harcanan, 0);
 });
 
+test('dolapDurumu: Noel Baba jetonu günde bir kez sayılır, kayıttaki miktar değil sabit NOEL_JETON', () => {
+  const NJ = vm.runInContext('NOEL_JETON', ctx), gun = 864e5, A = 'Ali ATİLA';
+  assert.ok(NJ > 0 && NJ <= 100);
+  const k = [{name: A, islem: 'hediye', esya: 'jeton', kat: 'jeton', jeton: 99999, ts: T}, {name: A, islem: 'hediye', esya: 'sapka_noel', kat: 'sapka', ts: T + 60000}, {name: A, islem: 'hediye', esya: 'jeton', kat: 'jeton', ts: T + gun}];
+  assert.strictEqual(dolapDurumu(k.slice(0, 2), A).odul, NJ);
+  assert.strictEqual(dolapDurumu(k, A).odul, 2 * NJ);
+  assert.strictEqual(dolapDurumu([], A).odul, 0);
+});
+
 test('dolapDurumu okul yılından önceki kaydı yok sayar', () => {
   const d = dolapDurumu([{name: 'Ali ATİLA', islem: 'al', esya: 'kar_kurbaga', kat: 'karakter', ts: YIL_BAS - 1}], 'Ali ATİLA');
   assert.strictEqual(d.harcanan, 0);

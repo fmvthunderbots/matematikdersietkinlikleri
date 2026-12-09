@@ -1257,6 +1257,7 @@ function bahceAdlari(){
 }
 const bahceGiy = ad => dolapDurum(ad).giy;
 const bahceSahip = ad => dolapDurum(ad).sahip;   // Noel Baba'nın hediyesi için
+const bahceOdul = n => kumbaraYaz({islem: 'yatir', miktar: n, oyun: 'noel'});   // Noel Baba jetonu kumbaraya
 const bahcePuan = () => { const p = Object.fromEntries(sezonToplam(SEZON)); return ad => p[ad] || 0; };
 const bahceRozet = ad => svEt(ad);
 let bahcedenDukkan = false;

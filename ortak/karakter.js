@@ -191,6 +191,7 @@ const yilbasiMi = (t = Date.now()) => t < YILBASI_BITIS;
 const satista = (e, sahip, t = Date.now()) => !e.yilbasi || yilbasiMi(t) || sahip.has(e.id);
 const KATEGORI = (yilbasiMi() ? [['yilbasi','🎄 Yılbaşı']] : []).concat([['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar']]);   // yılbaşı: e.yilbasi olanlar, katmanları ayrı
 // Bahçedeki Noel Baba doğru cevaba günde bir kez bunlardan birini (öğrencide yoksa) hediye eder.
+const NOEL_JETON = 50;   // doğru cevabın jeton ödülü: tipik bir oyunun (100 jeton) yarısı
 const NOEL_HEDIYE = ESYA_LISTE.filter(e => e.yilbasi && e.fiyat <= 400 && e.kat !== 'karakter' && e.kat !== 'arka').map(e => e.id);
 // Noel Baba'nın sorusu: dört işlemle çözülen yılbaşı problemi; 4 seçenekten biri doğru.
 function noelSoru(r = Math.random){
