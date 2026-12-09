@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 // const ile tanımlananlar küresel nesneye düşmez; aynı bağlamda bir ifadeyle dışarı alınır.
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'karakter.js'), 'utf8'), ctx);
-const {ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam} = vm.runInContext('({ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam})', ctx);
+const {ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru} = vm.runInContext('({ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru})', ctx);
 
 test('avatarHam tam bir SVG döndürür', () => {
   const s = avatarHam({});
@@ -55,7 +55,7 @@ test('el eşyası giyilince karakterin kendi elindeki eşya kalkar (üst üste b
 test('yılbaşı: 16 eşya kendi sekmesinde, her biri gerçek bir katmanda, zamsız son fiyat', () => {
   const y = ESYA_LISTE.filter(e => e.yilbasi);
   assert.strictEqual(y.length, 16);
-  assert.ok(KATEGORI.some(([k]) => k === 'yilbasi'));
+  assert.strictEqual(KATEGORI.some(([k]) => k === 'yilbasi'), yilbasiMi());   // sekme yalnız yılbaşı döneminde
   y.forEach(e => { assert.ok(['karakter', 'arka', 'sapka', 'gozluk', 'yaka', 'pelerin', 'el'].includes(e.kat), e.id); assert.strictEqual(e.fiyat, e.eskiFiyat, e.id); });
   ['kar_kardanadam', 'kar_rengeyik', 'kar_noelbaba', 'ins_elf', 'kar_kurabiye'].forEach(id => { assert.strictEqual(ESYA[id].kat, 'karakter', id); assert.ok(avatarHam({karakter: id}).includes('</svg>'), id); });
 });
@@ -63,4 +63,27 @@ test('yılbaşı: 16 eşya kendi sekmesinde, her biri gerçek bir katmanda, zams
 test('Batıkan Öğretmenin LEGO parçası çizime gömülü değil: el_lego ile giyilir, çıkarılınca elde LEGO kalmaz', () => {
   assert.ok(!KARAKTER_CIZ.ogr_batikan(ESYA.ogr_batikan.c2).includes('<!--el-->'));
   assert.ok(avatarHam({karakter: 'ogr_batikan', el: 'el_lego'}).includes(ESYA.el_lego.svg));
+});
+
+test('yılbaşı dönemi 3 Ocak 2027 bitince kapanır; satılmayan yılbaşı eşyası yalnız sahibine görünür', () => {
+  const son = new Date(2027, 0, 3, 23, 59).getTime(), sonra = new Date(2027, 0, 4).getTime();
+  assert.ok(yilbasiMi(son)); assert.ok(!yilbasiMi(sonra));
+  const e = ESYA.sapka_noel, bos = new Set(), var_ = new Set([e.id]);
+  assert.ok(satista(e, bos, son)); assert.ok(!satista(e, bos, sonra)); assert.ok(satista(e, var_, sonra));
+  assert.ok(satista(ESYA.kar_kurbaga, bos, sonra));   // yılbaşı olmayan her zaman satışta
+});
+
+test('Noel Baba hediyeleri: ucuz yılbaşı aksesuarları', () => {
+  assert.ok(NOEL_HEDIYE.length >= 4);
+  NOEL_HEDIYE.forEach(id => { const e = ESYA[id]; assert.ok(e.yilbasi && e.fiyat <= 400 && !['karakter', 'arka'].includes(e.kat), id); });
+});
+
+test('noelSoru: 4 farklı pozitif tam sayı seçenek, biri doğru cevap; metin güvenli', () => {
+  for (let i = 0; i < 500; i++) {
+    const q = noelSoru();
+    assert.ok(typeof q.metin === 'string' && q.metin.length > 10 && !/[<>"`&]/.test(q.metin), q.metin);
+    assert.strictEqual(q.secenek.length, 4); assert.strictEqual(new Set(q.secenek).size, 4, q.secenek.join());
+    q.secenek.forEach(v => assert.ok(Number.isInteger(v) && v > 0, q.metin + ' ' + v));
+    assert.ok(q.secenek.includes(q.cevap));
+  }
 });

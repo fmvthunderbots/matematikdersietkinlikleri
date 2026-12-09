@@ -183,7 +183,32 @@ Object.assign(ESYA, {
   ogr_meryem: {id:'ogr_meryem', kat:'karakter', c:'#c2410c', c2:'#9a3412'},
   ogr_dilara: {id:'ogr_dilara', kat:'karakter', c:'#7c3aed', c2:'#5b21b6'}
 });
-const KATEGORI = [['yilbasi','🎄 Yılbaşı'],['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar']];   // yılbaşı: e.yilbasi olanlar, katmanları ayrı
+// Yılbaşı dönemi 3 Ocak 2027 akşamı biter: dükkânın Yılbaşı sekmesi, bahçedeki ağaç, kemer, çatı ışıkları ve Noel Baba kalkar.
+// Kar (kış bahçesi) 1 Mart 2027'ye kadar sürer; sonra sayfa kış öncesi bahçeyi (ortak/bahce_yaz.js) yükler.
+const YILBASI_BITIS = new Date(2027, 0, 4).getTime(), KIS_BITIS = new Date(2027, 2, 1).getTime();
+const yilbasiMi = (t = Date.now()) => t < YILBASI_BITIS;
+// Yılbaşı bitince alınmamış yılbaşı eşyası dükkândan kalkar; alınmış olan giyilip çıkarılabilsin diye görünür.
+const satista = (e, sahip, t = Date.now()) => !e.yilbasi || yilbasiMi(t) || sahip.has(e.id);
+const KATEGORI = (yilbasiMi() ? [['yilbasi','🎄 Yılbaşı']] : []).concat([['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar']]);   // yılbaşı: e.yilbasi olanlar, katmanları ayrı
+// Bahçedeki Noel Baba doğru cevaba günde bir kez bunlardan birini (öğrencide yoksa) hediye eder.
+const NOEL_HEDIYE = ESYA_LISTE.filter(e => e.yilbasi && e.fiyat <= 400 && e.kat !== 'karakter' && e.kat !== 'arka').map(e => e.id);
+// Noel Baba'nın sorusu: dört işlemle çözülen yılbaşı problemi; 4 seçenekten biri doğru.
+function noelSoru(r = Math.random){
+  const s = (a, b) => a + Math.floor(r() * (b - a + 1));
+  const SABLON = [
+    () => { const a = s(4, 9), b = s(6, 12); return [`Noel Baba'nın çuvalında ${a} sıra hediye var, her sırada ${b} hediye. Çuvalda kaç hediye var?`, a * b]; },
+    () => { const t = s(40, 90), k = s(12, t - 10); return [`Yılbaşı ağacında ${t} süs var, ${k} tanesi kırmızı. Kaç süs kırmızı değil?`, t - k]; },
+    () => { const g = s(5, 12); return [`Kızağı ${g} ren geyiği çekiyor. Her geyiğin 4 bacağı var. Toplam kaç bacak eder?`, 4 * g]; },
+    () => { const k = s(3, 9), q = s(4, 12); return [`${k * q} kurabiye ${k} arkadaşa eşit paylaştırılıyor. Her biri kaç kurabiye alır?`, q]; },
+    () => { const q = s(4, 15); return [`Bir kardan adam için 3 kar topu gerekiyor. ${3 * q} kar topuyla kaç kardan adam yapılır?`, q]; },
+    () => { const g = s(2, 9); return [`Yeni yıla ${g} gün var. Bu kaç saat eder?`, 24 * g]; },
+    () => { const y = s(3, 9); return [`Bir yılda 12 ay var. ${y} yılda kaç ay vardır?`, 12 * y]; },
+    () => { const u = 5 * s(3, 9), p = s(3, 8); return [`Her hediye paketine ${u} cm kurdele gerekiyor. ${p} paket için kaç cm kurdele gerekir?`, u * p]; }
+  ];
+  const [metin, cevap] = SABLON[Math.floor(r() * SABLON.length)](), sec = new Set([cevap]);
+  while (sec.size < 4) { const d = cevap + (r() < .5 ? -1 : 1) * s(1, Math.max(3, Math.round(cevap * .2))); if (d > 0) sec.add(d); }
+  return {metin, cevap, secenek: [...sec].sort(() => r() - .5)};
+}
 const AKSESUAR = [['sapka','Şapkalar'],['gozluk','Gözlükler'],['yaka','Kolye ve Rozetler'],['pelerin','Pelerin ve Kanatlar'],['el','Ekipmanlar']];   // her biri ayrı katman, birlikte giyilir
 const VARSAYILAN = {karakter:'kar_damla', renk:'renk_mavi', arka:'arka_sabah'};
 const CIKARILABILIR = k => k !== 'karakter' && k !== 'renk' && k !== 'arka';

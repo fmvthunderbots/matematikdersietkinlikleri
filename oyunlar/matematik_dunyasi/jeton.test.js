@@ -63,6 +63,11 @@ test('dolapDurumu: öğretmen satın almadan her eşyayı giyer, kendi karakteri
   assert.notStrictEqual(dolapDurumu(k, B).giy[s.kat], s.id);   // öğrenci almadan giyemez
 });
 
+test('dolapDurumu: Noel Baba hediyesi sahibine girer, jeton harcatmaz', () => {
+  const d = dolapDurumu([{name: 'Ali ATİLA', islem: 'hediye', esya: 'sapka_noel', kat: 'sapka', ts: T}, {name: 'Ali ATİLA', islem: 'giy', esya: 'sapka_noel', kat: 'sapka', ts: T + 1}], 'Ali ATİLA');
+  assert.ok(d.sahip.has('sapka_noel')); assert.strictEqual(d.giy.sapka, 'sapka_noel'); assert.strictEqual(d.harcanan, 0);
+});
+
 test('dolapDurumu okul yılından önceki kaydı yok sayar', () => {
   const d = dolapDurumu([{name: 'Ali ATİLA', islem: 'al', esya: 'kar_kurbaga', kat: 'karakter', ts: YIL_BAS - 1}], 'Ali ATİLA');
   assert.strictEqual(d.harcanan, 0);

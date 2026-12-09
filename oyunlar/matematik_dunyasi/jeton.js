@@ -61,6 +61,7 @@ function dolapDurumu(dolap, ad, ogretmenKar){
   let harcanan = 0;
   dolap.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).forEach(r => {
     if (r.islem === 'al' && ESYA[r.esya]) { if (!sahip.has(r.esya)) harcanan += (kayitZaman(r) < FIYAT_ZAM_TS ? ESYA[r.esya].eskiFiyat : ESYA[r.esya].fiyat) || 0; sahip.add(r.esya); }
+    else if (r.islem === 'hediye' && ESYA[r.esya]) sahip.add(r.esya);   // Noel Baba'nın hediyesi: jeton harcatmaz
     else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
     else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
     else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};
