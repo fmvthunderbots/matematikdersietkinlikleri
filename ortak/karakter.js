@@ -171,7 +171,6 @@ ESYA_LISTE.push(...[
     [[18, 182, '#ef4444'], [30, 178, '#facc15'], [22, 164, '#60a5fa']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="${c}"/>`).join('') + KAR_TANESI(176, 106, 6, '#fff', 1.5) + KAR_TANESI(30, 120, 5, '#fff', 1.5))},
   {id:'kar_kardanadam', kat:'karakter', ad:'Kardan Adam', fiyat:1500, c:'#ffffff', c2:'#cbd5e1'},
   {id:'kar_rengeyik', kat:'karakter', ad:'Ren Geyiği', fiyat:1500, c:'#c08457', c2:'#7c4a2d'},
-  {id:'kar_noelbaba', kat:'karakter', ad:'Noel Baba', fiyat:2000, c:'#ef4444', c2:'#b91c1c'},
   {id:'ins_elf', kat:'karakter', ad:'Yılbaşı Elfi', fiyat:1200, c:'#22c55e', c2:'#15803d'},
   {id:'kar_kurabiye', kat:'karakter', ad:'Zencefilli Kurabiye', fiyat:1000, c:'#d97706', c2:'#9a3412'},
 ].map(e => Object.assign(e, {eskiFiyat: e.fiyat, yilbasi: true})));
@@ -373,7 +372,7 @@ Object.assign(KARAKTER_CIZ, {
   ogr_dilara: c2 => INSAN(c2, {cins: 'kiz', ten: 0, sac: 5, bicim: 2}, {alt: '#334155',
     govde: '<path d="M90 140 L100 155 L110 140 Z" fill="#fff"/><path d="M92 140 V190 M108 140 V190" stroke="#ddd6fe" stroke-width="2.2"/><circle cx="92" cy="162" r="1.8" fill="#ddd6fe"/><circle cx="92" cy="174" r="1.8" fill="#ddd6fe"/>' + ELDE('<rect x="141" y="156" width="21" height="27" rx="3" fill="#10b981" stroke="#065f46" stroke-width="1.4"/><path d="M145 163 h13 M145 169 h13 M145 175 h9" stroke="#fff" stroke-width="2"/>')})
 });
-// Yılbaşı karakterleri: Kardan Adam (iki kar topu, kömür gözler, havuç burun, atkı), Ren Geyiği (boynuzlar, kırmızı parlak burun), Noel Baba, Elf, Zencefilli Kurabiye
+// Yılbaşı karakterleri: Kardan Adam (iki kar topu, kömür gözler, havuç burun, atkı), Ren Geyiği (boynuzlar, kırmızı parlak burun), Elf, Zencefilli Kurabiye
 Object.assign(KARAKTER_CIZ, {
   kar_kardanadam: c2 => AYAK(c2) + `<path d="M62 150 L28 124 M38 132 L30 120 M138 150 L172 124 M162 132 L170 120" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/>
     <circle cx="100" cy="158" r="40" fill="url(#gk)"/><ellipse cx="100" cy="176" rx="28" ry="14" fill="${c2}" opacity=".3"/><circle cx="100" cy="100" r="38" fill="url(#gk)"/>
@@ -390,12 +389,6 @@ Object.assign(KARAKTER_CIZ, {
     `<ellipse cx="100" cy="130" rx="22" ry="15" fill="#f5deb3"/><circle cx="100" cy="123" r="13" fill="#ef4444" opacity=".25"/><circle cx="100" cy="123" r="8.5" fill="#ef4444"/><circle cx="97" cy="120" r="2.8" fill="#fff" opacity=".75"/>
     <path d="M92 137 Q100 143 108 137" stroke="#1b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M70 168 Q100 180 130 168" stroke="#dc2626" stroke-width="6" fill="none" stroke-linecap="round"/>${CINGIRAK(100, 178)}` + YANAK,
-  // Noel Baba: kırmızı kürk yakalı giysi, siyah kemer, beyaz sakal-bıyık, ponponlu şapka
-  kar_noelbaba: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: 0, bicim: 0}, {alt: '#7f1d1d', eldiven: '#f8fafc', saclarGizli: true,
-    govde: '<path d="M94 137 H106 V176 H94Z" fill="#f8fafc"/><rect x="66" y="162" width="68" height="9" fill="#111827"/><rect x="91" y="159.5" width="18" height="14" rx="2" fill="none" stroke="#facc15" stroke-width="3"/><rect x="64" y="174" width="72" height="8" rx="4" fill="#f8fafc"/>',
-    bas: '<circle cx="62" cy="100" r="9" fill="#f1f5f9"/><circle cx="138" cy="100" r="9" fill="#f1f5f9"/><path d="M64 106 Q60 156 100 162 Q140 156 136 106 Q130 130 100 132 Q70 130 64 106 Z" fill="#f8fafc"/>' +
-      '<path d="M80 124 Q90 114 100 121 Q110 114 120 124 Q110 130 100 125 Q90 130 80 124 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1"/><path d="M95 130 Q100 134 105 130" stroke="#9f1239" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="100" cy="114" r="5" fill="#f87171"/>' +
-      '<path d="M76 95 Q84 90 92 95 M108 95 Q116 90 124 95" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M64 80 Q68 36 106 32 Q142 30 160 66 L150 72 Q136 52 134 80 Z" fill="#dc2626"/><rect x="58" y="74" width="84" height="15" rx="7.5" fill="#f8fafc"/><circle cx="156" cy="72" r="9" fill="#f8fafc"/>'}),
   // Yılbaşı Elfi: kendine benzetilir (ins_); sivri kulak, çıngıraklı yeşil külah, kırmızı yaka, kemer
   ins_elf: (c2, g) => INSAN(c2, g, {alt: '#dc2626',
     govde: '<path d="M70 140 L84 152 L92 140 Z M108 140 L116 152 L130 140 Z" fill="#dc2626"/><circle cx="100" cy="152" r="2.5" fill="#facc15"/><rect x="66" y="164" width="68" height="8" fill="#111827"/><rect x="93" y="162" width="14" height="12" rx="2" fill="none" stroke="#facc15" stroke-width="3"/>',

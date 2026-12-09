@@ -11,8 +11,9 @@ test('avatarHam tam bir SVG döndürür', () => {
   assert.ok(s.trim().endsWith('</svg>'));
 });
 
-test('131 eşya var, öğretmen karakterleri de ESYA içinde', () => {
-  assert.strictEqual(ESYA_LISTE.length, 131);
+test('130 eşya var, öğretmen karakterleri de ESYA içinde', () => {
+  assert.strictEqual(ESYA_LISTE.length, 130);
+  assert.strictEqual(ESYA.kar_noelbaba, undefined);   // MEB uyarısı: Noel Baba karakteri kaldırıldı (2026-12-09)
   assert.strictEqual(ESYA.ogr_batikan.kat, 'karakter');
 });
 
@@ -52,12 +53,12 @@ test('el eşyası giyilince karakterin kendi elindeki eşya kalkar (üst üste b
   });
 });
 
-test('yılbaşı: 16 eşya kendi sekmesinde, her biri gerçek bir katmanda, zamsız son fiyat', () => {
+test('yılbaşı: 15 eşya kendi sekmesinde, her biri gerçek bir katmanda, zamsız son fiyat', () => {
   const y = ESYA_LISTE.filter(e => e.yilbasi);
-  assert.strictEqual(y.length, 16);
+  assert.strictEqual(y.length, 15);
   assert.strictEqual(KATEGORI.some(([k]) => k === 'yilbasi'), yilbasiMi());   // sekme yalnız yılbaşı döneminde
   y.forEach(e => { assert.ok(['karakter', 'arka', 'sapka', 'gozluk', 'yaka', 'pelerin', 'el'].includes(e.kat), e.id); assert.strictEqual(e.fiyat, e.eskiFiyat, e.id); });
-  ['kar_kardanadam', 'kar_rengeyik', 'kar_noelbaba', 'ins_elf', 'kar_kurabiye'].forEach(id => { assert.strictEqual(ESYA[id].kat, 'karakter', id); assert.ok(avatarHam({karakter: id}).includes('</svg>'), id); });
+  ['kar_kardanadam', 'kar_rengeyik', 'ins_elf', 'kar_kurabiye'].forEach(id => { assert.strictEqual(ESYA[id].kat, 'karakter', id); assert.ok(avatarHam({karakter: id}).includes('</svg>'), id); });
 });
 
 test('Batıkan Öğretmenin LEGO parçası çizime gömülü değil: el_lego ile giyilir, çıkarılınca elde LEGO kalmaz', () => {

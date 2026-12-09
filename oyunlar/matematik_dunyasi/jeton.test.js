@@ -114,3 +114,8 @@ test('oyunJetonu: rekor ve zeka türünde yalnız önceki rekordan fazlası', ()
   assert.strictEqual(oyunJetonu('zeka_skor_grade_6', 3000, 4000), 0);
   assert.strictEqual(oyunJetonu('zeka_skor_grade_6', 2000), 100);
 });
+
+test('dolapDurumu: kaldırılan eşyanın (Noel Baba) jetonu geri döner, giyilmiş hâli düşer', () => {
+  const A = 'Ali ATİLA', d = dolapDurumu([{name: A, islem: 'al', esya: 'kar_noelbaba', kat: 'karakter', ts: T}, {name: A, islem: 'giy', esya: 'kar_noelbaba', kat: 'karakter', ts: T + 1}], A);
+  assert.strictEqual(d.harcanan, 0); assert.notStrictEqual(d.giy.karakter, 'kar_noelbaba'); assert.ok(!d.sahip.has('kar_noelbaba'));
+});

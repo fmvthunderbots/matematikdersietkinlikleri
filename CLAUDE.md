@@ -27,7 +27,7 @@ Yayın adresi: https://fmvthunderbots.github.io/matematikdersietkinlikleri/ (Git
   (`yazili_arenasi/` 5-6-7, `anitkabir_yolu/` 5-6). Oyun içi yollar klasöre göre göreli (`url('bg.jpg')`).
   Yeni oyun: `oyunlar/<yeni_oyun>/` klasörü açın, `oyunlar.js` içinde `./oyunlar/<yeni_oyun>/...` yazın.
 - `ortak/`: birden fazla oyunun kullandığı görseller; oyunlardan `../../ortak/...` ile çağrılır.
-  `ortak/karakter.js` (karakter/eşya çizimleri, 131 eşya; `yilbasi: true` olanlar dükkânın "🎄 Yılbaşı" sekmesinde) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
+  `ortak/karakter.js` (karakter/eşya çizimleri, 130 eşya; `yilbasi: true` olanlar dükkânın "🎄 Yılbaşı" sekmesinde) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
   `pencere()` ve `bildir()`; alert/prompt yerine) 4 İşlem 1 Kelime ile Matematik Dünyası'nın ortak kodudur.
   `ortak/bahce.js` iki oyunun okul bahçesidir (öğrenci karakterini yürütür, sahalara katılır, kantine girer); sayfanın ana
   betiğinden sonra yüklenir, sayfa `bahceAdlari`, `bahceGiy`, `bahceSahip`, `bahceOdul`, `bahcePuan`, `bahceRozet`, `kantinAc` tanımlar.
