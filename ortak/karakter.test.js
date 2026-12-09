@@ -73,7 +73,7 @@ test('yılbaşı dönemi 3 Ocak 2027 bitince kapanır; satılmayan yılbaşı e�
   assert.ok(satista(ESYA.kar_kurbaga, bos, sonra));   // yılbaşı olmayan her zaman satışta
 });
 
-test('Noel Baba hediyeleri: ucuz yılbaşı aksesuarları', () => {
+test('Kardan adam hediyeleri: ucuz yılbaşı aksesuarları', () => {
   assert.ok(NOEL_HEDIYE.length >= 4);
   NOEL_HEDIYE.forEach(id => { const e = ESYA[id]; assert.ok(e.yilbasi && e.fiyat <= 400 && !['karakter', 'arka'].includes(e.kat), id); });
 });

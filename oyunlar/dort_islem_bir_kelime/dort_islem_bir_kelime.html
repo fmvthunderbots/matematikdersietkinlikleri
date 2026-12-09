@@ -824,7 +824,7 @@ function dolapDurum(ad){
   const og = ogretmen(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || og).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
   if (og) { sahip.add(og.kar); giy.karakter = og.kar; }   // öğretmenin dolabında her şey var; kendi karakteriyle başlar, başkasını giyip geri dönebilir
   dolap.filter(r => r.name === ad).sort((a, b) => a.ts - b.ts).forEach(r => {
-    if ((r.islem === 'al' || r.islem === 'hediye') && ESYA[r.esya]) sahip.add(r.esya);   // hediye: bahçedeki Noel Baba'dan
+    if ((r.islem === 'al' || r.islem === 'hediye') && ESYA[r.esya]) sahip.add(r.esya);   // hediye: bahçedeki kardan adamdan
     else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
     else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
     else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};
@@ -1256,8 +1256,8 @@ function bahceAdlari(){
   return adlar.filter(n => n !== oyuncu && !ogretmen(n));
 }
 const bahceGiy = ad => dolapDurum(ad).giy;
-const bahceSahip = ad => dolapDurum(ad).sahip;   // Noel Baba'nın hediyesi için
-const bahceOdul = n => kumbaraYaz({islem: 'yatir', miktar: n, oyun: 'noel'});   // Noel Baba jetonu kumbaraya
+const bahceSahip = ad => dolapDurum(ad).sahip;   // kardan adamın hediyesi için
+const bahceOdul = n => kumbaraYaz({islem: 'yatir', miktar: n, oyun: 'noel'});   // kardan adam jetonu kumbaraya
 const bahcePuan = () => { const p = Object.fromEntries(sezonToplam(SEZON)); return ad => p[ad] || 0; };
 const bahceRozet = ad => svEt(ad);
 let bahcedenDukkan = false;

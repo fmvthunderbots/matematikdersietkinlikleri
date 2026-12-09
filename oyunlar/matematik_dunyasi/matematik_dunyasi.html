@@ -359,7 +359,7 @@ function giyim(ad){ const og = ogretmen(ad); return dolapDurumu(dolap, ad, og &&
 function cuzdan(){
   if (ogretmen(oyuncu)) return Infinity;
   const d = dolapDurumu(dolap, oyuncu);
-  return Math.max(0, (kazanilan.get(adNormal(oyuncu)) || 0) + d.odul - d.harcanan);   // odul: Noel Baba jetonu
+  return Math.max(0, (kazanilan.get(adNormal(oyuncu)) || 0) + d.odul - d.harcanan);   // odul: kardan adam jetonu
 }
 const jetonYazi = () => cuzdan() === Infinity ? 'Sınırsız' : String(cuzdan());
 function jetonGoster(){ if (oyuncu) $('bahceJeton').textContent = jetonYazi(); }
@@ -540,8 +540,8 @@ function bahceAdlari(){
   return adlar.filter(n => adNormal(n) !== ben && !ogretmen(n));
 }
 const bahceGiy = ad => giyim(ad).giy;
-const bahceSahip = ad => giyim(ad).sahip;   // Noel Baba'nın hediyesi için
-const bahceOdul = () => jetonGoster();   // Noel Baba jetonu 'hediye' kaydından sayılır (jeton.js dolapDurumu)
+const bahceSahip = ad => giyim(ad).sahip;   // kardan adamın hediyesi için
+const bahceOdul = () => jetonGoster();   // kardan adam jetonu 'hediye' kaydından sayılır (jeton.js dolapDurumu)
 const bahcePuan = () => ad => kazanilan.get(adNormal(ad)) || 0;
 const bahceRozet = () => '';
 </script>

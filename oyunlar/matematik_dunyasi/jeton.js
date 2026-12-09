@@ -59,10 +59,10 @@ function dolapDurumu(dolap, ad, ogretmenKar){
   const n = adNormal(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || ogretmenKar).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
   if (ogretmenKar) { sahip.add(ogretmenKar); giy.karakter = ogretmenKar; }
   let harcanan = 0, odul = 0;
-  const odulGun = new Set();   // Noel Baba jetonu günde bir kez, miktar kayıttan değil NOEL_JETON'dan
+  const odulGun = new Set();   // kardan adam jetonu günde bir kez, miktar kayıttan değil NOEL_JETON'dan
   dolap.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).forEach(r => {
     if (r.islem === 'al' && ESYA[r.esya]) { if (!sahip.has(r.esya)) harcanan += (kayitZaman(r) < FIYAT_ZAM_TS ? ESYA[r.esya].eskiFiyat : ESYA[r.esya].fiyat) || 0; sahip.add(r.esya); }
-    else if (r.islem === 'hediye') {   // Noel Baba: süs (jeton harcatmaz) ve günlük jeton ödülü
+    else if (r.islem === 'hediye') {   // kardan adam: süs (jeton harcatmaz) ve günlük jeton ödülü
       if (ESYA[r.esya]) sahip.add(r.esya);
       const g = new Date(r.ts).toDateString(); if (!odulGun.has(g)) { odulGun.add(g); odul += NOEL_JETON; }
     }

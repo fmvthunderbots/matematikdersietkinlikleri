@@ -39,7 +39,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @keyframes krYildiz{0%{bottom:10%;opacity:0;transform:scale(.4)}20%{opacity:1}100%{bottom:105%;opacity:0;transform:scale(1)}}
 .saha .ogr .ad{font-size:9px;padding:0 5px;border-radius:6px}
 .saha .ogr.oyuncu .ad{font-size:11px;padding:1px 8px}
-.saha .ogr.noel .ad{background:#b91c1c}
+.saha .ogr.noel .ad{background:#0369a1}
 .ogr.egil svg{transform:scaleY(.72)}
 .ogr.sola.egil svg{transform:scaleX(-1) scaleY(.72)}
 .saha>canvas.bh-kar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4999}
@@ -376,12 +376,12 @@ function bahceKur(ilk){
   const [px0, py0] = oyuncuKonum || [.42, .53];   // ilk giriş: meydanın yanı
   const P = {ad: oyuncu, el, ben: true, akt: 'oyuncu', bb, x: px0 * W, y: py0 * H, vx: 0, vy: 0, tx: px0 * W, ty: py0 * H, hiz: b * 3.6, kos: 1, kesik: 0, bekle: 0, katildi: null, bolge: null, reddedilen: null};
   ogr.push(P);
-  // Yılbaşında Noel Baba yollarda dolaşır; yanına gelen öğrenciye soru sorar (noelKonus).
+  // Yılbaşında kardan adam yollarda dolaşır; yanına gelen öğrenciye soru sorar (noelKonus).
   let noel = null;
   if (yb) {
     const el = document.createElement('div'), nb = b * 1.15;
     el.className = 'ogr noel'; el.style.width = nb + 'px'; el.style.transformOrigin = '50% 100%';
-    el.innerHTML = '<span class="ad">🎅 Noel Baba</span>' + avatar({karakter: 'kar_noelbaba', el: 'el_hediye', arka: ''});
+    el.innerHTML = '<span class="ad">⛄ Kardan Adam</span>' + avatar({karakter: 'kar_kardanadam', arka: ''});
     saha.appendChild(el);
     noel = {el, bb: nb, x: .5 * W, y: .76 * H, tx: .5 * W, ty: .76 * H, hiz: b * 1.3, dur: 1, yakin: false};
   }
@@ -562,7 +562,7 @@ function oyuncuYuru(B, o, dt){
 }
 function soruAc(k){ $('bhSoruIkon').textContent = SORU[k][0]; $('bhSoruYazi').textContent = SORU[k][1]; $('bhSoru').classList.remove('gizli'); sesTik(); }
 function soruKapat(){ $('bhSoru').classList.add('gizli'); }
-// Noel Baba: yollarda yürür, durur; oyuncu yanına gelince bir kez konuşur (uzaklaşıp gelince yine).
+// Kardan adam: yollarda yürür, durur; oyuncu yanına gelince bir kez konuşur (uzaklaşıp gelince yine).
 function noelAdim(B, dt){
   const N = B.noel; if (!N) return;
   const dx = N.tx - N.x, dy = N.ty - N.y, d = Math.hypot(dx, dy), yuru = N.dur <= 0 && d > 4;
@@ -583,23 +583,23 @@ async function noelKonus(B){
   N.dur = 1e9; tuslar.clear(); B.hedef = null; P.vx = P.vy = 0; P.tx = P.x; P.ty = P.y;
   try {
     if (localStorage.getItem(noelHakki()) || dolap.some(r => r && r.name === oyuncu && r.islem === 'hediye' && new Date(r.ts).toDateString() === bugun)) {
-      bildir('🎅 Ho ho ho! Bugünkü sorumu sordum. Yarın yeni bir soruyla gelirim!', 'iyi'); return;
+      bildir('⛄ Bugünkü sorumu sordum. Yarın yeni bir soruyla gelirim!', 'iyi'); return;
     }
     const q = noelSoru();
-    const c = await pencere({ikon: '🎅', baslik: 'Noel Baba soruyor', metin: q.metin + '<br><small>Doğru bilirsen sana bir hediyem var. Her gün bir soru!</small>',
+    const c = await pencere({ikon: '⛄', baslik: 'Kardan Adam soruyor', metin: q.metin + '<br><small>Doğru bilirsen sana bir hediyem var. Her gün bir soru!</small>',
       dugmeler: [{yazi: 'Sonra', deger: null}].concat(q.secenek.map(v => ({yazi: String(v), deger: v})))});
     if (c === null) return;   // "Sonra": bugünkü hakkı durur
     localStorage.setItem(noelHakki(), '1');
-    if (c !== q.cevap) { sesYanlis(); await pencere({ikon: '🎅', baslik: 'Olmadı, ama üzülme!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Yarın yeni bir soruyla gelirim!`}); return; }
+    if (c !== q.cevap) { sesYanlis(); await pencere({ikon: '⛄', baslik: 'Olmadı, ama üzülme!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Yarın yeni bir soruyla gelirim!`}); return; }
     sesJeton();
     const sahip = bahceSahip(oyuncu), aday = og ? [] : NOEL_HEDIYE.filter(id => !sahip.has(id)), id = aday[Math.floor(Math.random() * aday.length)];
-    if (og) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: 'Ho ho ho! Harikasınız öğretmenim!'}); return; }
+    if (og) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: 'Harikasınız öğretmenim!'}); return; }
     const e = id && ESYA[id];
     dolapYaz({islem: 'hediye', esya: e ? id : 'jeton', kat: e ? e.kat : 'jeton'});   // jeton bu kayıttan sayılır (6. sınıf) ya da kumbaraya girer (5. sınıf)
     bahceOdul(NOEL_JETON);
     const jt = `<b>${NOEL_JETON} jeton</b>`;
-    if (!e) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: `Noel Baba sana ${jt} hediye etti. Süslerinin hepsi zaten sende!`}); return; }
-    const giy = await pencere({ikon: '🎁', baslik: 'Aferin, doğru!', metin: `Noel Baba sana ${jt} ve <b>${e.ad}</b> hediye etti. Dolabına koydum.`, dugmeler: [{yazi: 'Sonra', deger: false}, {yazi: 'Hemen giy', tur: 'ana', deger: true}]});
+    if (!e) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: `Kardan Adam sana ${jt} hediye etti. Süslerinin hepsi zaten sende!`}); return; }
+    const giy = await pencere({ikon: '🎁', baslik: 'Aferin, doğru!', metin: `Kardan Adam sana ${jt} ve <b>${e.ad}</b> hediye etti. Dolabına koydum.`, dugmeler: [{yazi: 'Sonra', deger: false}, {yazi: 'Hemen giy', tur: 'ana', deger: true}]});
     if (giy) { dolapYaz({islem: 'giy', esya: id, kat: e.kat}); oyuncuAvatarYenile(); }
   } finally { N.dur = 1.5; }
 }
@@ -661,7 +661,7 @@ function bahceAdim(now){
   if (!bahce) return;
   if (aktifEkran !== 'ekBahce') { bahce.raf = 0; return; }
   const B = bahce, {W, H, b} = B, dt = Math.min(.05, (now - B.son) / 1000); B.son = now;
-  if ((B.saat -= dt) <= 0) { B.saat = 60; if (yilbasiMi() !== B.yb) return bahceKur(false); }   // yılbaşı bitti: süsler ve Noel Baba kalksın
+  if ((B.saat -= dt) <= 0) { B.saat = 60; if (yilbasiMi() !== B.yb) return bahceKur(false); }   // yılbaşı bitti: süsler ve kardan adam kalksın
   // Sıra bekleyen varsa arada bir, en uzun süredir bahçede olan (salıncak/kaydırak/tahterevallide olmayan) öğrenci okula girer,
   // içeriden sıradaki çıkıp onun yerini alır. Böylece herkes bir süre bahçede görünür.
   const kapi = [.5 * W, .21 * H];

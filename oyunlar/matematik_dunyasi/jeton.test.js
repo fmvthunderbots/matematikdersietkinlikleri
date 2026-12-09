@@ -63,12 +63,12 @@ test('dolapDurumu: öğretmen satın almadan her eşyayı giyer, kendi karakteri
   assert.notStrictEqual(dolapDurumu(k, B).giy[s.kat], s.id);   // öğrenci almadan giyemez
 });
 
-test('dolapDurumu: Noel Baba hediyesi sahibine girer, jeton harcatmaz', () => {
+test('dolapDurumu: Kardan adam hediyesi sahibine girer, jeton harcatmaz', () => {
   const d = dolapDurumu([{name: 'Ali ATİLA', islem: 'hediye', esya: 'sapka_noel', kat: 'sapka', ts: T}, {name: 'Ali ATİLA', islem: 'giy', esya: 'sapka_noel', kat: 'sapka', ts: T + 1}], 'Ali ATİLA');
   assert.ok(d.sahip.has('sapka_noel')); assert.strictEqual(d.giy.sapka, 'sapka_noel'); assert.strictEqual(d.harcanan, 0);
 });
 
-test('dolapDurumu: Noel Baba jetonu günde bir kez sayılır, kayıttaki miktar değil sabit NOEL_JETON', () => {
+test('dolapDurumu: Kardan adam jetonu günde bir kez sayılır, kayıttaki miktar değil sabit NOEL_JETON', () => {
   const NJ = vm.runInContext('NOEL_JETON', ctx), gun = 864e5, A = 'Ali ATİLA';
   assert.ok(NJ > 0 && NJ <= 100);
   const k = [{name: A, islem: 'hediye', esya: 'jeton', kat: 'jeton', jeton: 99999, ts: T}, {name: A, islem: 'hediye', esya: 'sapka_noel', kat: 'sapka', ts: T + 60000}, {name: A, islem: 'hediye', esya: 'jeton', kat: 'jeton', ts: T + gun}];

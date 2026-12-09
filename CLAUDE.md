@@ -34,9 +34,9 @@ Yayın adresi: https://fmvthunderbots.github.io/matematikdersietkinlikleri/ (Git
   Bahçede yapılan değişiklik iki sınıfa birden yansır.
   2026-12: kış teması (karlı zemin, kar yağışı, yılbaşı ağacı; kar topu, kardan adam, buz pateni alanları), karakterler küçültüldü,
   bahçe kaydırmasız tek ekrana sığar. Tema tarihle kendiliğinden biter (`ortak/karakter.js`): `YILBASI_BITIS` (4 Ocak 2027) gelince
-  dükkânın Yılbaşı sekmesi ve alınmamış yılbaşı eşyaları (`satista`), bahçedeki ağaç, kemer, çatı ışıkları ve Noel Baba kalkar; kar sürer.
+  dükkânın Yılbaşı sekmesi ve alınmamış yılbaşı eşyaları (`satista`), bahçedeki ağaç, kemer, çatı ışıkları ve dolaşan kardan adam kalkar; kar sürer.
   `KIS_BITIS` (1 Mart 2027) gelince sayfalar `bahce.js` yerine kış öncesi bahçeyi (`ortak/bahce_yaz.js`) yükler (`document.write` satırı).
-  Noel Baba bahçede dolaşır, yanına gelene günde bir soru (`noelSoru`) sorar; doğru cevaba `NOEL_JETON` (50) jeton ve `NOEL_HEDIYE`'den
+  Kardan adam (2026-12-09'a kadar Noel Baba; MEB yüzünden değişti) bahçede dolaşır, yanına gelene günde bir soru (`noelSoru`) sorar; doğru cevaba `NOEL_JETON` (50) jeton ve `NOEL_HEDIYE`'den
   öğrencide olmayan bir süs verir: dolaba `{islem: 'hediye'}` kaydı (süs yoksa `esya: 'jeton'`). 6. sınıfta jeton bu kayıttan
   günde bir kez sayılır (`dolapDurumu` `odul`), 5. sınıfta kumbaraya `yatir` girer (sayfanın `bahceOdul`). Soru hakkı cihazda (localStorage `noel_<ad>_<gün>`).
   Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
