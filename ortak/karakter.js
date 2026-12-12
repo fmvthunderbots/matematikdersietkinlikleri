@@ -294,9 +294,10 @@ const INSAN = (c2, gor, kost = {}) => { const g = gorunumCoz(gor), s = SAC[g.sac
 const KRAL_PELERIN = '<path d="M62 140 Q26 176 30 204 L170 204 Q174 176 138 140 Z" fill="#b91c1c"/><path d="M62 140 Q40 170 42 196 L58 196 Q60 168 74 146 Z M138 140 Q160 170 158 196 L142 196 Q140 168 126 146 Z" fill="#7f1d1d" opacity=".5"/><path d="M30 202 H170" stroke="#fff" stroke-width="9" stroke-linecap="round"/>' +
   [44, 70, 96, 122, 148].map(x => `<path d="M${x} 200 l2 4 l2 -4z" fill="#111827"/>`).join('');
 const KRAL_YAKA = '<path d="M64 146 Q100 166 136 146 L136 158 Q100 178 64 158 Z" fill="#fff"/>' + [74, 88, 112, 126].map((x, i) => `<path d="M${x} ${156 + (i % 3 === 0 ? 0 : 5)} l2 4 l2 -4z" fill="#111827"/>`).join('') +
-  '<circle cx="100" cy="174" r="11" fill="#facc15" stroke="#b45309" stroke-width="2.5"/><text x="100" y="179" font-size="14" font-weight="900" text-anchor="middle" fill="#7c2d12" font-family="serif">π</text>';
-// Karakterin kendi elindeki eşya ELDE() içine yazılır; kantinden el eşyası giyilince avatarHam onu kaldırır (üst üste binmesin).
-const ELDE = s => `<!--el-->${s}<!--/el-->`;
+  `<!--yaka--><circle cx="100" cy="174" r="11" fill="#facc15" stroke="#b45309" stroke-width="2.5"/><text x="100" y="179" font-size="14" font-weight="900" text-anchor="middle" fill="#7c2d12" font-family="serif">π</text><!--/yaka-->`;
+// Karakterin kendi eşyası KENDI_ESYA(katman, ...) içine yazılır; kantinden o katmanda eşya giyilince avatarHam onu kaldırır (üst üste binmesin):
+// el (asa, kitap...), sapka (bere, kask, taç...), yaka (madalyon, atkı).
+const KENDI_ESYA = (k, s) => `<!--${k}-->${s}<!--/${k}-->`, ELDE = s => KENDI_ESYA('el', s);
 const KRAL_ASA = ELDE(`<path d="M150 184 L162 104" stroke="#b45309" stroke-width="5" stroke-linecap="round"/><circle cx="162" cy="100" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/><path d="${yildiz(162, 100, 7, 3)}" fill="#ef4444"/>`);
 const ONLUK ='<path d="M66 190 L66 152 Q66 136 100 136 Q134 136 134 152 L134 190 L112 190 L100 146 L88 190Z" fill="#f8fafc"/><path d="M88 140 L100 160 L112 140" stroke="#cbd5e1" stroke-width="3" fill="none"/>';
 Object.assign(KARAKTER_CIZ, {
@@ -307,7 +308,7 @@ Object.assign(KARAKTER_CIZ, {
   ins_ninja: (c2, g) => INSAN(c2, g, {saclarGizli: true, kol: '#1f2937', alt: '#111827', bas: `<path d="M60 104 Q60 56 100 56 Q140 56 140 104 L140 132 Q100 146 60 132Z" fill="#1f2937"/><rect x="66" y="94" width="68" height="20" rx="10" fill="${gorunumCoz(g).ten}"/>` + GOZ(86, 114, 104, 6) + '<path d="M136 92 L158 82 L154 98Z" fill="#ef233c"/>'}),
   ins_kahraman: (c2, g) => INSAN(c2, g, {alt: '#facc15', eldiven: '#facc15', govde: `<circle cx="100" cy="160" r="14" fill="#facc15"/><path d="${yildiz(100, 160, 9, 4)}" fill="#ef233c"/>`, bas: '<path d="M70 100 Q84 90 96 100 Q100 104 104 100 Q116 90 130 100 Q126 112 112 110 Q100 106 88 110 Q74 112 70 100Z" fill="#1d4ed8"/><circle cx="84" cy="103" r="4" fill="#fff"/><circle cx="116" cy="103" r="4" fill="#fff"/>'}),
   ins_astronot: (c2, g) => INSAN(c2, g, {kol: '#e2e8f0', alt: '#cbd5e1', eldiven: '#94a3b8', govde: '<rect x="88" y="150" width="24" height="16" rx="3" fill="#e2e8f0"/><circle cx="94" cy="158" r="2.5" fill="#ef4444"/><circle cx="106" cy="158" r="2.5" fill="#22c55e"/>',
-    bas: '<circle cx="100" cy="100" r="46" fill="rgba(186,230,253,.25)" stroke="#e2e8f0" stroke-width="7"/><path d="M70 78 Q80 66 94 64" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>'})
+    bas: KENDI_ESYA('sapka', '<circle cx="100" cy="100" r="46" fill="rgba(186,230,253,.25)" stroke="#e2e8f0" stroke-width="7"/><path d="M70 78 Q80 66 94 64" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>')})
 });
 Object.assign(KARAKTER_CIZ, {
   kar_kurbaga: c2 => AYAK(c2) + `<ellipse cx="50" cy="150" rx="11" ry="17" fill="${c2}" transform="rotate(30 50 150)"/><ellipse cx="150" cy="150" rx="11" ry="17" fill="${c2}" transform="rotate(-30 150 150)"/>
@@ -343,15 +344,15 @@ Object.assign(KARAKTER_CIZ, {
     <path d="M146 166 Q190 176 186 140 Q178 156 150 152 Z" fill="${c2}"/><path d="M74 70 L66 44 L88 64Z M126 70 L134 44 L112 64Z" fill="#facc15"/>
     <rect x="52" y="62" width="96" height="126" rx="44" fill="url(#gk)"/><path d="M76 146 H124 M78 158 H122 M82 170 H118" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>` + GOZ(82, 118, 104, 11) +
     `<circle cx="92" cy="124" r="2.5" fill="#1b2140"/><circle cx="108" cy="124" r="2.5" fill="#1b2140"/><path d="M86 132 Q100 142 114 132" stroke="#1b2140" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
-  ins_ressam: (c2, g) => INSAN(c2, g, {govde: '<circle cx="84" cy="160" r="5" fill="#ef4444"/><circle cx="112" cy="168" r="4" fill="#3b82f6"/><circle cx="104" cy="152" r="3.5" fill="#22c55e"/><circle cx="92" cy="174" r="3" fill="#a855f7"/>', bas: '<ellipse cx="96" cy="64" rx="40" ry="14" fill="#be123c" transform="rotate(-8 96 64)"/><circle cx="96" cy="50" r="4" fill="#be123c"/>'}),
-  ins_itfaiyeci: (c2, g) => INSAN(c2, g, {alt: '#1f2937', saclarGizli: true, govde: '<path d="M66 160 H134 M66 172 H134" stroke="#facc15" stroke-width="5"/>', bas: '<path d="M58 92 Q60 50 100 50 Q140 50 142 92 Z" fill="#dc2626"/><path d="M50 92 H150" stroke="#b91c1c" stroke-width="8" stroke-linecap="round"/><path d="M90 58 h20 v22 h-20z" fill="#facc15"/>'}),
+  ins_ressam: (c2, g) => INSAN(c2, g, {govde: '<circle cx="84" cy="160" r="5" fill="#ef4444"/><circle cx="112" cy="168" r="4" fill="#3b82f6"/><circle cx="104" cy="152" r="3.5" fill="#22c55e"/><circle cx="92" cy="174" r="3" fill="#a855f7"/>', bas: KENDI_ESYA('sapka', '<ellipse cx="96" cy="64" rx="40" ry="14" fill="#be123c" transform="rotate(-8 96 64)"/><circle cx="96" cy="50" r="4" fill="#be123c"/>')}),
+  ins_itfaiyeci: (c2, g) => INSAN(c2, g, {alt: '#1f2937', govde: '<path d="M66 160 H134 M66 172 H134" stroke="#facc15" stroke-width="5"/>', bas: KENDI_ESYA('sapka', '<path d="M58 92 Q60 50 100 50 Q140 50 142 92 Z" fill="#dc2626"/><path d="M50 92 H150" stroke="#b91c1c" stroke-width="8" stroke-linecap="round"/><path d="M90 58 h20 v22 h-20z" fill="#facc15"/>')}),
   ins_kral: (c2, g) => KRAL_PELERIN + INSAN(c2, g, {alt: '#facc15', eldiven: '#facc15', govde: KRAL_YAKA + KRAL_ASA,
-    bas: '<path d="M62 76 L58 30 L80 52 L100 20 L120 52 L142 30 L138 76 Z" fill="#facc15" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/><rect x="60" y="68" width="80" height="12" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>' +
-      '<circle cx="58" cy="30" r="5" fill="#fde68a"/><circle cx="142" cy="30" r="5" fill="#fde68a"/><circle cx="100" cy="20" r="6" fill="#fde68a"/><circle cx="78" cy="74" r="4" fill="#3b82f6"/><circle cx="122" cy="74" r="4" fill="#22c55e"/><circle cx="100" cy="56" r="10" fill="#dc2626" stroke="#fde68a" stroke-width="2.5"/><text x="100" y="61" font-size="13" font-weight="900" text-anchor="middle" fill="#fff" font-family="serif">π</text>'}),
+    bas: KENDI_ESYA('sapka', '<path d="M62 76 L58 30 L80 52 L100 20 L120 52 L142 30 L138 76 Z" fill="#facc15" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/><rect x="60" y="68" width="80" height="12" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>' +
+      '<circle cx="58" cy="30" r="5" fill="#fde68a"/><circle cx="142" cy="30" r="5" fill="#fde68a"/><circle cx="100" cy="20" r="6" fill="#fde68a"/><circle cx="78" cy="74" r="4" fill="#3b82f6"/><circle cx="122" cy="74" r="4" fill="#22c55e"/><circle cx="100" cy="56" r="10" fill="#dc2626" stroke="#fde68a" stroke-width="2.5"/><text x="100" y="61" font-size="13" font-weight="900" text-anchor="middle" fill="#fff" font-family="serif">π</text>')}),
   ins_kralice: (c2, g) => KRAL_PELERIN + INSAN(c2, g, {alt: '#facc15', govde: '<path d="M66 168 L48 192 H152 L134 168 Z" fill="url(#gk)"/><path d="M50 190 H150" stroke="#facc15" stroke-width="4"/>' + KRAL_YAKA + KRAL_ASA,
-    bas: '<path d="M66 76 L70 42 L84 58 L100 30 L116 58 L130 42 L134 76 Q100 66 66 76 Z" fill="#facc15" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>' +
-      '<circle cx="70" cy="42" r="4.5" fill="#f0abfc"/><circle cx="130" cy="42" r="4.5" fill="#f0abfc"/><path d="M100 22 L106 30 L100 38 L94 30 Z" fill="#a5f3fc" stroke="#fff" stroke-width="1.5"/><circle cx="100" cy="60" r="8" fill="#7c3aed" stroke="#fde68a" stroke-width="2"/><text x="100" y="64.5" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" font-family="serif">∞</text>'}),
-  ins_pilot: (c2, g) => INSAN(c2, g, {alt: '#1e3a8a', govde: '<path d="M100 140 L94 150 L100 172 L106 150Z" fill="#1e3a8a"/><path d="M74 150 h14 M112 150 h14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>', bas: '<path d="M60 84 Q62 54 100 54 Q138 54 140 84 Z" fill="#1e3a8a"/><rect x="56" y="80" width="88" height="9" rx="4" fill="#111827"/><circle cx="100" cy="68" r="6" fill="#facc15"/>'}),
+    bas: KENDI_ESYA('sapka', '<path d="M66 76 L70 42 L84 58 L100 30 L116 58 L130 42 L134 76 Q100 66 66 76 Z" fill="#facc15" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="70" cy="42" r="4.5" fill="#f0abfc"/><circle cx="130" cy="42" r="4.5" fill="#f0abfc"/><path d="M100 22 L106 30 L100 38 L94 30 Z" fill="#a5f3fc" stroke="#fff" stroke-width="1.5"/><circle cx="100" cy="60" r="8" fill="#7c3aed" stroke="#fde68a" stroke-width="2"/><text x="100" y="64.5" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" font-family="serif">∞</text>')}),
+  ins_pilot: (c2, g) => INSAN(c2, g, {alt: '#1e3a8a', govde: '<path d="M100 140 L94 150 L100 172 L106 150Z" fill="#1e3a8a"/><path d="M74 150 h14 M112 150 h14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>', bas: KENDI_ESYA('sapka', '<path d="M60 84 Q62 54 100 54 Q138 54 140 84 Z" fill="#1e3a8a"/><rect x="56" y="80" width="88" height="9" rx="4" fill="#111827"/><circle cx="100" cy="68" r="6" fill="#facc15"/>')}),
 });
 Object.assign(KARAKTER_CIZ, {
   // Batıkan Öğretmen: robotik öğretmeni; kısa saç, gömlek, lacivert kravat (kemerin üstünde biter), kumaş pantolon (LEGO parçası çizimde değil: dükkândaki LEGO Tuğlası ile giyilip çıkarılır)
@@ -381,7 +382,7 @@ Object.assign(KARAKTER_CIZ, {
     <circle cx="86" cy="98" r="5.5" fill="#1f2937"/><circle cx="114" cy="98" r="5.5" fill="#1f2937"/><circle cx="88" cy="96" r="1.8" fill="#fff"/><circle cx="116" cy="96" r="1.8" fill="#fff"/>
     <path d="M98 106 L130 112 L98 116Z" fill="#f97316"/><path d="M104 108 L108 110 M112 110 L116 111" stroke="#c2410c" stroke-width="1.5"/>
     ${[[84, 122], [92, 126], [100, 127], [108, 126], [116, 122]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#1f2937"/>`).join('')}
-    <path d="M66 132 Q100 146 134 132 L134 142 Q100 156 66 142Z" fill="#dc2626"/><rect x="112" y="138" width="13" height="30" rx="4" fill="#dc2626"/><path d="M112 150 h13 M112 160 h13" stroke="#fff" stroke-width="2.5"/>` + YANAK,
+    <!--yaka--><path d="M66 132 Q100 146 134 132 L134 142 Q100 156 66 142Z" fill="#dc2626"/><rect x="112" y="138" width="13" height="30" rx="4" fill="#dc2626"/><path d="M112 150 h13 M112 160 h13" stroke="#fff" stroke-width="2.5"/><!--/yaka-->` + YANAK,
   kar_rengeyik: c2 => AYAK(c2) + `<ellipse cx="50" cy="146" rx="11" ry="18" fill="${c2}" transform="rotate(25 50 146)"/><ellipse cx="150" cy="146" rx="11" ry="18" fill="${c2}" transform="rotate(-25 150 146)"/>
     <path d="M76 66 Q66 42 56 26 M64 46 Q52 44 46 34 M70 56 Q78 40 82 32 M124 66 Q134 42 144 26 M136 46 Q148 44 154 34 M130 56 Q122 40 118 32" stroke="#a16207" stroke-width="7" stroke-linecap="round" fill="none"/>
     <ellipse cx="52" cy="86" rx="17" ry="8" fill="${c2}" transform="rotate(-25 52 86)"/><ellipse cx="148" cy="86" rx="17" ry="8" fill="${c2}" transform="rotate(25 148 86)"/>
@@ -392,7 +393,7 @@ Object.assign(KARAKTER_CIZ, {
   // Yılbaşı Elfi: kendine benzetilir (ins_); sivri kulak, çıngıraklı yeşil külah, kırmızı yaka, kemer
   ins_elf: (c2, g) => INSAN(c2, g, {alt: '#dc2626',
     govde: '<path d="M70 140 L84 152 L92 140 Z M108 140 L116 152 L130 140 Z" fill="#dc2626"/><circle cx="100" cy="152" r="2.5" fill="#facc15"/><rect x="66" y="164" width="68" height="8" fill="#111827"/><rect x="93" y="162" width="14" height="12" rx="2" fill="none" stroke="#facc15" stroke-width="3"/>',
-    bas: `<path d="M64 98 L42 82 L60 112 Z M136 98 L158 82 L140 112 Z" fill="${gorunumCoz(g).ten}"/><path d="M62 82 Q70 34 112 20 Q140 10 156 18 Q134 30 138 82 Z" fill="#16a34a"/><path d="M60 80 Q100 62 140 80 L140 90 Q100 72 60 90 Z" fill="#dc2626"/><circle cx="157" cy="20" r="6" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>`}),
+    bas: `<path d="M64 98 L42 82 L60 112 Z M136 98 L158 82 L140 112 Z" fill="${gorunumCoz(g).ten}"/>${KENDI_ESYA('sapka', `<path d="M62 82 Q70 34 112 20 Q140 10 156 18 Q134 30 138 82 Z" fill="#16a34a"/><path d="M60 80 Q100 62 140 80 L140 90 Q100 72 60 90 Z" fill="#dc2626"/><circle cx="157" cy="20" r="6" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>`)}`}),
   // Zencefilli Kurabiye: kurabiye adam; şekerli kenarlar, şeker düğmeler
   kar_kurabiye: c2 => `<ellipse cx="100" cy="206" rx="46" ry="6" fill="#000" opacity=".15"/>
     <path d="M72 170 L64 198 Q62 206 72 206 L84 206 Q92 206 94 198 L100 182 L106 198 Q108 206 116 206 L128 206 Q138 206 136 198 L128 170Z M70 142 L36 156 Q26 160 30 170 Q34 178 44 174 L74 162Z M130 142 L164 156 Q174 160 170 170 Q166 178 156 174 L126 162Z" fill="url(#gk)"/>
@@ -413,8 +414,29 @@ function avatar(giy){
   const n = ++svgNo;
   return avatarHam(giy).replace(/id="([^"]+)"/g, `id="$1_${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1_${n})`);
 }
+// Gözleri başka yerde olan karakterlerde gözlük katmanı oraya taşınır (gözlükler 82/118, y=108 göze göre çizili).
+const GOZLUK_YERI = {kar_kurbaga: 'translate(100 84) scale(1.33) translate(-100 -108)'};
 function avatarHam(giy){
   const g = Object.assign({}, VARSAYILAN, giy), L = k => g[k] && ESYA[g[k]] ? ESYA[g[k]].svg : '';
+  const kendi = ['el', 'sapka', 'yaka'].filter(k => L(k)).reduce((s, k) => s.replace(new RegExp(`<!--${k}-->[\\s\\S]*?<!--/${k}-->`, 'g'), ''), govde(g.karakter, g.renk, g.gorunum));
+  const gy = GOZLUK_YERI[g.karakter], goz = gy && L('gozluk') ? `<g transform="${gy}">${L('gozluk')}</g>` : L('gozluk');
   return `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="kirp"><rect width="200" height="220" rx="30"/></clipPath></defs>
-    <g clip-path="url(#kirp)">${L('arka')}</g>${L('pelerin')}${L('el') ? govde(g.karakter, g.renk, g.gorunum).replace(/<!--el-->[\s\S]*?<!--\/el-->/g, '') : govde(g.karakter, g.renk, g.gorunum)}${L('yaka')}${L('gozluk')}${L('sapka')}${L('el')}</svg>`;
+    <g clip-path="url(#kirp)">${L('arka')}</g>${L('pelerin')}${kendi}${L('yaka')}${goz}${L('sapka')}${L('el')}</svg>`;
+}
+
+// Ampullerle yazı (bahçedeki KANTİN tabelası; kış ve kış öncesi bahçe ortak kullanır): 5x7 nokta harfler, her nokta ışıklı bir ampul.
+// (cx, cy) ortasına, w x h kutusuna sığar; harfler sırayla hafifçe söner (yanıp sönen ampul dizisi gibi).
+const AMPUL_HARF = {K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'], A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'], T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  'İ': ['010', '000', '111', '010', '010', '010', '111']};
+function ampulYazi(metin, cx, cy, w, h){
+  const harfler = [...metin].map(c => AMPUL_HARF[c]), sutun = harfler.reduce((t, g) => t + g[0].length, 0) + harfler.length - 1;
+  const p = Math.min(w / sutun, h / 7);
+  let x = cx - sutun * p / 2 + p / 2;
+  const y0 = cy - 3 * p;
+  return `<style>.bh-harf{animation:bhHarf 2.4s ease-in-out infinite}@keyframes bhHarf{50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.bh-harf{animation:none}}</style>` +
+    harfler.map((g, i) => { let s = '';
+      g.forEach((satir, r) => [...satir].forEach((b, c) => { if (b === '1') s += `<circle cx="${(x + c * p).toFixed(1)}" cy="${(y0 + r * p).toFixed(1)}" r="${(p * .5).toFixed(2)}" fill="#fbbf24" opacity=".45"/><circle cx="${(x + c * p).toFixed(1)}" cy="${(y0 + r * p).toFixed(1)}" r="${(p * .32).toFixed(2)}" fill="#fef3c7"/>`; }));
+      x += (g[0].length + 1) * p;
+      return `<g class="bh-harf" style="animation-delay:${(i * .3).toFixed(1)}s">${s}</g>`; }).join('');
 }

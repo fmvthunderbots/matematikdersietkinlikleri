@@ -71,7 +71,6 @@ function zeminSvg(W, H){
     return `<path d="M${X(a)} ${Y(tY0)} H${X(a + sw)} L${X(a + sw)} ${Y(tY1)} Q${X(a + sw / 2)} ${Y(tY1 + .025)} ${X(a)} ${Y(tY1)} Z" fill="${i % 2 ? '#fff' : '#ef4444'}"/>`; }).join('');
   const urunler = ['#f472b6', '#facc15', '#60a5fa', '#34d399', '#fb923c', '#a78bfa'].map((c, i) =>
     `<circle cx="${X(kx0 + .02 + i * (kw - .04) / 5)}" cy="${Y(ky1 - .075)}" r="${Math.min(X(.008), Y(.014))}" fill="${c}"/>`).join('');
-  const kfs = Math.min(Y(.028), X(kw) / 5.2);
   const kantin = `<g transform="translate(${X(KANTIN_KAPI[0])} ${Y(ky1)}) scale(${ks}) translate(${-X(KANTIN_KAPI[0])} ${-Y(ky1)})"><ellipse cx="${X((kx0 + kx1) / 2)}" cy="${Y(ky1) + 2}" rx="${X(kw * .62)}" ry="${Y(.02)}" fill="#000" opacity=".18"/>
     ${kutu(kx0, ky0 + .03, kx1, ky1, 'rx="6" fill="url(#bhAhsap)" stroke="#7c4a1d" stroke-width="2"')}
     ${[.33, .66].map(f => `<path d="M${X(kx0)} ${Y(ky0 + .03 + (ky1 - ky0 - .03) * f)} H${X(kx1)}" stroke="#9a6434" stroke-width="1.5" opacity=".6"/>`).join('')}
@@ -79,8 +78,8 @@ function zeminSvg(W, H){
     <path d="M${X(kx0 + .012)} ${Y(ky0 + .062)} h${X(kw - .024)}" stroke="#fde68a" stroke-width="2" opacity=".5"/>
     ${urunler}${kutu(kx0 - .006, ky1 - .058, kx1 + .006, ky1 - .04, 'rx="3" fill="#f5e6c8" stroke="#c8a774" stroke-width="1.5"')}
     ${tente}<path d="M${X(kx0 - .01)} ${Y(tY0)} H${X(kx1 + .01)}" stroke="#991b1b" stroke-width="3"/>
-    ${kutu(kx0 + .005, ky0 - .045, kx1 - .005, ky0 - .006, 'rx="8" fill="#1d4ed8" stroke="#fde68a" stroke-width="2"')}
-    <text x="${X((kx0 + kx1) / 2)}" y="${Y(ky0 - .0255) + kfs * .36}" text-anchor="middle" font-size="${kfs}" font-weight="800" fill="#fff" letter-spacing="1.5" font-family="Baloo 2,sans-serif">KANTİN</text></g>
+    ${kutu(kx0 - .004, ky0 - .062, kx1 + .004, ky0 - .006, 'rx="8" fill="#1e3a8a" stroke="#fde68a" stroke-width="2"')}
+    ${ampulYazi('KANTİN', X((kx0 + kx1) / 2), Y(ky0 - .034), X(kw + .008) * .88, Y(.056) * .74)}</g>
     <ellipse cx="${X(KANTIN_KAPI[0])}" cy="${Y(ky1 + .025)}" rx="${X(.032)}" ry="${Y(.014)}" fill="#b45309" opacity=".85"/>
     <ellipse cx="${X(KANTIN_KAPI[0])}" cy="${Y(ky1 + .025)}" rx="${X(.024)}" ry="${Y(.009)}" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   // Taş yollar: kenarı koyu çizgili; ortada yuvarlak meydan, kantin kapısına kısa patika

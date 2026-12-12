@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 // const ile tanımlananlar küresel nesneye düşmez; aynı bağlamda bir ifadeyle dışarı alınır.
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'karakter.js'), 'utf8'), ctx);
-const {ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru} = vm.runInContext('({ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru})', ctx);
+const {ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru, ampulYazi} = vm.runInContext('({ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru, ampulYazi})', ctx);
 
 test('avatarHam tam bir SVG döndürür', () => {
   const s = avatarHam({});
@@ -87,4 +87,22 @@ test('noelSoru: 4 farklı pozitif tam sayı seçenek, biri doğru cevap; metin g
     q.secenek.forEach(v => assert.ok(Number.isInteger(v) && v > 0, q.metin + ' ' + v));
     assert.ok(q.secenek.includes(q.cevap));
   }
+});
+
+test('şapka/kolye giyilince karakterin kendi başlığı ve madalyonu/atkısı kalkar', () => {
+  [['ins_ressam', '#be123c'], ['ins_itfaiyeci', 'M58 92 Q60 50'], ['ins_pilot', 'M60 84 Q62 54'], ['ins_kral', 'M62 76 L58 30'], ['ins_kralice', 'M66 76 L70 42'], ['ins_astronot', 'r="46"'], ['ins_elf', 'M62 82 Q70 34']].forEach(([k, iz]) => {
+    assert.ok(avatarHam({karakter: k}).includes(iz), k);
+    assert.ok(!avatarHam({karakter: k, sapka: 'sapka_kep'}).includes(iz), k);
+  });
+  assert.ok(avatarHam({karakter: 'ins_elf', sapka: 'sapka_kep'}).includes('M64 98 L42 82'), 'elf kulakları kalır');
+  [['ins_kral', 'cy="174" r="11"'], ['kar_kardanadam', 'M66 132 Q100 146']].forEach(([k, iz]) => {
+    assert.ok(avatarHam({karakter: k}).includes(iz), k);
+    assert.ok(!avatarHam({karakter: k, yaka: 'yaka_papyon'}).replace(ESYA.yaka_papyon.svg, '').includes(iz), k);
+  });
+});
+
+test('ampulYazi: KANTİN harflerinin her ampulü çizilir ve kutuya sığar', () => {
+  const s = ampulYazi('KANTİN', 100, 50, 132, 28), xs = [...s.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="[\d.]+" fill="#fef3c7"/g)];
+  assert.strictEqual(xs.length, 14 + 18 + 17 + 11 + 10 + 17);
+  xs.forEach(([, x, y]) => { assert.ok(x >= 34 && x <= 166, x); assert.ok(y >= 36 && y <= 64, y); });
 });

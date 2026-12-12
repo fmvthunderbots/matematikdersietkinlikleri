@@ -115,7 +115,6 @@ function zeminSvg(W, H, b){
     return `<path d="M${X(a)} ${Y(tY0)} H${X(a + sw)} L${X(a + sw)} ${Y(tY1)} Q${X(a + sw / 2)} ${Y(tY1 + .025)} ${X(a)} ${Y(tY1)} Z" fill="${i % 2 ? '#fff' : '#ef4444'}"/>`; }).join('');
   const urunler = ['#f472b6', '#facc15', '#60a5fa', '#34d399', '#fb923c', '#a78bfa'].map((c, i) =>
     `<circle cx="${X(kx0 + .02 + i * (kw - .04) / 5)}" cy="${Y(ky1 - .075)}" r="${Math.min(X(.008), Y(.014))}" fill="${c}"/>`).join('');
-  const kfs = Math.min(Y(.028), X(kw) / 5.2);
   const kantin = `<g transform="translate(${X(KANTIN_KAPI[0])} ${Y(ky1)}) scale(${ks}) translate(${-X(KANTIN_KAPI[0])} ${-Y(ky1)})"><ellipse cx="${X((kx0 + kx1) / 2)}" cy="${Y(ky1) + 2}" rx="${X(kw * .62)}" ry="${Y(.02)}" fill="#000" opacity=".18"/>
     ${kutu(kx0, ky0 + .03, kx1, ky1, 'rx="6" fill="url(#bhAhsap)" stroke="#7c4a1d" stroke-width="2"')}
     ${[.33, .66].map(f => `<path d="M${X(kx0)} ${Y(ky0 + .03 + (ky1 - ky0 - .03) * f)} H${X(kx1)}" stroke="#9a6434" stroke-width="1.5" opacity=".6"/>`).join('')}
@@ -123,8 +122,8 @@ function zeminSvg(W, H, b){
     <path d="M${X(kx0 + .012)} ${Y(ky0 + .062)} h${X(kw - .024)}" stroke="#fde68a" stroke-width="2" opacity=".5"/>
     ${urunler}${kutu(kx0 - .006, ky1 - .058, kx1 + .006, ky1 - .04, 'rx="3" fill="#f5e6c8" stroke="#c8a774" stroke-width="1.5"')}
     ${tente}<path d="M${X(kx0 - .01)} ${Y(tY0)} H${X(kx1 + .01)}" stroke="#991b1b" stroke-width="3"/>${kutu(kx0 - .013, tY0 - .009, kx1 + .013, tY0 + .004, 'rx="4" fill="#fff"')}
-    ${kutu(kx0 + .005, ky0 - .045, kx1 - .005, ky0 - .006, 'rx="8" fill="#1d4ed8" stroke="#fde68a" stroke-width="2"')}${kutu(kx0 + .007, ky0 - .052, kx1 - .007, ky0 - .04, 'rx="5" fill="#fff"')}
-    <text x="${X((kx0 + kx1) / 2)}" y="${Y(ky0 - .0255) + kfs * .36}" text-anchor="middle" font-size="${kfs}" font-weight="800" fill="#fff" letter-spacing="1.5" font-family="Baloo 2,sans-serif">KANTİN</text></g>
+    ${kutu(kx0 - .004, ky0 - .062, kx1 + .004, ky0 - .006, 'rx="8" fill="#1e3a8a" stroke="#fde68a" stroke-width="2"')}${kutu(kx0 - .002, ky0 - .069, kx1 + .002, ky0 - .056, 'rx="5" fill="#fff"')}
+    ${ampulYazi('KANTİN', X((kx0 + kx1) / 2), Y(ky0 - .033), X(kw + .008) * .88, Y(.056) * .74)}</g>
     <ellipse cx="${X(KANTIN_KAPI[0])}" cy="${Y(ky1 + .025)}" rx="${X(.032)}" ry="${Y(.014)}" fill="#b45309" opacity=".85"/>
     <ellipse cx="${X(KANTIN_KAPI[0])}" cy="${Y(ky1 + .025)}" rx="${X(.024)}" ry="${Y(.009)}" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   // Taş yollar (kar küreklenmiş, kenarlarında kar); ortada yuvarlak meydan, kantin kapısına kısa patika
@@ -134,10 +133,11 @@ function zeminSvg(W, H, b){
     kutu(YOL_DIKEY[0] + .002, YOL_YATAY[1] + .002, YOL_DIKEY[2] - .002, YOL_YATAY[3] - .002, 'fill="url(#bhTas)"') +
     `<circle cx="${X(.5)}" cy="${Y(.53)}" r="${meydanR}" fill="url(#bhTas)" stroke="#fff" stroke-width="3"/><circle cx="${X(.5)}" cy="${Y(.53)}" r="${meydanR * .55}" fill="none" stroke="#cdbfa6" stroke-width="3"/>`;
   // Yol başındaki kemer: şeker çubuğu direkler, kavisli "MUTLU YILLAR 2027" pankartı
-  const kfs2 = Math.min(Y(.022), X(.13) / 10), kemerYol = `M${X(.428)} ${Y(.283)} Q${X(.5)} ${Y(.262)} ${X(.572)} ${Y(.283)}`;
-  const kemer = [.435, .565].map(f => `<path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#fff" stroke-width="5"/><path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#dc2626" stroke-width="5" stroke-dasharray="4 4"/><circle cx="${X(f)}" cy="${Y(.243)}" r="4" fill="#facc15"/>`).join('') +
-    `<path d="M${X(.425)} ${Y(.268)} Q${X(.5)} ${Y(.245)} ${X(.575)} ${Y(.268)} L${X(.575)} ${Y(.298)} Q${X(.5)} ${Y(.276)} ${X(.425)} ${Y(.298)}Z" fill="#b91c1c" stroke="#facc15" stroke-width="2"/>
-    <path id="bhKemerYol" d="${kemerYol}" fill="none"/><text font-size="${kfs2}" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Baloo 2,sans-serif"><textPath href="#bhKemerYol" startOffset="50%" text-anchor="middle">MUTLU YILLAR 2027</textPath></text>`;
+  // Pankart kar topu ve voleybol alanlarının arasına sığar; yazı orta çizgide, textLength ile her yazı tipinde pankartın içinde kalır.
+  const kfs2 = Math.min(Y(.02), X(.108) / 10.5), kemerYol = `M${X(.442)} ${Y(.29)} Q${X(.5)} ${Y(.271)} ${X(.558)} ${Y(.29)}`;
+  const kemer = [.445, .555].map(f => `<path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#fff" stroke-width="5"/><path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#dc2626" stroke-width="5" stroke-dasharray="4 4"/><circle cx="${X(f)}" cy="${Y(.243)}" r="4" fill="#facc15"/>`).join('') +
+    `<path d="M${X(.437)} ${Y(.268)} Q${X(.5)} ${Y(.248)} ${X(.563)} ${Y(.268)} L${X(.563)} ${Y(.298)} Q${X(.5)} ${Y(.278)} ${X(.437)} ${Y(.298)}Z" fill="#b91c1c" stroke="#facc15" stroke-width="2"/>
+    <path id="bhKemerYol" d="${kemerYol}" fill="none"/><text font-size="${kfs2}" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Baloo 2,sans-serif"><textPath href="#bhKemerYol" startOffset="50%" text-anchor="middle" textLength="${X(.108)}" lengthAdjust="spacingAndGlyphs">MUTLU YILLAR 2027</textPath></text>`;
   // Buz pateni pisti: kar seddi, buz, paten izleri, parıltı
   const R = pistYeri(W, H);
   const pist = `<ellipse cx="${R.cx}" cy="${R.cy + 3}" rx="${R.rx + 9}" ry="${R.ry + 8}" fill="#fff" filter="url(#bhGolge)"/>
