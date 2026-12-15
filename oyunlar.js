@@ -216,6 +216,13 @@ const SISTEM_OYUNLARI = [
         image: "./oyunlar/kesir_ninjasi/kesir_ninjasi.jpg",
         url: "./oyunlar/kesir_ninjasi/kesir_ninjasi.html"
     },
+    {
+        id: "oyun-31",
+        title: "Zaman Yolcuları",
+        grade: "6",
+        image: "",
+        url: "./oyunlar/zaman_yolculari/zaman_yolculari.html"
+    },
     // YENİ OYUN EKLEMEK İÇİN ALT TARAFA ŞU ŞABLONU KOPYALAYABİLİRSİNİZ:
     /*
     ,
