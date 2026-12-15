@@ -220,7 +220,7 @@ const SISTEM_OYUNLARI = [
         id: "oyun-31",
         title: "Zaman Yolcuları",
         grade: "6",
-        image: "",
+        image: "./oyunlar/zaman_yolculari/zaman_yolculari.jpg",
         url: "./oyunlar/zaman_yolculari/zaman_yolculari.html"
     },
     // YENİ OYUN EKLEMEK İÇİN ALT TARAFA ŞU ŞABLONU KOPYALAYABİLİRSİNİZ:
