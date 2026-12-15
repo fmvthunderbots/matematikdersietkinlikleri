@@ -78,7 +78,7 @@ button{cursor:pointer}
       <input class="field" id="t2" maxlength="18" value="Asal Avcıları" aria-label="3. takım">
     </div>
     <div class="modes" id="perSel" role="radiogroup" aria-label="Görev sayısı" style="margin-bottom:10px" hidden><button type="button" class="sel" data-p="10" role="radio" aria-checked="true">10 görev</button><button type="button" data-p="15" role="radio" aria-checked="false">15 görev</button></div>
-    <div class="info">Zaman makinesiyle <b>1885'ten 2026'ya</b> 5 durakta yolculuk yap. Sorular her oyunda yeniden oluşur. Hızlı cevap <b>hız bonusu</b>, üst üste doğrular <b>seri bonusu</b> getirir. Bir kez <b>%50 jokeri</b> kullanabilirsin.<span id="kapsulBilgi"> Her iki görevde bir <b>zaman kapsülü</b> çıkar: üç kapsülden birini seç, puan kazan ya da kaybet!</span></div>
+    <div class="info">Zaman makinesiyle <b>1885'ten 2026'ya</b> 5 durakta yolculuk yap. Sorular her oyunda yeniden oluşur. Hızlı cevap <b>hız bonusu</b>, üst üste doğrular <b>seri bonusu</b> getirir. Bir kez <b>%50 jokeri</b> kullanabilirsin. Görev aralarında <b>zaman kapsülü</b> çıkar: üç kapsülden birini seç, puan kazan ya da kaybet!</div>
     <button class="gbtn" id="go" type="button">Zaman makinesini çalıştır</button>
     <div class="hrow"><button class="sbtn" id="lbBtn" type="button">Lider tablosu</button></div>
   </div>
@@ -250,48 +250,51 @@ function fopts(c,cands){const key=f=>f[0]/f[1];const s=[c],seen=new Set([key(c)]
 const ball=c=>({k:"#f43f5e",m:"#3b82f6",s:"#ffc72c",y:"#10b981"})[c];
 const balls=l=>{let x=20,o="";l.forEach(([n,c])=>{for(let i=0;i<n;i++){o+=`<circle cx="${x}" cy="24" r="14" fill="${c}" stroke="#0007" stroke-width="2"/><circle cx="${x-4}" cy="19" r="4" fill="#fff8"/>`;x+=32}});return `<svg viewBox="0 0 ${x} 50" width="${x}" height="50" role="img" aria-label="Torbadaki toplar">${o}</svg>`};
 const YEARS=[1885,1923,1969,2000,2026];
+const YIL=()=>Math.random()<.4?pick(YEARS):R(1885,2026);   // durak yılları daha sık çıkar
+const carpan=n=>{const r=[];for(const p of pf(n))while(n%p===0){r.push(p);n/=p}return r};
 
 const POOL=[
 // ---- 1885 · Çarpanlar ve asal çarpanlar ----
 [
- ()=>{const [n,ctx]=pick([[141,"Zaman makinesinin kadranında 141 yazıyor."],[48,"1885'teki ilk sınıfta 48 sıra vardı."],[60,"Kuruluş töreni için 60 sandalye getirildi."],[72,"Arşivde 72 eski defter bulundu."],[36,"Kütüphaneye 36 kitap bağışlandı."],[100,"Okulun bahçesine 100 fidan dikildi."],[84,"Tören için 84 bayrak hazırlandı."]]);const c=divs(n).length;
+ ()=>{const n=pick([24,30,36,40,42,45,48,50,54,56,60,64,70,72,75,80,84,90,96,100,108,120,141]),ctx=n===141?"Zaman makinesinin kadranında 141 yazıyor.":pick([`1885'teki ilk sınıfta ${n} sıra vardı.`,`Kuruluş töreni için ${n} sandalye getirildi.`,`Arşivde ${n} eski defter bulundu.`,`Kütüphaneye ${n} kitap bağışlandı.`,`Okulun bahçesine ${n} fidan dikildi.`,`Tören için ${n} bayrak hazırlandı.`]);const c=divs(n).length;
   return {q:`${ctx} ${n} sayısının kaç tane pozitif tam böleni vardır?`,a:String(c),o:opts(c,[c-2,c-1,c+1,c+2,c+4])}},
- ()=>{const [n,ctx]=pick([[1885,"Okulumuz 1885 yılında kuruldu."],[141,"Okulumuz bu yıl 141 yaşında."],[286,"Arşivde 286 sayfalık bir defter bulundu."],[385,"Kuruluş yılından 385 mektup kaldı."],[195,"Eski kayıtlarda 195 öğrencinin adı var."]]);const p=pf(n),c=Math.max(...p);
+ ()=>{const n=pick([1885,141,286,385,195,130,154,165,170,182,190,231,255,273,330,345,357,374,390]),ctx=n===1885?"Okulumuz 1885 yılında kuruldu.":n===141?"Okulumuz bu yıl 141 yaşında.":pick([`Arşivde ${n} sayfalık bir defter bulundu.`,`Kuruluş yılından ${n} mektup kaldı.`,`Eski kayıtlarda ${n} öğrencinin adı var.`]);const p=pf(n),c=Math.max(...p);
   return {q:`${ctx} ${n} sayısının en büyük asal çarpanı kaçtır?`,a:String(c),o:opts(c,[...p.filter(x=>x!==c),c+2,c+4,Math.floor(n/c)].filter(x=>x!==c&&x>1))}},
- ()=>{const [n,ctx]=pick([[141,"Okulumuz bu yıl 141 yaşında."],[1885,"Okulumuz 1885'te kuruldu."],[130,"Kuruluş yılında okulun 130 öğrencisi vardı."],[105,"İlk yıl 105 ders kitabı alındı."],[210,"Arşivde 210 fotoğraf var."]]);const p=pf(n),c=p.reduce((a,b)=>a+b,0);
+ ()=>{const n=pick([141,1885,130,105,210,60,66,70,78,84,90,102,110,114,120,138,154,165,170,190]),ctx=n===1885?"Okulumuz 1885'te kuruldu.":n===141?"Okulumuz bu yıl 141 yaşında.":pick([`Kuruluş yılında okulun ${n} öğrencisi vardı.`,`İlk yıl ${n} ders kitabı alındı.`,`Arşivde ${n} fotoğraf var.`]);const p=pf(n),c=p.reduce((a,b)=>a+b,0);
   return {q:`${ctx} ${n} sayısının farklı asal çarpanlarının toplamı kaçtır?`,a:String(c),o:opts(c,[c-2,c+2,c+5,c-5,c+10])}},
- ()=>{const base=pick([101,121,141,161]);const near=[];for(let i=base;i<base+30;i++)near.push(i);
-  const pr=shuf(near.filter(isP))[0],cs=shuf(near.filter(x=>!isP(x)&&x%2&&x%5))[0]!==undefined?shuf(near.filter(x=>!isP(x)&&x%2&&x%5)).slice(0,3):[];
-  const all=shuf([pr,...cs]);return {q:`Zaman makinesinin şifresi bir asal sayı. Hangisi asal sayıdır?`,a:String(pr),o:all.map(String)}},
- ()=>{const [n,s]=pick([[1885,"5 · 13 · 29"],[141,"3 · 47"],[130,"2 · 5 · 13"],[105,"3 · 5 · 7"],[210,"2 · 3 · 5 · 7"]]);
-  const wrong={1885:["5 · 377","5 · 7 · 29","3 · 5 · 13 · 29"],141:["3 · 37","7 · 21","1 · 141"],130:["2 · 65","10 · 13","2 · 5 · 11"],105:["5 · 21","3 · 35","3 · 5 · 9"],210:["2 · 105","2 · 3 · 35","6 · 5 · 7"]}[n];
-  return {q:`${n} sayısının asal çarpanlarına ayrılmış hâli hangisidir?`,a:s,o:shuf([s,...wrong])}}
+ ()=>{const base=R(50,180),near=Array.from({length:30},(_,i)=>base+i);
+  const pr=pick(near.filter(isP)),cs=shuf(near.filter(x=>!isP(x)&&x%2&&x%5)).slice(0,3);if(cs.length<3)return null;
+  return {q:`Zaman makinesinin şifresi bir asal sayı. Hangisi asal sayıdır?`,a:String(pr),o:shuf([pr,...cs]).map(String)}},
+ ()=>{const n=pick([1885,141,130,105,210,66,70,78,102,110,154,165,182,195,230,255,60,84,90,126]),p=carpan(n),yaz=a=>a.join(" · ");
+  const son=p[p.length-1],bas=p.slice(0,-1),x=pick([2,3,5,7,11,13].filter(k=>!p.includes(k)));
+  const wrong=p.length>2?[[...bas.slice(0,-1),bas[bas.length-1]*son],[p[0]*p[1],...p.slice(2)],[...bas,x]]:[[...bas,x],[1,n],[x,son]];
+  return {q:`${n} sayısının asal çarpanlarına ayrılmış hâli hangisidir?`,a:yaz(p),o:shuf([p,...wrong].map(yaz))}}
 ],
 // ---- 1923 · Bölünebilme ----
 [
- ()=>{const y=pick(YEARS),ds=[2,3,4,5,6,9,10],t=ds.filter(d=>y%d===0),f=ds.filter(d=>y%d);if(!t.length)return null;const c=pick(t);
+ ()=>{const y=YIL(),ds=[2,3,4,5,6,9,10],t=ds.filter(d=>y%d===0),f=ds.filter(d=>y%d);if(!t.length||f.length<3)return null;const c=pick(t);
   return {q:`${y} sayısı aşağıdakilerden hangisine tam bölünür?`,a:String(c),o:shuf([c,...shuf(f).slice(0,3)]).map(String)}},
- ()=>{for(let k=0;k<50;k++){const y=String(pick(YEARS)),i=R(1,3),d=pick([9,9,3,6,4]);const pat=y.slice(0,i)+"A"+y.slice(i+1);const ok=[];for(let a=0;a<=9;a++){const n=+(y.slice(0,i)+a+y.slice(i+1));if(n%d===0)ok.push(a)}
+ ()=>{for(let k=0;k<50;k++){const y=String(YIL()),i=R(1,3),d=pick([9,9,3,6,4]);const pat=y.slice(0,i)+"A"+y.slice(i+1);const ok=[];for(let a=0;a<=9;a++){const n=+(y.slice(0,i)+a+y.slice(i+1));if(n%d===0)ok.push(a)}
    if(ok.length===1)return {q:`Dört basamaklı ${pat} sayısı ${d} ile tam bölünebiliyorsa A rakamı kaçtır?`,a:String(ok[0]),o:null};
-   if(ok.length>1&&d!==9)return {q:`Dört basamaklı ${pat} sayısı ${d} ile tam bölünebiliyorsa A yerine yazılabilecek en büyük rakam kaçtır?`,a:String(Math.max(...ok)),o:null}}return null},
- ()=>{const y=pick(YEARS),d=pick([3,9]),c=y%d;return {q:`${y} sayısı ${d}${d===3?"'e":"'a"} bölündüğünde kalan kaçtır?`,a:String(c),o:null}},
- ()=>{const y=pick(YEARS.concat([141])),d=pick([3,4,6,9]);if(y%d===0)return null;const c=d-y%d;const sfx={3:"'e",4:"'e",6:"'ya",9:"'a"}[d];
+   if(ok.length>1&&ok.length<10&&d!==9)return {q:`Dört basamaklı ${pat} sayısı ${d} ile tam bölünebiliyorsa A yerine yazılabilecek en büyük rakam kaçtır?`,a:String(Math.max(...ok)),o:null}}return null},
+ ()=>{const y=YIL(),d=pick([3,9]),c=y%d;return {q:`${y} sayısı ${d}${d===3?"'e":"'a"} bölündüğünde kalan kaçtır?`,a:String(c),o:null}},
+ ()=>{const y=Math.random()<.1?141:YIL(),d=pick([3,4,6,9]);if(y%d===0)return null;const c=d-y%d;const sfx={3:"'e",4:"'e",6:"'ya",9:"'a"}[d];
   return {q:`${y} sayısına en az kaç eklenirse sayı ${d}${sfx} tam bölünür?`,a:String(c),o:opts(c,[1,2,3,4,5,6,7,8].filter(x=>x<=d+1))}},
- ()=>{const [a,b]=pick([[5,9],[2,9],[3,5],[4,9],[5,6]]);let best=0;for(let n=999;n>=100;n--){const s=String(n);if(new Set(s).size===3&&n%a===0&&n%b===0){best=n;break}}
-  return {q:`Rakamları birbirinden farklı, hem ${a} hem ${b} ile tam bölünebilen en büyük üç basamaklı sayı kaçtır?`,a:String(best),o:null}}
+ ()=>{const [a,b]=pick([[5,9],[2,9],[3,5],[4,9],[5,6],[3,4],[4,5],[4,6],[6,9],[3,10],[9,10]]),buyuk=Math.random()<.5;let best=0;for(let k=0;k<900;k++){const n=buyuk?999-k:100+k;if(new Set(String(n)).size===3&&n%a===0&&n%b===0){best=n;break}}
+  return {q:`Rakamları birbirinden farklı, hem ${a} hem ${b} ile tam bölünebilen en ${buyuk?"büyük":"küçük"} üç basamaklı sayı kaçtır?`,a:String(best),o:null}}
 ],
 // ---- 1969 · Ortak katlar ve ortak bölenler ----
 [
- ()=>{const s=pick([[3,4,6],[2,5,6],[4,6,8],[3,5,6],[4,5,10],[6,8,9]]);const l=s.reduce(lcm);let c=l;while(c<100)c+=l;
+ ()=>{const s=pick([[3,4,6],[2,5,6],[4,6,8],[3,5,6],[4,5,10],[6,8,9],[3,4,8],[2,3,7],[4,5,6],[3,8,12],[5,6,10],[3,5,9],[4,6,9],[2,7,8],[6,9,12],[3,6,7]]);const l=s.reduce(lcm);let c=l;while(c<100)c+=l;
   return {q:`Roketin yakıt sayacı ${s[0]}, ${s[1]} ve ${s[2]} sayılarının ortak katı olan en küçük üç basamaklı sayıyı gösteriyor. Bu sayı kaçtır?`,a:String(c),o:null}},
  ()=>{for(let k=0;k<40;k++){const a=pick([3,4,5,6]),b=pick([4,6,8,9,10]);if(a===b)continue;const l=lcm(a,b),lo=R(15,40),hi=lo+l-1;const ok=[];for(let n=lo+1;n<hi;n++)if(n%l===0)ok.push(n);if(ok.length!==1)continue;
    return {q:`Uzay kampındaki öğrenciler ${a}'erli ya da ${b}'erli gruplara ayrılınca kimse artmıyor. Öğrenci sayısı ${lo} ile ${hi} arasında ise kaç öğrenci vardır?`.replace(/(\d)'erli/g,(m,d)=>d+({"3":"'erli","4":"'erli","5":"'erli","6":"'şarlı","8":"'erli","9":"'arlı","0":"'arlı"}[d])),a:String(ok[0]),o:opts(ok[0],[ok[0]-2,ok[0]+2,ok[0]-a,ok[0]+b,ok[0]-1])}}return null},
- ()=>{const [x,y]=pick([[24,36],[18,30],[28,42],[16,40],[45,60],[36,48],[20,50]]);const c=gcd(x,y);
+ ()=>{const [m,n]=pick([[2,3],[3,2],[3,4],[4,3],[2,5],[5,2],[3,5],[5,3],[4,5]]),g=pick([4,6,8,9,10,12,14,15]),x=g*m,y=g*n,c=g;
   return {q:`Astronotlar ${x} kırmızı ve ${y} mavi yıldız çıkartmasını, her pakette iki renkten de eşit sayıda olacak şekilde paylaştıracak. Hiç çıkartma artmadan en çok kaç paket hazırlanabilir?`,a:String(c),o:opts(c,divs(c).concat([c*2,x-y<0?y-x:x-y]).filter(v=>v!==c&&v>1))}},
- ()=>{const n=pick([141,1969,1885,2026]),k=pick([6,7,8,9,12]);const c=(Math.floor(n/k)+1)*k;
+ ()=>{const n=Math.random()<.1?141:YIL(),k=pick([6,7,8,9,12]);const c=(Math.floor(n/k)+1)*k;
   return {q:`Uzay istasyonu ${n}. saniyeden sonra ${k}'nın katı olan ilk saniyede sinyal gönderiyor. Sinyal kaçıncı saniyede gönderilir?`.replace(/(\d+)'nın/,(m,d)=>d+({6:"'nın",7:"'nin",8:"'in",9:"'un",12:"'nin"}[+d])),a:String(c),o:opts(c,[c-k,c+k,n+1,c-1])}},
- ()=>{const [a,b]=pick([[4,6],[6,8],[3,4],[6,9],[4,10]]),lim=pick([100,120,150]);const l=lcm(a,b),c=Math.floor((lim-1)/l);
-  return {q:`${a} ve ${b} sayılarının ${lim}'den küçük ortak katları kaç tanedir?`.replace("100'den","100'den").replace("120'den","120'den").replace("150'den","150'den"),a:String(c),o:opts(c,[c-1,c+1,c+2,Math.floor(lim/a)])}}
+ ()=>{const [a,b]=pick([[4,6],[6,8],[3,4],[6,9],[4,10],[3,5],[5,6],[8,12],[6,10]]),lim=pick([100,120,150,200]);const l=lcm(a,b),c=Math.floor((lim-1)/l);
+  return {q:`${a} ve ${b} sayılarının ${lim}'den küçük ortak katları kaç tanedir?`,a:String(c),o:opts(c,[c-1,c+1,c+2,Math.floor(lim/a)])}}
 ],
 // ---- 2000 · Kesirlerle işlemler ----
 [
@@ -299,7 +302,7 @@ const POOL=[
    return {q:`Ekranda yazan işlemin sonucu kaçtır? {${a}|${b}} + {${c}|${d}}`,a:fa(r),o:fopts(r,[F(a+c,b+d),F(a+c,b*d),F(a*c,b*d),F(a*d+c*b+1,b*d),F(r[0]+1,r[1])])}}},
  ()=>{for(let k=0;k<50;k++){const b=pick([2,3,4,5,6]),d=pick([3,4,6,8,12]);if(b===d)continue;const a=R(1,b-1),c=R(1,d-1);if(gcd(a,b)>1||gcd(c,d)>1||a*d<=c*b)continue;const r=F(a*d-c*b,b*d);
    return {q:`Bilgisayarın hesapladığı işlemin sonucu kaçtır? {${a}|${b}} − {${c}|${d}}`,a:fa(r),o:fopts(r,[F(Math.abs(a-c)||1,Math.abs(b-d)||1),F(a*d+c*b,b*d),F(r[0]+1,r[1]),F(a,b*d)])}}},
- ()=>{const [n,b,ctx]=pick([[141,3,"Bilgisayar laboratuvarındaki 141 dosyanın"],[1885,5,"Arşive aktarılan 1885 sayfanın"],[2000,8,"Okul sunucusundaki 2000 e-postanın"],[2026,2,"Okul ağındaki 2026 fotoğrafın"],[120,6,"Laboratuvardaki 120 disketin"]]);let a=R(1,b-1);while(gcd(a,b)>1)a=R(1,b-1);const c=n/b*a;const sf={1:"'i",2:"'si",3:"'ü",4:"'ü",5:"'i",6:"'sı",7:"'si"}[a];
+ ()=>{const [n,b,ctx]=Math.random()<.3?pick([[141,3,"Bilgisayar laboratuvarındaki 141 dosyanın"],[1885,5,"Arşive aktarılan 1885 sayfanın"],[2000,8,"Okul sunucusundaki 2000 e-postanın"],[2026,2,"Okul ağındaki 2026 fotoğrafın"]]):(()=>{const b=R(3,8),n=b*R(12,60);return [n,b,pick([`Bilgisayar laboratuvarındaki ${n} dosyanın`,`Arşive aktarılan ${n} sayfanın`,`Okul sunucusundaki ${n} e-postanın`,`Okul ağındaki ${n} fotoğrafın`,`Laboratuvardaki ${n} disketin`])]})();let a=R(1,b-1);while(gcd(a,b)>1)a=R(1,b-1);const c=n/b*a;const sf={1:"'i",2:"'si",3:"'ü",4:"'ü",5:"'i",6:"'sı",7:"'si"}[a];
   return {q:`${ctx} {${a}|${b}}${sf} ders notudur. Kaç tanesi ders notudur?`,a:String(c),o:opts(c,[n/b,c+n/b,n-c,c-1])}},
  ()=>{for(let k=0;k<50;k++){const b=pick([2,3,4,5]),d=pick([3,4,5,6,8]);const a=R(1,b-1),c=R(1,d-1);if(gcd(a,b)>1||gcd(c,d)>1)continue;const r=F(a*c,b*d);
    return {q:`İşlemin sonucu kaçtır? {${a}|${b}} · {${c}|${d}}`,a:fa(r),o:fopts(r,[F(a+c,b+d),F(a*d,b*c),F(a*c,b+d),F(r[0]+1,r[1])])}}},
@@ -310,17 +313,27 @@ const POOL=[
 [
  ()=>{const k=R(2,5),m=R(2,6),s=R(2,5),t=k+m+s;const [col,n,nm]=pick([["m",m,"mavi"],["k",k,"kırmızı"],["s",s,"sarı"]]);const r=F(n,t);
   return {q:`141. yıl kermesindeki torbada ${k} kırmızı, ${m} mavi ve ${s} sarı top var. Rastgele çekilen topun ${nm} olma olasılığı kaçtır?`,a:fa(r),o:fopts(r,[F(n,t-n),F(1,3),F(t-n,t),F(n+1,t)]),vis:balls([[k,ball("k")],[m,ball("m")],[s,ball("s")]])}},
- ()=>{const N=pick([10,12,15,20]);const [nm,f]=pick([["asal sayı",isP],["çift sayı",x=>x%2===0],["3'ün katı",x=>x%3===0],["141'in böleni",x=>141%x===0],["4'ün katı",x=>x%4===0]]);let c=0;for(let i=1;i<=N;i++)if(f(i))c++;const r=F(c,N);
-  return {q:`1'den ${N}'e kadar numaralandırılmış kartlardan biri rastgele çekiliyor. Kartın üzerindeki sayının ${nm} olma olasılığı kaçtır?`.replace("10'e","10'a").replace("12'e","12'ye").replace("15'e","15'e").replace("20'e","20'ye"),a:fa(r),o:fopts(r,[F(c,N-c||1),F(c+1,N),F(c-1||1,N),F(1,c||1)])}},
- ()=>{const [nm,c]=pick([["asal sayı",3],["çift sayı",3],["4'ten büyük bir sayı",2],["3'ün katı",2],["5'ten küçük bir sayı",4],["1",1]]);const r=F(c,6);
+ ()=>{const N=pick([10,12,15,16,18,20,24,25,30]);const [nm,f]=pick([["asal sayı",isP],["çift sayı",x=>x%2===0],["3'ün katı",x=>x%3===0],["141'in böleni",x=>141%x===0],["4'ün katı",x=>x%4===0],["5'in katı",x=>x%5===0],["tek sayı",x=>x%2===1]]);let c=0;for(let i=1;i<=N;i++)if(f(i))c++;const r=F(c,N);
+  return {q:`1'den ${N}'${{10:"a",12:"ye",16:"ya",20:"ye",30:"a"}[N]||"e"} kadar numaralandırılmış kartlardan biri rastgele çekiliyor. Kartın üzerindeki sayının ${nm} olma olasılığı kaçtır?`,a:fa(r),o:fopts(r,[F(c,N-c||1),F(c+1,N),F(c-1||1,N),F(1,c||1)])}},
+ ()=>{const [nm,c]=pick([["asal sayı",3],["çift sayı",3],["4'ten büyük bir sayı",2],["3'ün katı",2],["5'ten küçük bir sayı",4],["1",1],["6",1],["tek sayı",3],["2'den büyük bir sayı",4],["3'ten küçük bir sayı",2],["1'den büyük bir sayı",5]]);const r=F(c,6);
   return {q:`Kermes oyununda bir zar atılıyor. Zarın üst yüzüne ${nm} gelme olasılığı kaçtır?`,a:fa(r),o:fopts(r,[F(c,6-c||1),F(1,c||1),F(c+1,6),F(6-c||1,6)])}},
- ()=>{const kesin=Math.random()<.5;const sure=pick(["Zarda 6 veya daha küçük bir sayı gelmesi","Torbada yalnız mavi top varken mavi top çekilmesi","1–9 kartlarından tek basamaklı sayı çekilmesi"]),imk=pick(["Zarda 7 gelmesi","Yalnız mavi top olan torbadan kırmızı top çekilmesi","1–9 kartlarından iki basamaklı sayı çekilmesi"]);
-  const mid=shuf(["Madenî parada yazı gelmesi","Zarda çift sayı gelmesi","Zarda 3 gelmesi","Torbadan mavi top çekilmesi"]);
+ ()=>{const kesin=Math.random()<.5;const sure=pick(["Zarda 6 veya daha küçük bir sayı gelmesi","Torbada yalnız mavi top varken mavi top çekilmesi","1–9 kartlarından tek basamaklı sayı çekilmesi","Yalnız çift sayı yazılı kartlardan çift sayı çekilmesi","İki zarın toplamının 12 veya daha küçük olması"]),imk=pick(["Zarda 7 gelmesi","Yalnız mavi top olan torbadan kırmızı top çekilmesi","1–9 kartlarından iki basamaklı sayı çekilmesi","Yalnız çift sayı yazılı kartlardan tek sayı çekilmesi","İki zarın toplamının 1 olması"]);
+  const mid=shuf(["Madenî parada yazı gelmesi","Zarda çift sayı gelmesi","Zarda 3 gelmesi","Kırmızı ve mavi toplar olan torbadan mavi top çekilmesi"]);
   return kesin?{q:"Hangisi olasılığı 1 olan (kesin) bir olaydır?",a:sure,o:shuf([sure,imk,mid[0],mid[1]])}:{q:"Hangisi olasılığı 0 olan (imkânsız) bir olaydır?",a:imk,o:shuf([imk,sure,mid[0],mid[1]])}},
- ()=>{const n=pick([4,5,6,8]),y=R(1,n-1),r=F(y,n);let svg=`<svg viewBox="-60 -60 120 120" width="120" height="120" role="img" aria-label="${n} eş parçalı çark">`;for(let i=0;i<n;i++){const a1=i/n*2*Math.PI-Math.PI/2,a2=(i+1)/n*2*Math.PI-Math.PI/2;svg+=`<path d="M0 0L${(55*Math.cos(a1)).toFixed(1)} ${(55*Math.sin(a1)).toFixed(1)}A55 55 0 0 1 ${(55*Math.cos(a2)).toFixed(1)} ${(55*Math.sin(a2)).toFixed(1)}z" fill="${i<y?"#ffc72c":"#3b82f6"}" stroke="#0b1640" stroke-width="2"/>`}svg+=`<path d="M0-62l-6-10h12z" fill="#fff"/></svg>`;
+ ()=>{const n=pick([4,5,6,8,10,12]),y=R(1,n-1),r=F(y,n);let svg=`<svg viewBox="-60 -60 120 120" width="120" height="120" role="img" aria-label="${n} eş parçalı çark">`;for(let i=0;i<n;i++){const a1=i/n*2*Math.PI-Math.PI/2,a2=(i+1)/n*2*Math.PI-Math.PI/2;svg+=`<path d="M0 0L${(55*Math.cos(a1)).toFixed(1)} ${(55*Math.sin(a1)).toFixed(1)}A55 55 0 0 1 ${(55*Math.cos(a2)).toFixed(1)} ${(55*Math.sin(a2)).toFixed(1)}z" fill="${i<y?"#ffc72c":"#3b82f6"}" stroke="#0b1640" stroke-width="2"/>`}svg+=`<path d="M0-62l-6-10h12z" fill="#fff"/></svg>`;
   return {q:`141. yıl çarkı ${n} eş parçaya ayrılmış; parçaların ${y} tanesi sarı, kalanı mavi. Çark çevrildiğinde okun sarı parçada durma olasılığı kaçtır?`,a:fa(r),o:fopts(r,[F(y,n-y),F(n-y,n),F(1,n),F(y+1,n)]),vis:svg}}
 ]];
-function build(n){const out=[],ek=shuf(POOL.map((_,i)=>i)).slice(0,n%POOL.length);POOL.forEach((pool,era)=>{const per=Math.floor(n/POOL.length)+ek.includes(era);let made=0;for(const g of shuf(pool)){if(made>=per)break;let q=null;for(let t=0;t<5&&!q;t++)q=g();if(q){out.push([era,q.q,q.a,q.o,q.vis]);made++}}});return out}
+// Bu cihazda son 300 soruda çıkan soru yeniden gelmez; kalıbın çeşidi tükenirse eskiler döner
+const GORULEN="zaman-gorulen";
+function build(n){
+ let eski=[];try{eski=JSON.parse(localStorage.getItem(GORULEN))||[]}catch(e){}
+ const set=new Set(eski),out=[],ek=shuf(POOL.map((_,i)=>i)).slice(0,n%POOL.length);
+ POOL.forEach((pool,era)=>{let kalan=Math.floor(n/POOL.length)+ek.includes(era);
+  for(const g of shuf(pool)){if(!kalan)break;let q=null;
+   for(let t=0;t<300;t++){const y=g();if(!y)continue;q=y;if(!set.has(y.q+"|"+y.a))break}
+   if(q){out.push([era,q.q,q.a,q.o,q.vis]);eski.push(q.q+"|"+q.a);kalan--}}});
+ try{localStorage.setItem(GORULEN,JSON.stringify(eski.slice(-300)))}catch(e){}
+ return out}
 let Q=[];
 
 const MSG="141 YILDIR IŞIĞIMIZ PARLIYOR";
@@ -350,7 +363,7 @@ $("pname").addEventListener("input",()=>{$("nameMsg").style.color="var(--mute)";
 
 // --- ana ekran ---
 let mode="solo";
-$("home").querySelector(".modes:not(#perSel)").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;[...b.parentNode.children].forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-checked",x===b)});$("soloF").hidden=mode!=="solo";$("groupF").hidden=$("perSel").hidden=mode!=="group";$("lbBtn").hidden=$("kapsulBilgi").hidden=mode!=="solo";tone(700,.04)});
+$("home").querySelector(".modes:not(#perSel)").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;[...b.parentNode.children].forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-checked",x===b)});$("soloF").hidden=mode!=="solo";$("groupF").hidden=$("perSel").hidden=mode!=="group";$("lbBtn").hidden=mode!=="solo";tone(700,.04)});
 
 let G=null,timer=null,per=10;
 $("perSel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;per=+b.dataset.p;[...b.parentNode.children].forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-checked",x===b)});tone(700,.04)});
@@ -457,19 +470,20 @@ function next(){
  if(G.mode==="group")G.turn=(G.turn+1)%G.teams.length;
  if(G.qi>=Q.length)return finish();
  const devam=()=>{if(Q[G.qi][0]!==prevEra){sWarp();warp(Q[G.qi][0])}else showQ()};
- if(G.mode==="solo"&&G.qi%2===0)kapsul(devam);else devam();
+ if(G.qi%2===0&&(G.mode==="solo"||G.qi<=Math.floor((Q.length-1)/6)*6))kapsul(devam);else devam();
 }
 
-// Her iki görevde bir: üç kapsülden ikisi kazandırır, biri kaybettirir
+// Her iki görevde bir, sırası gelene: üç kapsülden ikisi kazandırır, biri kaybettirir.
+// Grupta son tam 6 görevde kesilir: üç takım da eşit sayıda kapsül açar (10 görevde 1, 15 görevde 2).
 function kapsul(devam){
- const t=G.teams[0],P=shuf([pick([100,150,200]),pick([40,60,80]),-pick([50,80,100])]),yaz=p=>(p>0?"+":"−")+Math.abs(p);
- overlay(`<h2>Zaman kapsülü</h2><p id="kapM" aria-live="polite">Üç kapsülden birini seç: puan kazanabilir ya da kaybedebilirsin!</p><div class="caps">${P.map((_,i)=>`<button type="button" aria-label="${i+1}. kapsül"><svg viewBox="0 0 54 84" aria-hidden="true"><rect x="5" y="10" width="44" height="64" rx="20" fill="#7dd3fc" opacity=".55"/><path d="M10 12q17-20 34 0v10H10zM10 72q17 20 34 0V62H10z" fill="#ffc72c"/><circle cx="27" cy="42" r="10" fill="#0b1640" stroke="#ffe48a" stroke-width="3"/><path d="M27 36v6l4 3" stroke="#ffe48a" stroke-width="2.5" fill="none"/></svg><span>?</span></button>`).join("")}</div><button class="gbtn" id="kapD" type="button" hidden>Devam et</button>`);
+ const t=G.teams[G.turn],grup=G.mode==="group",P=shuf([pick([100,150,200]),pick([40,60,80]),-pick([50,80,100])]),yaz=p=>(p>0?"+":"−")+Math.abs(p);
+ overlay(`<h2>Zaman kapsülü</h2>${grup?`<div class="big">${esc(t.n)}</div>`:""}<p id="kapM" aria-live="polite">${grup?"Üç kapsülden birini seçin: puan kazanabilir ya da kaybedebilirsiniz!":"Üç kapsülden birini seç: puan kazanabilir ya da kaybedebilirsin!"}</p><div class="caps">${P.map((_,i)=>`<button type="button" aria-label="${i+1}. kapsül"><svg viewBox="0 0 54 84" aria-hidden="true"><rect x="5" y="10" width="44" height="64" rx="20" fill="#7dd3fc" opacity=".55"/><path d="M10 12q17-20 34 0v10H10zM10 72q17 20 34 0V62H10z" fill="#ffc72c"/><circle cx="27" cy="42" r="10" fill="#0b1640" stroke="#ffe48a" stroke-width="3"/><path d="M27 36v6l4 3" stroke="#ffe48a" stroke-width="2.5" fill="none"/></svg><span>?</span></button>`).join("")}</div><button class="gbtn" id="kapD" type="button" hidden>Devam et</button>`);
  const B=[...$("ovc").querySelectorAll(".caps button")];
  B.forEach((b,i)=>b.onclick=()=>{
   const p=P[i];t.s=Math.max(0,t.s+p);hud();p>0?sGood():sBad();
   B.forEach((x,j)=>{x.disabled=true;x.classList.add(P[j]>0?"arti":"eksi");x.querySelector("span").textContent=yaz(P[j])});
   b.classList.add("sec");
-  $("kapM").textContent=p>0?`Harika seçim! ${p} puan kazandın.`:`Şanssız kapsül! ${-p} puan kaybettin.`;
+  $("kapM").textContent=p>0?`Harika seçim! ${p} puan kazandın${grup?"ız":""}.`:`Şanssız kapsül! ${-p} puan kaybettin${grup?"iz":""}.`;
   $("kapD").hidden=false;$("kapD").onclick=()=>{closeOv();devam()};$("kapD").focus();
  });
 }
