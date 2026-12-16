@@ -755,6 +755,8 @@ function haftaninKelimeleri(h){
 // Türkçe harf farkını affet: "imkansiz" = "İMKANSIZ"
 const katla = s => s.toLocaleUpperCase('tr-TR').replace(/\s+/g, '').replace(/[ÇĞİIÖŞÜÂ]/g, c => ({Ç:'C',Ğ:'G',İ:'I',I:'I',Ö:'O',Ş:'S',Ü:'U',Â:'A'})[c]);
 
+// Kral ve Kraliçe 5. sınıfta 15.000 jeton; ortak/karakter.js'teki 50.000, 6. sınıfın fiyatıdır.
+ESYA.ins_kral.fiyat = ESYA.ins_kralice.fiyat = 15000;
 // Öğretmen bahçeyi açınca kendi sınıflarının bütün öğrencileri görünür, kendisi de özel karakteriyle gezer.
 const OGRETMEN = {
   'BATIKAN ÖZTUNALI': {siniflar: ['5-D', '5-E'], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'},
