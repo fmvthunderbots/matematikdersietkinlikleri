@@ -2,12 +2,13 @@
 
 5., 6. ve 7. sınıflar için tarayıcıda çalışan matematik oyunları portalı. Derleme adımı yok, düz HTML/JS.
 Yayın adresi: https://fmvthunderbots.github.io/matematikdersietkinlikleri/ (GitHub Pages, `main` dalı).
-İkinci adres: https://matematikoyunlari.web.app (Firebase Hosting, proje `zihindencarpma`, site `matematikoyunlari`).
+Eski adres https://matematikoyunlari.web.app (Firebase Hosting) Aralık 2026'da trafik kotasını aştı; artık yayın yalnız GitHub Pages.
+web.app'te yalnız `webapp-duyuru/index.html` var (her adres ona düşer): bulanık GitHub ana sayfası üstünde "Sitemiz taşındı" ve yeni adrese düğme.
+Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, kullanılmaya devam ediyor.
 
 ## Yayınlama ve yönetim
 
-1. `git push origin main` (GitHub Pages).
-2. `firebase.cmd deploy --only hosting --project zihindencarpma` (web.app; `firebase.json` neyin yüklenmeyeceğini söyler).
+1. `git push origin main` (GitHub Pages). Firebase hosting'e deploy yapılmıyor.
 - Veritabanı kuralları `database.rules.json`: herkes okur; skor düğümlerine yalnız yeni kayıt eklenir (silme/değiştirme yok),
   Zeka Arenası rekoru yalnız artar, öğrenci listeleri salt okunur, metinde `< > " & `` yasak, `score`/`puan` ≤ 1.000.000.
   Kural değişince: `firebase.cmd deploy --only database --project zihindencarpma`. Yeni düğüm adı `scores...` ya da

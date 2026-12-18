@@ -41,7 +41,7 @@
     arka.className = 'pen-arka';
     arka.innerHTML = `<div class="pen${hata ? ' sallan' : ''}" role="dialog" aria-modal="true" aria-label="${esc(baslik)}">
       <div class="pen-ikon">${ikon}</div><h3>${esc(baslik)}</h3>${metin ? `<p>${metin}</p>` : ''}
-      ${sifre ? `<div class="pin">${'<input inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Rakam">'.repeat(4)}</div><div class="pen-hata">${esc(hata)}</div>` : ''}
+      ${sifre ? `<div class="pin">${'<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Rakam">'.repeat(4)}</div><div class="pen-hata">${esc(hata)}</div>` : ''}
       <div class="pen-dug">${dugmeler.map((d, i) => `<button class="btn ${d.tur === 'ana' ? 'ana' : ''}" data-i="${i}">${esc(d.yazi)}</button>`).join('')}</div></div>`;
     document.body.appendChild(arka);
     const kutular = [...arka.querySelectorAll('.pin input')], pen = arka.firstElementChild, hataEl = arka.querySelector('.pen-hata');
