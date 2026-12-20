@@ -21,6 +21,28 @@
     if (kesir.length > 3) return null;
     return Number(tam || 0) * 1000 + Number((kesir + '000').slice(0, 3));
   }
+  // Aynı sayının farklı yazılışları: boşluk, baştaki/sondaki sıfırlar, binlik nokta ("2.300" = 2300) ve ondalık nokta ("2.300" = 2,3).
+  // Yalnız nokta varsa ve binlik düzenine uyuyorsa iki okuma da geçerli sayılır.
+  function cevapOkumalari(metin) {
+    const s = String(metin ?? '').replace(/\s+/g, ''), sonuc = [];
+    const ondalik = (tam, kesir = '') => {
+      if (!/^\d*$/.test(tam) || !/^\d*$/.test(kesir) || !/\d/.test(tam + kesir)) return;
+      kesir = kesir.replace(/0+$/, '');
+      if (kesir.length <= 3) sonuc.push(Number(tam || 0) * 1000 + Number((kesir + '000').slice(0, 3)));
+    };
+    const binlik = t => /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : null;
+    const virgul = s.split(',');
+    if (virgul.length > 2) return [];
+    if (virgul.length === 2) {   // virgül ondalıktır; tam kısımdaki noktalar binlik
+      const tam = virgul[0].includes('.') ? binlik(virgul[0]) : virgul[0];
+      if (tam !== null) ondalik(tam, virgul[1]);
+    } else {
+      const b = binlik(s); if (b !== null) ondalik(b);
+      const n = s.split('.'); if (n.length <= 2) ondalik(n[0], n[1]);
+    }
+    return [...new Set(sonuc)];
+  }
+  const cevapDogruMu = (metin, cevap) => cevapOkumalari(metin).includes(cevap);
 
   const Y = sayiYaz;
   // adaylar: öğrencinin tipik hatalarından doğan yanlış şıklar
@@ -131,7 +153,7 @@
     return s;
   }
 
-  const RalliSoru = { sayiYaz, cevapOku, soruUret, sinifSoruUret };
+  const RalliSoru = { sayiYaz, cevapOku, cevapOkumalari, cevapDogruMu, soruUret, sinifSoruUret };
   if (typeof module !== 'undefined' && module.exports) module.exports = RalliSoru;
   else globalThis.RalliSoru = RalliSoru;
 })();

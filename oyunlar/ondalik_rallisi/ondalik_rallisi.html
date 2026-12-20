@@ -744,7 +744,7 @@ const $ = id => document.getElementById(id);
 const temiz = s => String(s).replace(/[<>&"`]/g, '');
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const sec = a => a[Math.floor(Math.random() * a.length)];
-const { sayiYaz, soruUret, cevapOku } = RalliSoru;
+const { sayiYaz, soruUret, cevapOkumalari } = RalliSoru;
 const YEREL = new URLSearchParams(location.search).has('yerel');   // deneme: Firebase okunur, kayıt yazılmaz
 const dokunmatik = matchMedia('(pointer:coarse)').matches;
 function bildir(m) {
@@ -1853,8 +1853,8 @@ function bBitir(hataBiten = null) {
       if (!db && !YEREL) $('sKayit').textContent = 'Puan kaydedilemedi (bağlantı yok).';
       else {
         $('sKayit').textContent = 'İki oyuncunun puanları kaydediliyor…';
-        Promise.all([B, B2].filter(P => P.ad).map(P => kaydet(kayitYapOyuncu(P))))
-          .then(r => { $('sKayit').textContent = r[0] === 'yerel' ? 'Deneme modu: puan kaydedilmedi.' : '✅ İki oyuncunun puanı ve jetonları kaydedildi!'; })
+        Promise.all([B, B2].filter(P => P.ad && P.puan > 0).map(P => kaydet(kayitYapOyuncu(P))))   // 0 puan kaydedilmez
+          .then(r => { $('sKayit').textContent = !r.length ? '0 puan kaydedilmez.' : r[0] === 'yerel' ? 'Deneme modu: puan kaydedilmedi.' : r.length < 2 ? '✅ Puan ve jetonlar kaydedildi (0 puan kaydedilmez).' : '✅ İki oyuncunun puanı ve jetonları kaydedildi!'; })
           .catch(() => { $('sKayit').textContent = 'Puan kaydedilemedi.'; });
       }
     }
@@ -1869,6 +1869,7 @@ function bBitir(hataBiten = null) {
     $('sJeton').classList.remove('gizli');
   } else $('sJeton').classList.add('gizli');
   if (B.kayitli) { $('sKayit').textContent = 'Puanın kaydedildi.'; return; }
+  if (B.puan <= 0) { $('sKayit').textContent = '0 puan kaydedilmez. Tekrar yarış!'; return; }
   if (!db && !YEREL) { $('sKayit').textContent = 'Puan kaydedilemedi (bağlantı yok).'; return; }
   B.kayitli = true;
   $('sKayit').textContent = 'Puan kaydediliyor…';
@@ -1974,14 +1975,14 @@ function bayrakAc(i) {
   });
   function gonder() {
     if (kilit) return;
-    const v = cevapOku(kutu.value), gb = $('smGb');
-    if (v === null) {
+    const okumalar = cevapOkumalari(kutu.value), gb = $('smGb');
+    if (!okumalar.length) {
       gb.className = 'geriBildirim kotu'; gb.textContent = 'Bir sayı yaz! (ör. 4,5)';
       const ck = $('smKart').querySelector('.cevapKutu'); ck.classList.remove('sallan'); void ck.offsetWidth; ck.classList.add('sallan');
       return;
     }
     kilit = true; kutu.disabled = true;
-    const dogru = v === s.cevap, x2Mi = t.x2;
+    const dogru = okumalar.includes(s.cevap), x2Mi = t.x2;   // 2,30 = 2,3; 2.300 = 2300 gibi eş yazılışlar da doğru
     let p = 0;
     if (dogru) { p = puan * (t.x2 ? 2 : 1); t.x2 = false; t.puan += p; dogruSes(); nitroSes(); motorUzaklas(1.9); }
     else { yanlisSes(); kaymaSes(); }

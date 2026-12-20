@@ -1,7 +1,7 @@
 // node --test oyunlar/ondalik_rallisi/  — Ondalık Rallisi soru motoru.
 const test = require('node:test');
 const assert = require('node:assert');
-const { sayiYaz, cevapOku, soruUret, sinifSoruUret } = require('./soru.js');
+const { sayiYaz, cevapOku, cevapDogruMu, soruUret, sinifSoruUret } = require('./soru.js');
 
 const ZORLUKLAR = ['kolay', 'orta', 'zor'];
 const binde = s => cevapOku(s);
@@ -36,6 +36,22 @@ test('cevapOku virgül ve noktayı kabul eder, geçersize null döner', () => {
   assert.strictEqual(cevapOku(',5'), 500);
   assert.strictEqual(cevapOku('abc'), null);
   assert.strictEqual(cevapOku(''), null);
+});
+
+test('aynı sayının farklı yazılışları doğru sayılır', () => {
+  assert.ok(cevapDogruMu('2300', 2300000));
+  assert.ok(cevapDogruMu('2.300', 2300000));      // binlik ayırıcı
+  assert.ok(cevapDogruMu('2.300', 2300));         // ondalık nokta: 2,3 = 2,300
+  assert.ok(cevapDogruMu('1.234,5', 1234500));
+  assert.ok(cevapDogruMu('0,5000', 500));         // sondaki sıfırlar
+  assert.ok(cevapDogruMu('0,50', 500));
+  assert.ok(cevapDogruMu('007,5', 7500));
+  assert.ok(cevapDogruMu('4,', 4000));
+  assert.ok(cevapDogruMu(' 3 , 5 ', 3500));       // boşluk
+  assert.ok(!cevapDogruMu('0,5001', 500));
+  assert.ok(!cevapDogruMu('2.30', 2300000));      // binlik grup 3 basamak olmalı
+  assert.ok(!cevapDogruMu('1,2,3', 1200));
+  assert.ok(!cevapDogruMu('', 0));
 });
 
 for (const z of ZORLUKLAR) {
