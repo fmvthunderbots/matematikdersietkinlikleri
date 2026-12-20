@@ -11,10 +11,11 @@
 // Düzen: okul kapısından inen dikey yol ile ortadaki yatay yol bahçeyi dörde böler. Üstte park, kar topu, voleybol, kantin;
 // altta futbol, kardan adam bahçesi, buz pateni pisti, basket. Alanların arası boş kar; gezilir.
 const ALAN = {gezi: [.03, .29, .25, .47], kartopu: [.27, .28, .43, .48], voleybol: [.57, .29, .72, .47],
-  futbol: [.04, .62, .29, .93], kardan: [.32, .63, .45, .92], paten: [.56, .63, .75, .93], basket: [.8, .62, .96, .93]};
-const KAPASITE = {futbol: 6, voleybol: 4, basket: 4, kartopu: 6, kardan: 4, paten: 6, gezi: 99}, BAHCE_EN_COK = 30;
-const SIRA_AKT = ['futbol', 'paten', 'gezi', 'kartopu', 'kardan', 'voleybol', 'gezi', 'basket'];
-const KENDI = new Set(['futbol', 'kartopu', 'kardan', 'paten']);   // hedefini kendi oyunu seçer, rastgele dolaşmaz
+  futbol: [.04, .62, .29, .93], kardan: [.32, .63, .45, .92], paten: [.56, .63, .75, .93], basket: [.8, .62, .96, .93],
+  kizak: [.895, .27, .985, .475]};   // kızak tepesi: kantinin sağında, sol yamaçtan çıkılır, ön yüzden kayılır
+const KAPASITE = {futbol: 6, voleybol: 4, basket: 4, kartopu: 6, kardan: 4, paten: 6, kizak: 3, gezi: 99}, BAHCE_EN_COK = 30;
+const SIRA_AKT = ['futbol', 'paten', 'gezi', 'kizak', 'kartopu', 'kardan', 'voleybol', 'gezi', 'basket'];
+const KENDI = new Set(['futbol', 'kartopu', 'kardan', 'paten', 'kizak']);   // hedefini kendi oyunu seçer, rastgele dolaşmaz
 const PARK_ROL = ['sal0', 'gez', 'tah0', 'tah1', 'kay', 'gez', 'sal1', 'gez'];
 const YOL_DIKEY = [.47, .25, .53, 1], YOL_YATAY = [0, .505, 1, .555];
 const GEZI_YOL = [[.03, .235, .97, .25], [.48, .27, .52, .97], [.03, .515, .97, .545], [.03, .565, .97, .605], [.03, .945, .97, .985]];   // kaldırım, yollar, boş şeritler
@@ -22,7 +23,9 @@ const KANTIN = [.803, .34, .887, .44], KANTIN_KAPI = [.845, .48];   // kulübe g
 const OYUNCU_SINIR = [.02, .235, .98, .99];
 // Park eskiden [.05,.29,.43,.485] kutusuna göre ölçülmüştü; o ölçüler yeni park kutusuna (ALAN.gezi) oranla taşınır.
 const PK_S = [.579, .923], PKX = x => .03 + (x - .05) * PK_S[0], PKY = y => .29 + (y - .29) * PK_S[1];
-const KARDAN_YER = [[.36, .72], [.41, .8], [.36, .885]];   // kardan adamların yeri (ayak hizası)
+const KARDAN_YER = [[.36, .72], [.41, .8], [.36, .885]];   // kardan adamların yeri (ayak hizası); ilki oyuncunun, diğer ikisi arkadaşlarının süslediği
+// Kızak tepesi (sahanın oranı): yamaç dibi, tırmanılan tepe yanı, kayışın başı ve sonu
+const KIZAK = {dip: [.905, .468], yan: [.93, .318], tepe: [.945, .305], alt: [.95, .468]};
 // Matematik Kralı ve Kraliçesi: aksesuarla benzeyenlerden ayrılsın diye arkada nabız gibi altın ışık, önde yükselen yıldızcıklar
 const KRALIYET = new Set(['ins_kral', 'ins_kralice']);
 const kraliyet = giy => KRALIYET.has(giy.karakter) ? ['<i class="kr-isik"></i>', '<i class="kr-yildiz">' + '<b>✦</b>'.repeat(5) + '</i>'] : ['', ''];
@@ -46,6 +49,15 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .bh-dekor{position:absolute;left:0;top:0;pointer-events:none}
 .bh-dekor svg{width:100%;height:100%;display:block;overflow:visible}
 .bh-kardan svg{transform-origin:50% 100%}
+.bh-kardan .bh-kad{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font:800 9px/1.3 system-ui,sans-serif;color:#fff;background:#0369a1;padding:0 5px;border-radius:6px}
+.bh-kizak{position:absolute;left:0;top:0;pointer-events:none}
+.bh-ks-on{display:block;width:86px;height:128px;margin:0 auto 6px}.bh-ks-on svg{width:100%;height:100%}
+.bh-ks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}.bh-ks b{width:100%;font-size:.9rem;color:#fde68a}
+.bh-ks button{padding:6px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:800 .85rem system-ui,sans-serif;cursor:pointer}
+.bh-ks button[aria-pressed="true"]{background:#fde68a;color:#422006;border-color:#fde68a}
+.bh-kizak svg,.bh-evcil svg{width:100%;height:100%;display:block;overflow:visible}
+.bh-evcil{position:absolute;left:0;top:0;pointer-events:none}
+.bh-evcil.sola svg{transform:scaleX(-1)}
 .bh-kardan.bh-pop svg{animation:bhPop .45s ease-out}
 @keyframes bhPop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .bh-kt{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 55%,#cbd5e1);box-shadow:0 1px 2px rgba(15,23,42,.4);pointer-events:none;z-index:4990}
@@ -61,10 +73,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 const BOLGE = {salincak: [PKX(.065), PKY(.3), PKX(.175), PKY(.47)], kaydirak: [PKX(.18), PKY(.3), PKX(.28), PKY(.45)], tahterevalli: [PKX(.28), PKY(.37), PKX(.39), PKY(.47)]};
 const SORU = {basket: ['🏀', 'Basket oynamak ister misin?'], voleybol: ['🏐', 'Voleybol oynamak ister misin?'], futbol: ['⚽', 'Futbol oynamak ister misin?'],
   kartopu: ['❄️', 'Kar topu oynamak ister misin?'], kardan: ['⛄', 'Kardan adam yapmak ister misin?'], paten: ['⛸️', 'Buz pateni yapmak ister misin?'],
+  kizak: ['🛷', 'Kızakla kaymak ister misin?'],
   salincak: ['🛝', 'Salıncakta sallanmak ister misin?'], kaydirak: ['🛝', 'Kaydıraktan kaymak ister misin?'], tahterevalli: ['⚖️', 'Tahterevalliye binmek ister misin?']};
 let bahce = null;
 function bolgeBul(fx, fy){
-  for (const k of ['basket', 'voleybol', 'futbol', 'kartopu', 'kardan', 'paten']) { const [x0, y0, x1, y1] = ALAN[k]; if (fx > x0 && fx < x1 && fy > y0 + .02 && fy < y1) return k; }
+  for (const k of ['basket', 'voleybol', 'futbol', 'kartopu', 'kardan', 'paten', 'kizak']) { const [x0, y0, x1, y1] = ALAN[k]; if (fx > x0 && fx < x1 && fy > y0 + .02 && fy < y1) return k; }
   for (const [k, [x0, y0, x1, y1]] of Object.entries(BOLGE)) if (fx > x0 && fx < x1 && fy > y0 && fy < y1) return k;
   return null;
 }
@@ -132,12 +145,12 @@ function zeminSvg(W, H, b){
   const yollar = yol(YOL_DIKEY) + yol(YOL_YATAY) + yol([KANTIN_KAPI[0] - .03, KANTIN[3] - .01, KANTIN_KAPI[0] + .03, YOL_YATAY[1]]) +
     kutu(YOL_DIKEY[0] + .002, YOL_YATAY[1] + .002, YOL_DIKEY[2] - .002, YOL_YATAY[3] - .002, 'fill="url(#bhTas)"') +
     `<circle cx="${X(.5)}" cy="${Y(.53)}" r="${meydanR}" fill="url(#bhTas)" stroke="#fff" stroke-width="3"/><circle cx="${X(.5)}" cy="${Y(.53)}" r="${meydanR * .55}" fill="none" stroke="#cdbfa6" stroke-width="3"/>`;
-  // Yol başındaki kemer: şeker çubuğu direkler, kavisli "MUTLU YILLAR 2027" pankartı
+  // Yol başındaki kemer: şeker çubuğu direkler, kavisli "KIŞ ŞENLİĞİ" pankartı
   // Pankart kar topu ve voleybol alanlarının arasına sığar; yazı orta çizgide, textLength ile her yazı tipinde pankartın içinde kalır.
   const kfs2 = Math.min(Y(.02), X(.108) / 10.5), kemerYol = `M${X(.442)} ${Y(.29)} Q${X(.5)} ${Y(.271)} ${X(.558)} ${Y(.29)}`;
   const kemer = [.445, .555].map(f => `<path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#fff" stroke-width="5"/><path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#dc2626" stroke-width="5" stroke-dasharray="4 4"/><circle cx="${X(f)}" cy="${Y(.243)}" r="4" fill="#facc15"/>`).join('') +
     `<path d="M${X(.437)} ${Y(.268)} Q${X(.5)} ${Y(.248)} ${X(.563)} ${Y(.268)} L${X(.563)} ${Y(.298)} Q${X(.5)} ${Y(.278)} ${X(.437)} ${Y(.298)}Z" fill="#b91c1c" stroke="#facc15" stroke-width="2"/>
-    <path id="bhKemerYol" d="${kemerYol}" fill="none"/><text font-size="${kfs2}" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Baloo 2,sans-serif"><textPath href="#bhKemerYol" startOffset="50%" text-anchor="middle" textLength="${X(.108)}" lengthAdjust="spacingAndGlyphs">MUTLU YILLAR 2027</textPath></text>`;
+    <path id="bhKemerYol" d="${kemerYol}" fill="none"/><text font-size="${kfs2}" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Baloo 2,sans-serif"><textPath href="#bhKemerYol" startOffset="50%" text-anchor="middle" textLength="${X(.108)}" lengthAdjust="spacingAndGlyphs">KIŞ ŞENLİĞİ</textPath></text>`;
   // Buz pateni pisti: kar seddi, buz, paten izleri, parıltı
   const R = pistYeri(W, H);
   const pist = `<ellipse cx="${R.cx}" cy="${R.cy + 3}" rx="${R.rx + 9}" ry="${R.ry + 8}" fill="#fff" filter="url(#bhGolge)"/>
@@ -176,6 +189,13 @@ function zeminSvg(W, H, b){
     <path d="M${PX(.325)} ${PY(.42)} L${PX(.325) - 6} ${PY(.47)} H${PX(.325) + 6}Z" fill="#475569"/>
     <path d="M${PX(.2)} ${PY(.31)} V${PY(.38)} M${PX(.215)} ${PY(.31)} V${PY(.38)}" stroke="#475569" stroke-width="2.5"/>
     <path d="M${PX(.215)} ${PY(.315)} Q${PX(.25)} ${PY(.32)} ${PX(.27)} ${PY(.375)}" stroke="#3b82f6" stroke-width="${Math.max(4, b * .13)}" fill="none" stroke-linecap="round"/>`;
+  // Kızak tepesi: karlı tümsek, ön yüzde kızak izi, sol yamaçta basamaklar
+  const [zx0, zy0, zx1, zy1] = ALAN.kizak, zt = KIZAK.tepe;
+  const tepe = `<path d="M${X(zx0)} ${Y(zy1)} Q${X(zx0 + .012)} ${Y(zy0 + .05)} ${X(zt[0])} ${Y(zt[1] - .012)} Q${X(zx1 - .008)} ${Y(zy0 + .04)} ${X(zx1)} ${Y(zy1)}Z" fill="#fff" stroke="#dbe4ef" stroke-width="1.5" filter="url(#bhGolge)"/>
+    <path d="M${X(zx0 + .04)} ${Y(zy1)} Q${X(zx0 + .03)} ${Y(zy0 + .12)} ${X(zt[0] - .006)} ${Y(zt[1] + .005)}" stroke="#e2e8f0" stroke-width="${Math.max(6, b * .3)}" fill="none" opacity=".8"/>
+    ${[KIZAK.tepe[0] - .009, KIZAK.tepe[0] + .009].map(x => `<path d="M${X(x)} ${Y(zt[1] + .01)} L${X(x + .005)} ${Y(zy1 - .004)}" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round"/>`).join('')}
+    ${Array.from({length: 6}, (_, i) => { const t = (i + .5) / 6, x = KIZAK.dip[0] + (KIZAK.yan[0] - KIZAK.dip[0]) * t, y = KIZAK.dip[1] + (KIZAK.yan[1] - KIZAK.dip[1]) * t;
+      return `<path d="M${X(x) - 5} ${Y(y)} h10" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>`; }).join('')}`;
   const fs = Math.min(Y(.027), X(.44) / 14);
   return `<svg class="zemin" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
     <linearGradient id="bhGok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93b4d8"/><stop offset="1" stop-color="#eaf2fb"/></linearGradient>
@@ -212,7 +232,7 @@ function zeminSvg(W, H, b){
     ${kutu(0, .225, 1, .25, 'fill="url(#bhTas)"')}${kutu(0, .25, 1, 1, 'fill="url(#bhKarZ)"')}
     ${kutu(.19, .2, .44, .222, 'rx="9" fill="#2f9e44"')}${kutu(.56, .2, .81, .222, 'rx="9" fill="#2f9e44"')}
     ${kutu(.19, .196, .44, .207, 'rx="6" fill="#fff"')}${kutu(.56, .196, .81, .207, 'rx="6" fill="#fff"')}
-    ${bayrak}${cam(X(.045), Y(.222), Y(.19))}${cam(X(.955), Y(.222), Y(.19))}${yollar}${yilbasiMi() ? kemer : ''}
+    ${bayrak}${cam(X(.045), Y(.222), Y(.19))}${cam(X(.955), Y(.222), Y(.19))}${yollar}${yilbasiMi() || senlikMi() ? kemer : ''}
     ${futbol}${basket}
     <g filter="url(#bhGolge)">${kutu(vx0 - .01, vy0 - .014, vx1 + .01, vy1 + .014, 'rx="10" fill="#0f766e"')}</g>
     ${kutu(vx0 + .012, vy0 + .012, vx1 - .012, vy1 - .008, 'fill="#2dd4bf" stroke="#fff" stroke-width="2.5"')}${kutu(vx0 + .012, vy0 + .012, vx1 - .012, vy1 - .008, 'fill="url(#bhSerp)"')}
@@ -220,7 +240,7 @@ function zeminSvg(W, H, b){
     <path d="M${X((vx0 + vx1) / 2)} ${Y(vy0) - b * .1} V${Y(vy1) - 4}" stroke="#fff" stroke-width="${Math.max(5, b * .16)}" stroke-dasharray="3 3" opacity=".8"/>
     ${park}${pist}${alanKar('kartopu', '#e3ecf7')}${alanKar('kardan', '#e8eff8')}
     ${toplarYigin(ALAN.kartopu[0] + .02, ALAN.kartopu[1] + .2)}${toplarYigin(ALAN.kartopu[2] - .02, ALAN.kartopu[1] + .2)}${toplarYigin(ALAN.kardan[2] - .02, ALAN.kardan[1] + .04)}
-    ${kantin}
+    ${kantin}${tepe}
     ${yigin(.15, .975, b * .4)}${yigin(.45, .975, b * .3)}${yigin(.63, .978, b * .38)}${yigin(.9, .975, b * .34)}${yigin(.265, .59, b * .3)}${yigin(.735, .59, b * .3)}
   </svg>`;
 }
@@ -257,18 +277,23 @@ const BANK_SVG = `<svg viewBox="0 0 50 26" xmlns="http://www.w3.org/2000/svg"><e
 const DUVAR_SVG = `<svg viewBox="0 0 100 30" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="26" width="98" height="4" rx="2" fill="#94a3b8" opacity=".3"/>
   <path d="M2 29 L2 12 Q10 6 20 10 Q30 5 40 9 Q50 4 60 9 Q70 5 80 10 Q90 6 98 12 L98 29Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
   <path d="M2 20 H98 M20 11 V20 M50 9 V20 M80 10 V20 M35 20 V29 M65 20 V29" stroke="#dbe4ef" stroke-width="1.2" fill="none"/><path d="M6 11 Q20 7 34 9" stroke="#fff" stroke-width="2" fill="none"/></svg>`;
-function kardanSvg(e){
+// sus: {sapka, gozluk, yaka} eşya kimlikleri; bitmiş adama giydirilir (avatar ölçüsü kardan adamın başına küçültülür, kendi şapka/atkısı kalkar).
+let susNo = 0;
+function kardanSvg(e, sus){
+  const S = e >= 4 && sus ? ['yaka', 'gozluk', 'sapka'].filter(k => sus[k] && ESYA[sus[k]] && ESYA[sus[k]].kat === k) : [];
   let s = '<ellipse cx="30" cy="81" rx="20" ry="3.5" fill="#64748b" opacity=".22"/>';
-  if (!e) return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">${s}<ellipse cx="30" cy="77" rx="15" ry="6" fill="#fff" stroke="#cbd5e1"/><circle cx="23" cy="74" r="4.5" fill="#fff" stroke="#dbe4ef"/></svg>`;
+  if (!e) return `<svg viewBox="0 -6 60 90" xmlns="http://www.w3.org/2000/svg">${s}<ellipse cx="30" cy="77" rx="15" ry="6" fill="#fff" stroke="#cbd5e1"/><circle cx="23" cy="74" r="4.5" fill="#fff" stroke="#dbe4ef"/></svg>`;
   if (e >= 4) s += '<path d="M15 44 L3 35 M6 37.5 L2 38 M45 44 L57 34 M54 36.5 L58 36" stroke="#6b4226" stroke-width="2.2" stroke-linecap="round"/>';
   s += '<circle cx="30" cy="63" r="17" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><path d="M17 68 Q30 77 43 68" stroke="#dbe4ef" stroke-width="3" fill="none"/>';
   if (e >= 2) s += '<circle cx="30" cy="39" r="12.5" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>';
   if (e >= 3) s += '<circle cx="30" cy="35" r="1.6" fill="#1f2937"/><circle cx="30" cy="42" r="1.6" fill="#1f2937"/><circle cx="30" cy="20" r="9.5" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>' +
     '<circle cx="26.8" cy="18" r="1.3" fill="#1f2937"/><circle cx="33.2" cy="18" r="1.3" fill="#1f2937"/><path d="M30 20 L41 22 L30 23.5Z" fill="#f97316"/>' +
     '<circle cx="26" cy="24.5" r=".8" fill="#1f2937"/><circle cx="28.5" cy="25.8" r=".8" fill="#1f2937"/><circle cx="31.5" cy="25.8" r=".8" fill="#1f2937"/><circle cx="34" cy="24.5" r=".8" fill="#1f2937"/>';
-  if (e >= 4) s += '<path d="M20 28 Q30 33 40 28 L40.5 31.5 Q30 36 19.5 31.5Z" fill="#dc2626"/><path d="M34 31 l3 9 l4.5 -1.5 l-2.5 -8.5Z" fill="#dc2626"/><path d="M35 34 l4 -1 M36 37 l4 -1" stroke="#fff" stroke-width="1"/>' +
-    '<rect x="19" y="9" width="22" height="3" rx="1.2" fill="#1f2937"/><rect x="23" y="0" width="14" height="10" rx="1" fill="#1f2937"/><rect x="23" y="6" width="14" height="2.2" fill="#dc2626"/>';
-  return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  if (e >= 4 && !S.includes('yaka')) s += '<path d="M20 28 Q30 33 40 28 L40.5 31.5 Q30 36 19.5 31.5Z" fill="#dc2626"/><path d="M34 31 l3 9 l4.5 -1.5 l-2.5 -8.5Z" fill="#dc2626"/><path d="M35 34 l4 -1 M36 37 l4 -1" stroke="#fff" stroke-width="1"/>';
+  if (e >= 4 && !S.includes('sapka')) s += '<rect x="19" y="9" width="22" height="3" rx="1.2" fill="#1f2937"/><rect x="23" y="0" width="14" height="10" rx="1" fill="#1f2937"/><rect x="23" y="6" width="14" height="2.2" fill="#dc2626"/>';
+  if (S.length) { const n = ++susNo;
+    s += '<g transform="translate(30 20.5) scale(.2) translate(-100 -118)">' + S.map(k => ESYA[sus[k]].svg).join('').replace(/id="([^"]+)"/g, `id="$1_k${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1_k${n})`) + '</g>'; }
+  return `<svg viewBox="0 -6 60 90" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }
 // Soğuk kış ışığı ve kenar gölgesi: karakterlerin de üstünde, tıklamayı geçirir.
 const isikSvg = (W, H) => `<svg class="isik" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -297,7 +322,40 @@ function topEkle(B, k){
 // Kar topu: iki takım arka arkaya kar duvarının ardında; arka takım duvarın arkasında, ön takım duvarın önünde durur.
 function kartopuSira(B, takim){ const {H, b} = B, K = B.kis.kt, y = takim ? K.duvar[1] + b * .35 : K.duvar[0] - b * .28, [x0, , x1] = ALAN.kartopu;
   return [x0 + .02, y / H - .004, x1 - .02, y / H + .004]; }
-function kardanCiz(a){ a.el.innerHTML = kardanSvg(a.evre); a.el.classList.remove('bh-pop'); void a.el.offsetWidth; a.el.classList.add('bh-pop'); }
+const kardanIc = a => kardanSvg(a.evre, a.sus) + (a.ad && a.evre >= 4 ? `<span class="bh-kad">${esc(a.ad)}</span>` : '');
+function kardanCiz(a){ a.el.innerHTML = kardanIc(a); a.el.classList.remove('bh-pop'); void a.el.offsetWidth; a.el.classList.add('bh-pop'); }
+// Süslenmiş kardan adamlar: dolaptaki son {islem: 'kardan'} kaydı. İlk yer oyuncunun, diğerleri bahçedeki arkadaşlarından rastgele.
+function kardanSusleri(adlar){
+  const son = new Map();
+  dolap.forEach(r => { if (r && r.islem === 'kardan' && r.name && (!son.has(r.name) || son.get(r.name).ts < r.ts)) son.set(r.name, r); });
+  const ark = adlar.filter(ad => son.has(ad) && ad !== oyuncu).sort(() => Math.random() - .5);
+  return [son.has(oyuncu) ? [oyuncu, son.get(oyuncu)] : null, ...ark.slice(0, 2).map(ad => [ad, son.get(ad)])];
+}
+// Kendi kardan adamını süsle: dolabındaki şapka, gözlük ve atkılar takılır; seçim kayda geçer ({islem: 'kardan'}), arkadaşları da görür.
+async function kardanSusle(){
+  const B = bahce; if (!B || B.P.katildi !== 'kardan' || document.querySelector('.pen-arka')) return;
+  const sahip = bahceSahip(oyuncu), eski = (kardanSusleri([])[0] || [])[1] || {}, sec = {};
+  const RAF = [['sapka', 'Şapka'], ['gozluk', 'Gözlük'], ['yaka', 'Atkı ve Kolye']].map(([k, ad]) => [k, ad, ESYA_LISTE.filter(e => e.kat === k && sahip.has(e.id))]);
+  RAF.forEach(([k]) => { sec[k] = sahip.has(eski[k]) ? eski[k] : ''; });
+  tuslar.clear(); B.hedef = null;
+  if (!RAF.some(r => r[2].length)) { await pencere({ikon: '⛄', baslik: 'Kardan adamını süsle', metin: 'Dolabında şapka, gözlük ya da atkı yok. Kantinden alınca kardan adamına takabilirsin!'}); return; }
+  const dug = (k, id, ad) => `<button type="button" data-k="${k}" data-id="${id}" aria-pressed="${sec[k] === id}">${esc(ad)}</button>`;
+  const metin = `<span class="bh-ks-on" id="bhKsOn">${kardanSvg(4, sec)}</span>` + RAF.filter(r => r[2].length).map(([k, ad, l]) =>
+    `<span class="bh-ks"><b>${ad}</b>${dug(k, '', 'Yok')}${l.map(e => dug(k, e.id, e.ad)).join('')}</span>`).join('');
+  const cevap = pencere({ikon: '⛄', baslik: 'Kardan adamını süsle', metin, dugmeler: [{yazi: 'Vazgeç', deger: false}, {yazi: 'Kaydet', tur: 'ana', deger: true}]});
+  document.querySelectorAll('.pen .bh-ks button').forEach(d => d.onclick = () => {
+    sec[d.dataset.k] = d.dataset.id; sesTik();
+    document.querySelectorAll(`.pen .bh-ks button[data-k="${d.dataset.k}"]`).forEach(x => x.setAttribute('aria-pressed', x === d));
+    $('bhKsOn').innerHTML = kardanSvg(4, sec);
+  });
+  if (!(await cevap) || bahce !== B) return;
+  dolapYaz({islem: 'kardan', sapka: sec.sapka || '', gozluk: sec.gozluk || '', yaka: sec.yaka || ''});
+  kardanSuslerYenile(B); sesJeton(); bildir('⛄ Kardan adamın hazır! Arkadaşların da görecek.', 'iyi');
+}
+function kardanSuslerYenile(B){
+  const sus = kardanSusleri(bahceAdlari());
+  B.kis.adam.forEach((a, i) => { const z = sus[i]; a.sus = z ? z[1] : null; a.ad = z ? (z[0] === oyuncu ? 'Senin' : kisaAd(z[0])) : ''; if (a.evre >= 4) kardanCiz(a); });
+}
 const pistNokta = (B, a, r) => { const R = B.kis.pist; return [R.cx + Math.cos(a) * r * R.rx, R.cy + Math.sin(a) * r * R.ry]; };
 let oyuncuKonum = null;   // yeniden kurulumda (ekran döndürme) oyuncu aynı yerde kalsın: oran
 function bahceKur(ilk){
@@ -307,15 +365,16 @@ function bahceKur(ilk){
   const saha = $('saha'), W = saha.clientWidth, H = saha.clientHeight, adlar = bahceAdlari();
   // Karakterler küçük: bahçeye daha çok etkinlik ve boş alan sığsın
   const yb = yilbasiMi();
-  const b = Math.max(24, Math.min(38, W / 31, H / 15.5)), say = {futbol: 0, voleybol: 0, basket: 0, gezi: 0, kartopu: 0, kardan: 0, paten: 0};
+  const b = Math.max(24, Math.min(38, W / 31, H / 15.5)), say = {futbol: 0, voleybol: 0, basket: 0, gezi: 0, kartopu: 0, kardan: 0, paten: 0, kizak: 0};
   saha.innerHTML = zeminSvg(W, H, b);
   const tb = saha.querySelector('.tabela'), tbMax = W * .43;   // tabela yazısı doğal genişlikte; sığmazsa daralt
   if (tb && tb.getComputedTextLength() > tbMax) { tb.setAttribute('textLength', tbMax); tb.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   const dekor = (cls, x, y, w, h, svg) => { const el = document.createElement('div'); el.className = 'bh-dekor ' + cls;
     el.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x - w / 2}px,${y - h}px);z-index:${Math.round(y)}`; el.innerHTML = svg; saha.appendChild(el); return el; };
-  if (yb) dekor('bh-agac', .5 * W, .553 * H, b * 2.5, b * 3.57, AGAC_SVG);   // ağaç küçülmesin
+  if (senlikMi() && typeof senlikKur === 'function') {}   // şenlikte meydanda ağaç yerine şubenin kardan kalesi var (ortak/kis_senlik.js çizer)
+  else if (yb) dekor('bh-agac', .5 * W, .553 * H, b * 2.5, b * 3.57, AGAC_SVG);   // ağaç küçülmesin
   else dekor('', .5 * W, .553 * H, b * 2.2, b * 3.4, CAM_SVG);   // yılbaşı bitince meydanda süssüz çam
-  [[.955, .465, 2], [.75, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
+  [[.75, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
   [[.445, .5], [.555, .5], [.2, .585], [.8, .585]].forEach(([x, y]) => dekor('', x * W, y * H, b * .42, b * 1.26, FENER_SVG));
   [[.1, .6], [.9, .6], [.72, .6]].forEach(([x, y]) => dekor('', x * W, y * H, b * 1.1, b * .57, BANK_SVG));
   const [kx0, , kx1] = ALAN.kartopu, kw = (kx1 - kx0 - .03) * W, kcx = (kx0 + kx1) / 2 * W;
@@ -323,7 +382,10 @@ function bahceKur(ilk){
   dekor('', kcx, kis.kt.duvar[0], kw, b * .75, DUVAR_SVG); dekor('', kcx, kis.kt.duvar[1], kw, b * .6, DUVAR_SVG);
   kis.kt.x0 = (kx0 + .03) * W; kis.kt.x1 = (kx1 - .03) * W;
   const t0 = performance.now() / 1000;
-  kis.adam = KARDAN_YER.map(([x, y], i) => { const a = {x: x * W, y: y * H, evre: [4, 2, 0][i], p: 0, erime: t0 + rasgele(15, 30), el: dekor('bh-kardan', x * W, y * H, b * 1.05, b * 1.47, '')}; a.el.innerHTML = kardanSvg(a.evre); return a; });
+  const sus = kardanSusleri(adlar);
+  kis.adam = KARDAN_YER.map(([x, y], i) => { const z = sus[i], a = {x: x * W, y: y * H, evre: [4, 2, 0][i], p: 0, erime: t0 + rasgele(15, 30), sus: z ? z[1] : null, ad: z ? (z[0] === oyuncu ? 'Senin' : kisaAd(z[0])) : '',
+    el: dekor('bh-kardan', x * W, y * H, b * 1.05, b * 1.57, '')}; a.el.innerHTML = kardanIc(a); return a; });
+  kis.kizak = {kayan: null, el: new Map()}; kis.evcil = new Map();
   // Kar yağışı: tanecikler tuvalde; hareket azaltma isteyene az ve yavaş
   const cv = document.createElement('canvas'); cv.className = 'bh-kar'; cv.width = W; cv.height = H;
   const az = matchMedia('(prefers-reduced-motion: reduce)').matches, n = Math.round(Math.min(170, W * H / 5500) * (az ? .25 : 1));
@@ -335,7 +397,8 @@ function bahceKur(ilk){
     const el = document.createElement('div');
     el.className = 'ogr'; el.style.width = b + 'px';
     const giy = bahceGiy(ad), [arkasi, onu] = kraliyet(giy);
-    el.innerHTML = `<span class="ad">${esc(kisaAd(ad))}${bahceRozet(ad)}</span>` + arkasi + avatar(Object.assign({}, giy, {arka: ''})) + onu;
+    el.innerHTML = `<span class="ad">${esc(kisaAd(ad))}${bahceRozet(ad)}</span>` + arkasi + avatar(Object.assign({}, giy, {arka: '', evcil: ''})) + onu;
+    el.dataset.evcil = giy.evcil || '';   // evcil hayvan ayrı yürür (evcilAdim)
     saha.appendChild(el); return el;
   };
   const B0 = {W, H, b, kis};   // kartopuSira ve pistNokta için
@@ -386,12 +449,13 @@ function bahceKur(ilk){
     noel = {el, bb: nb, x: .5 * W, y: .76 * H, tx: .5 * W, ty: .76 * H, hiz: b * 1.3, dur: 1, yakin: false};
   }
   const toplar = {}, s = b * .28;
-  bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0, noel, yb, saat: 60};
+  bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0, noel, yb, sn: senlikMi(), saat: 60, dekor};
   oyuncuAvatarYenile();
   ['futbol', 'basket', 'voleybol'].forEach(k => { if (say[k]) topEkle(bahce, k); });
   saha.appendChild(cv);
   saha.insertAdjacentHTML('beforeend', isikSvg(W, H));
   if (!adlar.length) saha.insertAdjacentHTML('beforeend', '<div class="bh-ipucu" style="bottom:auto;top:12px">Bahçe şimdilik sakin. Arkadaşların oynadıkça burası dolacak!</div>');
+  if (bahce.sn && typeof senlikKur === 'function') senlikKur(bahce, ilk);
   if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun' : 'Ok tuşları ya da WASD ile yürü, istediğin yere tıkla'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
   bahce.raf = requestAnimationFrame(bahceAdim);
 }
@@ -399,14 +463,15 @@ function oyuncuAvatarYenile(){
   if (!bahce) return;
   const og = ogretmen(oyuncu);
   const giy = bahceGiy(oyuncu), [arkasi, onu] = kraliyet(giy);
-  bahce.P.el.innerHTML = `<span class="ad">${og ? esc(og.etiket) : 'Sen'}</span><i class="halka"></i>` + arkasi + avatar(Object.assign({}, giy, {arka: ''})) + onu;
+  bahce.P.el.innerHTML = `<span class="ad">${og ? esc(og.etiket) : 'Sen'}</span><i class="halka"></i>` + arkasi + avatar(Object.assign({}, giy, {arka: '', evcil: ''})) + onu;
+  bahce.P.el.dataset.evcil = giy.evcil || '';
 }
 function bahceDur(){ if (bahce) cancelAnimationFrame(bahce.raf); bahce = null; }
 // Kantinden dönünce bahçe kaldığı yerden sürer; ekran boyutu değiştiyse yeniden kurulur.
 function bahceSurdur(){
   const saha = $('saha');
   if (!bahce || saha.clientWidth !== bahce.W || saha.clientHeight !== bahce.H) return requestAnimationFrame(() => bahceKur(false));
-  oyuncuAvatarYenile();
+  oyuncuAvatarYenile(); kardanSuslerYenile(bahce);
   bahce.son = performance.now(); bahce.raf = requestAnimationFrame(bahceAdim);
 }
 // yukseklik: yayın tepe noktası, karakter boyu (b) cinsinden
@@ -450,7 +515,9 @@ function kartopuAt(B, o, oy){
   const el = document.createElement('i'), r = Math.max(3, b * .08); el.className = 'bh-kt'; el.style.width = el.style.height = r * 2 + 'px'; $('saha').appendChild(el);
   B.kis.toplar.push({el, r, x0: o.x + (o.sola ? -1 : 1) * b * .2, y0: o.y - b * .8, x1, y1, t: 0, sure: rasgele(.55, .8), yuk: b * rasgele(.5, .9), h: isabet ? h : null});
 }
-// Kış etkinlikleri: buz pateni, kar topu, kardan adam; en sonda kar yağışı.
+const KIZAK_SVG = '<svg viewBox="0 0 40 16" xmlns="http://www.w3.org/2000/svg"><path d="M3 12 H33 Q38 12 38 6" stroke="#78350f" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+  '<path d="M9 9 V12 M27 9 V12" stroke="#78350f" stroke-width="2"/><rect x="5" y="4" width="26" height="6" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1"/><path d="M8 7 H28" stroke="#fca5a5" stroke-width="1"/></svg>';
+// Kış etkinlikleri: buz pateni, kar topu, kardan adam, kızak; evcil hayvanlar; en sonda kar yağışı.
 function kisAdim(B, now, dt){
   const {W, H, b} = B, K = B.kis, t = now / 1000, grup = k => B.ogr.filter(o => o.akt === k && !o.cikis && !o.giris);
   // Buz pateni: pistin elipsinde saat yönünde kayarlar, gidiş yönüne hafif eğilir, arada bir kendi etrafında döner.
@@ -504,6 +571,49 @@ function kisAdim(B, now, dt){
     if (a.p >= 1) { a.p = 0; a.evre++; kardanCiz(a); if (a.evre === 4) a.erime = t + rasgele(35, 50); }
     else if (a.evre === 4 && t > a.erime && ins.length) { a.evre = 0; puf(B, a.x, a.y - b * .5); kardanCiz(a); }
   });
+  // Kızak: yamaç dibine yürür, kızağı çekerek tırmanır, tepede sırasını bekler, oturup kayar, dipten yine yamaca döner. Aynı anda bir kişi kayar.
+  const Z = K.kizak, kz = grup('kizak'), N = ([x, y]) => [x * W, y * H];
+  if (Z.kayan && (Z.kayan.akt !== 'kizak' || Z.kayan.cikis || !B.ogr.includes(Z.kayan))) Z.kayan = null;
+  kz.forEach(o => {
+    if (!o.kz) o.kz = {d: 'git', k: 0};
+    const z = o.kz, [dx, dy] = N(KIZAK.dip), [yx, yy] = N(KIZAK.yan), [px, py] = N(KIZAK.tepe), [ax, ay] = N(KIZAK.alt);
+    if (z.d === 'git') { o.tx = dx; o.ty = dy; o.kos = 1; if (Math.hypot(o.x - dx, o.y - dy) < 8) { z.d = 'cik'; z.k = 0; } }
+    else if (z.d === 'cik') { z.k += dt / 2.6; const u = Math.min(1, z.k); o.sabit = true; o.sola = false; o.don = -8;
+      o.x = dx + (yx - dx) * u; o.y = dy + (yy - dy) * u + Math.sin(z.k * 30) * 1.2; if (u >= 1) { z.d = 'sira'; o.don = 0; } }
+    else if (z.d === 'sira') { o.sabit = true; o.x = yx; o.y = yy; o.don = 0; if (!Z.kayan) { Z.kayan = o; z.d = 'kay'; z.k = 0; } }
+    else if (z.d === 'kay') { z.k += dt / 1.1; const u = Math.min(1, z.k * z.k); o.sabit = true; o.sola = false; o.don = 0;   // giderek hızlanır
+      o.x = px + (ax - px) * u + Math.sin(z.k * 9) * b * .05; o.y = py + (ay - py) * u;
+      if (u >= 1) { Z.kayan = null; z.d = 'git'; puf(B, o.x, o.y); } }
+    o.el.classList.toggle('egil', z.d === 'kay' || z.d === 'sira');
+    let el = Z.el.get(o);
+    if (!el) { el = document.createElement('div'); el.className = 'bh-kizak'; el.style.width = b * .9 + 'px'; el.style.height = b * .36 + 'px'; el.innerHTML = KIZAK_SVG; $('saha').appendChild(el); Z.el.set(o, el); }
+    const otur = z.d === 'kay' || z.d === 'sira', ki = otur ? 0 : o.sola ? 1 : -1, kx = o.x + ki * b * .55, ky = o.y + (otur ? b * .05 : 0);
+    el.style.transform = `translate(${kx - b * .45}px, ${ky - b * .3}px) rotate(${z.d === 'cik' ? -24 : 0}deg) scaleX(${o.sola && !otur ? -1 : 1})`;
+    el.style.zIndex = Math.round(o.y) - (otur ? 1 : 0);
+  });
+  Z.el.forEach((el, o) => { if (!kz.includes(o)) { el.remove(); Z.el.delete(o); } });
+  evcilAdim(B, t, dt);
+  if (B.sn && typeof senlikAdim === 'function') senlikAdim(B, now, dt);
+}
+// Evcil hayvan: sahibinin arkasında, biraz gecikmeyle yürür; yürürken hafifçe zıplar.
+function evcilAdim(B, t, dt){
+  const {b} = B, E = B.kis.evcil;
+  B.ogr.forEach(o => {
+    const id = o.el.dataset.evcil, e = id && ESYA[id];
+    let p = E.get(o);
+    if (p && p.id !== id) { p.el.remove(); E.delete(o); p = null; }
+    if (!e || !e.ciz) return;
+    if (!p) { const el = document.createElement('div'), w = b * (o.ben ? .62 : .55); el.className = 'bh-evcil'; el.style.width = el.style.height = w + 'px';
+      el.innerHTML = `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">${e.ciz}</svg>`; $('saha').appendChild(el);
+      p = {el, id, w, x: o.x - b * .6, y: o.y, sola: false}; E.set(o, p); }
+    const tx = o.x + (o.sola ? 1 : -1) * b * .6, ty = o.y + b * .04, ex = tx - p.x, ey = ty - p.y, d = Math.hypot(ex, ey), k = Math.min(1, dt * 3.2);
+    p.x += ex * k; p.y += ey * k;
+    if (Math.abs(ex) > 2) p.sola = ex < 0;
+    const zipla = d > 3 ? Math.abs(Math.sin(t * 11 + o.y)) * b * .12 : 0;
+    p.el.classList.toggle('sola', p.sola);
+    p.el.style.transform = `translate(${p.x - p.w / 2}px, ${p.y - p.w - zipla}px)`; p.el.style.zIndex = Math.round(p.y);
+  });
+  E.forEach((p, o) => { if (!B.ogr.includes(o)) { p.el.remove(); E.delete(o); } });
 }
 function karYag(B, now, dt){
   const {W, H} = B, k = B.kis.kar, ctx = k.ctx, t = now / 1000;
@@ -626,6 +736,9 @@ function katil(k){
   } else if (k === 'kartopu') {
     const takim = takimSec(), ev = kartopuSira(B, takim);
     Object.assign(o, {akt: k, rol: undefined, takim, ev, tx: sinirla(o.x, ev[0] * W, ev[2] * W), ty: (ev[1] + ev[3]) / 2 * H, kt: null, vur: 0, bekle: .5, kos: 1, hiz: B.b * 2.4});
+  } else if (k === 'kizak') {
+    const [x0, y0, x1, y1] = ALAN[k];
+    Object.assign(o, {akt: k, rol: undefined, ev: [x0 + .01, y0 + .05, x1 - .01, y1 - .005], tx: o.x, ty: o.y, kz: null, bekle: 0, kos: 1, hiz: B.b * 2.4});
   } else if (k === 'kardan' || k === 'paten') {
     const [x0, y0, x1, y1] = ALAN[k];
     Object.assign(o, {akt: k, rol: undefined, ev: [x0 + .015, y0 + .07, x1 - .015, y1 - .01], tx: o.x, ty: o.y, ksp: null, pa: null, bekle: 0, kos: 1, hiz: B.b * 2.4});
@@ -638,6 +751,7 @@ function katil(k){
     topEkle(B, k);
   }
   o.katildi = k; soruKapat(); sesJeton();
+  if (k === 'kardan') setTimeout(kardanSusle, 400);   // kendi kardan adamını süsleyebilir
   $('btnAyril').classList.remove('gizli');
 }
 function ayril(){
@@ -648,7 +762,8 @@ function ayril(){
   if (Pk.merdiven === o) Pk.merdiven = null;
   Object.values(B.toplar).forEach(tp => { if (tp.sahip === o) tp.sahip = null; if (tp.ucus && tp.ucus.alan === o) tp.ucus.alan = null; });
   const eski = o.katildi;
-  Object.assign(o, {akt: 'oyuncu', rol: undefined, kd: undefined, kt: null, ksp: null, pa: null, vur: 0, spin: 0, katildi: null, sabit: false, don: 0, vx: 0, vy: 0, hiz: B.b * 3.6, kos: 1});
+  if (B.kis.kizak.kayan === o) B.kis.kizak.kayan = null;
+  Object.assign(o, {akt: 'oyuncu', rol: undefined, kd: undefined, kt: null, ksp: null, pa: null, kz: null, vur: 0, spin: 0, katildi: null, sabit: false, don: 0, vx: 0, vy: 0, hiz: B.b * 3.6, kos: 1});
   o.el.classList.remove('egil');
   o.y = .53 * H; o.x = sinirla(o.x, .03 * W, .97 * W);   // alanın kenarındaki yola çıkar
   o.bolge = null; o.reddedilen = null; B.kapidaydi = true;   // yola inince kantin kapısındaysa hemen içeri girmesin
@@ -661,7 +776,7 @@ function bahceAdim(now){
   if (!bahce) return;
   if (aktifEkran !== 'ekBahce') { bahce.raf = 0; return; }
   const B = bahce, {W, H, b} = B, dt = Math.min(.05, (now - B.son) / 1000); B.son = now;
-  if ((B.saat -= dt) <= 0) { B.saat = 60; if (yilbasiMi() !== B.yb) return bahceKur(false); }   // yılbaşı bitti: süsler ve kardan adam kalksın
+  if ((B.saat -= dt) <= 0) { B.saat = 60; if (yilbasiMi() !== B.yb || senlikMi() !== B.sn) return bahceKur(false); }   // yılbaşı ya da şenlik bitti: süsler kalksın
   // Sıra bekleyen varsa arada bir, en uzun süredir bahçede olan (salıncak/kaydırak/tahterevallide olmayan) öğrenci okula girer,
   // içeriden sıradaki çıkıp onun yerini alır. Böylece herkes bir süre bahçede görünür.
   const kapi = [.5 * W, .21 * H];
@@ -673,7 +788,7 @@ function bahceAdim(now){
   B.ogr.filter(o => o.cikis && Math.hypot(o.x - kapi[0], o.y - kapi[1]) < b * .3).forEach(o => {
     o.el.remove(); B.ogr.splice(B.ogr.indexOf(o), 1); B.icerde.push(o.ad);
     Object.values(B.toplar).forEach(tp => { if (tp.sahip === o) tp.sahip = null; if (tp.ucus && tp.ucus.alan === o) tp.ucus.alan = null; });
-    const ad = B.icerde.shift(), n = Object.assign({}, o, {ad, el: B.yap(ad), cikis: false, giris: true, x: kapi[0], y: kapi[1], vx: 0, vy: 0, bekle: 1, kos: .9, gel: now / 1000, kesik: 0, kt: null, ksp: null, pa: null, vur: 0, spin: 0, don: 0});
+    const ad = B.icerde.shift(), n = Object.assign({}, o, {ad, el: B.yap(ad), cikis: false, giris: true, x: kapi[0], y: kapi[1], vx: 0, vy: 0, bekle: 1, kos: .9, gel: now / 1000, kesik: 0, kt: null, ksp: null, pa: null, kz: null, vur: 0, spin: 0, don: 0});
     if (n.rol === 'gez') n.ev = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)];
     n.tx = rasgele(n.ev[0], n.ev[2]) * W; n.ty = rasgele(n.ev[1], n.ev[3]) * H; if (n.akt === 'futbol') { n.tx = n.evX; n.ty = n.evY; }
     if (n.akt === 'paten') [n.tx, n.ty] = pistNokta(B, rasgele(0, 6.3), .8);

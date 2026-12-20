@@ -544,7 +544,25 @@ const bahceSahip = ad => giyim(ad).sahip;   // kardan adamın hediyesi için
 const bahceOdul = () => jetonGoster();   // kardan adam jetonu 'hediye' kaydından sayılır (jeton.js dolapDurumu)
 const bahcePuan = () => ad => kazanilan.get(adNormal(ad)) || 0;
 const bahceRozet = () => '';
+// Kış Şenliği (ortak/kis_senlik.js): kişi anahtarı, şube, oyun kayıtları, bakiye ve harcama
+const bahceKim = adNormal;
+const bahceSube = ad => { const og = ogretmen(ad); return og ? og.siniflar[0] || '' : sinifOf.get(adNormal(ad)) || ''; };
+function bahceSubeler(){ const m = new Map(); sinifOf.forEach(c => m.set(c, (m.get(c) || 0) + 1)); return m; }   // şube -> öğrenci sayısı
+function bahceOyunlar(bas){   // 6. sınıf oyunlarının bas'tan sonraki kayıtları (sayfa açılırken okunan puanlar): [{kim, sube, ts}]
+  const s = [];
+  OYUNLAR.forEach(({dugum, tur}) => {
+    const d = skorHam && skorHam[dugum]; if (!d || typeof d !== 'object') return;
+    (tur === 'zeka' ? Object.values(d).flatMap(m => Object.values(m || {})) : Object.values(d)).forEach(r => {
+      if (!r || typeof r !== 'object' || kayitZaman(r) < bas) return;
+      const kim = adNormal(kayitAd(r)), sube = sinifOf.get(kim);
+      if (sube && !ogretmen(kim)) s.push({kim, sube, ts: kayitZaman(r)});
+    });
+  });
+  return s;
+}
+const bahceBakiye = cuzdan, bahceOyunIpucu = "bir 6. sınıf oyunu oyna, sonra Matematik Dünyası'na yeniden gir";
+const bahceHarca = (miktar, kayit) => { dolapYaz(kayit); jetonGoster(); };   // harcama kayıttan sayılır (jeton.js FISEK_FIYAT)
 </script>
-<script>document.write('<script src="../../ortak/' + (Date.now() < KIS_BITIS ? 'bahce' : 'bahce_yaz') + '.js"><\/script>');   // 1 Mart'ta kış bahçesi yerine kış öncesi bahçe</script>
+<script>document.write('<script src="../../ortak/' + (Date.now() < KIS_BITIS ? 'bahce' : 'bahce_yaz') + '.js"><\/script>' + (senlikMi() ? '<script src="../../ortak/kis_senlik.js"><\/script>' : ''));   // 1 Mart'ta kış bahçesi yerine kış öncesi bahçe</script>
 </body>
 </html>

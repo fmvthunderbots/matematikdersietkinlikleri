@@ -119,3 +119,21 @@ test('dolapDurumu: kaldırılan eşyanın (Noel Baba) jetonu geri döner, giyilm
   const A = 'Ali ATİLA', d = dolapDurumu([{name: A, islem: 'al', esya: 'kar_noelbaba', kat: 'karakter', ts: T}, {name: A, islem: 'giy', esya: 'kar_noelbaba', kat: 'karakter', ts: T + 1}], A);
   assert.strictEqual(d.harcanan, 0); assert.notStrictEqual(d.giy.karakter, 'kar_noelbaba'); assert.ok(!d.sahip.has('kar_noelbaba'));
 });
+
+test('dolapDurumu: şenlik ödülü her anahtar için bir kez ve tavanla, fişek harcanır, kazanılan eşya sahiplenilir', () => {
+  const A = 'Ali ATİLA', FF = vm.runInContext('FISEK_FIYAT', ctx), TV = vm.runInContext('ODUL_TAVAN', ctx);
+  const d = dolapDurumu([
+    {name: A, ts: T + 1, islem: 'odul', tur: 'takvim', anahtar: '2026-12-21', miktar: 30},
+    {name: A, ts: T + 2, islem: 'odul', tur: 'takvim', anahtar: '2026-12-21', miktar: 30},   // aynı gün ikinci kez sayılmaz
+    {name: A, ts: T + 3, islem: 'odul', tur: 'hazine', anahtar: '2026-12-21#0', miktar: 99999},   // tavan
+    {name: A, ts: T + 4, islem: 'odul', tur: 'hazine', anahtar: '2026-12-21#1', miktar: 0},
+    {name: A, ts: T + 5, islem: 'odul', tur: 'bilinmeyen', anahtar: 'x', miktar: 500},
+    {name: A, ts: T + 6, islem: 'fisek', mesaj: 1},
+    {name: A, ts: T + 7, islem: 'kazan', esya: 'evcil_tilki', kat: 'evcil'},
+    {name: A, ts: T + 8, islem: 'giy', esya: 'evcil_tilki'},
+  ], A);
+  assert.strictEqual(d.odul, 30 + TV.hazine);
+  assert.strictEqual(d.harcanan, FF);
+  assert.ok(d.sahip.has('evcil_tilki'));
+  assert.strictEqual(d.giy.evcil, 'evcil_tilki');
+});

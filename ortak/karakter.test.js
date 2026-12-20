@@ -11,8 +11,8 @@ test('avatarHam tam bir SVG döndürür', () => {
   assert.ok(s.trim().endsWith('</svg>'));
 });
 
-test('130 eşya var, öğretmen karakterleri de ESYA içinde', () => {
-  assert.strictEqual(ESYA_LISTE.length, 130);
+test('135 eşya var (5 evcil hayvan dahil), öğretmen karakterleri de ESYA içinde', () => {
+  assert.strictEqual(ESYA_LISTE.length, 135);
   assert.strictEqual(ESYA.kar_noelbaba, undefined);   // MEB uyarısı: Noel Baba karakteri kaldırıldı (2026-12-09)
   assert.strictEqual(ESYA.ogr_batikan.kat, 'karakter');
 });
@@ -105,4 +105,21 @@ test('ampulYazi: KANTİN harflerinin her ampulü çizilir ve kutuya sığar', ()
   const s = ampulYazi('KANTİN', 100, 50, 132, 28), xs = [...s.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="[\d.]+" fill="#fef3c7"/g)];
   assert.strictEqual(xs.length, 14 + 18 + 17 + 11 + 10 + 17);
   xs.forEach(([, x, y]) => { assert.ok(x >= 34 && x <= 166, x); assert.ok(y >= 36 && y <= 64, y); });
+});
+
+test('evcil hayvanlar: kendi sekmesi, avatarda çizilir, Kar Tilkisi satılmaz', () => {
+  const ev = ESYA_LISTE.filter(e => e.kat === 'evcil');
+  assert.strictEqual(ev.length, 5);
+  assert.ok(KATEGORI.some(([k]) => k === 'evcil'));
+  ev.forEach(e => { assert.ok(e.ciz && e.svg.includes(e.ciz), e.id); assert.ok(e.fiyat >= 600 && e.fiyat <= 1500, e.id); });
+  assert.ok(avatarHam({evcil: 'evcil_penguen'}).includes(ESYA.evcil_penguen.ciz));
+  assert.ok(!satista(ESYA.evcil_tilki, new Set()));
+  assert.ok(satista(ESYA.evcil_tilki, new Set(['evcil_tilki'])));
+  assert.ok(satista(ESYA.evcil_penguen, new Set()));
+});
+
+test('görünen adlarda yılbaşı/Noel sözcüğü yok', () => {
+  ESYA_LISTE.forEach(e => assert.ok(!/yılbaşı|noel|yeni yıl/i.test(e.ad || ''), e.ad));
+  assert.ok(!KATEGORI.some(([, ad]) => /yılbaşı/i.test(ad)));
+  for (let i = 0; i < 200; i++) assert.ok(!/yılbaşı|noel|yeni yıl|hediye/i.test(noelSoru().metin));
 });

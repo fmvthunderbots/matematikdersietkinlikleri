@@ -826,7 +826,7 @@ function dolapDurum(ad){
   const og = ogretmen(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || og).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
   if (og) { sahip.add(og.kar); giy.karakter = og.kar; }   // öğretmenin dolabında her şey var; kendi karakteriyle başlar, başkasını giyip geri dönebilir
   dolap.filter(r => r.name === ad).sort((a, b) => a.ts - b.ts).forEach(r => {
-    if ((r.islem === 'al' || r.islem === 'hediye') && ESYA[r.esya]) sahip.add(r.esya);   // hediye: bahçedeki kardan adamdan
+    if ((r.islem === 'al' || r.islem === 'hediye' || r.islem === 'kazan') && ESYA[r.esya]) sahip.add(r.esya);   // hediye: kardan adamdan, kazan: Kış Takviminden
     else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
     else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
     else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};
@@ -1259,9 +1259,16 @@ function bahceAdlari(){
 }
 const bahceGiy = ad => dolapDurum(ad).giy;
 const bahceSahip = ad => dolapDurum(ad).sahip;   // kardan adamın hediyesi için
-const bahceOdul = n => kumbaraYaz({islem: 'yatir', miktar: n, oyun: 'noel'});   // kardan adam jetonu kumbaraya
+const bahceOdul = (n, oyun = 'noel') => kumbaraYaz({islem: 'yatir', miktar: n, oyun});   // kardan adam ve şenlik jetonu kumbaraya
 const bahcePuan = () => { const p = Object.fromEntries(sezonToplam(SEZON)); return ad => p[ad] || 0; };
 const bahceRozet = ad => svEt(ad);
+// Kış Şenliği (ortak/kis_senlik.js): kişi anahtarı, şube, oyun kayıtları, bakiye ve harcama
+const bahceKim = ad => ad;
+const bahceSube = ad => { const og = ogretmen(ad); return og ? og.siniflar[0] || '' : sinifOf[ad] || ''; };
+function bahceSubeler(){ const m = new Map(); Object.values(sinifOf).forEach(c => m.set(c, (m.get(c) || 0) + 1)); return m; }   // şube -> öğrenci sayısı
+const bahceOyunlar = bas => skorlar.filter(r => r && r.ts >= bas && sinifOf[r.name] && !ogretmen(r.name)).map(r => ({kim: r.name, sube: sinifOf[r.name], ts: r.ts}));
+const bahceBakiye = cuzdan, bahceOyunIpucu = 'bir yarışma oyna';
+const bahceHarca = (miktar, kayit) => { if (!ogretmen(oyuncu)) kumbaraYaz({islem: 'cek', miktar, oyun: kayit.islem}); dolapYaz(kayit); };
 let bahcedenDukkan = false;
 async function kantinAc(){ sesTik(); if (!(await sifreKapisi(ILK_SIFRE))) { bahceSurdur(); return; } bahcedenDukkan = true; dukkanAc(); }   // vazgeçerse bahçe sürer
 function bahceAc(){
@@ -1388,6 +1395,6 @@ if (PARAM.get('test') === '1') {
   window.TEST_SONUC = hatalar;
 }
 </script>
-<script>document.write('<script src="../../ortak/' + (Date.now() < KIS_BITIS ? 'bahce' : 'bahce_yaz') + '.js"><\/script>');   // 1 Mart'ta kış bahçesi yerine kış öncesi bahçe</script>
+<script>document.write('<script src="../../ortak/' + (Date.now() < KIS_BITIS ? 'bahce' : 'bahce_yaz') + '.js"><\/script>' + (senlikMi() ? '<script src="../../ortak/kis_senlik.js"><\/script>' : ''));   // 1 Mart'ta kış bahçesi yerine kış öncesi bahçe</script>
 </body>
 </html>

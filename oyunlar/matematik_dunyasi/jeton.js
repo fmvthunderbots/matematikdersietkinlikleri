@@ -62,12 +62,18 @@ function dolapDurumu(dolap, ad, ogretmenKar){
   if (ogretmenKar) { sahip.add(ogretmenKar); giy.karakter = ogretmenKar; }
   let harcanan = 0, odul = 0;
   const odulGun = new Set();   // kardan adam jetonu günde bir kez, miktar kayıttan değil NOEL_JETON'dan
+  const odulAnahtar = new Set();   // şenlik ödülü (takvim, hazine, kale): her (tur, anahtar) bir kez, miktar ODUL_TAVAN'la sınırlı
   dolap.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).forEach(r => {
     if (r.islem === 'al' && ESYA[r.esya]) { if (!sahip.has(r.esya)) harcanan += (kayitZaman(r) < FIYAT_ZAM_TS ? ESYA[r.esya].eskiFiyat : ESYA[r.esya].fiyat) || 0; sahip.add(r.esya); }
     else if (r.islem === 'hediye') {   // kardan adam: süs (jeton harcatmaz) ve günlük jeton ödülü
       if (ESYA[r.esya]) sahip.add(r.esya);
       const g = new Date(r.ts).toDateString(); if (!odulGun.has(g)) { odulGun.add(g); odul += NOEL_JETON; }
     }
+    else if (r.islem === 'kazan' && ESYA[r.esya]) sahip.add(r.esya);   // ödülle gelen eşya (Kış Takvimi)
+    else if (r.islem === 'odul' && ODUL_TAVAN[r.tur] && typeof r.miktar === 'number') {
+      const k = r.tur + '|' + r.anahtar; if (!odulAnahtar.has(k)) { odulAnahtar.add(k); odul += Math.max(0, Math.min(ODUL_TAVAN[r.tur], r.miktar)); }
+    }
+    else if (r.islem === 'fisek') harcanan += FISEK_FIYAT;
     else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
     else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
     else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};
