@@ -223,6 +223,13 @@ const SISTEM_OYUNLARI = [
         image: "./oyunlar/zaman_yolculari/zaman_yolculari.jpg",
         url: "./oyunlar/zaman_yolculari/zaman_yolculari.html"
     },
+    {
+        id: "oyun-32",
+        title: "Ondalık Rallisi",
+        grade: "6",
+        image: "./oyunlar/ondalik_rallisi/ondalik_rallisi.jpg",
+        url: "./oyunlar/ondalik_rallisi/ondalik_rallisi.html"
+    },
     // YENİ OYUN EKLEMEK İÇİN ALT TARAFA ŞU ŞABLONU KOPYALAYABİLİRSİNİZ:
     /*
     ,
