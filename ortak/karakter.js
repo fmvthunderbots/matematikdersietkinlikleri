@@ -201,6 +201,13 @@ const EVCIL_CIZ = {
     <circle cx="38" cy="21.5" r="3.4" fill="#fff" ${EVCIL_KENAR}/><circle cx="38" cy="21.5" r="1.5" fill="#cbd5e1"/><circle cx="47" cy="21.5" r="3.4" fill="#fff" ${EVCIL_KENAR}/><circle cx="47" cy="21.5" r="1.5" fill="#cbd5e1"/>
     <circle cx="43" cy="30" r="9.5" fill="#fff" ${EVCIL_KENAR}/><ellipse cx="50" cy="33" rx="5" ry="3.8" fill="#f8fafc" ${EVCIL_KENAR}/><ellipse cx="54" cy="32" rx="1.8" ry="1.4" fill="#1f2937"/>
     <circle cx="45" cy="28" r="1.6" fill="#1f2937"/><circle cx="45.5" cy="27.5" r=".5" fill="#fff"/><circle cx="43" cy="34" r="2" fill="#fda4af" opacity=".5"/>`,
+  evcil_geyik: EVCIL_GOLGE + `<rect x="16" y="40" width="5" height="17" rx="2.5" fill="#7c4a24"/><rect x="34" y="40" width="5" height="17" rx="2.5" fill="#7c4a24"/>
+    <path d="M14 34 Q8 30 11 37Z" fill="#e7c9a3"/><ellipse cx="28" cy="38" rx="15" ry="9" fill="#a0632e"/><ellipse cx="28" cy="42" rx="10" ry="4" fill="#d6a06a"/>
+    <rect x="21" y="40" width="5" height="17" rx="2.5" fill="#8b5a2b"/><rect x="39" y="40" width="5" height="17" rx="2.5" fill="#8b5a2b"/>
+    <path d="M36 35 L42 21 L49 23 L45 37Z" fill="#a0632e"/><path d="M44 16 L39 12 L42 18Z" fill="#8b5a2b"/>
+    <path d="M46 15 L44 4 M44.5 9 L40 6 M45.2 11.5 L48 6.5 M50 15 L52.5 4.5 M51.8 9.5 L55.5 6.5" stroke="#5b3a1e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <ellipse cx="48" cy="20" rx="7" ry="5.5" fill="#a0632e"/><ellipse cx="54" cy="22.5" rx="4.2" ry="3" fill="#c08552"/><circle cx="57.4" cy="22" r="1.6" fill="#1f2937"/>
+    <circle cx="49" cy="18.5" r="1.4" fill="#1f2937"/><circle cx="49.4" cy="18" r=".5" fill="#fff"/>`,
   evcil_tilki: EVCIL_GOLGE + `<path d="M16 44 Q0 44 3 26 Q8 22 10 30 Q12 38 20 38Z" fill="#fff" ${EVCIL_KENAR}/>
     <rect x="17" y="44" width="5" height="12" rx="2.5" fill="#e2e8f0" ${EVCIL_KENAR}/><rect x="33" y="44" width="5" height="12" rx="2.5" fill="#e2e8f0" ${EVCIL_KENAR}/>
     <ellipse cx="28" cy="41" rx="14" ry="9" fill="#fff" ${EVCIL_KENAR}/><rect x="22" y="45" width="5" height="11" rx="2.5" fill="#fff" ${EVCIL_KENAR}/><rect x="38" y="45" width="5" height="11" rx="2.5" fill="#fff" ${EVCIL_KENAR}/>
@@ -215,6 +222,7 @@ ESYA_LISTE.push(...[
   {id:'evcil_penguen', kat:'evcil', ad:'Penguen', fiyat:800},
   {id:'evcil_baykus', kat:'evcil', ad:'Baykuş', fiyat:1000},
   {id:'evcil_ayi', kat:'evcil', ad:'Kutup Ayısı Yavrusu', fiyat:1500},
+  {id:'evcil_geyik', kat:'evcil', ad:'Ren Geyiği', fiyat:1200},
   {id:'evcil_tilki', kat:'evcil', ad:'Kar Tilkisi', fiyat:1500, ozel:'takvim'},
 ].map(e => Object.assign(e, {eskiFiyat: e.fiyat, ciz: EVCIL_CIZ[e.id], svg: `<g transform="translate(-2 160)">${EVCIL_CIZ[e.id]}</g>`})));
 const ESYA = Object.fromEntries(ESYA_LISTE.map(e => [e.id, e]));
@@ -229,14 +237,16 @@ Object.assign(ESYA, {
 // Kar (kış bahçesi) 1 Mart 2027'ye kadar sürer; sonra sayfa kış öncesi bahçeyi (ortak/bahce_yaz.js) yükler.
 const YILBASI_BITIS = new Date(2027, 0, 4).getTime(), KIS_BITIS = new Date(2027, 2, 1).getTime();
 const yilbasiMi = (t = Date.now()) => t < YILBASI_BITIS;
-// Kış Şenliği 21 Aralık 2026 – 22 Ocak 2027 (dönem sonu): Kış Takvimi, şube kardan kaleleri, kar hazinesi, havai fişek (ortak/kis_senlik.js).
-const SENLIK_BAS = new Date(2026, 11, 21).getTime(), SENLIK_BITIS = new Date(2027, 0, 23).getTime();
+// Kış Şenliği 20 Aralık 2026 – 22 Ocak 2027 (dönem sonu): Kış Takvimi, şube kardan kaleleri, kar hazinesi, havai fişek (ortak/kis_senlik.js).
+const SENLIK_BAS = new Date(2026, 11, 20).getTime(), SENLIK_BITIS = new Date(2027, 0, 23).getTime();
 const SENLIK_DENE = typeof location !== 'undefined' && /[?&]senlik=1\b/.test(location.search);   // deneme: tarih dışında da açık
 const senlikMi = (t = Date.now()) => SENLIK_DENE || (t >= SENLIK_BAS && t < SENLIK_BITIS);
 // Şenlik ödülü kaydı {islem: 'odul', tur, anahtar, miktar}: aynı (tur, anahtar) bir kez sayılır, miktar ODUL_TAVAN'ı geçemez.
 // 6. sınıfta jetonu dolapDurumu sayar, 5. sınıfta kumbaraya girer. {islem: 'kazan', esya}: ödül olarak gelen eşya (jeton harcatmaz).
 // {islem: 'fisek', mesaj}: havai fişek, FISEK_FIYAT jeton.
 const ODUL_TAVAN = {takvim: 130, hazine: 20, kale: 200}, FISEK_FIYAT = 50;
+// Kış Çamı süsleri: {islem:'susle', sus}; fiyat buradan okunur (kayıttaki sayıya güvenilmez)
+const SUS_FIYAT = {isik: 10, top: 20, kar: 20, fener: 30, yildiz: 100};
 // Yılbaşı bitince alınmamış yılbaşı eşyası dükkândan kalkar; alınmış olan giyilip çıkarılabilsin diye görünür.
 const satista = (e, sahip, t = Date.now()) => e.ozel ? sahip.has(e.id) : !e.yilbasi || yilbasiMi(t) || sahip.has(e.id);   // ozel: yalnız ödülle gelir
 const KATEGORI = (yilbasiMi() ? [['yilbasi','❄️ Kış']] : []).concat([['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar'],['evcil','🐾 Evcil Hayvan']]);   // yılbaşı: e.yilbasi olanlar, katmanları ayrı

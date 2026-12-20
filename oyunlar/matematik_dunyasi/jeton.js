@@ -74,6 +74,7 @@ function dolapDurumu(dolap, ad, ogretmenKar){
       const k = r.tur + '|' + r.anahtar; if (!odulAnahtar.has(k)) { odulAnahtar.add(k); odul += Math.max(0, Math.min(ODUL_TAVAN[r.tur], r.miktar)); }
     }
     else if (r.islem === 'fisek') harcanan += FISEK_FIYAT;
+    else if (r.islem === 'susle' && SUS_FIYAT[r.sus]) harcanan += SUS_FIYAT[r.sus];
     else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
     else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
     else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};

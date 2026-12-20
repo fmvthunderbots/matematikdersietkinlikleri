@@ -232,7 +232,7 @@ function zeminSvg(W, H, b){
     ${kutu(0, .225, 1, .25, 'fill="url(#bhTas)"')}${kutu(0, .25, 1, 1, 'fill="url(#bhKarZ)"')}
     ${kutu(.19, .2, .44, .222, 'rx="9" fill="#2f9e44"')}${kutu(.56, .2, .81, .222, 'rx="9" fill="#2f9e44"')}
     ${kutu(.19, .196, .44, .207, 'rx="6" fill="#fff"')}${kutu(.56, .196, .81, .207, 'rx="6" fill="#fff"')}
-    ${bayrak}${cam(X(.045), Y(.222), Y(.19))}${cam(X(.955), Y(.222), Y(.19))}${yollar}${yilbasiMi() || senlikMi() ? kemer : ''}
+    ${bayrak}${cam(X(.045), Y(.222), Y(.19))}${senlikMi() && typeof senlikKur === 'function' ? '' : cam(X(.955), Y(.222), Y(.19))}${yollar}${yilbasiMi() || senlikMi() ? kemer : ''}
     ${futbol}${basket}
     <g filter="url(#bhGolge)">${kutu(vx0 - .01, vy0 - .014, vx1 + .01, vy1 + .014, 'rx="10" fill="#0f766e"')}</g>
     ${kutu(vx0 + .012, vy0 + .012, vx1 - .012, vy1 - .008, 'fill="#2dd4bf" stroke="#fff" stroke-width="2.5"')}${kutu(vx0 + .012, vy0 + .012, vx1 - .012, vy1 - .008, 'fill="url(#bhSerp)"')}

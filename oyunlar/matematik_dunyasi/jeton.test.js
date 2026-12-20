@@ -137,3 +137,9 @@ test('dolapDurumu: şenlik ödülü her anahtar için bir kez ve tavanla, fişek
   assert.ok(d.sahip.has('evcil_tilki'));
   assert.strictEqual(d.giy.evcil, 'evcil_tilki');
 });
+
+test('dolapDurumu: Kış Çamı süsü fiyatı SUS_FIYAT tablosundan düşülür, bilinmeyen süs düşülmez', () => {
+  const A = 'Ali ATİLA', SF = vm.runInContext('SUS_FIYAT', ctx);
+  const d = dolapDurumu([{name: A, ts: T + 1, islem: 'susle', sus: 'fener', miktar: 1}, {name: A, ts: T + 2, islem: 'susle', sus: 'yildiz'}, {name: A, ts: T + 3, islem: 'susle', sus: 'yok'}], A);
+  assert.strictEqual(d.harcanan, SF.fener + SF.yildiz);
+});

@@ -3,14 +3,14 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'karakter.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'kis_senlik.js'), 'utf8'), ctx);
-const {takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI} =
-  vm.runInContext('({takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI})', ctx);
+const {takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, CAM_YER, CAM_YUVA, CAM_SIRA, CAM_HAZIR} =
+  vm.runInContext('({takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, CAM_YER, CAM_YUVA, CAM_SIRA, CAM_HAZIR})', ctx);
 
 const esit = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));   // vm nesneleri başka prototipte
 
-test('takvim 21 Aralık pazartesi başlar, 22 Ocak cuma biter', () => {
+test('takvim 20 Aralık pazar başlar, 22 Ocak cuma biter', () => {
   const g = takvimGunleri();
-  assert.strictEqual(g[0], '2026-12-21'); assert.strictEqual(g[g.length - 1], '2027-01-22'); assert.strictEqual(g.length, 33);
+  assert.strictEqual(g[0], '2026-12-20'); assert.strictEqual(g[g.length - 1], '2027-01-22'); assert.strictEqual(g.length, 34);
   assert.ok(izinliGun('2026-12-26') && izinliGun('2026-12-27') && izinliGun('2027-01-01'));
   assert.ok(!izinliGun('2026-12-21') && !izinliGun('2026-12-31'));
 });
@@ -49,4 +49,15 @@ test('hazine: kişi ve güne göre sabit, 3 farklı yer', () => {
   esit(a, hazineYerleri('ALİ', '2026-12-21'));
   assert.strictEqual(new Set(a).size, 3); a.forEach(i => assert.ok(HAZINE_YER[i]));
   assert.notDeepStrictEqual([0, 1, 2, 3, 4].map(d => hazineYerleri('ALİ', '2026-12-2' + d).join()), Array(5).fill(a.join()));
+});
+
+test('Kış Çamı: az süsle başlar, süsler farklı yuvalara girer, dolunca en yenileri kalır, yıldız ayrı', () => {
+  assert.strictEqual(new Set(CAM_SIRA).size, CAM_YUVA.length);
+  assert.strictEqual(camYerlesim([]).yer.length, CAM_HAZIR.length);
+  const k = n => Array.from({length: n}, (_, i) => ({sus: i % 2 ? 'kar' : 'isik', ts: i}));
+  const y5 = camYerlesim(k(5)).yer;
+  assert.strictEqual(y5.length, CAM_HAZIR.length + 5); assert.strictEqual(new Set(y5.map(x => x[1])).size, y5.length);
+  const dolu = camYerlesim(k(CAM_YER + 7).concat([{sus: 'yildiz', ts: 99}]));
+  assert.strictEqual(dolu.yer.length, CAM_YUVA.length); assert.ok(dolu.yildiz);
+  assert.ok(!camYerlesim(k(3)).yildiz);
 });

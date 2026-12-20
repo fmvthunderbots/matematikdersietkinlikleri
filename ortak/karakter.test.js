@@ -11,8 +11,8 @@ test('avatarHam tam bir SVG döndürür', () => {
   assert.ok(s.trim().endsWith('</svg>'));
 });
 
-test('135 eşya var (5 evcil hayvan dahil), öğretmen karakterleri de ESYA içinde', () => {
-  assert.strictEqual(ESYA_LISTE.length, 135);
+test('136 eşya var (6 evcil hayvan dahil), öğretmen karakterleri de ESYA içinde', () => {
+  assert.strictEqual(ESYA_LISTE.length, 136);
   assert.strictEqual(ESYA.kar_noelbaba, undefined);   // MEB uyarısı: Noel Baba karakteri kaldırıldı (2026-12-09)
   assert.strictEqual(ESYA.ogr_batikan.kat, 'karakter');
 });
@@ -109,7 +109,7 @@ test('ampulYazi: KANTİN harflerinin her ampulü çizilir ve kutuya sığar', ()
 
 test('evcil hayvanlar: kendi sekmesi, avatarda çizilir, Kar Tilkisi satılmaz', () => {
   const ev = ESYA_LISTE.filter(e => e.kat === 'evcil');
-  assert.strictEqual(ev.length, 5);
+  assert.strictEqual(ev.length, 6);
   assert.ok(KATEGORI.some(([k]) => k === 'evcil'));
   ev.forEach(e => { assert.ok(e.ciz && e.svg.includes(e.ciz), e.id); assert.ok(e.fiyat >= 600 && e.fiyat <= 1500, e.id); });
   assert.ok(avatarHam({evcil: 'evcil_penguen'}).includes(ESYA.evcil_penguen.ciz));
