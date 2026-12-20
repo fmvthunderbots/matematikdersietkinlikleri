@@ -265,7 +265,6 @@ body.duelloAcik #duelloCizgi { display: block; }
 .bayrak.sag { left: calc(100% + 18px); transform-origin: left bottom; } .bayrak.sag::before { left: -7px; }
 #startIsik.git .bayrak { display: block; animation: salla .22s ease-in-out infinite alternate; }
 @keyframes salla { from { transform: rotate(-14deg) skewY(-6deg); } to { transform: rotate(14deg) skewY(6deg); } }
-.startNot { font-size: 18px; font-weight: 900; color: #b45309; }
 @media (max-width: 650px) {
   .lamba { width: 34px; height: 34px; } .isikBar { gap: 7px; padding: 9px 11px; } #startYazi { font-size: 32px; }
   .bayrak { width: 48px; height: 34px; background-size: 12px 12px; top: -40px; } .bayrak::before { height: 70px; }
@@ -591,7 +590,7 @@ body.duelloAcik #duelloCizgi { display: block; }
         <img src="ondalik_rallisi.jpg" alt="Ondalık Rallisi" class="kapakKucuk" onerror="this.style.display='none'">
         <div>
           <h1 class="logo baslik">Ondalık Rallisi</h1>
-          <p class="altBaslik">Ondalık Toplama-Çıkarma · 10, 100, 1000 ile Çarpma ve Bölme</p>
+          <p class="altBaslik">Ondalık Gösterimlerle Toplama ve Çıkarma ile Kısayoldan Çarpma ve Bölme</p>
         </div>
       </div>
       <div class="etiket">Yarış modu</div>
@@ -605,7 +604,7 @@ body.duelloAcik #duelloCizgi { display: block; }
         <input id="adSoyad" class="girdi" list="ogrenciListe" placeholder="Listeden adını seç…" autocomplete="off">
         <datalist id="ogrenciListe"></datalist>
         <div id="girisHata" class="hata"></div>
-        <div class="bilgi">⏱️ <b>60 sn!</b> Soruyu kafadan çöz, doğru cevabın şeridine geç: yola dokun ya da <b>◀ ▶</b> tuşlarına bas. Doğru kapı = <b>nitro!</b> Yanlış −50, <b>üst üste 3 yanlışta</b> yarış biter. 🎁 Yolda hediye çıkarsa önce onun şeridine geç (ya da hediyeye dokun), sonra doğru cevaba git: o soruda süren daha uzun! Klavye: <span class="tus">←</span> <span class="tus">→</span> şerit, <span class="tus">↑</span> hemen geç, 🎁 <span class="tus">Boşluk</span></div>
+        <div class="bilgi">⏱️ <b>60 sn!</b> Soruyu kafadan çöz, doğru cevabın şeridine geç: yola dokun ya da <b>◀ ▶</b> tuşlarına bas. Doğru kapı = <b>nitro!</b> Yanlış −50, <b>üst üste 3 yanlışta</b> yarış biter. Yolda eşya çıkar: <b style="color:#4ade80">yeşil etiketliyi</b> (🏆 🚀 ⛽ 🌀 🔧) almak için şeridine geç ya da dokun, <b style="color:#f87171">kırmızı etiketliden</b> (🛢️ 🚧 📌 🚓) kaç! Sonra doğru cevaba git; o soruda süren daha uzun. Klavye: <span class="tus">←</span> <span class="tus">→</span> şerit, <span class="tus">↑</span> hemen geç, 🎁 <span class="tus">Boşluk</span></div>
       </div>
       <div id="duelloForm" class="gizli">
         <div class="subeBar" id="subeBar"></div>
@@ -822,6 +821,52 @@ const tikSes = son => nota(son ? 1320 : 1046, 0, .07, 'sine', son ? .06 : .04);
 const bayrakSes = () => { hisirti(0, .12, 900, 600, .05, 1); hisirti(.11, .12, 1100, 700, .045, 1); };   // bayrak dalgalanması
 // alkış: kısa gürültü patlamaları + arkada kalabalık uğultusu
 const alkisSes = () => { for (let i = 0; i < 16; i++) hisirti(i * .07 + Math.random() * .05, .1, 2400, 1900, .03, 1.5); hisirti(0, 1.7, 900, 1500, .035, .6); };
+/* Yarış müziği: 148 BPM, La minör (Am F C G). Tok davul (kayan kalın ses yok), tıs, el çırpma, bas, arpej.
+   Son 10 saniyede arpej bir oktav çıkar, tıslar sıklaşır. Ses düğmesi müziği de kapatır. */
+const MUZIK_BPM = 148;
+const MUZIK_AKOR = [[440, 523.25, 659.25], [349.23, 440, 523.25], [392, 523.25, 659.25], [392, 493.88, 587.33]];
+const MUZIK_BAS = [110, 87.31, 130.81, 98];
+let muzik = null;
+function mNota(f, t, sure, tip, hacim) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = tip; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(hacim, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + sure);
+  o.connect(g); g.connect(muzik.g); o.start(t); o.stop(t + sure + .03);
+}
+function mGurultu(t, sure, tip, f, hacim, q = 1) {
+  const k = AC.createBufferSource(), sz = AC.createBiquadFilter(), g = AC.createGain();
+  k.buffer = gurultu; sz.type = tip; sz.frequency.value = f; sz.Q.value = q;
+  g.gain.setValueAtTime(hacim, t); g.gain.exponentialRampToValueAtTime(.0001, t + sure);
+  k.connect(sz); sz.connect(g); g.connect(muzik.g); k.start(t, Math.random() * .5); k.stop(t + sure + .02);
+}
+function muzikAdim(i, t, s16) {
+  const bar = Math.floor(i / 16) % 4, st = i % 16, akor = MUZIK_AKOR[bar], yogun = muzik.yogun;
+  if (st % 4 === 0) { mNota(165, t, .06, 'triangle', .07); mGurultu(t, .03, 'lowpass', 900, .05); }   // tok vuruş
+  if (st === 4 || st === 12) { mGurultu(t, .09, 'bandpass', 1600, .07, .8); mGurultu(t + .012, .07, 'bandpass', 2100, .04, .8); }   // el çırpma
+  if (st % 4 === 2) mGurultu(t, .04, 'highpass', 7000, .035);
+  else if (yogun || st % 2 === 1) mGurultu(t, .025, 'highpass', 8000, .012);
+  if (st % 2 === 0) mNota(MUZIK_BAS[bar] * (st % 4 === 2 ? 2 : 1), t, s16 * 1.7, 'triangle', .07);   // bas
+  const nota = akor[[0, 1, 2, 1, 2, 0, 1, 2][st % 8]] * (yogun ? 2 : 1) * (st >= 8 && bar === 3 ? 1.122 : 1);
+  mNota(nota, t, s16 * .9, 'triangle', .028); mNota(nota * 2, t, s16 * .6, 'sine', .01);   // arpej
+}
+function muzikBaslat() {
+  if (!AC || muzik || !gurultu) return;
+  const g = AC.createGain(); g.gain.setValueAtTime(.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(.7, AC.currentTime + 1.2); g.connect(ana);
+  muzik = { g, adim: 0, zaman: AC.currentTime + .06, yogun: false };
+  const plan = () => {
+    const m = muzik; if (!m) return;
+    const s16 = 60 / MUZIK_BPM / 4;
+    if (m.zaman < AC.currentTime) m.zaman = AC.currentTime + .02;   // sekme arkada kaldıysa toparla
+    while (m.zaman < AC.currentTime + .3) { muzikAdim(m.adim, m.zaman, s16); m.adim++; m.zaman += s16; }
+  };
+  muzik.id = setInterval(plan, 50); plan();
+}
+function muzikDurdur() {
+  if (!muzik) return;
+  const m = muzik; muzik = null; clearInterval(m.id);
+  m.g.gain.setTargetAtTime(.0001, AC.currentTime, .25); setTimeout(() => m.g.disconnect(), 1500);
+}
+
 let motor = null;
 // Motor + egzoz sesi (Baldan vd. 2015 "physically informed engine sound" modelinin sadeleştirilmiş Web Audio hâli):
 // 1) silindir ateşlemeleri: eşit aralıklı yumuşak (yükseltilmiş kosinüs) basınç darbeleri; devir = döngünün hızı
@@ -1031,7 +1076,7 @@ function ekranlar(goster) {
   document.body.classList.toggle('duelloAcik', goster.includes('bireysel') && mod === 'duello');
 }
 function anaMenu() {
-  erkenKaydet(); durum = 'menu'; clearInterval(zamanlayici); motorDurdur(); startTemizle();
+  erkenKaydet(); durum = 'menu'; clearInterval(zamanlayici); motorDurdur(); muzikDurdur(); startTemizle(); $('soruAlani').style.visibility = '';
   kutlamaKapat(); ekranlar(['giris']); ufukHesapla();
 }
 ['bMenu', 'sMenu', 'sonucMenu', 'kazananMenu'].forEach(id => $(id).onclick = anaMenu);
@@ -1364,20 +1409,21 @@ function surprizCiz(c, P, now, ox, HW, hy, YH) {
   if (p > 1.15) { P.surpriz = null; return; }   // kaçırdı
   const y = hy + YH * p, x = ox + (s.serit - 1) * (2 / 3) * HW * p, r = HW * p * .11, sal = Math.sin(now * .006) * r * .12;
   s.x = x; s.y = y - r * 1.1; s.r = r * 1.3;
+  const e = s.esya, iyi = !!e.iyi;
   c.save();
   c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x, y, r * 1.1, r * .3, 0, 0, 7); c.fill();   // gölge
-  const hal = c.createRadialGradient(x, y - r, r * .3, x, y - r, r * 2.2);
-  hal.addColorStop(0, `rgba(255,230,120,${.45 + .2 * Math.sin(now * .008)})`); hal.addColorStop(1, 'rgba(255,230,120,0)');
-  c.fillStyle = hal; c.beginPath(); c.arc(x, y - r, r * 2.2, 0, 7); c.fill();
-  const bx = x - r, by = y - r * 2 + sal, g = c.createLinearGradient(0, by, 0, by + r * 2);
-  g.addColorStop(0, '#ff5a6e'); g.addColorStop(1, '#b3122a');
-  c.fillStyle = g; yuvarlak(c, bx, by + r * .35, r * 2, r * 1.65, r * .18); c.fill();               // kutu
-  c.fillStyle = '#e11d48'; yuvarlak(c, bx - r * .1, by + r * .1, r * 2.2, r * .45, r * .12); c.fill(); // kapak
-  c.fillStyle = '#ffd166'; c.fillRect(x - r * .17, by + r * .1, r * .34, r * 1.9); c.fillRect(bx - r * .1, by + r * .2, r * 2.2, r * .25);   // kurdele
-  for (const yon of [-1, 1]) {   // fiyonk
-    c.beginPath(); c.ellipse(x + yon * r * .38, by, r * .38, r * .22, yon * .5, 0, 7); c.fill();
+  const hal = c.createRadialGradient(x, y - r, r * .3, x, y - r, r * 2.1), parla = .4 + .2 * Math.sin(now * .008);
+  hal.addColorStop(0, iyi ? `rgba(255,230,120,${parla})` : `rgba(255,70,70,${parla * .7})`); hal.addColorStop(1, 'rgba(255,230,120,0)');
+  c.fillStyle = hal; c.beginPath(); c.arc(x, y - r, r * 2.1, 0, 7); c.fill();
+  c.font = `${r * 2.1}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(e.e, x, y + sal * .3 - r * .05);
+  if (r > 7) {   // ne olduğu: yeşil iyi, kırmızı kötü
+    const fs = Math.max(11, r * .7); c.font = `900 ${fs}px "Baloo 2", Nunito, sans-serif`;
+    const gw = c.measureText(e.etiket).width + fs * .8, ty = y - r * 2.6 + sal;
+    c.fillStyle = iyi ? '#16a34a' : '#dc2626'; yuvarlak(c, x - gw / 2, ty - fs * .65, gw, fs * 1.3, fs * .6); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText(e.etiket, x, ty + 1);
   }
-  c.fillStyle = '#f59e0b'; c.beginPath(); c.arc(x, by + r * .06, r * .14, 0, 7); c.fill();
   c.restore();
 }
 
@@ -1478,14 +1524,16 @@ const SURE = 60, JETON_TIPIK = 500, JETON_TAVAN = 400;
 const KAPI_SURE = { kolay: 7000, orta: 6000, zor: 5000 };
 const VITES = { kolay: '1. vites', orta: '2. vites', zor: '3. vites' };
 const TUR_AD = { topla: 'Toplama', cikar: 'Çıkarma', carp: 'Kısa yoldan çarpma', ters: 'Eksik sayı', bol: 'Kısa yoldan bölme' };
-const SURPRIZLER = [
-  { e: '🏆', a: 'Altın Kupa', p: 400 },
-  { e: '⛽', a: 'Nitro Tüpü', p: 250 },
-  { e: '⏱️', a: '+5 saniye', sn: 5 },
-  { e: '✖️2', a: 'Turbo: sıradaki doğru 2 kat', x2: true },
-  { e: '🛢️', a: 'Yağ Lekesi', p: -150 },
-  { e: '🚧', a: 'Barikat', p: -200 },
-  { e: '🚓', a: 'Radar: 5 saniye gitti', sn: -5 }
+const SURPRIZLER = [   // yolda önceden görünür: iyileri al, kötülerden kaç
+  { e: '🏆', a: 'Altın Kupa', etiket: '+400', p: 400, iyi: true },
+  { e: '🚀', a: 'Nitro Tüpü', etiket: '+250', p: 250, iyi: true },
+  { e: '⛽', a: 'Benzin Bidonu: +5 saniye', etiket: '+5 sn', sn: 5, iyi: true },
+  { e: '🌀', a: 'Turbo: sıradaki doğru 2 kat', etiket: '✖️2', x2: true, iyi: true },
+  { e: '🔧', a: 'Tamir Seti: bir can geri', etiket: '+❤️', can: true, iyi: true },
+  { e: '🛢️', a: 'Yağ Lekesi: kaydın', etiket: '−150', p: -150 },
+  { e: '🚧', a: 'Barikat', etiket: '−200', p: -200 },
+  { e: '📌', a: 'Çivi: lastik patladı', etiket: '−150', p: -150 },
+  { e: '🚓', a: 'Radar: 5 saniye gitti', etiket: '−5 sn', sn: -5 }
 ];
 const oyuncuYap = id => ({ id, ad: '', renk: '#ff3b3b', puan: 0, dogru: 0, yanlis: 0, seri: 0, hataSeri: 0, x2: false, kilit: true,
   soru: null, kapi: null, son: [], surpriz: null, surprizSonra: 2, hiz: 22, yol: 0, carX: 0, hedefSerit: 1, nitro: 0, kayma: 0,
@@ -1523,22 +1571,32 @@ function yeniSoru(P) {
   if (--P.surprizSonra <= 0 && !P.surpriz) { surprizYap(P); P.surprizSonra = rnd(2, 3); }
 }
 
-function surprizYap(P) {   // hediye, şu anki şeridin dışındaki bir şeritte çıkar: çocuk ona doğru sürsün
+function surprizYap(P) {   // iyi eşya başka bir şeritte çıkar (ona sür); kötü eşya herhangi bir şeritte, arabanın önünde de olabilir (kaç)
   const k = P.kapi; k.T = Math.round(k.T * HEDIYE_SURE_EK);
-  const seritler = [0, 1, 2].filter(i => i !== P.hedefSerit);
-  P.surpriz = { serit: sec(seritler), bas: performance.now(), T: k.T * HEDIYE_PAY, bitti: false, x: NaN, y: NaN, r: 0 };
-  nota(1175, 0, .18, 'sine', .045); nota(1568, .1, .24, 'sine', .045);
+  const havuz = mod === 'duello' ? SURPRIZLER.filter(x => !x.sn) : SURPRIZLER;   // düelloda süre ortak: süre eşyası yok
+  const iyi = Math.random() < .6, esya = sec(havuz.filter(x => !!x.iyi === iyi));
+  let serit;
+  if (iyi) {   // doğru cevabın önünde ancak 3'te 1 olasılıkla (eşyanın yeri cevabı ele vermesin)
+    const dogruI = P.soru.siklar.indexOf(P.soru.cevap), seritler = [0, 1, 2].filter(i => i !== P.hedefSerit);
+    const digerleri = seritler.filter(i => i !== dogruI);
+    serit = seritler.includes(dogruI) && (Math.random() < 1 / 3 || !digerleri.length) ? dogruI : sec(digerleri.length ? digerleri : seritler);
+  } else serit = Math.random() < .5 ? P.hedefSerit : rnd(0, 2);
+  P.surpriz = { serit, esya, bas: performance.now(), T: k.T * HEDIYE_PAY, bitti: false, x: NaN, y: NaN, r: 0 };
+  if (iyi) { nota(1175, 0, .18, 'sine', .045); nota(1568, .1, .24, 'sine', .045); }
+  else { nota(880, 0, .12, 'sine', .04); nota(880, .18, .12, 'sine', .04); }   // dikkat: iki kısa uyarı
 }
-function surprizAc(P) {
-  const s = P.surpriz; if (!s || durum !== 'oyun') return;
+function surprizAc(P, uzaktan = false) {
+  const s = P.surpriz; if (!s || durum !== 'oyun' || (uzaktan && !s.esya.iyi)) return;
   P.surpriz = null;
   // düelloda süre ikisinin ortak saati: süre kutuları çıkmaz
-  const t = sec(mod === 'duello' ? SURPRIZLER.filter(x => !x.sn) : SURPRIZLER), iyi = (t.p || 0) > 0 || (t.sn || 0) > 0 || t.x2;
+  const t = s.esya, iyi = !!t.iyi;
   if (t.p) P.puan = Math.max(0, P.puan + t.p);
+  let etiket = t.etiket;
+  if (t.can) { if (P.hataSeri > 0) P.hataSeri--; else { P.puan += 150; etiket = '+150'; } }   // can doluysa puan
   if (t.sn) B.bitis += t.sn * 1000;
   if (t.x2 && !P.x2) { P.x2 = true; P.soruEl.insertAdjacentHTML('beforeend', '<span class="seriRozet x2">✖️2</span>'); }
   if (iyi) { iyiSurprizSes(); if (t.p) P.nitro = .7; } else { kotuSurprizSes(); P.kayma = .7; }
-  ucanPuan(s.x, s.y, `${t.e} ${t.p ? (t.p > 0 ? '+' : '') + t.p : ''}<small>${t.a}</small>`, iyi);
+  ucanPuan(s.x, s.y, `${t.e} ${etiket}<small>${t.a}</small>`, iyi);
   bUst(); sureAkit();
 }
 
@@ -1635,7 +1693,7 @@ function bireyselBasla() {
   bolgeyeGit(0, false);
   bUst(); $('bSure').textContent = SURE; $('bSureRozet').classList.remove('az');
   [B, B2].forEach(P => { P.hiz = 0; });
-  $('hSoru').innerHTML = $('hSoru2').innerHTML = '<span class="startNot">🚦 Işıklar sönünce yarış başlar!</span>';
+  $('hSoru').innerHTML = $('hSoru2').innerHTML = ''; $('soruAlani').style.visibility = 'hidden';   // start ışıklarında soru bandı görünmez
   viewportAyarla(); ufukHesapla();
   sesHazir(); motorBaslat(); sonTik = SURE;
   startBaslat();
@@ -1661,9 +1719,10 @@ function startBaslat() {
   startZaman.push(setTimeout(() => { el.className = 'gizli'; }, yesil + 1300));
 }
 function yarisBaslat() {
-  durum = 'oyun'; oyunBas = performance.now(); B.bitis = oyunBas + SURE * 1000;
+  durum = 'oyun'; oyunBas = performance.now(); B.bitis = oyunBas + SURE * 1000; $('soruAlani').style.visibility = '';
   ufukHesapla(); aktifOyuncular().forEach(yeniSoru);
   zamanlayici = setInterval(sureAkit, 200); sureAkit();
+  muzikBaslat();
 }
 
 function bUst() {
@@ -1683,6 +1742,7 @@ function sureAkit() {
   $('bSure').textContent = kalan;
   $('bSureRozet').classList.toggle('az', kalan <= 10);
   if (kalan < sonTik && kalan <= 10 && kalan > 0) tikSes(kalan <= 3);   // son 10 saniye tik tak
+  if (muzik) muzik.yogun = kalan <= 10;
   sonTik = kalan;
   if (kalan <= 0) bBitir();
 }
@@ -1700,7 +1760,7 @@ $('bireysel').addEventListener('pointerdown', e => {
   e.preventDefault(); sesHazir();
   const x = e.clientX, y = e.clientY, P = mod === 'duello' && x >= W / 2 ? B2 : B;
   const s = P.surpriz;
-  if (s && Math.hypot(x - s.x, y - s.y) < s.r * 1.7) return surprizAc(P);
+  if (s && s.esya.iyi && Math.hypot(x - s.x, y - s.y) < s.r * 1.7) return surprizAc(P);
   if (y < $('soruAlani').getBoundingClientRect().bottom) return;
   seritGit(P, Math.floor((x - P.vp.x0) / P.vp.w * 3), true);
 });
@@ -1718,10 +1778,10 @@ addEventListener('keydown', e => {
   const tek = { ArrowLeft: 'sol', ArrowRight: 'sag', ArrowUp: 'gec', ArrowDown: 'gec', Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 };
   if (mod === 'duello') {
     const kir = { KeyA: 'sol', KeyD: 'sag', KeyS: 'gec' }[c], mav = { KeyJ: 'sol', KeyL: 'sag', KeyK: 'gec' }[c] ?? tek[c];
-    if (c === 'KeyW') surprizAc(B);
-    else if (c === 'KeyI') surprizAc(B2);
+    if (c === 'KeyW') surprizAc(B, true);
+    else if (c === 'KeyI') surprizAc(B2, true);
     else if (kir !== undefined) tus(B, kir); else if (mav !== undefined) tus(B2, mav); else return;
-  } else if (c === 'Space') surprizAc(B);
+  } else if (c === 'Space') surprizAc(B, true);
   else if (tek[c] !== undefined) tus(B, tek[c]); else return;
   e.preventDefault();
 });
@@ -1761,7 +1821,7 @@ function bBitir(hataBiten = null) {
   if (durum !== 'oyun') return;
   clearInterval(zamanlayici); B.kilit = B2.kilit = true;
   [B, B2].forEach(P => { P.kapi = null; P.surpriz = null; });
-  durum = 'sonuc'; ekranlar(['sonuc']); ufukHesapla(); motorDurdur();
+  durum = 'sonuc'; ekranlar(['sonuc']); ufukHesapla(); motorDurdur(); muzikDurdur();
   if (hataBiten && mod !== 'duello') yanlisSes(); else { kutlamaSesi(); alkisSes(); }
   if (mod === 'duello') {
     const berabere = B.puan === B2.puan;
