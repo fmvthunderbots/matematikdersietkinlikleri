@@ -216,15 +216,52 @@ const EVCIL_CIZ = {
     <path d="M45 29 q1.6 -1.8 3.2 0" stroke="#1f2937" stroke-width="1.5" fill="none" stroke-linecap="round"/>
     <path d="M35 36 Q40 40 46 37" stroke="#0ea5e9" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M38 38 l-2 7" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round"/>
     <path d="M7 14 l1.2 2.6 l2.8 .3 l-2.1 1.9 l.6 2.8 l-2.5 -1.4 l-2.5 1.4 l.6 -2.8 l-2.1 -1.9 l2.8 -.3z" fill="#facc15"/>`
+,
+  evcil_hamster: EVCIL_GOLGE + `<ellipse cx="30" cy="44" rx="16" ry="12" fill="#f5c58a" stroke="#c2884a" stroke-width="1.1"/><ellipse cx="31" cy="49" rx="10" ry="6" fill="#fff7ed"/>
+    <circle cx="38" cy="32" r="3.6" fill="#f5c58a" stroke="#c2884a" stroke-width="1.1"/><circle cx="38" cy="32" r="1.8" fill="#fda4af"/><circle cx="24" cy="33" r="3.6" fill="#f5c58a" stroke="#c2884a" stroke-width="1.1"/>
+    <circle cx="36" cy="40" r="1.7" fill="#1f2937"/><circle cx="36.5" cy="39.5" r=".55" fill="#fff"/><circle cx="44.5" cy="43" r="1.3" fill="#f472b6"/><circle cx="41" cy="46" r="2.6" fill="#fda4af" opacity=".55"/>
+    <ellipse cx="22" cy="56" rx="3.5" ry="1.6" fill="#fda4af"/><ellipse cx="38" cy="56" rx="3.5" ry="1.6" fill="#fda4af"/>`,
+  evcil_kaplumbaga: EVCIL_GOLGE + `<ellipse cx="18" cy="54" rx="4" ry="2.6" fill="#84cc16"/><ellipse cx="38" cy="54" rx="4" ry="2.6" fill="#84cc16"/><path d="M8 48 L3 50 L9 51Z" fill="#84cc16"/>
+    <ellipse cx="48" cy="44" rx="7" ry="5.5" fill="#84cc16" stroke="#4d7c0f" stroke-width="1"/><circle cx="50" cy="42.5" r="1.4" fill="#1f2937"/><path d="M50 46.5 q2 1 3.4 -.4" stroke="#365314" stroke-width=".9" fill="none"/>
+    <path d="M7 50 Q8 30 27 30 Q45 30 46 50Z" fill="#a16207" stroke="#713f12" stroke-width="1.2"/>
+    <path d="M18 38 L26 34 L34 38 L33 46 L19 46Z" fill="#ca8a04" stroke="#713f12" stroke-width=".8"/><path d="M12 47 L19 46 M33 46 L41 47 M26 34 V31 M18 38 L12 40 M34 38 L40 40" stroke="#713f12" stroke-width=".8"/>
+    <path d="M7 50 H46" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>`,
+  evcil_kus: EVCIL_GOLGE + `<path d="M24 55 v-5 M33 55 v-5" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/><path d="M14 44 L3 52 L6 46 L1 47 L12 40Z" fill="#1d4ed8"/>
+    <ellipse cx="27" cy="41" rx="14" ry="11" fill="#4ade80" stroke="#15803d" stroke-width="1.1"/><path d="M17 38 Q26 33 33 43 Q24 47 17 38Z" fill="#16a34a"/>
+    <path d="M19 37 q3 -1 6 1 M21 41 q3 -1 6 1" stroke="#14532d" stroke-width=".9" fill="none"/>
+    <circle cx="38" cy="29" r="9" fill="#fde047" stroke="#ca8a04" stroke-width="1.1"/><path d="M33 23 q3 -1.5 6 0 M33 26 q3 -1.5 6 0" stroke="#1f2937" stroke-width=".8" fill="none"/>
+    <circle cx="40" cy="28" r="1.7" fill="#1f2937"/><circle cx="40.5" cy="27.5" r=".55" fill="#fff"/><path d="M45 28 Q50 30 46 35 Q44 32 44.5 30Z" fill="#fb923c"/><circle cx="41" cy="34" r="1.6" fill="#3b82f6"/>`,
+  evcil_kedi: EVCIL_GOLGE + `<path d="M12 46 Q2 40 6 26 Q8 22 10 27 Q8 37 16 42Z" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+    <rect x="15" y="44" width="5.5" height="12" rx="2.75" fill="#f97316"/><rect x="31" y="44" width="5.5" height="12" rx="2.75" fill="#f97316"/>
+    <ellipse cx="27" cy="42" rx="15" ry="9" fill="#fb923c" stroke="#c2410c" stroke-width="1"/><path d="M20 35 v6 M26 34 v6 M32 35 v5" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="21" y="45" width="5.5" height="11" rx="2.75" fill="#fb923c"/><rect x="37" y="45" width="5.5" height="11" rx="2.75" fill="#fb923c"/><ellipse cx="27" cy="47" rx="8" ry="3" fill="#ffedd5"/>
+    <path d="M36 25 L37 13 L44 21Z M46 21 L52 12 L53 25Z" fill="#fb923c" stroke="#c2410c" stroke-width="1"/><path d="M38.5 21 L39 16 L42 20Z M48 21 L51 16 L51.5 22Z" fill="#fda4af"/>
+    <circle cx="45" cy="29" r="10" fill="#fb923c" stroke="#c2410c" stroke-width="1"/><ellipse cx="48" cy="33" rx="5.5" ry="4" fill="#ffedd5"/>
+    <ellipse cx="43" cy="27" rx="1.5" ry="2" fill="#1f2937"/><ellipse cx="50" cy="27" rx="1.5" ry="2" fill="#1f2937"/><path d="M47.3 31 l1.6 0 l-.8 1.1Z" fill="#f472b6"/>
+    <path d="M52 32 h6 M52 34 l5.5 1.5 M44 32 h-5 M44 34 l-4.5 1.5" stroke="#9a3412" stroke-width=".6"/>`,
+  evcil_kopek: EVCIL_GOLGE + `<path d="M13 40 Q5 34 8 27" stroke="#92400e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="15" y="42" width="6" height="14" rx="3" fill="#a16207"/><rect x="31" y="42" width="6" height="14" rx="3" fill="#a16207"/>
+    <ellipse cx="27" cy="41" rx="15" ry="10" fill="#d97706" stroke="#92400e" stroke-width="1"/><ellipse cx="27" cy="46" rx="9" ry="3.5" fill="#fde68a"/>
+    <rect x="21" y="44" width="6" height="12" rx="3" fill="#d97706"/><rect x="37" y="44" width="6" height="12" rx="3" fill="#d97706"/><ellipse cx="24" cy="56" rx="3.6" ry="1.5" fill="#fde68a"/><ellipse cx="40" cy="56" rx="3.6" ry="1.5" fill="#fde68a"/>
+    <path d="M34 34 Q38 30 42 34" stroke="#dc2626" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="38" cy="36.5" r="1.6" fill="#facc15"/>
+    <circle cx="44" cy="25" r="10" fill="#d97706" stroke="#92400e" stroke-width="1"/><ellipse cx="51" cy="29" rx="6.5" ry="5" fill="#fde68a" stroke="#92400e" stroke-width=".8"/>
+    <ellipse cx="56.5" cy="27" rx="2.2" ry="1.7" fill="#1f2937"/><circle cx="45" cy="22" r="1.7" fill="#1f2937"/><circle cx="45.5" cy="21.5" r=".55" fill="#fff"/>
+    <path d="M36 18 Q31 22 33 32 Q38 30 39 21Z" fill="#92400e"/><path d="M50 32 q2 2.5 4 .5" stroke="#1f2937" stroke-width=".9" fill="none"/>`
 };
-ESYA_LISTE.push(...[
+ESYA_LISTE.push(...[...[
   {id:'evcil_tavsan', kat:'evcil', ad:'Kar Tavşanı', fiyat:600},
   {id:'evcil_penguen', kat:'evcil', ad:'Penguen', fiyat:800},
   {id:'evcil_baykus', kat:'evcil', ad:'Baykuş', fiyat:1000},
   {id:'evcil_ayi', kat:'evcil', ad:'Kutup Ayısı Yavrusu', fiyat:1500},
   {id:'evcil_geyik', kat:'evcil', ad:'Ren Geyiği', fiyat:1200},
   {id:'evcil_tilki', kat:'evcil', ad:'Kar Tilkisi', fiyat:1500, ozel:'takvim'},
-].map(e => Object.assign(e, {eskiFiyat: e.fiyat, ciz: EVCIL_CIZ[e.id], svg: `<g transform="translate(-2 160)">${EVCIL_CIZ[e.id]}</g>`})));
+].map(e => Object.assign(e, {raf: 'kis'})), ...[
+  {id:'evcil_hamster', kat:'evcil', ad:'Hamster', fiyat:500},
+  {id:'evcil_kaplumbaga', kat:'evcil', ad:'Kaplumbağa', fiyat:600},
+  {id:'evcil_kus', kat:'evcil', ad:'Muhabbet Kuşu', fiyat:700},
+  {id:'evcil_kedi', kat:'evcil', ad:'Kedi', fiyat:900},
+  {id:'evcil_kopek', kat:'evcil', ad:'Köpek', fiyat:900},
+].map(e => Object.assign(e, {raf: 'klasik'}))].map(e => Object.assign(e, {eskiFiyat: e.fiyat, ciz: EVCIL_CIZ[e.id], svg: `<g transform="translate(-2 160)">${EVCIL_CIZ[e.id]}</g>`})));
 const ESYA = Object.fromEntries(ESYA_LISTE.map(e => [e.id, e]));
 Object.assign(ESYA, {
   ogr_batikan: {id:'ogr_batikan', kat:'karakter', c:'#dbeafe', c2:'#93c5fd'},
@@ -249,7 +286,11 @@ const ODUL_TAVAN = {takvim: 130, hazine: 20, kale: 200}, FISEK_FIYAT = 50;
 // ışıklar en ucuz, düz toplar orta, özel süsler biraz pahalı, ışık zinciri ve tepe yıldızı (şubede bir kez) en pahalı
 const SUS_FIYAT = {isik: 10, isikr: 15, kozalak: 15, top: 20, topm: 20, kar: 20, sarkit: 20, kalp: 20, ykucuk: 20, gumus: 25, kurdele: 25, topa: 30, fener: 30, bayrak: 30, zincir: 40, yildiz: 100};
 // Yılbaşı bitince alınmamış yılbaşı eşyası dükkândan kalkar; alınmış olan giyilip çıkarılabilsin diye görünür.
-const satista = (e, sahip, t = Date.now()) => e.ozel ? sahip.has(e.id) : !e.yilbasi || yilbasiMi(t) || sahip.has(e.id);   // ozel: yalnız ödülle gelir
+// Kış hayvanları (raf 'kis') kış teması boyunca kalır: EVCIL_BITIS (1 Şubat 2027) gelince dükkândan, avatardan ve bahçeden kalkar. Klasik hayvanlar hep kalır.
+const EVCIL_BITIS = new Date(2027, 1, 1).getTime();
+const evcilVar = (id, t = Date.now()) => !!(ESYA[id] && (ESYA[id].raf !== 'kis' || t < EVCIL_BITIS));
+const EVCIL_RAF = [['kis', "❄️ Kış hayvanları: 31 Ocak'a kadar seninle"], ['klasik', '🐾 Klasik evcil hayvanlar: hep seninle']];
+const satista = (e, sahip, t = Date.now()) => e.raf === 'kis' && t >= EVCIL_BITIS ? false : e.ozel ? sahip.has(e.id) : !e.yilbasi || yilbasiMi(t) || sahip.has(e.id);   // ozel: yalnız ödülle gelir
 const KATEGORI = (yilbasiMi() ? [['yilbasi','❄️ Kış']] : []).concat([['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar'],['evcil','🐾 Evcil Hayvan']]);   // yılbaşı: e.yilbasi olanlar, katmanları ayrı
 // Bahçede dolaşan kardan adam doğru cevaba günde bir kez bunlardan birini (öğrencide yoksa) hediye eder.
 const NOEL_JETON = 50;   // doğru cevabın jeton ödülü: tipik bir oyunun (100 jeton) yarısı
@@ -479,7 +520,7 @@ function avatar(giy){
 // Gözleri başka yerde olan karakterlerde gözlük katmanı oraya taşınır (gözlükler 82/118, y=108 göze göre çizili).
 const GOZLUK_YERI = {kar_kurbaga: 'translate(100 84) scale(1.33) translate(-100 -108)'};
 function avatarHam(giy){
-  const g = Object.assign({}, VARSAYILAN, giy), L = k => g[k] && ESYA[g[k]] ? ESYA[g[k]].svg : '';
+  const g = Object.assign({}, VARSAYILAN, giy), L = k => g[k] && ESYA[g[k]] && (k !== 'evcil' || evcilVar(g[k])) ? ESYA[g[k]].svg : '';
   const kendi = ['el', 'sapka', 'yaka'].filter(k => L(k)).reduce((s, k) => s.replace(new RegExp(`<!--${k}-->[\\s\\S]*?<!--/${k}-->`, 'g'), ''), govde(g.karakter, g.renk, g.gorunum));
   const gy = GOZLUK_YERI[g.karakter], goz = gy && L('gozluk') ? `<g transform="${gy}">${L('gozluk')}</g>` : L('gozluk');
   return `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="kirp"><rect width="200" height="220" rx="30"/></clipPath></defs>

@@ -4,7 +4,7 @@
 //  - Şube Kardan Kalesi: meydanda; şubenin her oyunu bir kar bloğu (öğrenci başına günde en çok 3). Tamamlanınca şubeye havai fişek ve ödül.
 //  - Kar Hazinesi: her gün kar yığınlarında 3 sandık; bulan soruyu çözer, doğruysa jeton.
 //  - Havai Fişek: FISEK_FIYAT jetona fırlatılır, bahçedeki herkes gökte adını ve seçtiği yazıyı görür.
-//  - Kış Çamı: sağ üst köşedeki çam şubenin çamıdır; az süsle başlar, yanına gelen jetonuyla süs takar (SUS_FIYAT), şubedeki herkes görür.
+//  - Çam Ağacı (Kış Çamı): meydandaki çam şubenin çamıdır; az süsle başlar, yanına gelen jetonuyla süs takar (SUS_FIYAT), şubedeki herkes görür.
 // Kayıtlar dolaba yazılır: {islem: 'odul', tur: 'takvim'|'hazine'|'kale', anahtar, miktar}, {islem: 'kazan', esya}, {islem: 'fisek', mesaj}, {islem: 'susle', sus}.
 // Sayfa ayrıca şunları tanımlar: bahceKim(ad) kişi anahtarı, bahceSube(ad), bahceSubeler() (şube -> öğrenci sayısı),
 //   bahceOyunlar(bas) -> [{kim, sube, ts}], bahceBakiye(), bahceHarca(miktar, kayit), bahceOyunIpucu (kutuyu açmak için ne oynanır).
@@ -12,7 +12,7 @@
 
 const KALE_KISI = 10, KALE_GUNLUK = 3;   // şube hedefi: öğrenci başına 10 oyun; bir öğrencinin günde en çok 3 oyunu sayılır
 const TAKVIM_JETON = 30, HAZINE_JETON = 20, KALE_JETON = 200, TAKVIM_ESYA = 'evcil_tilki';
-const FISEK_YAZI = ['Herkese selam!', 'Haydi, birlikte oynayalım!', 'Matematik güçtür!', 'Kalemizi birlikte büyütelim!', 'Kış şenliği başladı!'];
+const FISEK_YAZI = ['Herkese selam!', 'Haydi, birlikte oynayalım!', 'Matematik güçtür!', 'Kalemizi birlikte büyütelim!', 'Mutlu yıllar!'];
 
 const gunAnahtar = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const gunBasi = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -142,7 +142,7 @@ function camSvg(kayit){
 const susIkon = t => `<svg viewBox="${t === 'zincir' ? '8 52 48 22' : t === 'yildiz' ? '24 -5 16 16' : '-5 -5 10 10'}" width="20" height="18" aria-hidden="true">${t === 'zincir' ? zincirCiz(0) : t === 'yildiz' ? tepeYildiz() : susCiz(t, 0, 0, 0)}</svg>`;
 // Öğretmen bahçeye hangi şubeyle çıktığını seçer; o şubenin çamı ve kalesi görünür. Öğrenci kendi şubesini görür.
 let senlikSecim = '';
-const ogrSubeleri = () => { const og = ogretmen(oyuncu); if (!og) return []; return og.siniflar && og.siniflar.length ? og.siniflar.slice() : [...bahceSubeler().keys()].sort(); };
+const ogrSubeleri = () => { const og = ogretmen(oyuncu); if (!og) return []; const l = og.senlik || og.siniflar; return l && l.length ? l.slice() : [...bahceSubeler().keys()].sort(); };   // senlik: öğretmenin şenlikte seçeceği şubeler (tek şube: sorulmaz)
 function benimSube(){
   if (!ogretmen(oyuncu)) return bahceSube(oyuncu);
   const l = ogrSubeleri(), kayitli = localStorage.getItem('senlik_sube_' + oyuncu);
@@ -151,7 +151,7 @@ function benimSube(){
 }
 const kayitSube = r => ogretmen(r.name) && r.sube ? r.sube : bahceSube(r.name);
 const camKayit = () => { const c = benimSube(); return dolap.filter(r => r && r.islem === 'susle' && SUS_FIYAT[r.sus] && kayitSube(r) === c).sort((a, z) => a.ts - z.ts); };
-const camEtiket = () => { const c = benimSube(); return `<span class="bh-kale-ad">🌲 ${c ? esc(c) + ' ' : ''}Kış Çamı</span>`; };
+const camEtiket = () => { const c = benimSube(); return `<span class="bh-kale-ad">🌲 ${c ? esc(c) + ' ' : ''}Çam Ağacı</span>`; };
 function camCiz(B){ const k = camKayit(); B.sen.camSay = k.length; B.sen.cam.innerHTML = camSvg(k) + camEtiket(); }
 async function camAc(B){
   if (penAcik()) return; oyuncuyuDurdur(B);
@@ -159,7 +159,7 @@ async function camAc(B){
   const son = [...new Set(kayit.slice(-8).reverse().map(r => r.name))].slice(0, 4).map(a => esc(a === oyuncu ? 'Sen' : ogretmen(a) ? ogretmen(a).etiket : kisaAd(a)));
   const tur = Object.keys(SUS_AD).filter(k => SUS_FIYAT[k] && (k !== TEPE || !yildizVar));
   let sec = tur[0];
-  const cevap = pencere({ikon: '🌲', baslik: `${benimSube() || 'Şube'} Kış Çamı`, metin: `<span class="bh-ks-on sn-cam-on">${camSvg(kayit)}</span>` +
+  const cevap = pencere({ikon: '🌲', baslik: `${benimSube() || 'Şube'} Çam Ağacı`, metin: `<span class="bh-ks-on sn-cam-on">${camSvg(kayit)}</span>` +
     (kayit.length ? 'Şubenin çamını birlikte süsleyin!' : 'Çam henüz süssüz. İlk süsü sen tak!') + ' İstersen jetonunla bir süs al, şubedeki herkes ağaçta görsün.' +
     `<span class="sn-yazi sn-sus">${tur.map(k => `<button type="button" data-s="${k}" aria-pressed="${k === sec}">${susIkon(k)}${SUS_AD[k]} <i>${SUS_FIYAT[k]}</i></button>`).join('')}</span>` +
     `<small>${son.length ? 'Son süsleyenler: ' + son.join(', ') + '. ' : ''}${yildizVar ? '' : 'Tepe yıldızı en tepeye bir kez takılır; şubede ilk takan sen ol!'}</small>`,
@@ -178,8 +178,10 @@ async function camAc(B){
 async function subeSec(B){
   if (penAcik()) return; oyuncuyuDurdur(B);
   const l = ogrSubeleri(), su = benimSube();
-  const c = await pencere({ikon: '🏫', baslik: 'Bahçeye hangi şubeyle çıkıyorsun?', metin: 'Seçtiğin şubenin Kış Çamı ve kardan kalesi görünür.',
+  const cevap = pencere({ikon: '🏫', baslik: 'Bahçeye hangi şubeyle çıkıyorsun?', metin: 'Seçtiğin şubenin çam ağacı ve kardan kalesi görünür.',
     dugmeler: l.map(x => ({yazi: x, tur: x === su ? 'ana' : '', deger: x}))});
+  const dz = [...document.querySelectorAll('.pen-dug')].pop(); if (dz) dz.classList.add('sn-sube-dug');   // 6-A gibi adlar iki satıra bölünmesin
+  const c = await cevap;
   if (!c || bahce !== B) return;
   senlikSecim = c; localStorage.setItem('senlik_sube_' + oyuncu, c);
   kaleCiz(B); camCiz(B); const d = B.sen.dug.querySelector('[data-sn="sube"]'); if (d) d.textContent = '🏫 ' + c;
@@ -212,6 +214,7 @@ const SENLIK_STIL = `
 .sn-sube.tam u b{background:linear-gradient(90deg,#fbbf24,#fde68a)}
 .sn-yazi{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
 .sn-yazi button{padding:6px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:800 .85rem system-ui,sans-serif;cursor:pointer}
+.sn-sube-dug{flex-wrap:wrap;justify-content:center}.sn-sube-dug .btn{flex:1 0 64px;white-space:nowrap;padding-left:8px;padding-right:8px}
 .sn-sus button{display:inline-flex;align-items:center;gap:4px;padding:4px 10px}.sn-sus button i{font-style:normal;color:#fde68a;font-weight:900}.sn-sus button[aria-pressed="true"] i{color:#92400e}
 @keyframes snYan{0%,100%{opacity:1}50%{opacity:.2}}
 @keyframes snRenk{0%,100%{fill:#f87171}25%{fill:#fde047}50%{fill:#4ade80}75%{fill:#60a5fa}}

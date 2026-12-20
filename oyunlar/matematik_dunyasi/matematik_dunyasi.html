@@ -272,9 +272,9 @@ const DOLAP_NODE = 'scores_matdunya_dolap', SIFRE_NODE = 'scores_matdunya_sifre'
 const YEREL = new URLSearchParams(location.search).has('yerel');
 // Öğretmen: kendi karakteriyle başlar (dükkândaki her şeyi de alabilir), jetonu sınırsız, Ayarlar'ı görür. İlk girişte kendi şifresini belirler. siniflar boşsa bahçede bütün 6. sınıflardan gelenler görünür.
 const OGRETMEN = {
-  'BATIKAN ÖZTUNALI': {siniflar: [], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'},
-  'DERYA ATICI': {siniflar: [], etiket: 'Derya Öğretmen', kar: 'ogr_derya'},
-  'MERYEM DAĞLI': {siniflar: [], etiket: 'Meryem Öğretmen', kar: 'ogr_meryem'}
+  'BATIKAN ÖZTUNALI': {siniflar: [], senlik: ['6-A', '6-B'], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'},
+  'DERYA ATICI': {siniflar: [], senlik: ['6-D', '6-E'], etiket: 'Derya Öğretmen', kar: 'ogr_derya'},
+  'MERYEM DAĞLI': {siniflar: [], senlik: ['6-C'], etiket: 'Meryem Öğretmen', kar: 'ogr_meryem'}
 };
 const ogretmen = ad => OGRETMEN[adNormal(ad)];
 
@@ -457,6 +457,7 @@ function kantinCiz(){
   };
   $('urunler').innerHTML = panel + (kanKat === 'aksesuar'
     ? AKSESUAR.map(([k, ad]) => `<h4 class="raf-alt">${ad}</h4>` + ESYA_LISTE.filter(e => e.kat === k && satista(e, sahip)).map(kart).join('')).join('')
+    : kanKat === 'evcil' ? EVCIL_RAF.map(([r, ad]) => { const l = ESYA_LISTE.filter(e => e.raf === r && satista(e, sahip)); return l.length ? `<h4 class="raf-alt">${ad}</h4>` + l.map(kart).join('') : ''; }).join('')
     : (og && kanKat === 'karakter' ? [Object.assign({}, ESYA[og.kar], {ad: og.etiket, fiyat: 0})] : []).concat(ESYA_LISTE.filter(e => (kanKat === 'yilbasi' ? e.yilbasi : e.kat === kanKat) && satista(e, sahip))).map(kart).join(''));
 }
 $('sekmeler').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kanKat = b.dataset.k; sesTik(); kantinCiz(); } });

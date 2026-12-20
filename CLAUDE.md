@@ -28,7 +28,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   (`yazili_arenasi/` 5-6-7, `anitkabir_yolu/` 5-6). Oyun içi yollar klasöre göre göreli (`url('bg.jpg')`).
   Yeni oyun: `oyunlar/<yeni_oyun>/` klasörü açın, `oyunlar.js` içinde `./oyunlar/<yeni_oyun>/...` yazın.
 - `ortak/`: birden fazla oyunun kullandığı görseller; oyunlardan `../../ortak/...` ile çağrılır.
-  `ortak/karakter.js` (karakter/eşya çizimleri, 136 eşya; `yilbasi: true` olanlar dükkânın "❄️ Kış" sekmesinde; 6 evcil hayvan `kat: 'evcil'` karakteri takip eder, `ozel: 'takvim'` olan Kar Tilkisi satılmaz, yalnız takvimden kazanılır) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
+  `ortak/karakter.js` (karakter/eşya çizimleri, 141 eşya; `yilbasi: true` olanlar dükkânın "❄️ Kış" sekmesinde; 11 evcil hayvan `kat: 'evcil'` karakteri takip eder; Evcil Hayvan sekmesinde iki raf (`EVCIL_RAF`): 6 kış hayvanı (`raf: 'kis'`, `EVCIL_BITIS` 1 Şubat 2027'de dükkândan, avatardan ve bahçeden kalkar; `evcilVar`) ve 5 klasik (`raf: 'klasik'`: hamster, kaplumbağa, muhabbet kuşu, kedi, köpek; hep kalır); `ozel: 'takvim'` olan Kar Tilkisi satılmaz, yalnız takvimden kazanılır) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
   `pencere()` ve `bildir()`; alert/prompt yerine) 4 İşlem 1 Kelime ile Matematik Dünyası'nın ortak kodudur.
   `ortak/bahce.js` iki oyunun okul bahçesidir (öğrenci karakterini yürütür, sahalara katılır, kantine girer); sayfanın ana
   betiğinden sonra yüklenir, sayfa `bahceAdlari`, `bahceGiy`, `bahceSahip`, `bahceOdul`, `bahcePuan`, `bahceRozet`, `kantinAc` tanımlar.
@@ -43,14 +43,14 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   Kış Şenliği (`SENLIK_BAS` 20 Aralık 2026 – `SENLIK_BITIS` 23 Ocak 2027, `ortak/karakter.js`): sayfalar bu aralıkta bahce.js'ten sonra
   `ortak/kis_senlik.js` yükler. İçinde Kış Takvimi (oyun oynanan gün kutu açılır; seri 3/5 → ek jeton, 7 → Kar Tilkisi; hafta sonu ve 1 Ocak seriyi bozmaz),
   Şube Kardan Kalesi (sağ üst köşede, oradaki çamın yerine; hedef öğrenci sayısı × 10 oyun, öğrenci başına günde en çok 3; bitince bayrak ve 200 jeton),
-  Kar Hazinesi (günde 3 sandık, soru), Havai Fişek (50 jeton, hazır yazılar) ve Kış Çamı (meydanın ortasında, şubenin çamı;
+  Kar Hazinesi (günde 3 sandık, soru), Havai Fişek (50 jeton, hazır yazılar) ve Kış Çamı (bahçede "Çam Ağacı" yazar; meydanın ortasında, şubenin çamı;
   süssüz başlar, yanına gelen jetonla süs takar; 16 süs çeşidi `SUS_FIYAT`/`SUS_AD`, yanıp sönen ışıklar ve ışık zinciri (en çok 3);
   süsler çakışmayan 34 yuvaya girer, dolunca en eski süsün yerine yenisi geçer; tepe yıldızı şubede bir kez) var.
-  Şenlik düğmeleri bahçe başlığının yanında. Birden çok şubesi olan öğretmen bahçeye girince şube seçer (başlıkta 🏫 düğmesi; cihaz hatırlar
+  Şenlik düğmeleri bahçe başlığının yanında. Birden çok şubesi olan öğretmen bahçeye girince şube seçer (6. sınıfta `OGRETMEN` `senlik`: Batıkan 6-A/6-B, Derya 6-D/6-E, Meryem 6-C sorulmaz; 5. sınıfta `siniflar`) (başlıkta 🏫 düğmesi; cihaz hatırlar
   `senlik_sube_<ad>`), o şubenin çamını ve kalesini görür; öğretmenin süs kaydı `{islem:'susle', sus, sube}`. Bahçede ayrıca kızak tepesi ve kendi kardan adamını süsleme var.
   Dolap kayıtları: `{islem:'odul', tur, anahtar, miktar}` (aynı tur+anahtar bir kez, `ODUL_TAVAN`), `{islem:'kazan', esya}`, `{islem:'fisek', mesaj}`, `{islem:'susle', sus}`, `{islem:'kardan', sapka, gozluk, yaka}`.
   Sayfalar şenlik için `bahceKim`, `bahceSube`, `bahceSubeler`, `bahceOyunlar`, `bahceBakiye`, `bahceHarca`, `bahceOyunIpucu` tanımlar.
-  Tarih dışında denemek için adrese `senlik=1` ekleyin. Görünen metinlerde yılbaşı/Noel sözcüğü yok (MEB); kod adları (`noelSoru`, `yilbasi`) eski kaldı.
+  Tarih dışında denemek için adrese `senlik=1` ekleyin. Görünen metinlerde yılbaşı/Noel sözcüğü yok (MEB); kemerde "MUTLU YILLAR" yazar (kullanıcı istedi); kod adları (`noelSoru`, `yilbasi`) eski kaldı.
   Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
 - `oyunlar/matematik_dunyasi/`: 6. sınıfların okul dünyası. Jeton = 6. sınıf oyunlarının puanları (`jeton.js`
   `OYUNLAR`; yeni 6. sınıf oyunu skor kaydediyorsa oraya bir satır ekleyin). Kantinde eşya alınır, bahçede gezilir.

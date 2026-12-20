@@ -150,7 +150,7 @@ function zeminSvg(W, H, b){
   const kfs2 = Math.min(Y(.02), X(.108) / 10.5), kemerYol = `M${X(.442)} ${Y(.29)} Q${X(.5)} ${Y(.271)} ${X(.558)} ${Y(.29)}`;
   const kemer = [.445, .555].map(f => `<path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#fff" stroke-width="5"/><path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#dc2626" stroke-width="5" stroke-dasharray="4 4"/><circle cx="${X(f)}" cy="${Y(.243)}" r="4" fill="#facc15"/>`).join('') +
     `<path d="M${X(.437)} ${Y(.268)} Q${X(.5)} ${Y(.248)} ${X(.563)} ${Y(.268)} L${X(.563)} ${Y(.298)} Q${X(.5)} ${Y(.278)} ${X(.437)} ${Y(.298)}Z" fill="#b91c1c" stroke="#facc15" stroke-width="2"/>
-    <path id="bhKemerYol" d="${kemerYol}" fill="none"/><text font-size="${kfs2}" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Baloo 2,sans-serif"><textPath href="#bhKemerYol" startOffset="50%" text-anchor="middle" textLength="${X(.108)}" lengthAdjust="spacingAndGlyphs">KIŞ ŞENLİĞİ</textPath></text>`;
+    <path id="bhKemerYol" d="${kemerYol}" fill="none"/><text font-size="${kfs2}" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Baloo 2,sans-serif"><textPath href="#bhKemerYol" startOffset="50%" text-anchor="middle" textLength="${X(.108)}" lengthAdjust="spacingAndGlyphs">MUTLU YILLAR</textPath></text>`;
   // Buz pateni pisti: kar seddi, buz, paten izleri, parıltı
   const R = pistYeri(W, H);
   const pist = `<ellipse cx="${R.cx}" cy="${R.cy + 3}" rx="${R.rx + 9}" ry="${R.ry + 8}" fill="#fff" filter="url(#bhGolge)"/>
@@ -398,7 +398,7 @@ function bahceKur(ilk){
     el.className = 'ogr'; el.style.width = b + 'px';
     const giy = bahceGiy(ad), [arkasi, onu] = kraliyet(giy);
     el.innerHTML = `<span class="ad">${esc(kisaAd(ad))}${bahceRozet(ad)}</span>` + arkasi + avatar(Object.assign({}, giy, {arka: '', evcil: ''})) + onu;
-    el.dataset.evcil = giy.evcil || '';   // evcil hayvan ayrı yürür (evcilAdim)
+    el.dataset.evcil = evcilVar(giy.evcil) ? giy.evcil : '';   // evcil hayvan ayrı yürür (evcilAdim)
     saha.appendChild(el); return el;
   };
   const B0 = {W, H, b, kis};   // kartopuSira ve pistNokta için
@@ -464,7 +464,7 @@ function oyuncuAvatarYenile(){
   const og = ogretmen(oyuncu);
   const giy = bahceGiy(oyuncu), [arkasi, onu] = kraliyet(giy);
   bahce.P.el.innerHTML = `<span class="ad">${og ? esc(og.etiket) : 'Sen'}</span><i class="halka"></i>` + arkasi + avatar(Object.assign({}, giy, {arka: '', evcil: ''})) + onu;
-  bahce.P.el.dataset.evcil = giy.evcil || '';
+  bahce.P.el.dataset.evcil = evcilVar(giy.evcil) ? giy.evcil : '';
 }
 function bahceDur(){ if (bahce) cancelAnimationFrame(bahce.raf); bahce = null; }
 // Kantinden dönünce bahçe kaldığı yerden sürer; ekran boyutu değiştiyse yeniden kurulur.
