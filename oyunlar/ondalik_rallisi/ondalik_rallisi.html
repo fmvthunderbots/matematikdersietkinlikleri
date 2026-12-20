@@ -939,6 +939,20 @@ function motorAyarla(hiz) {
   motor.yg.gain.setTargetAtTime(.018 + ek * .0004, t, .25);
   motor.rg.gain.setTargetAtTime(.004 + ek * .0005, t, .25);
 }
+// Sınıf modu: doğru cevapta araba ufka fırlarken aynı motor sesi kısa bir "gaz verip uzaklaşma" olarak çalar
+function motorUzaklas(sure) {
+  if (!AC || !gurultu) return;
+  const t = AC.currentTime, k = AC.createBufferSource(), hp = AC.createBiquadFilter(), top = AC.createGain(), lp = AC.createBiquadFilter(), g = AC.createGain();
+  k.buffer = motorTamponu(); hp.type = 'highpass'; hp.frequency.value = 70; lp.type = 'lowpass'; lp.Q.value = .5;
+  k.connect(hp); borular(hp, top); top.connect(lp); lp.connect(g); g.connect(ana); k.loop = true;
+  const r0 = motorOrani(22), kalk = t + sure * .15;
+  k.playbackRate.setValueAtTime(RELANTI * 1.3, t); k.playbackRate.linearRampToValueAtTime(r0 * 1.9, kalk + .45);
+  k.playbackRate.linearRampToValueAtTime(r0 * 2.2, t + sure);
+  lp.frequency.setValueAtTime(1600, t); lp.frequency.linearRampToValueAtTime(3200, kalk + .45); lp.frequency.exponentialRampToValueAtTime(500, t + sure);   // uzaklaştıkça boğuklaşır
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.07, t + .12); g.gain.setValueAtTime(.07, kalk + .3);
+  g.gain.exponentialRampToValueAtTime(.0001, t + sure + .2);
+  k.start(t); k.stop(t + sure + .3);
+}
 function motorDurdur() {
   if (!motor) return;
   const m = motor, t = AC.currentTime; motor = null;
@@ -1969,7 +1983,7 @@ function bayrakAc(i) {
     kilit = true; kutu.disabled = true;
     const dogru = v === s.cevap, x2Mi = t.x2;
     let p = 0;
-    if (dogru) { p = puan * (t.x2 ? 2 : 1); t.x2 = false; t.puan += p; dogruSes(); nitroSes(); }
+    if (dogru) { p = puan * (t.x2 ? 2 : 1); t.x2 = false; t.puan += p; dogruSes(); nitroSes(); motorUzaklas(1.9); }
     else { yanlisSes(); kaymaSes(); }
     el.disabled = true; el.style.borderColor = dogru ? t.renk : '';
     el.innerHTML = `<span class="e">${dogru ? t.e : '💨'}</span>${dogru ? '+' + p : 'kaçtı'}`;
