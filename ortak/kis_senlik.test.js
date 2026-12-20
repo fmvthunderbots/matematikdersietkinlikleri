@@ -3,8 +3,8 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'karakter.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'kis_senlik.js'), 'utf8'), ctx);
-const {takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, CAM_YER, CAM_YUVA, CAM_SIRA, CAM_HAZIR} =
-  vm.runInContext('({takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, CAM_YER, CAM_YUVA, CAM_SIRA, CAM_HAZIR})', ctx);
+const {takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, CAM_YUVA, CAM_SIRA, CAM_ZINCIR, SUS_AD} =
+  vm.runInContext('({takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, CAM_YUVA, CAM_SIRA, CAM_ZINCIR, SUS_AD})', ctx);
 
 const esit = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));   // vm nesneleri başka prototipte
 
@@ -51,13 +51,24 @@ test('hazine: kişi ve güne göre sabit, 3 farklı yer', () => {
   assert.notDeepStrictEqual([0, 1, 2, 3, 4].map(d => hazineYerleri('ALİ', '2026-12-2' + d).join()), Array(5).fill(a.join()));
 });
 
-test('Kış Çamı: az süsle başlar, süsler farklı yuvalara girer, dolunca en yenileri kalır, yıldız ayrı', () => {
-  assert.strictEqual(new Set(CAM_SIRA).size, CAM_YUVA.length);
-  assert.strictEqual(camYerlesim([]).yer.length, CAM_HAZIR.length);
-  const k = n => Array.from({length: n}, (_, i) => ({sus: i % 2 ? 'kar' : 'isik', ts: i}));
-  const y5 = camYerlesim(k(5)).yer;
-  assert.strictEqual(y5.length, CAM_HAZIR.length + 5); assert.strictEqual(new Set(y5.map(x => x[1])).size, y5.length);
-  const dolu = camYerlesim(k(CAM_YER + 7).concat([{sus: 'yildiz', ts: 99}]));
-  assert.strictEqual(dolu.yer.length, CAM_YUVA.length); assert.ok(dolu.yildiz);
-  assert.ok(!camYerlesim(k(3)).yildiz);
+test('Kış Çamı: süssüz başlar, yuvalar ağacın içinde ve çakışmaz, dolunca yalnız en eski süsün yeri değişir', () => {
+  assert.strictEqual(new Set(CAM_SIRA).size, CAM_YUVA.length); assert.ok(CAM_YUVA.length >= 30);
+  CAM_YUVA.forEach(([x, y], i) => { assert.ok(x >= 4 && x <= 60 && y >= 14 && y <= 86, i);
+    CAM_YUVA.forEach(([x2, y2], j) => { if (j > i) assert.ok(Math.hypot(x - x2, y - y2) >= 7.4, i + '-' + j); }); });
+  const bos = camYerlesim([]); assert.strictEqual(bos.yer.length, 0); assert.strictEqual(bos.zincir, 0); assert.ok(!bos.yildiz);
+  const N = CAM_YUVA.length, k = n => Array.from({length: n}, (_, i) => ({sus: i % 2 ? 'kar' : 'isik', ts: i}));
+  const tam = camYerlesim(k(N)).yer, bir = camYerlesim(k(N + 1)).yer;
+  assert.strictEqual(new Set(tam.map(x => x[1])).size, N); assert.strictEqual(bir.length, N);
+  const yuvaTur = y => new Map(y.map(([t, yu, s]) => [yu, s]));
+  const a = yuvaTur(tam), b = yuvaTur(bir); let degisen = 0; a.forEach((s, yu) => { if (b.get(yu) !== s) degisen++; });
+  assert.strictEqual(degisen, 1);   // yeni süs yalnız en eskinin yerine geçti
+  const z = camYerlesim(k(3).concat(Array(5).fill({sus: 'zincir', ts: 9}), [{sus: 'yildiz', ts: 10}]));
+  assert.strictEqual(z.zincir, CAM_ZINCIR); assert.ok(z.yildiz); assert.strictEqual(z.yer.length, 3);
+});
+
+test('her süsün adı ve fiyatı var, fiyatlar mantıklı', () => {
+  const SF = vm.runInContext('SUS_FIYAT', ctx);
+  assert.deepStrictEqual(Object.keys(SUS_AD).sort().join(), Object.keys(SF).sort().join());
+  assert.ok(Object.keys(SF).length >= 14);
+  assert.ok(SF.isik < SF.top && SF.top < SF.zincir && SF.zincir < SF.yildiz);
 });

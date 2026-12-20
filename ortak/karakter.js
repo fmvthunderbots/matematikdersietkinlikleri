@@ -246,7 +246,8 @@ const senlikMi = (t = Date.now()) => SENLIK_DENE || (t >= SENLIK_BAS && t < SENL
 // {islem: 'fisek', mesaj}: havai fişek, FISEK_FIYAT jeton.
 const ODUL_TAVAN = {takvim: 130, hazine: 20, kale: 200}, FISEK_FIYAT = 50;
 // Kış Çamı süsleri: {islem:'susle', sus}; fiyat buradan okunur (kayıttaki sayıya güvenilmez)
-const SUS_FIYAT = {isik: 10, top: 20, kar: 20, fener: 30, yildiz: 100};
+// ışıklar en ucuz, düz toplar orta, özel süsler biraz pahalı, ışık zinciri ve tepe yıldızı (şubede bir kez) en pahalı
+const SUS_FIYAT = {isik: 10, isikr: 15, kozalak: 15, top: 20, topm: 20, kar: 20, sarkit: 20, kalp: 20, ykucuk: 20, gumus: 25, kurdele: 25, topa: 30, fener: 30, bayrak: 30, zincir: 40, yildiz: 100};
 // Yılbaşı bitince alınmamış yılbaşı eşyası dükkândan kalkar; alınmış olan giyilip çıkarılabilsin diye görünür.
 const satista = (e, sahip, t = Date.now()) => e.ozel ? sahip.has(e.id) : !e.yilbasi || yilbasiMi(t) || sahip.has(e.id);   // ozel: yalnız ödülle gelir
 const KATEGORI = (yilbasiMi() ? [['yilbasi','❄️ Kış']] : []).concat([['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar'],['evcil','🐾 Evcil Hayvan']]);   // yılbaşı: e.yilbasi olanlar, katmanları ayrı

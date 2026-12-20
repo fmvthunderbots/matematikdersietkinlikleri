@@ -54,17 +54,22 @@ function hazineYerleri(kim, gun){
   return HAZINE_YER.map((p, i) => [r(), i]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(([, i]) => i);
 }
 
-// Kış Çamı (viewBox 64x100, bahce.js CAM_SVG): süs yuvaları ve doldurma sırası. İlk CAM_HAZIR yuvada başlangıç süsleri var;
-// alınan süsler sıradaki yuvalara girer, ağaç dolunca en eski süsün yerine en yenisi geçer (son CAM_YER süs görünür).
-const CAM_YUVA = [[32, 15], [27, 24], [37, 24], [23, 34], [32, 35], [41, 34], [22, 48], [32, 49], [42, 48], [16, 58], [27, 59], [37, 59], [48, 58],
-  [17, 72], [27, 73], [37, 73], [47, 72], [10, 82], [21, 83], [32, 84], [43, 83], [54, 82]];
-const CAM_SIRA = [19, 7, 14, 2, 10, 21, 4, 16, 12, 0, 8, 18, 5, 13, 20, 3, 11, 17, 6, 15, 9, 1];
-const CAM_HAZIR = [['top', 0], ['kar', 0], ['top', 1]], CAM_YER = CAM_SIRA.length - CAM_HAZIR.length;
-// süs kayıtları (eskiden yeniye) -> [[tür, yuva, renk sırası]] ve tepe yıldızı var mı
+// Kış Çamı (viewBox 64x100, bahce.js CAM_SVG). Süssüz başlar. Süs yuvaları ağacın içinde, aralarında en az 7,5 birim (süsler çakışmaz);
+// doldurma sırası altın oranla dağılır, ağaç dengeli dolar. Işık zinciri her katta bir, tepe yıldızı şubede bir kez.
+// Ağaç dolunca yeni süs en eski süsün yuvasına geçer, ötekiler yerinde kalır. Fiyatlar SUS_FIYAT (ortak/karakter.js).
+const CAM_YUVA = (() => { const yuva = [];
+  for (let yy = 16; yy <= 85; yy += 7.5) {
+    const yarim = Math.max(...[0, 1, 2].map(i => { const yb = 86 - 24 * i, ya = yb - 40; return yy >= ya && yy <= yb ? (32 - 8 * i) * (yy - ya) / 40 : 0; })) - 4.5;
+    const n = Math.floor(Math.max(0, yarim) * 2 / 9) + 1, bas = 32 - (n - 1) * 4.5;
+    for (let k = 0; k < n; k++) yuva.push([+(bas + k * 9).toFixed(1), yy]);
+  } return yuva; })();
+const CAM_SIRA = CAM_YUVA.map((_, i) => i).sort((a, b) => (a * .618034) % 1 - (b * .618034) % 1);
+const CAM_ZINCIR = 3, ZINCIRLI = ['zincir'], TEPE = 'yildiz';
+// süs kayıtları (eskiden yeniye) -> {yer: [[tür, yuva, sıra]], zincir: kaç zincir, yildiz}
 function camYerlesim(kayit){
-  const sus = kayit.filter(r => r.sus !== 'yildiz').slice(-CAM_YER), yer = CAM_HAZIR.map(([t, i], n) => [t, CAM_SIRA[n], i]);
-  sus.forEach((r, n) => yer.push([r.sus, CAM_SIRA[CAM_HAZIR.length + n], n]));
-  return {yer, yildiz: kayit.some(r => r.sus === 'yildiz')};
+  const sus = kayit.filter(r => r.sus !== TEPE && !ZINCIRLI.includes(r.sus)), N = CAM_YUVA.length, bas = Math.max(0, sus.length - N);
+  return {yer: sus.slice(bas).map((r, j) => [r.sus, CAM_SIRA[(bas + j) % N], bas + j]),
+    zincir: Math.min(CAM_ZINCIR, kayit.filter(r => ZINCIRLI.includes(r.sus)).length), yildiz: kayit.some(r => r.sus === TEPE)};
 }
 
 /* ----- Bahçe (tarayıcı) ----- */
@@ -95,50 +100,98 @@ const SANDIK_SVG = `<svg viewBox="0 0 40 30" xmlns="http://www.w3.org/2000/svg">
   <path d="M10 16 H30" stroke="#fbbf24" stroke-width="2"/><rect x="18" y="14" width="4" height="5" rx="1" fill="#fde047"/>
   <path d="M2 29 Q6 16 16 22 Q22 14 28 22 Q36 18 38 29Z" fill="#fff" stroke="#dbe4ef"/><circle class="bh-parilti" cx="31" cy="9" r="3.4" fill="#fde047"/><path d="M31 3 V15 M25 9 H37" stroke="#fef9c3" stroke-width="1.2" class="bh-parilti"/></svg>`;
 
-const SUS_AD = {isik: '💡 Işık', top: '🔴 Renkli top', kar: '❄️ Kar tanesi', fener: '🏮 Fener', yildiz: '⭐ Tepe yıldızı'};
-const SUS_RENK = ['#ef4444', '#3b82f6', '#f59e0b', '#a855f7', '#10b981', '#ec4899'];
+const SUS_AD = {isik: 'Sarı ışık', isikr: 'Renkli ışık', zincir: 'Işık zinciri', top: 'Kırmızı top', topm: 'Mavi top', gumus: 'Gümüş top', topa: 'Altın top',
+  kar: 'Kar tanesi', sarkit: 'Buz sarkıtı', kozalak: 'Kozalak', kalp: 'Kalp', ykucuk: 'Küçük yıldız', kurdele: 'Kurdele', fener: 'Fener', bayrak: 'Bayrak', yildiz: 'Tepe yıldızı'};
+const yildizYol = (x, y, r, ic = .42) => Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * ic : r; return `${(x + q * Math.cos(a)).toFixed(2)},${(y + q * Math.sin(a)).toFixed(2)}`; }).join(' ');
+const gecik = i => `style="animation-delay:-${(i * .53 % 1.6).toFixed(2)}s"`;
+const top3 = (x, y, renk, kenar = '#fff') => `<circle cx="${x}" cy="${y}" r="3.2" fill="${renk}" stroke="${kenar}" stroke-width=".6"/><circle cx="${x - 1}" cy="${y - 1}" r=".9" fill="#fff" opacity=".75"/>`;
 function susCiz(t, x, y, i){
-  if (t === 'isik') return `<circle cx="${x}" cy="${y}" r="3.4" fill="#fde68a" opacity=".5" class="bh-parilti"/><circle cx="${x}" cy="${y}" r="1.8" fill="#fef08a"/>`;
-  if (t === 'kar') return `<path d="M${x} ${y - 3.4} V${y + 3.4} M${x - 2.9} ${y - 1.7} L${x + 2.9} ${y + 1.7} M${x - 2.9} ${y + 1.7} L${x + 2.9} ${y - 1.7}" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`;
-  if (t === 'fener') return `<rect x="${x - .8}" y="${y - 4.4}" width="1.6" height="1.4" fill="#fde047"/><rect x="${x - 2.2}" y="${y - 3}" width="4.4" height="5.6" rx="1.3" fill="#dc2626" stroke="#fde047" stroke-width=".7"/>`;
-  return `<circle cx="${x}" cy="${y}" r="3.2" fill="${SUS_RENK[i % SUS_RENK.length]}" stroke="#fff" stroke-width=".6"/><circle cx="${x - 1}" cy="${y - 1}" r=".9" fill="#fff" opacity=".75"/>`;
+  switch (t) {
+    case 'isik': return `<g class="sn-yan" ${gecik(i)}><circle cx="${x}" cy="${y}" r="3.6" fill="#fde68a" opacity=".5"/><circle cx="${x}" cy="${y}" r="1.9" fill="#fef08a"/></g>`;
+    case 'isikr': return `<circle class="sn-yan" ${gecik(i)} cx="${x}" cy="${y}" r="3.6" fill="#fff" opacity=".35"/><circle class="sn-renk" ${gecik(i)} cx="${x}" cy="${y}" r="2.1" fill="#f87171"/>`;
+    case 'top': return top3(x, y, '#ef4444');
+    case 'topm': return top3(x, y, '#3b82f6');
+    case 'gumus': return top3(x, y, '#cbd5e1', '#64748b');
+    case 'topa': return `<circle class="sn-yan" ${gecik(i)} cx="${x}" cy="${y}" r="4.2" fill="#fde68a" opacity=".35"/>` + top3(x, y, '#f59e0b', '#fde68a');
+    case 'kar': return `<path d="M${x} ${y - 3.4} V${y + 3.4} M${x - 2.9} ${y - 1.7} L${x + 2.9} ${y + 1.7} M${x - 2.9} ${y + 1.7} L${x + 2.9} ${y - 1.7}" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`;
+    case 'sarkit': return `<path d="M${x - 2.4} ${y - 3} H${x + 2.4} L${x + .6} ${y + 1.5} L${x} ${y + 3.8} L${x - .6} ${y + 1.5}Z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width=".6"/>`;
+    case 'kozalak': return `<ellipse cx="${x}" cy="${y + .4}" rx="2.3" ry="3.3" fill="#92400e"/><path d="M${x - 2} ${y - .8} Q${x} ${y + .4} ${x + 2} ${y - .8} M${x - 2.1} ${y + 1.2} Q${x} ${y + 2.4} ${x + 2.1} ${y + 1.2}" stroke="#d97706" stroke-width=".6" fill="none"/>`;
+    case 'kalp': return `<path d="M${x} ${y + 3} C${x - 4.4} ${y} ${x - 3} ${y - 3.6} ${x} ${y - 1.4} C${x + 3} ${y - 3.6} ${x + 4.4} ${y} ${x} ${y + 3}Z" fill="#ec4899" stroke="#fff" stroke-width=".5"/>`;
+    case 'ykucuk': return `<polygon points="${yildizYol(x, y, 3.6)}" fill="#fde047" stroke="#ca8a04" stroke-width=".5"/>`;
+    case 'kurdele': return `<path d="M${x} ${y} L${x - 3.6} ${y - 2.2} V${y + 2.2}Z M${x} ${y} L${x + 3.6} ${y - 2.2} V${y + 2.2}Z M${x} ${y} L${x - 1.6} ${y + 3.6} M${x} ${y} L${x + 1.6} ${y + 3.6}" fill="#e11d48" stroke="#e11d48" stroke-width=".8" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="1" fill="#fda4af"/>`;
+    case 'fener': return `<rect x="${x - .8}" y="${y - 4.4}" width="1.6" height="1.4" fill="#fde047"/><rect x="${x - 2.2}" y="${y - 3}" width="4.4" height="5.6" rx="1.3" fill="#dc2626" stroke="#fde047" stroke-width=".7"/><rect class="sn-yan" ${gecik(i)} x="${x - 1}" y="${y - 1.6}" width="2" height="2.8" rx=".6" fill="#fef08a"/>`;
+    case 'bayrak': { const G = 4.2, bx = x - .3 * G, by = y - .75 * G;
+      return `<path d="M${bx} ${by - .6} V${by + 2.4 * G}" stroke="#64748b" stroke-width=".6"/><rect x="${bx}" y="${by}" width="${1.5 * G}" height="${G}" fill="#e30a17"/><circle cx="${bx + .5 * G}" cy="${by + .5 * G}" r="${.25 * G}" fill="#fff"/><circle cx="${bx + .5625 * G}" cy="${by + .5 * G}" r="${.2 * G}" fill="#e30a17"/><polygon points="${yildizNok(bx + .7312 * G, by + .5 * G, .125 * G)}" fill="#fff"/>`; }
+  }
+  return '';
 }
-const tepeYildiz = () => `<circle cx="32" cy="3" r="8" fill="#fde68a" opacity=".35" class="bh-parilti"/><polygon points="${Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 2.6 : 6.4; return `${32 + q * Math.cos(a)},${3 + q * Math.sin(a)}`; }).join(' ')}" fill="#facc15" stroke="#b45309" stroke-width=".6"/>`;
+// Işık zinciri: katın üstünden sarkan kavis, üstünde sırayla yanıp sönen ampuller (süslerin arkasında çizilir)
+function zincirCiz(k){
+  const yb = 86 - 24 * k, w = (32 - 8 * k) * .72, y0 = yb - 15, renk = ['#f87171', '#fde047', '#4ade80', '#60a5fa', '#f472b6'];
+  const nok = t => [32 - w + 2 * w * t, y0 + 6 * 4 * t * (1 - t) - 2 * t];
+  let s = `<path d="M${nok(0)} Q32 ${y0 + 12 - 1} ${nok(1)}" stroke="#334155" stroke-width=".5" fill="none" opacity=".7"/>`;
+  for (let i = 0; i <= 6; i++) { const [x, y] = nok(i / 6); s += `<circle class="sn-yan" ${gecik(i + k * 3)} cx="${x.toFixed(1)}" cy="${(y + 1).toFixed(1)}" r="1.4" fill="${renk[(i + k) % 5]}"/>`; }
+  return s;
+}
+const tepeYildiz = () => `<circle class="sn-yan" cx="32" cy="3" r="8.5" fill="#fde68a" opacity=".4"/><polygon points="${yildizYol(32, 3, 6.6, .4)}" fill="#facc15" stroke="#b45309" stroke-width=".6"/>`;
 function camSvg(kayit){
-  const {yer, yildiz} = camYerlesim(kayit);
-  return CAM_SVG.replace('</svg>', yer.map(([t, y, i]) => susCiz(t, CAM_YUVA[y][0], CAM_YUVA[y][1], i)).join('') + (yildiz ? tepeYildiz() : '') + '</svg>');
+  const {yer, zincir, yildiz} = camYerlesim(kayit);
+  return CAM_SVG.replace('</svg>', Array.from({length: zincir}, (_, k) => zincirCiz(k)).join('') +
+    yer.map(([t, y, i]) => susCiz(t, CAM_YUVA[y][0], CAM_YUVA[y][1], i)).join('') + (yildiz ? tepeYildiz() : '') + '</svg>');
 }
-const camKayit = () => { const c = bahceSube(oyuncu); return dolap.filter(r => r && r.islem === 'susle' && SUS_FIYAT[r.sus] && bahceSube(r.name) === c).sort((a, z) => a.ts - z.ts); };
-const camEtiket = () => { const c = bahceSube(oyuncu); return `<span class="bh-kale-ad">🌲 ${c ? esc(c) + ' ' : ''}Kış Çamı</span>`; };
+const susIkon = t => `<svg viewBox="${t === 'zincir' ? '8 52 48 22' : t === 'yildiz' ? '24 -5 16 16' : '-5 -5 10 10'}" width="20" height="18" aria-hidden="true">${t === 'zincir' ? zincirCiz(0) : t === 'yildiz' ? tepeYildiz() : susCiz(t, 0, 0, 0)}</svg>`;
+// Öğretmen bahçeye hangi şubeyle çıktığını seçer; o şubenin çamı ve kalesi görünür. Öğrenci kendi şubesini görür.
+let senlikSecim = '';
+const ogrSubeleri = () => { const og = ogretmen(oyuncu); if (!og) return []; return og.siniflar && og.siniflar.length ? og.siniflar.slice() : [...bahceSubeler().keys()].sort(); };
+function benimSube(){
+  if (!ogretmen(oyuncu)) return bahceSube(oyuncu);
+  const l = ogrSubeleri(), kayitli = localStorage.getItem('senlik_sube_' + oyuncu);
+  if (!l.includes(senlikSecim)) senlikSecim = l.includes(kayitli) ? kayitli : l[0] || bahceSube(oyuncu);
+  return senlikSecim;
+}
+const kayitSube = r => ogretmen(r.name) && r.sube ? r.sube : bahceSube(r.name);
+const camKayit = () => { const c = benimSube(); return dolap.filter(r => r && r.islem === 'susle' && SUS_FIYAT[r.sus] && kayitSube(r) === c).sort((a, z) => a.ts - z.ts); };
+const camEtiket = () => { const c = benimSube(); return `<span class="bh-kale-ad">🌲 ${c ? esc(c) + ' ' : ''}Kış Çamı</span>`; };
 function camCiz(B){ const k = camKayit(); B.sen.camSay = k.length; B.sen.cam.innerHTML = camSvg(k) + camEtiket(); }
 async function camAc(B){
   if (penAcik()) return; oyuncuyuDurdur(B);
-  const og = ogretmen(oyuncu), kayit = camKayit(), yildizVar = kayit.some(r => r.sus === 'yildiz');
+  const og = ogretmen(oyuncu), kayit = camKayit(), yildizVar = kayit.some(r => r.sus === TEPE);
   const son = [...new Set(kayit.slice(-8).reverse().map(r => r.name))].slice(0, 4).map(a => esc(a === oyuncu ? 'Sen' : ogretmen(a) ? ogretmen(a).etiket : kisaAd(a)));
-  const tur = Object.keys(SUS_FIYAT).filter(k => k !== 'yildiz' || !yildizVar);
+  const tur = Object.keys(SUS_AD).filter(k => SUS_FIYAT[k] && (k !== TEPE || !yildizVar));
   let sec = tur[0];
-  const cevap = pencere({ikon: '🌲', baslik: `${bahceSube(oyuncu) || 'Şube'} Kış Çamı`, metin: `<span class="bh-ks-on sn-cam-on">${camSvg(kayit)}</span>Şubenin çamını birlikte süsleyin! İstersen jetonunla bir süs al, şubedeki herkes ağaçta görsün.` +
-    `<span class="sn-yazi">${tur.map(k => `<button type="button" data-s="${k}" aria-pressed="${k === sec}">${SUS_AD[k]} · ${SUS_FIYAT[k]}</button>`).join('')}</span>` +
-    `<small>${son.length ? 'Son süsleyenler: ' + son.join(', ') + '. ' : ''}${yildizVar ? '' : 'Tepe yıldızını şubede ilk takan sen ol!'}</small>`,
+  const cevap = pencere({ikon: '🌲', baslik: `${benimSube() || 'Şube'} Kış Çamı`, metin: `<span class="bh-ks-on sn-cam-on">${camSvg(kayit)}</span>` +
+    (kayit.length ? 'Şubenin çamını birlikte süsleyin!' : 'Çam henüz süssüz. İlk süsü sen tak!') + ' İstersen jetonunla bir süs al, şubedeki herkes ağaçta görsün.' +
+    `<span class="sn-yazi sn-sus">${tur.map(k => `<button type="button" data-s="${k}" aria-pressed="${k === sec}">${susIkon(k)}${SUS_AD[k]} <i>${SUS_FIYAT[k]}</i></button>`).join('')}</span>` +
+    `<small>${son.length ? 'Son süsleyenler: ' + son.join(', ') + '. ' : ''}${yildizVar ? '' : 'Tepe yıldızı en tepeye bir kez takılır; şubede ilk takan sen ol!'}</small>`,
     dugmeler: [{yazi: 'Vazgeç', deger: false}, {yazi: 'Süsü tak', tur: 'ana', deger: true}]});
   document.querySelectorAll('.pen .sn-yazi button').forEach(d => d.onclick = () => { sec = d.dataset.s; sesTik(); document.querySelectorAll('.pen .sn-yazi button').forEach(x => x.setAttribute('aria-pressed', x === d)); });
   if (!(await cevap) || bahce !== B) return;
   const fiyat = SUS_FIYAT[sec];
   if (!og && bahceBakiye() < fiyat) { bildir(`${SUS_AD[sec]} ${fiyat} jeton; jetonun yetmiyor. Oyun oynayıp jeton topla!`, 'kotu'); return; }
-  if (sec === 'yildiz' && camKayit().some(r => r.sus === 'yildiz')) { bildir('Tepe yıldızı az önce takıldı!', 'kotu'); return; }
-  bahceHarca(og ? 0 : fiyat, {islem: 'susle', sus: sec});
-  camCiz(B); sesJeton(); puf(B, .955 * B.W, .14 * B.H);
+  if (sec === TEPE && camKayit().some(r => r.sus === TEPE)) { bildir('Tepe yıldızı az önce takıldı!', 'kotu'); return; }
+  bahceHarca(og ? 0 : fiyat, og ? {islem: 'susle', sus: sec, sube: benimSube()} : {islem: 'susle', sus: sec});
+  camCiz(B); sesJeton(); puf(B, .5 * B.W, .44 * B.H);
   const daha = await pencere({ikon: '🌲', baslik: 'Süs takıldı!', metin: `<span class="bh-ks-on sn-cam-on">${camSvg(camKayit())}</span>${SUS_AD[sec]} şubenin çamında. Teşekkürler!`,
     dugmeler: [{yazi: 'Tamam', deger: false}, {yazi: 'Bir süs daha', tur: 'ana', deger: true}]});
   if (daha && bahce === B) camAc(B);
 }
+async function subeSec(B){
+  if (penAcik()) return; oyuncuyuDurdur(B);
+  const l = ogrSubeleri(), su = benimSube();
+  const c = await pencere({ikon: '🏫', baslik: 'Bahçeye hangi şubeyle çıkıyorsun?', metin: 'Seçtiğin şubenin Kış Çamı ve kardan kalesi görünür.',
+    dugmeler: l.map(x => ({yazi: x, tur: x === su ? 'ana' : '', deger: x}))});
+  if (!c || bahce !== B) return;
+  senlikSecim = c; localStorage.setItem('senlik_sube_' + oyuncu, c);
+  kaleCiz(B); camCiz(B); const d = B.sen.dug.querySelector('[data-sn="sube"]'); if (d) d.textContent = '🏫 ' + c;
+}
 
 let fisekGorulen = Date.now() - 15000;   // bahçe yeniden kurulsa da aynı fişek iki kez gösterilmez
 const SENLIK_STIL = `
-.sn-dug{position:absolute;left:8px;top:8px;z-index:5004;display:flex;flex-direction:column;gap:5px}
-.sn-dug button{display:flex;flex-direction:column;align-items:center;gap:1px;width:58px;padding:4px 2px;border:2px solid #fff;border-radius:12px;background:linear-gradient(180deg,#1e40af,#1e3a8a);color:#fff;
-  font:800 10px/1.1 system-ui,sans-serif;box-shadow:0 4px 12px rgba(15,23,42,.35);cursor:pointer;position:relative}
-.sn-dug button b{font-size:20px;line-height:1.1}
+.bahce-ic h2:has(+ .sn-dug){margin-right:0}
+.sn-dug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-right:auto}
+.sn-dug button{display:flex;align-items:center;gap:5px;padding:6px 13px;border:2px solid rgba(255,255,255,.85);border-radius:999px;background:linear-gradient(180deg,#1e40af,#1e3a8a);color:#fff;
+  font:800 13px/1.1 system-ui,sans-serif;box-shadow:0 3px 10px rgba(15,23,42,.35);cursor:pointer;position:relative}
+.sn-dug button b{font-size:16px;line-height:1}
 .sn-dug button.yanson::after{content:'';position:absolute;right:-3px;top:-3px;width:12px;height:12px;border-radius:50%;background:#ef4444;border:2px solid #fff;animation:snNabiz 1.2s infinite}
 @keyframes snNabiz{50%{transform:scale(1.35)}}
 .bh-kale-ad{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;font:800 10px/1.3 system-ui,sans-serif;color:#fff;background:#1d4ed8;padding:1px 7px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
@@ -159,15 +212,20 @@ const SENLIK_STIL = `
 .sn-sube.tam u b{background:linear-gradient(90deg,#fbbf24,#fde68a)}
 .sn-yazi{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
 .sn-yazi button{padding:6px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:800 .85rem system-ui,sans-serif;cursor:pointer}
+.sn-sus button{display:inline-flex;align-items:center;gap:4px;padding:4px 10px}.sn-sus button i{font-style:normal;color:#fde68a;font-weight:900}.sn-sus button[aria-pressed="true"] i{color:#92400e}
+@keyframes snYan{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes snRenk{0%,100%{fill:#f87171}25%{fill:#fde047}50%{fill:#4ade80}75%{fill:#60a5fa}}
+.sn-yan{animation:snYan 1.6s ease-in-out infinite}.sn-renk{animation:snRenk 3.2s linear infinite}
 .sn-yazi button[aria-pressed="true"]{background:#fde68a;color:#422006;border-color:#fde68a}
 .bh-ks-on.sn-cam-on{width:96px;height:150px}
-.bh-cam .bh-kale-ad{bottom:auto;top:100%;left:auto;right:4px;transform:none;margin-top:2px}
+.bh-kale .bh-kale-ad{bottom:auto;top:100%;left:auto;right:4px;transform:none;margin-top:2px}
 .saha>canvas.sn-fisek{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5002}
 .sn-mesaj{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:5003;max-width:70%;padding:8px 18px;border-radius:999px;background:rgba(15,23,42,.78);color:#fde68a;
   font:900 15px/1.3 system-ui,sans-serif;text-align:center;border:2px solid #fde68a;pointer-events:none;animation:snMesaj 5.5s ease forwards}
 @keyframes snMesaj{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
-@media (max-width:767px){.sn-dug{gap:3px}.sn-dug button{width:46px;font-size:9px}.sn-dug button b{font-size:16px}.sn-mesaj{font-size:12px}}
-@media (prefers-reduced-motion:reduce){.sn-dug button.yanson::after,.sn-takvim span.bugun{animation:none}}`;
+@media (max-width:767px){.sn-dug{gap:5px}.sn-dug button{padding:4px 9px;font-size:11px}.sn-mesaj{font-size:12px}}
+@media (max-width:1100px),(max-height:560px){.sn-dug button span{display:none}.sn-dug button{padding:4px 9px}.sn-dug button b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.sn-dug button.yanson::after,.sn-takvim span.bugun,.sn-yan,.sn-renk{animation:none}}`;
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', `<style>${SENLIK_STIL}</style>`);
 
 const benimKayitlar = islem => dolap.filter(r => r && r.name === oyuncu && r.islem === islem);
@@ -184,8 +242,8 @@ function odulVer(tur, anahtar, miktar){
 
 function senlikKur(B, ilk){
   const {W, H, b} = B, saha = $('saha');
-  const kale = B.dekor('bh-kale', .5 * W, .56 * H, b * 3.6, b * 3.6, '');
-  const cam = B.dekor('bh-cam', .955 * W, .222 * H + 2, H * .2 * .64, H * .2, '');
+  const kw = Math.min(b * 3, .1 * W), kale = B.dekor('bh-kale', .945 * W, .235 * H, kw, kw, '');
+  const cam = B.dekor('bh-cam', .5 * W, .56 * H, b * 2.6, b * 4.06, '');
   B.sen = {kale, cam, camYakin: true, camSay: 0, kaleYakin: true, sandik: [], sandikYakin: -1, fisekCv: null, parca: [], roket: [], fisekSure: 0, kontrol: 0, adlar: new Set(bahceAdlari())};
   kaleCiz(B); camCiz(B);
   // Kar hazinesi: bugünün sandıkları; açılmış olanlar görünmez
@@ -196,19 +254,27 @@ function senlikKur(B, ilk){
     B.sen.sandik.push({n, x: x * W, y: y * H, el});
   });
   const d = document.createElement('div'); d.className = 'sn-dug';
-  d.innerHTML = '<button type="button" data-sn="takvim" title="Kış Takvimi"><b>📅</b>Takvim</button><button type="button" data-sn="kale" title="Şube Kardan Kaleleri"><b>🏰</b>Kaleler</button><button type="button" data-sn="fisek" title="Havai Fişek"><b>🎆</b>Fişek</button>';
+  d.innerHTML = '<button type="button" data-sn="takvim" title="Kış Takvimi"><b>📅</b><span>Kış Takvimi</span></button><button type="button" data-sn="kale" title="Şube Kardan Kaleleri"><b>🏰</b><span>Kaleler</span></button><button type="button" data-sn="fisek" title="Havai Fişek"><b>🎆</b><span>Havai Fişek</span></button>' +
+    (ogrSubeleri().length > 1 ? `<button type="button" data-sn="sube" title="Bahçeye çıktığın şube">🏫 ${esc(benimSube())}</button>` : '');
   d.addEventListener('pointerdown', e => e.stopPropagation());   // düğmeye basmak oyuncuyu yürütmesin
   d.querySelector('[data-sn="takvim"]').onclick = () => takvimAc(B);
   d.querySelector('[data-sn="kale"]').onclick = () => kalelerAc(B);
   d.querySelector('[data-sn="fisek"]').onclick = () => fisekAl(B);
-  saha.appendChild(d); B.sen.dug = d;
+  if (d.querySelector('[data-sn="sube"]')) d.querySelector('[data-sn="sube"]').onclick = () => subeSec(B);
+  // düğmeler bahçenin üstünde, başlığın yanında: sahadaki hiçbir şeyin önünü kapatmasın
+  document.querySelectorAll('.sn-dug').forEach(e => e.remove());
+  const baslik = saha.closest('.bahce-ic') && saha.closest('.bahce-ic').querySelector('h2');
+  if (baslik) baslik.after(d); else saha.appendChild(d);
+  B.sen.dug = d;
+  if (saha.clientWidth !== W || saha.clientHeight !== H) requestAnimationFrame(() => { if (bahce === B) bahceKur(false); });   // düğmeler başlığı uzattıysa bahçe yeni boyuta göre kurulsun
   isaretYenile(B);
   const cv = document.createElement('canvas'); cv.className = 'sn-fisek'; cv.width = W; cv.height = H; saha.appendChild(cv); B.sen.fisekCv = cv;
-  if (ilk) setTimeout(() => { if (bahce !== B || penAcik()) return; if (kaleOdulBekliyor(B)) kaleOdulAl(B); else if (takvimAcilir()) takvimAc(B); }, 1200);
+  if (ilk) setTimeout(() => { const G = bahce; if (!G || !G.sen || penAcik()) return;   // bahçe bu arada yeniden kurulmuş olabilir
+    if (ogrSubeleri().length > 1) subeSec(G); else if (kaleOdulBekliyor(G)) kaleOdulAl(G); else if (takvimAcilir()) takvimAc(G); }, 1200);
 }
 function isaretYenile(B){ const t = B.sen && B.sen.dug && B.sen.dug.querySelector('[data-sn="takvim"]'); if (t) t.classList.toggle('yanson', takvimAcilir()); }
 function kaleDurum(){
-  const ilerleme = kaleIlerleme(bahceOyunlar(SENLIK_BAS), bahceSubeler()), sube = bahceSube(oyuncu);
+  const ilerleme = kaleIlerleme(bahceOyunlar(SENLIK_BAS), bahceSubeler()), sube = benimSube();
   return {ilerleme, sube, ben: ilerleme.get(sube)};
 }
 function kaleCiz(B){
@@ -220,7 +286,7 @@ const kaleOdulBekliyor = B => B.sen.kaleTam && !ogretmen(oyuncu) && !odulAlindi(
 async function kaleOdulAl(B){
   oyuncuyuDurdur(B);
   odulVer('kale', 'kale', KALE_JETON); sesJeton();
-  fisekGoster(B, null, `${bahceSube(oyuncu)} kalesi tamamlandı!`);
+  fisekGoster(B, null, `${benimSube()} kalesi tamamlandı!`);
   await pencere({ikon: '🏰', baslik: 'Kaleniz tamamlandı!', metin: `Şubenizin kardan kalesi bitti, tepesinde bayrağımız dalgalanıyor. Birlikte başardınız! Sana <b>${KALE_JETON} jeton</b>.`});
 }
 async function kalelerAc(B){
@@ -331,10 +397,10 @@ function senlikAdim(B, now, dt){
   }
   const P = B.P; if (P.katildi || penAcik()) return;
   // Kaleye yaklaşınca şubelerin durumu (uzaklaşıp gelince yine); sandığa yaklaşınca soru
-  const kx = .5 * B.W, ky = .56 * B.H, yakin = Math.hypot(P.x - kx, (P.y - ky) * 1.4) < B.b * 1.2;
+  const yakin = P.y < .27 * B.H && Math.hypot(P.x - .945 * B.W, (P.y - .235 * B.H) * 1.4) < B.b * 1.4;
   if (yakin && !S.kaleYakin) { if (kaleOdulBekliyor(B)) kaleOdulAl(B); else kalelerAc(B); }
   S.kaleYakin = yakin;
-  const cy = .222 * B.H, camY = P.y < .27 * B.H && Math.hypot(P.x - .955 * B.W, (P.y - cy) * 1.4) < B.b * 1.4;
+  const camY = Math.hypot(P.x - .5 * B.W, (P.y - .56 * B.H) * 1.4) < B.b * 1.3;
   if (camY && !S.camYakin) camAc(B);
   S.camYakin = camY;
   const s = S.sandik.find(z => Math.hypot(P.x - z.x, (P.y - z.y) * 1.4) < B.b * .7);
