@@ -7,13 +7,14 @@ const ZORLUKLAR = ['kolay', 'orta', 'zor'];
 const binde = s => cevapOku(s);
 const ondalikBasamak = s => (s.split(',')[1] || '').length;
 
-// metin: "A + B = ?", "A − B = ?", "A × K = ?", "? × K = R"
+// metin: "A + B = ?", "A − B = ?", "A × K = ?", "A ÷ K = ?", "? × K = R"
 function coz(metin) {
-  let m = metin.match(/^([\d,]+) ([+−×]) ([\d,]+) = \?$/);
+  let m = metin.match(/^([\d,]+) ([+−×÷]) ([\d,]+) = \?$/);
   if (m) {
     const a = binde(m[1]), b = m[3];
     if (m[2] === '+') return { sonuc: a + binde(b), terimler: [m[1], b], islem: '+' };
     if (m[2] === '−') return { sonuc: a - binde(b), terimler: [m[1], b], islem: '−' };
+    if (m[2] === '÷') return { sonuc: a / Number(b), terimler: [m[1]], islem: '÷', carpan: Number(b) };
     return { sonuc: a * Number(b), terimler: [m[1]], islem: '×', carpan: Number(b) };
   }
   m = metin.match(/^\? × (\d+) = ([\d,]+)$/);
@@ -46,13 +47,13 @@ for (const z of ZORLUKLAR) {
       assert.ok(s.siklar.every(x => Number.isInteger(x) && x >= 0), s.metin + ' ' + s.siklar);
       assert.strictEqual(s.siklar.filter(x => x === s.cevap).length, 1, s.metin);
       assert.strictEqual(coz(s.metin).sonuc, s.cevap, s.metin);
-      assert.ok(['topla', 'cikar', 'carp', 'ters'].includes(s.tur));
+      assert.ok(['topla', 'cikar', 'carp', 'ters', 'bol'].includes(s.tur));
     }
   });
 
   test(`${z}: yarısı kadarı çarpma`, () => {
     let carpma = 0;
-    for (let i = 0; i < 2000; i++) if (['carp', 'ters'].includes(soruUret(z, []).tur)) carpma++;
+    for (let i = 0; i < 2000; i++) if (['carp', 'ters', 'bol'].includes(soruUret(z, []).tur)) carpma++;
     assert.ok(carpma >= 700 && carpma <= 1300, 'çarpma sayısı ' + carpma);
   });
 
@@ -73,7 +74,7 @@ for (const z of ZORLUKLAR) {
 test('çarpmada yanlış şıklar virgülün bir basamak kaymış hâli', () => {
   for (const z of ZORLUKLAR) for (let i = 0; i < 2000; i++) {
     const s = soruUret(z, []);
-    if (!['carp', 'ters'].includes(s.tur) || s.cevap % 10 !== 0) continue;
+    if (!['carp', 'ters', 'bol'].includes(s.tur) || s.cevap % 10 !== 0) continue;
     assert.deepStrictEqual([...s.siklar].sort((a, b) => a - b), [s.cevap / 10, s.cevap, s.cevap * 10], s.metin);
   }
 });
@@ -105,4 +106,18 @@ test('sinifSoruUret aynı biçimde soru verir ve kendi içinde tekrar etmez', ()
     anahtarlar.add(s.anahtar);
   }
   assert.strictEqual(anahtarlar.size, 22);
+});
+
+test('her zorlukta 10, 100, 1000 ile kısa yoldan bölme çıkar', () => {
+  const bolenler = { kolay: new Set(), orta: new Set(), zor: new Set() };
+  for (const z of ZORLUKLAR) for (let i = 0; i < 3000; i++) {
+    const s = soruUret(z, []);
+    if (s.tur !== 'bol') continue;
+    const c = coz(s.metin);
+    assert.ok(Number.isInteger(s.cevap) && s.cevap > 0, s.metin);
+    bolenler[z].add(c.carpan);
+  }
+  assert.ok(bolenler.kolay.has(10), 'kolay ÷10 yok');
+  assert.ok(bolenler.orta.has(100), 'orta ÷100 yok');
+  assert.ok(bolenler.zor.has(1000), 'zor ÷1000 yok');
 });

@@ -1,4 +1,4 @@
-// Ondalık Rallisi soru motoru: ondalık toplama-çıkarma ve 10, 100, 1000 ile çarpma.
+// Ondalık Rallisi soru motoru: ondalık toplama-çıkarma ve 10, 100, 1000 ile çarpma ve bölme.
 // Sayılar binde-bir tamsayı birimiyle tutulur (0,45 = 450): kayan nokta hatası (0,1 + 0,2) görünmez.
 // soru.test.js dener (node --test oyunlar/ondalik_rallisi/).
 (function () {
@@ -38,6 +38,10 @@
     const c = a * k;
     return { tur: 'carp', metin: `${Y(a)} × ${k} = ?`, cevap: c, adaylar: [c * 10, c / 10], ek: [c * 100, c / 100] };
   }
+  function bol(a, k) {   // a, k'ye tam bölünmeli: sonuç binde-bir birimine sığsın
+    const c = a / k;
+    return { tur: 'bol', metin: `${Y(a)} ÷ ${k} = ?`, cevap: c, adaylar: [c * 10, c / 10], ek: [c * 100, c / 100] };
+  }
   function ters(x, k) {
     return { tur: 'ters', metin: `? × ${k} = ${Y(x * k)}`, cevap: x, adaylar: [x * 10, x / 10], ek: [x * 100, x / 100] };
   }
@@ -53,7 +57,9 @@
       ],
       carp: [
         () => carp(sifirsiz(1, 99) * 100, 10),                                                  // 2,5 × 10
-        () => carp(sifirsiz(1, 99) * 100, 100)                                                  // 0,3 × 100
+        () => carp(sifirsiz(1, 99) * 100, 100),                                                 // 0,3 × 100
+        () => bol(sifirsiz(1, 99) * 100, 10),                                                   // 4,5 ÷ 10
+        () => bol(sifirsiz(11, 99) * 1000, sec([10, 100]))                                      // 37 ÷ 10, 37 ÷ 100
       ]
     },
     orta: {
@@ -70,7 +76,10 @@
         () => carp(sifirsiz(11, 499) * 10, 100),                                               // 0,45 × 100
         () => carp(sifirsiz(1, 99) * 100, 100),                                                // 3,7 × 100
         () => carp(sifirsiz(1, 99) * 100, 1000),                                               // 0,6 × 1000
-        () => carp(sifirsiz(11, 499) * 10, 10)                                                 // 0,45 × 10
+        () => carp(sifirsiz(11, 499) * 10, 10),                                                // 0,45 × 10
+        () => bol(sifirsiz(1, 99) * 100, 100),                                                 // 4,5 ÷ 100
+        () => bol(sifirsiz(11, 499) * 10, 10),                                                 // 0,45 ÷ 10
+        () => bol(sifirsiz(11, 999) * 1000, 1000)                                              // 245 ÷ 1000
       ]
     },
     zor: {
@@ -86,6 +95,8 @@
         () => carp(sifirsiz(1, 999), 1000),                                                    // 0,045 × 1000
         () => carp(sifirsiz(11, 99) * 100, 1000),                                              // 2,3 × 1000
         () => carp(sifirsiz(1, 999), 100),                                                     // 0,07 × 100, 0,125 × 100
+        () => bol(sifirsiz(11, 99) * 1000, 1000),                                              // 45 ÷ 1000
+        () => bol(sifirsiz(101, 999) * 100, 100),                                              // 23,4 ÷ 100
         () => { const k = sec([10, 100, 1000]); return ters(k === 1000 ? sifirsiz(11, 999) : sifirsiz(11, 99) * 10, k); } // ? × 100 = 45
       ]
     }
