@@ -1218,7 +1218,7 @@ function kapiP(P, now) {   // kapının ekrandaki ölçeği (0 ufuk, 1 araba)
 }
 function kapiCiz(c, P, ox, HW, hy, YH, now) {
   const k = P.kapi, p = kapiP(P, now);
-  if (p > 1.28) return;
+  if (!(p <= 1.28) || !(HW > 0)) return;   // shortcut: tek seferlik NaN ölçeği görüldü (kaynağı bulunamadı); kareyi atlar, save/restore bozulmaz
   const y = hy + YH * p, hw = HW * p, laneW = hw * 2 / 3, pw = laneW * .88, ph = pw * .5;
   const altY = y - pw * .32, ustY = altY - ph, kirisH = Math.max(8, ph * .42), kirisY = ustY - kirisH - ph * .12;
   const giris = Math.min(1, (now - k.bas) / 300);
