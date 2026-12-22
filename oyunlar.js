@@ -1,23 +1,26 @@
 // Bu dosya Matematik Etkinlik Portalı'nın veritabanıdır.
-// Yeni bir oyun eklemek istediğinizde aşağıdaki listeye yeni bir blok eklemeniz yeterlidir.
+// Yeni bir oyun eklemek istediğinizde aşağıdaki listenin sonuna yeni bir blok eklemeniz yeterlidir.
+// Portal en son ekleneni en başta gösterir; sabit: true olan oyun sınıfında hep ilk kart kalır.
 
 const SISTEM_OYUNLARI = [
-    // Haftalık yarışma: 5. sınıfta hep ilk kart kalsın diye listenin en başında.
+    // Haftalık yarışma: 5. sınıfta hep ilk kart (sabit).
     {
         id: "oyun-28",
         title: "4 İşlem 1 Kelime",
         grade: "5",
         image: "./oyunlar/dort_islem_bir_kelime/dort_islem_bir_kelime.jpg",
         url: "./oyunlar/dort_islem_bir_kelime/dort_islem_bir_kelime.html",
+        sabit: true,
         vurgu: true // altın çerçeveli, ışıldayan kart (öne çıkan oyun)
     },
-    // 6. sınıfların okul dünyası: 6. sınıfta hep ilk kart kalsın diye 6. sınıf oyunlarının başında.
+    // 6. sınıfların okul dünyası: 6. sınıfta hep ilk kart (sabit).
     {
         id: "oyun-29",
         title: "Matematik Dünyası",
         grade: "6",
         image: "./oyunlar/matematik_dunyasi/matematik_dunyasi.jpg?v=2",
         url: "./oyunlar/matematik_dunyasi/matematik_dunyasi.html",
+        sabit: true,
         vurgu: true
     },
     {

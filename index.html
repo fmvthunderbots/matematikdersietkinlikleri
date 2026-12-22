@@ -406,7 +406,9 @@
         const emptyState = document.getElementById('empty-state');
         container.innerHTML = '';
 
-        const filteredGames = games.filter(g => g.grade === currentGrade);
+        // En yeni oyun en başta (oyunlar.js'de yeni oyun sona eklenir); sabit: true olanlar hep ilk sırada.
+        const filteredGames = games.filter(g => g.grade === currentGrade).reverse()
+            .sort((a, b) => !!b.sabit - !!a.sabit);
 
         if (filteredGames.length === 0) {
             emptyState.classList.remove('hidden');

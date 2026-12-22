@@ -26,7 +26,8 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
 - `oyunlar.js`: oyun listesi (`SISTEM_OYUNLARI`). Yeni oyun = bu listeye yeni blok (`id`, `title`, `grade`, `image`, `url`).
 - `oyunlar/<oyun>/`: her oyunun `.html` dosyası, kapağı ve yalnız ona ait görsel/sesleri. Sürümleri aynı klasörde
   (`yazili_arenasi/` 5-6-7, `anitkabir_yolu/` 5-6). Oyun içi yollar klasöre göre göreli (`url('bg.jpg')`).
-  Yeni oyun: `oyunlar/<yeni_oyun>/` klasörü açın, `oyunlar.js` içinde `./oyunlar/<yeni_oyun>/...` yazın.
+  Yeni oyun: `oyunlar/<yeni_oyun>/` klasörü açın, `oyunlar.js` listesinin sonuna `./oyunlar/<yeni_oyun>/...` yazın.
+  Portal en son ekleneni en başta gösterir; `sabit: true` olanlar (4 İşlem 1 Kelime, Matematik Dünyası) hep ilk karttır.
 - `ortak/`: birden fazla oyunun kullandığı görseller; oyunlardan `../../ortak/...` ile çağrılır.
   `ortak/karakter.js` (karakter/eşya çizimleri, 141 eşya; `yilbasi: true` olanlar dükkânın "❄️ Kış" sekmesinde; 11 evcil hayvan `kat: 'evcil'` karakteri takip eder; Evcil Hayvan sekmesinde iki raf (`EVCIL_RAF`): 6 kış hayvanı (`raf: 'kis'`, `EVCIL_BITIS` 1 Şubat 2027'de dükkândan, avatardan ve bahçeden kalkar; `evcilVar`) ve 5 klasik (`raf: 'klasik'`: hamster, kaplumbağa, muhabbet kuşu, kedi, köpek; hep kalır); `ozel: 'takvim'` olan Kar Tilkisi satılmaz, yalnız takvimden kazanılır) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
   `pencere()` ve `bildir()`; alert/prompt yerine) 4 İşlem 1 Kelime ile Matematik Dünyası'nın ortak kodudur.
