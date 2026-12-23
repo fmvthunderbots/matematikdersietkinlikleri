@@ -7,7 +7,7 @@
 //  - Çam Ağacı (Kış Çamı): meydandaki çam şubenin çamıdır; az süsle başlar, yanına gelen jetonuyla süs takar (SUS_FIYAT), şubedeki herkes görür.
 // Kayıtlar dolaba yazılır: {islem: 'odul', tur: 'takvim'|'hazine'|'kale', anahtar, miktar}, {islem: 'kazan', esya}, {islem: 'fisek', mesaj}, {islem: 'susle', sus}.
 // Sayfa ayrıca şunları tanımlar: bahceKim(ad) kişi anahtarı, bahceSube(ad), bahceSubeler() (şube -> öğrenci sayısı),
-//   bahceOyunlar(bas) -> [{kim, sube, ts}], bahceBakiye(), bahceHarca(miktar, kayit), bahceOyunIpucu (kutuyu açmak için ne oynanır).
+//   bahceSubeAdlari(şube) -> şubenin öğrenci adları, bahceOyunlar(bas) -> [{kim, sube, ts}], bahceBakiye(), bahceHarca(miktar, kayit), bahceOyunIpucu (kutuyu açmak için ne oynanır).
 // Saf hesaplar (takvim serisi, ödül, kale ilerlemesi, hazine yeri) DOM'a dokunmaz; ortak/kis_senlik.test.js dener.
 
 const KALE_KISI = 10, KALE_GUNLUK = 3;   // şube hedefi: öğrenci başına 10 oyun; bir öğrencinin günde en çok 3 oyunu sayılır
@@ -70,6 +70,12 @@ function camYerlesim(kayit){
   const sus = kayit.filter(r => r.sus !== TEPE && !ZINCIRLI.includes(r.sus)), N = CAM_YUVA.length, bas = Math.max(0, sus.length - N);
   return {yer: sus.slice(bas).map((r, j) => [r.sus, CAM_SIRA[(bas + j) % N], bas + j]),
     zincir: Math.min(CAM_ZINCIR, kayit.filter(r => ZINCIRLI.includes(r.sus)).length), yildiz: kayit.some(r => r.sus === TEPE)};
+}
+// Çam sayfasındaki ad listesi: şubenin bütün öğrencileri ve süs takan herkes, alfabetik; sus: taktıkları (yeniden eskiye)
+function camKatilim(adlar, kayit, kim = a => a){
+  const m = new Map(adlar.map(ad => [kim(ad), {ad, sus: []}]));
+  kayit.forEach(r => { const k = kim(r.name); if (!m.has(k)) m.set(k, {ad: r.name, sus: []}); m.get(k).sus.unshift(r.sus); });
+  return [...m.values()].sort((a, z) => a.ad.localeCompare(z.ad, 'tr'));
 }
 
 /* ----- Bahçe (tarayıcı) ----- */
@@ -153,16 +159,21 @@ const kayitSube = r => ogretmen(r.name) && r.sube ? r.sube : bahceSube(r.name);
 const camKayit = () => { const c = benimSube(); return dolap.filter(r => r && r.islem === 'susle' && SUS_FIYAT[r.sus] && kayitSube(r) === c).sort((a, z) => a.ts - z.ts); };
 const camEtiket = () => { const c = benimSube(); return `<span class="bh-kale-ad">🌲 ${c ? esc(c) + ' ' : ''}Çam Ağacı</span>`; };
 function camCiz(B){ const k = camKayit(); B.sen.camSay = k.length; B.sen.cam.innerHTML = camSvg(k) + camEtiket(); }
+function camAdlar(kayit){
+  const l = camKatilim(bahceSubeAdlari(benimSube()), kayit, bahceKim), say = {}; l.forEach(({ad}) => say[kisaAd(ad)] = (say[kisaAd(ad)] || 0) + 1);
+  const yaz = ad => ogretmen(ad) ? ogretmen(ad).etiket : say[kisaAd(ad)] > 1 ? ad : kisaAd(ad);   // kısa adı aynı olanlar tam adıyla
+  return `<span class="sn-adlar" role="list">${l.map(({ad, sus}) => `<span role="listitem" class="${bahceKim(ad) === bahceKim(oyuncu) ? 'ben' : ''}"><b>${esc(yaz(ad))}</b>` +
+    (sus.length ? sus.slice(0, 3).map(susIkon).join('') + (sus.length > 3 ? `<i>+${sus.length - 3}</i>` : '') : '<u></u>') + '</span>').join('')}</span>`;
+}
 async function camAc(B){
   if (penAcik()) return; oyuncuyuDurdur(B);
   const og = ogretmen(oyuncu), kayit = camKayit(), yildizVar = kayit.some(r => r.sus === TEPE);
-  const son = [...new Set(kayit.slice(-8).reverse().map(r => r.name))].slice(0, 4).map(a => esc(a === oyuncu ? 'Sen' : ogretmen(a) ? ogretmen(a).etiket : kisaAd(a)));
   const tur = Object.keys(SUS_AD).filter(k => SUS_FIYAT[k] && (k !== TEPE || !yildizVar));
   let sec = tur[0];
-  const cevap = pencere({ikon: '🌲', baslik: `${benimSube() || 'Şube'} Çam Ağacı`, metin: `<span class="bh-ks-on sn-cam-on">${camSvg(kayit)}</span>` +
+  const cevap = pencere({ikon: '🌲', baslik: `${benimSube() || 'Şube'} Çam Ağacı`, metin: `<span class="sn-cam-sayfa"><span class="sn-cam-buyuk">${camSvg(kayit)}</span>${camAdlar(kayit)}</span>` +
     (kayit.length ? 'Şubenin çamını birlikte süsleyin!' : 'Çam henüz süssüz. İlk süsü sen tak!') + ' İstersen jetonunla bir süs al, şubedeki herkes ağaçta görsün.' +
     `<span class="sn-yazi sn-sus">${tur.map(k => `<button type="button" data-s="${k}" aria-pressed="${k === sec}">${susIkon(k)}${SUS_AD[k]} <i>${SUS_FIYAT[k]}</i></button>`).join('')}</span>` +
-    `<small>${son.length ? 'Son süsleyenler: ' + son.join(', ') + '. ' : ''}${yildizVar ? '' : 'Tepe yıldızı en tepeye bir kez takılır; şubede ilk takan sen ol!'}</small>`,
+    (yildizVar ? '' : '<small>Tepe yıldızı en tepeye bir kez takılır; şubede ilk takan sen ol!</small>'),
     dugmeler: [{yazi: 'Vazgeç', deger: false}, {yazi: 'Süsü tak', tur: 'ana', deger: true}]});
   document.querySelectorAll('.pen .sn-yazi button').forEach(d => d.onclick = () => { sec = d.dataset.s; sesTik(); document.querySelectorAll('.pen .sn-yazi button').forEach(x => x.setAttribute('aria-pressed', x === d)); });
   if (!(await cevap) || bahce !== B) return;
@@ -221,6 +232,17 @@ const SENLIK_STIL = `
 .sn-yan{animation:snYan 1.6s ease-in-out infinite}.sn-renk{animation:snRenk 3.2s linear infinite}
 .sn-yazi button[aria-pressed="true"]{background:#fde68a;color:#422006;border-color:#fde68a}
 .bh-ks-on.sn-cam-on{width:96px;height:150px}
+.pen:has(.sn-cam-sayfa){width:min(1000px,100%);gap:8px;padding:18px 24px}.pen:has(.sn-cam-sayfa) .pen-ikon{display:none}.pen:has(.sn-cam-sayfa) p{width:100%;font-size:.95rem}
+.pen:has(.sn-cam-sayfa) .pen-dug{position:sticky;bottom:-19px;padding:8px 0;margin:0;background:#121c45;z-index:1}
+.sn-cam-sayfa{display:grid;grid-template-columns:minmax(200px,3fr) 7fr;gap:18px;align-items:center;margin-bottom:8px}
+.sn-cam-buyuk{display:block;height:min(46vh,380px)}.sn-cam-buyuk svg{width:100%;height:100%;overflow:visible}
+.sn-adlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:5px}
+.sn-adlar>span{display:flex;align-items:center;gap:2px;min-height:30px;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.08);text-align:left;color:#fff;font:800 .88rem/1.2 system-ui,sans-serif}
+.pen .sn-adlar b{flex:1;min-width:0;overflow-wrap:anywhere;color:inherit}.sn-adlar svg{flex:none}.sn-adlar i{font-style:normal;font-size:.75rem;color:#fde68a}
+.sn-adlar u{width:14px;height:14px;border-radius:50%;border:2px dashed rgba(255,255,255,.3)}
+.sn-adlar .ben{background:rgba(253,230,138,.14);box-shadow:inset 0 0 0 2px #fde68a;color:#fde68a}
+.sn-adlar .sn-yan,.sn-adlar .sn-renk{animation:none}
+@media (max-width:767px){.pen:has(.sn-cam-sayfa){padding:14px 12px}.pen:has(.sn-cam-sayfa) .pen-dug{bottom:-15px}.sn-cam-sayfa{grid-template-columns:1fr;gap:12px}.sn-cam-buyuk{height:210px;margin-top:8px}.sn-adlar{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}.sn-adlar>span{gap:0;padding:3px 6px;font-size:.8rem}.sn-adlar svg{width:14px;height:14px}}
 .bh-kale .bh-kale-ad{bottom:auto;top:100%;left:auto;right:4px;transform:none;margin-top:2px}
 .saha>canvas.sn-fisek{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5002}
 .sn-mesaj{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:5003;max-width:70%;padding:8px 18px;border-radius:999px;background:rgba(15,23,42,.78);color:#fde68a;

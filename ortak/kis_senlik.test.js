@@ -3,8 +3,8 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'karakter.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'kis_senlik.js'), 'utf8'), ctx);
-const {takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, CAM_YUVA, CAM_SIRA, CAM_ZINCIR, SUS_AD} =
-  vm.runInContext('({takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, CAM_YUVA, CAM_SIRA, CAM_ZINCIR, SUS_AD})', ctx);
+const {takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, camKatilim, CAM_YUVA, CAM_SIRA, CAM_ZINCIR, SUS_AD} =
+  vm.runInContext('({takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, camKatilim, CAM_YUVA, CAM_SIRA, CAM_ZINCIR, SUS_AD})', ctx);
 
 const esit = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));   // vm nesneleri başka prototipte
 
@@ -64,6 +64,11 @@ test('Kış Çamı: süssüz başlar, yuvalar ağacın içinde ve çakışmaz, d
   assert.strictEqual(degisen, 1);   // yeni süs yalnız en eskinin yerine geçti
   const z = camYerlesim(k(3).concat(Array(5).fill({sus: 'zincir', ts: 9}), [{sus: 'yildiz', ts: 10}]));
   assert.strictEqual(z.zincir, CAM_ZINCIR); assert.ok(z.yildiz); assert.strictEqual(z.yer.length, 3);
+});
+
+test('çam sayfası: süs takmayan dahil herkes bir kez, alfabetik; listede olmayan süsleyen de görünür', () => {
+  const l = camKatilim(['Zeynep A', 'Çınar B', 'Can C'], [{name: 'ÇINAR B', sus: 'top'}, {name: 'Öğretmen', sus: 'kar'}, {name: 'Çınar B', sus: 'kalp'}], a => a.toLocaleUpperCase('tr-TR'));
+  esit(l, [{ad: 'Can C', sus: []}, {ad: 'Çınar B', sus: ['kalp', 'top']}, {ad: 'Öğretmen', sus: ['kar']}, {ad: 'Zeynep A', sus: []}]);
 });
 
 test('her süsün adı ve fiyatı var, fiyatlar mantıklı', () => {

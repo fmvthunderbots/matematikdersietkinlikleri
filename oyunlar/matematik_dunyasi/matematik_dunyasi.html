@@ -549,6 +549,7 @@ const bahceRozet = () => '';
 const bahceKim = adNormal;
 const bahceSube = ad => { const og = ogretmen(ad); return og ? og.siniflar[0] || '' : sinifOf.get(adNormal(ad)) || ''; };
 function bahceSubeler(){ const m = new Map(); sinifOf.forEach(c => m.set(c, (m.get(c) || 0) + 1)); return m; }   // şube -> öğrenci sayısı
+const bahceSubeAdlari = c => c ? liste.filter(n => sinifOf.get(adNormal(n)) === c && !ogretmen(n)) : [];
 function bahceOyunlar(bas){   // 6. sınıf oyunlarının bas'tan sonraki kayıtları (sayfa açılırken okunan puanlar): [{kim, sube, ts}]
   const s = [];
   OYUNLAR.forEach(({dugum, tur}) => {

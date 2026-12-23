@@ -1267,6 +1267,7 @@ const bahceRozet = ad => svEt(ad);
 const bahceKim = ad => ad;
 const bahceSube = ad => { const og = ogretmen(ad); return og ? og.siniflar[0] || '' : sinifOf[ad] || ''; };
 function bahceSubeler(){ const m = new Map(); Object.values(sinifOf).forEach(c => m.set(c, (m.get(c) || 0) + 1)); return m; }   // şube -> öğrenci sayısı
+const bahceSubeAdlari = c => c ? Object.keys(sinifOf).filter(n => sinifOf[n] === c && !ogretmen(n)) : [];
 const bahceOyunlar = bas => skorlar.filter(r => r && r.ts >= bas && sinifOf[r.name] && !ogretmen(r.name)).map(r => ({kim: r.name, sube: sinifOf[r.name], ts: r.ts}));
 const bahceBakiye = cuzdan, bahceOyunIpucu = 'bir yarışma oyna';
 const bahceHarca = (miktar, kayit) => { if (!ogretmen(oyuncu)) kumbaraYaz({islem: 'cek', miktar, oyun: kayit.islem}); dolapYaz(kayit); };

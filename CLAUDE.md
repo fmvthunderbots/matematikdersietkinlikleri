@@ -46,11 +46,12 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   Şube Kardan Kalesi (sağ üst köşede, oradaki çamın yerine; hedef öğrenci sayısı × 10 oyun, öğrenci başına günde en çok 3; bitince bayrak ve 200 jeton),
   Kar Hazinesi (günde 3 sandık, soru), Havai Fişek (50 jeton, hazır yazılar) ve Kış Çamı (bahçede "Çam Ağacı" yazar; meydanın ortasında, şubenin çamı;
   süssüz başlar, yanına gelen jetonla süs takar; 16 süs çeşidi `SUS_FIYAT`/`SUS_AD`, yanıp sönen ışıklar ve ışık zinciri (en çok 3);
-  süsler çakışmayan 34 yuvaya girer, dolunca en eski süsün yerine yenisi geçer; tepe yıldızı şubede bir kez) var.
+  süsler çakışmayan 34 yuvaya girer, dolunca en eski süsün yerine yenisi geçer; tepe yıldızı şubede bir kez;
+  açılan sayfada büyük çamın yanında şubedeki bütün öğrencilerin adı alfabetik durur, yanında taktığı süsler, `camAdlar`) var.
   Şenlik düğmeleri bahçe başlığının yanında. Birden çok şubesi olan öğretmen bahçeye girince şube seçer (6. sınıfta `OGRETMEN` `senlik`: Batıkan 6-A/6-B, Derya 6-D/6-E, Meryem 6-C sorulmaz; 5. sınıfta `siniflar`) (başlıkta 🏫 düğmesi; cihaz hatırlar
   `senlik_sube_<ad>`), o şubenin çamını ve kalesini görür; öğretmenin süs kaydı `{islem:'susle', sus, sube}`. Bahçede ayrıca kızak tepesi ve kendi kardan adamını süsleme var.
   Dolap kayıtları: `{islem:'odul', tur, anahtar, miktar}` (aynı tur+anahtar bir kez, `ODUL_TAVAN`), `{islem:'kazan', esya}`, `{islem:'fisek', mesaj}`, `{islem:'susle', sus}`, `{islem:'kardan', sapka, gozluk, yaka}`.
-  Sayfalar şenlik için `bahceKim`, `bahceSube`, `bahceSubeler`, `bahceOyunlar`, `bahceBakiye`, `bahceHarca`, `bahceOyunIpucu` tanımlar.
+  Sayfalar şenlik için `bahceKim`, `bahceSube`, `bahceSubeler`, `bahceSubeAdlari`, `bahceOyunlar`, `bahceBakiye`, `bahceHarca`, `bahceOyunIpucu` tanımlar.
   Tarih dışında denemek için adrese `senlik=1` ekleyin. Görünen metinlerde yılbaşı/Noel sözcüğü yok (MEB); kemerde "MUTLU YILLAR" yazar (kullanıcı istedi); kod adları (`noelSoru`, `yilbasi`) eski kaldı.
   Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
 - `oyunlar/matematik_dunyasi/`: 6. sınıfların okul dünyası. Jeton = 6. sınıf oyunlarının puanları (`jeton.js`
