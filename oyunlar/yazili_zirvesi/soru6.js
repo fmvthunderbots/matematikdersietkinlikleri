@@ -3,7 +3,7 @@
 // Yardımcılar ve soru seçimi soru.js'ten gelir (önce o yüklenir). soru6.test.js dener.
 (function () {
   const Z = typeof module !== 'undefined' && module.exports ? require('./soru.js') : globalThis.ZirveSoru;
-  const { r, sec, karistir, secN, AD, sayi, sik, sira, tablo, svg, yazi, nokta, izgara, ifadeSorusu, uretici, MUREKKEP, DOLGU, KIRMIZI } = Z.yardim;
+  const { r, sec, karistir, secN, AD, sayi, sik, sira, tablo, svg, yazi, izgara, ifadeSorusu, uretici, MUREKKEP, DOLGU, KIRMIZI } = Z.yardim;
 
   const KONULAR = {
     ondalik: { ad: 'Ondalık Gösterim', kod: 'MAT.6.1.5' },
@@ -63,18 +63,6 @@
   const MISIR = [3, 4, 5, 6, 10];
   const misirSekil = (a, b, islem) => svg(380, 162, MISIR.map((n, i) => `<rect x="${i * 76}" y="0" width="76" height="98" fill="${i % 2 ? '#fff' : DOLGU}" stroke="${MUREKKEP}" stroke-width="1.6"/>` + misirSimge(i * 76 + 38, 15, n) + yazi(i * 76 + 38, 64, '1', 15) + `<path d="M${i * 76 + 28},73h20" stroke="${MUREKKEP}" stroke-width="2"/>` + yazi(i * 76 + 38, 84, n, 15)).join('')
     + misirSimge(110, 116, a) + yazi(165, 128, islem, 28, KIRMIZI) + misirSimge(220, 116, b) + yazi(285, 128, '= ?', 26, KIRMIZI));
-  function sutun(ad, d, adim) {
-    const n = ad.length, ust = Math.max(...d) / adim + 1, u = Math.min(26, 150 / ust), alt = 12 + ust * u, s = [];
-    for (let j = 0; j <= ust; j++) s.push(`<path d="M46,${alt - j * u}H${56 + n * 66}" stroke="${j ? '#b9c6d8' : MUREKKEP}" stroke-width="${j ? 1 : 2.4}"/>`, yazi(28, alt - j * u, j * adim, 14));
-    d.forEach((v, i) => s.push(`<rect x="${62 + i * 66}" y="${alt - v / adim * u}" width="40" height="${v / adim * u}" fill="${['#ef6461', '#3f88c5', '#f2a541', '#44af69', '#8a6fd1'][i]}" stroke="${MUREKKEP}" stroke-width="1.6"/>`, yazi(82 + i * 66, alt + 15, ad[i], 14)));
-    return svg(60 + n * 66, Math.round(alt + 28), s.join(''));
-  }
-  function noktaSekil(bas, say) {
-    const s = [`<path d="M14,112H${26 + say.length * 44}" stroke="${MUREKKEP}" stroke-width="2.4"/>`];
-    say.forEach((n, i) => { s.push(yazi(42 + i * 44, 128, bas + i, 16), `<path d="M${42 + i * 44},108v8" stroke="${MUREKKEP}" stroke-width="2"/>`); for (let j = 0; j < n; j++) s.push(`<circle cx="${42 + i * 44}" cy="${96 - j * 20}" r="7.5" fill="#3f88c5" stroke="${MUREKKEP}" stroke-width="1.4"/>`); });
-    return svg(40 + say.length * 44, 140, s.join(''));
-  }
-  const kokYaprak = l => { const s = sirali(l), kok = ayri(s.map(x => Math.floor(x / 10))); return tablo(['Kök', 'Yaprak'], kok.map(k => [k, s.filter(x => Math.floor(x / 10) === k).map(x => x % 10).join('&nbsp; ')])); };
 
   /* ================= 1. ONDALIK GÖSTERİM ================= */
   const BAS = ['yüzler', 'onlar', 'birler', 'onda birler', 'yüzde birler', 'binde birler'], PAYDA = [0, 0, 0, 10, 100, 1000];
@@ -168,7 +156,7 @@
   const devirYanlis = (nd, d) => { const h = nd + d; return secN(ayri([['', h], [h, ''], [h.slice(0, -1), h.slice(-1)], [nd, [...d].reverse().join('')], [nd + '0', d], h.length < 3 && ['', '0' + h], [h, '0' + d.slice(-1)]].filter(x => x && uzat(x) !== uzat([nd, d])), uzat), 3); };
   function devirSec() {   // tam kısım, devretmeyen (0-1 rakam), devreden (1-2 rakam)
     const [a, b, c] = farkliRakam(3), [nd, d] = sec([['', `${a}`], [`${a}`, `${b}`], ['', `${a}${b}`], [`${a}`, `${b}${c}`], ['0', `${a}`]]);
-    return { tam: r(0, 30), nd, d };
+    return { tam: r(0, 9), nd, d };
   }
   const SONLU = [[3, 4], [7, 8], [9, 20], [6, 12], [9, 15], [21, 24], [11, 4], [13, 25], [6, 15], [27, 36], [12, 30], [14, 35], [7, 5], [18, 45], [33, 60], [5, 8], [17, 50]];
   const DEVIRLI = [[5, 6], [4, 9], [7, 12], [8, 15], [2, 3], [5, 11], [10, 6], [7, 30], [11, 18], [10, 15], [4, 12], [6, 9], [15, 18], [7, 3], [14, 9], [9, 11]];
@@ -415,95 +403,127 @@
     ]
   };
 
-  /* ================= 5. VERİ ================= */
-  const NICEL = ['6-A sınıfındaki öğrencilerin kardeş sayıları nelerdir?', 'Bir sokaktaki evlerde yaşayan kişi sayıları kaçtır?', 'Bir minibüsün günlere göre sefer sayıları kaçtır?', 'Öğrencilerin bir ayda okuduğu kitap sayıları kaçtır?', 'Bir takımın maçlarda attığı gol sayıları nelerdir?', 'Bir müzeye her gün gelen ziyaretçi sayıları kaçtır?', 'Ailelerin sahip olduğu bisiklet sayıları nelerdir?', 'Okuldaki sınıfların öğrenci sayıları kaçtır?', 'İnci’nin her akşam okuduğu sayfa sayıları kaçtır?', 'Bir kümesten her gün alınan yumurta sayıları kaçtır?'];
-  const KATEGORIK = ['6. sınıf öğrencilerinin en sevdiği meyveler nelerdir?', 'Sınıftaki öğrencilerin kan grupları nelerdir?', 'Marketteki müşterilerin ödeme yöntemleri nelerdir?', 'Öğrencilerin ilgi duyduğu spor dalları nelerdir?', 'Kütüphanede en çok tercih edilen kitap türü nedir?', 'Öğrencilerin göz renkleri nelerdir?', 'Bir ilde bir yılda görülen yağış çeşitleri nelerdir?', 'Öğrencilerin sevdiği oyun türleri nelerdir?', 'Kursa gelenlerin en sevdiği müzik türü nedir?', 'Öğrencilerin okula geliş yolları nelerdir?'];
-  const BILGI = ['Türkiye’nin başkenti neresidir?', 'Bir hafta kaç gündür?', 'Bir üçgenin kaç kenarı vardır?', '1 metre kaç santimetredir?', 'Bir yılda kaç ay vardır?', '12 ile 8’in toplamı kaçtır?', 'Bir düzine kaç tanedir?', 'Bir gün kaç saattir?'];
-  const TUR = { N: 'Nicel', K: 'Kategorik' };
-  const VERI = ['Bir öğrencinin aylara göre okuduğu kitap sayıları', 'Bir mağazada günlere göre satılan atkı sayıları', 'Bir durakta otobüse binen yolcu sayıları', 'Bir takımın maçlarda aldığı puanlar', 'Bir öğrencinin günlere göre çözdüğü problem sayıları'];
-  const sayilar = (n, a, b) => Array.from({ length: n }, () => r(a, b));
-  const ortancaBul = l => { const s = sirali(l), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
-  const kez = l => { const k = {}; l.forEach(x => { k[x] = (k[x] || 0) + 1; }); return k; };
-  function tepeli(n, a, b, kac) {   // tepe değeri tek olan veri: bir sayı kac kez, diğerleri daha az
-    for (;;) { const t = r(a, b), l = karistir([...Array(kac).fill(t), ...sayilar(n - kac, a, b)]), k = kez(l); if (k[t] === kac && Object.entries(k).every(([x, m]) => +x === t || m < kac)) return [l, t]; }
+  /* ================= 5. VERİ (yalnız veri türü ve araştırma sorusu; ortalama, ortanca, grafik sorulmaz) ================= */
+  // Aynı konudan ikişer nicel [ad, en az, en çok] ve kategorik [ad, cins, cevaplar] veri, bir de amacı belirsiz soru
+  const KONU = [
+    ['kitap', [['bir ayda okuduğu kitap sayıları', 0, 6], ['evlerindeki kitap sayıları', 20, 90]], [['en sevdiği kitap türleri', 'kitap', ['roman', 'masal', 'şiir', 'hikâye']], ['kitap okuduğu yerler', 'yer', ['kütüphane', 'ev', 'park', 'okul']]], 'Kitap okumak güzel midir?'],
+    ['spor', [['bir haftada spor yaptığı gün sayıları', 0, 7], ['katıldığı turnuva sayıları', 0, 5]], [['en sevdiği spor dalları', 'spor', ['futbol', 'yüzme', 'tenis', 'voleybol']], ['spor yaptığı yerler', 'yer', ['spor salonu', 'park', 'okul bahçesi', 'sahil']]], 'Spor yapmak iyi midir?'],
+    ['hayvanlar', [['beslediği evcil hayvan sayıları', 0, 4], ['tanıdığı kuş türü sayıları', 2, 15]], [['beslediği evcil hayvan türleri', 'hayvan', ['kedi', 'köpek', 'balık', 'kuş']], ['en sevdiği hayvanlar', 'hayvan', ['kedi', 'at', 'yunus', 'tavşan']]], 'Hayvanlar sevimli midir?'],
+    ['müzik', [['çalabildiği çalgı sayıları', 0, 3], ['bir yılda gittiği konser sayıları', 0, 5]], [['en sevdiği müzik türleri', 'müzik', ['pop', 'halk müziği', 'caz', 'klasik müzik']], ['çalmak istediği çalgılar', 'çalgı', ['gitar', 'keman', 'piyano', 'bağlama']]], 'Müzik dinlemek güzel midir?'],
+    ['ulaşım', [['evlerindeki bisiklet sayıları', 0, 4], ['bir haftada otobüse bindiği gün sayıları', 0, 7]], [['okula geliş yolları', 'ulaşım', ['yürüyerek', 'servisle', 'otobüsle', 'bisikletle']], ['en çok kullandığı ulaşım araçları', 'ulaşım', ['otobüs', 'tren', 'vapur', 'metro']]], 'Yolculuk yapmak güzel midir?'],
+    ['beslenme', [['bir haftada kahvaltı yaptığı gün sayıları', 0, 7], ['bir günde yediği meyve sayıları', 0, 5]], [['en sevdiği meyveler', 'meyve', ['elma', 'muz', 'çilek', 'kiraz']], ['kahvaltıda içtiği içecekler', 'içecek', ['süt', 'çay', 'meyve suyu', 'ayran']]], 'Kahvaltı yapmak iyi midir?'],
+    ['oyun', [['evlerindeki kutu oyunu sayıları', 0, 8], ['bir haftada oynadığı oyun sayıları', 0, 9]], [['en sevdiği oyun türleri', 'oyun', ['kutu oyunu', 'saklambaç', 'bilmece', 'top oyunu']], ['oyun oynadığı yerler', 'yer', ['park', 'ev', 'sokak', 'okul bahçesi']]], 'Oyun oynamak eğlenceli midir?'],
+    ['çevre', [['diktiği fidan sayıları', 0, 6], ['bir ayda getirdiği atık pil sayıları', 0, 12]], [['en sevdiği ağaçlar', 'ağaç', ['çınar', 'çam', 'meşe', 'ceviz']], ['evlerinde ayırdığı atık türleri', 'atık', ['kâğıt', 'cam', 'plastik', 'pil']]], 'Çevreyi korumak önemli midir?']
+  ];
+  const NICEL = [...KONU.flatMap(k => k[1]), ['kardeş sayıları', 0, 4], ['evlerinde yaşayan kişi sayıları', 2, 7], ['evlerindeki oda sayıları', 2, 6], ['bir haftada çözdüğü problem sayıları', 20, 90], ['katıldığı gezi sayıları', 0, 5]];
+  const KATEGORIK = [...KONU.flatMap(k => k[2]), ['göz renkleri', 'renk', ['kahverengi', 'mavi', 'yeşil', 'ela']], ['saç renkleri', 'renk', ['siyah', 'kumral', 'sarı', 'kahverengi']], ['en sevdiği renkler', 'renk', ['mavi', 'mor', 'turuncu', 'yeşil']],
+    ['en sevdiği mevsimler', 'mevsim', ['ilkbahar', 'yaz', 'sonbahar', 'kış']], ['en sevdiği dersler', 'ders', ['matematik', 'müzik', 'fen bilimleri', 'Türkçe']], ['doğduğu iller', 'il', ['Ankara', 'İzmir', 'Erzurum', 'Trabzon']]];
+  const NICEL_EK = ['Bir sokaktaki evlerde yaşayan kişi sayıları kaçtır?', 'Bir minibüsün günlere göre sefer sayıları kaçtır?', 'Bir takımın maçlarda attığı gol sayıları kaçtır?', 'Bir müzeye her gün gelen ziyaretçi sayıları kaçtır?', 'Okuldaki sınıfların öğrenci sayıları kaçtır?', 'Bir kümesten her gün alınan yumurta sayıları kaçtır?', 'İllere göre kayak merkezi sayıları kaçtır?'];
+  const KATEGORIK_EK = ['Marketteki müşterilerin ödeme yöntemleri nelerdir?', 'Kütüphanede en çok tercih edilen kitap türü nedir?', 'Bir ilde bir yılda görülen yağış çeşitleri nelerdir?', 'Kursa gelenlerin en sevdiği müzik türü nedir?', 'Bir otoparktaki arabaların renkleri nelerdir?', 'Bir parktaki ağaçların türleri nelerdir?'];
+  // Cevabı belli olan bilgi soruları: araştırma sorusu değildir
+  const BILGI = ['Türkiye’nin başkenti neresidir?', 'Bir hafta kaç gündür?', 'Bir üçgenin kaç kenarı vardır?', '1 metre kaç santimetredir?', 'Bir yılda kaç ay vardır?', '12 ile 8’in toplamı kaçtır?', 'Bir düzine kaç tanedir?', 'Bir gün kaç saattir?', 'Bir karenin kaç köşesi vardır?', '1 kilogram kaç gramdır?', 'Bir dakika kaç saniyedir?', 'Alfabemizde kaç harf vardır?', 'Cumhuriyet kaç yılında ilan edildi?', '7 ile 8’in çarpımı kaçtır?'];
+  const BELIRSIZ = [...KONU.map(k => k[3]), 'Okulumuz güzel midir?', 'Matematik kolay mıdır?', 'Öğrenciler mutlu mudur?', 'Yaz mevsimi güzel midir?'];
+  // [kimin, verinin toplanacağı kişiler, yanlış kişiler]
+  const GRUPLAR = [
+    ['6-A sınıfındaki öğrencilerin', '6-A sınıfındaki öğrencilerden', ['6-B sınıfındaki öğrencilerden', 'Yalnız 6-A’nın sınıf başkanından', 'Yalnız okul müdüründen']],
+    ['Okulumuzdaki öğrencilerin', 'Okulun her sınıfından öğrencilerden', ['Yalnız futbol takımındaki öğrencilerden', 'Yalnız okul müdüründen', 'Komşu okuldaki öğrencilerden']],
+    ['Satranç kulübündeki öğrencilerin', 'Satranç kulübündeki öğrencilerden', ['Koro kulübündeki öğrencilerden', 'Yalnız kulübün en iyi oyuncusundan', 'Satranç bilmeyen öğrencilerden']],
+    ['Kütüphaneye üye öğrencilerin', 'Kütüphaneye üye öğrencilerden', ['Kütüphaneye üye olmayan öğrencilerden', 'Yalnız en çok kitap okuyan üyeden', 'Kütüphane görevlisinden']],
+    ['Yaz kampına katılan öğrencilerin', 'Kampa katılan öğrencilerden', ['Kampa katılmayan öğrencilerden', 'Yalnız kampın en küçük öğrencisinden', 'Kamp görevlisinden']],
+    ['Okul korosundaki öğrencilerin', 'Korodaki öğrencilerden', ['Koroyu dinleyen velilerden', 'Yalnız solo söyleyen öğrenciden', 'Koroda olmayan öğrencilerden']]
+  ];
+  const IKI_GRUP = ['6-A ve 6-B sınıflarındaki öğrencilerin', '5. ve 6. sınıflardaki öğrencilerin', 'Satranç ve koro kulüplerindeki öğrencilerin', 'Köyde ve şehirde yaşayan öğrencilerin', '2025 ve 2026 yıllarında kampa katılan öğrencilerin', 'Müzik ve resim kurslarındaki öğrencilerin'];
+  // Kişiye göre değişen söz: [söz, bozuk soru, düzgün soru, yanlış düzeltmeler, sayılar]
+  const DUZELT = [
+    ['uzun boylu', 'Okulumuzda uzun boylu öğrenci sayısı kaçtır?', n => `Okulumuzda boyu ${n} cm’den uzun öğrenci sayısı kaçtır?`, ['Okulumuzda çok uzun boylu öğrenci sayısı kaçtır?', 'Okulumuzda uzun boylu öğrenciler kimlerdir?', 'Okulumuzda uzun boylu olmak iyi midir?'], [150, 155, 160, 165]],
+    ['çok kitap okuyan', 'Sınıfımızda çok kitap okuyan öğrenci sayısı kaçtır?', n => `Sınıfımızda ayda en az ${n} kitap okuyan öğrenci sayısı kaçtır?`, ['Sınıfımızda gerçekten çok kitap okuyan öğrenci sayısı kaçtır?', 'Sınıfımızda çok kitap okuyan öğrenciler kimlerdir?', 'Sınıfımızda çok kitap okumak iyi midir?'], [3, 4, 5, 6]],
+    ['kalabalık', 'Apartmanımızda kalabalık aile sayısı kaçtır?', n => `Apartmanımızda en az ${n} kişilik aile sayısı kaçtır?`, ['Apartmanımızda çok kalabalık aile sayısı kaçtır?', 'Apartmanımızda kalabalık aileler hangileridir?', 'Apartmanımızda kalabalık aile olmak iyi midir?'], [4, 5, 6]],
+    ['evi uzak', 'Okulumuzda evi uzak öğrenci sayısı kaçtır?', n => `Okulumuzda evi ${n} km’den uzak öğrenci sayısı kaçtır?`, ['Okulumuzda evi epeyce uzak öğrenci sayısı kaçtır?', 'Okulumuzda evi uzak öğrenciler kimlerdir?', 'Evin okula uzak olması kötü müdür?'], [2, 3, 4, 5]],
+    ['kalın', 'Kütüphanemizde kalın kitap sayısı kaçtır?', n => `Kütüphanemizde ${n} sayfadan uzun kitap sayısı kaçtır?`, ['Kütüphanemizde çok kalın kitap sayısı kaçtır?', 'Kütüphanemizde kalın kitaplar hangileridir?', 'Kalın kitap okumak zor mudur?'], [200, 250, 300, 400]],
+    ['sık spor yapan', 'Sınıfımızda sık spor yapan öğrenci sayısı kaçtır?', n => `Sınıfımızda haftada en az ${n} gün spor yapan öğrenci sayısı kaçtır?`, ['Sınıfımızda oldukça sık spor yapan öğrenci sayısı kaçtır?', 'Sınıfımızda sık spor yapan öğrenciler kimlerdir?', 'Sınıfımızda sık spor yapmak iyi midir?'], [3, 4, 5, 6]],
+    ['büyük', 'İlçemizdeki büyük okul sayısı kaçtır?', n => `İlçemizde öğrenci sayısı ${n} üzerinde olan okul sayısı kaçtır?`, ['İlçemizdeki en büyük okullar güzel midir?', 'İlçemizdeki çok büyük okul sayısı kaçtır?', 'İlçemizdeki büyük okullar hangileridir?'], [400, 500, 800]]
+  ];
+  const VERI_DOGRU = [
+    ['Göz rengi kategorik veridir.', 'Cevaplar renk adıdır, sayı değildir.'], ['Kardeş sayısı nicel (kesikli) veridir.', 'Her cevap sayılabilen bir değerdir.'], ['Nüfus nicel (kesikli) veridir.', 'Kişiler sayılarak bulunur.'],
+    ['Aynı kişiden hem kategorik hem nicel veri toplanabilir.', 'Örnek: en sevdiği renk ve kardeş sayısı.'], ['Araştırma sorusunun cevabı veri toplanarak bulunur.', 'Bu, araştırma sorusunun ölçütlerinden biridir.'], ['Araştırma sorusunun amacı açık olmalıdır.', 'Neyin, kimlerden öğrenileceği belli olmalıdır.'],
+    ['6-A ile 6-B’nin kardeş sayılarını araştıran soruda iki veri grubu vardır.', 'İki sınıf karşılaştırılır.']
+  ];
+  const VERI_YANLIS = [
+    ['En sevilen meyve nicel (kesikli) veridir.', 'Cevaplar meyve adıdır: kategorik veri.'], ['Okunan kitap sayısı kategorik veridir.', 'Kitaplar sayılır: nicel (kesikli) veri.'], ['Tablosunda sayı olan her veri niceldir.', 'Kategorik verinin kaç kez tekrarlandığı da sayıyla yazılır.'],
+    ['“Bir yıl kaç aydır?” bir araştırma sorusudur.', 'Cevabı bellidir, veri toplamak gerekmez.'], ['Araştırma sorusunun cevabı önceden bilinmelidir.', 'Cevap, veri toplandıktan sonra bulunur.'], ['Kategorik veriyle araştırma yapılamaz.', 'Yapılır. Örnek: en sevilen spor dalı araştırması.'],
+    ['Araştırma sorusunun cevabı her zaman bir sayıdır.', 'Kategorik veride cevap bir tür ya da grup adıdır.']
+  ];
+  const buyuk = s => s[0].toLocaleUpperCase('tr-TR') + s.slice(1);
+  const soruYap = (kimin, ad, nicel) => `${kimin} ${ad} ${nicel ? 'kaçtır' : 'nelerdir'}?`;
+  const sorular = (n, nicel) => secN([...(nicel ? NICEL : KATEGORIK).map(v => soruYap('Öğrencilerin', v[0], nicel)), ...(nicel ? NICEL_EK : KATEGORIK_EK)], n);
+  const imza = l => l.map(x => x.slice(0, 40)).sort().join('+');   // seçenekler değişince soru da farklıdır
+  const TUR_NEDEN = ['Cevaplar bir tür ya da grup adıdır: kategorik veri.', 'Cevaplar sayılarak bulunan değerlerdir: nicel (kesikli) veri.'];
+  const maddeli = l => `<span class="solYazi">${l.map((x, i) => `${['I', 'II', 'III'][i]}. ${x}`).join('<br>')}</span>`;
+  const HANGI = ['', 'Yalnız I', 'Yalnız II', 'I ve II', 'Yalnız III', 'I ve III', 'II ve III', 'I, II ve III'];
+  // Üç maddeden hangileri? uyan(i) / uymayan(i) madde üretir
+  function hangileri(k, soru, uyan, uymayan, cozum) {
+    const m = r(1, 7), u = uyan(3), y = uymayan(3), l = [0, 1, 2].map(i => (m >> i & 1 ? u : y)[i]);
+    return sik(`${k}${m}-${imza(l)}`, `${maddeli(l)}${soru}`, HANGI[m], secN(HANGI.filter((x, i) => i && i !== m), 3), `${cozum} Doğru cevap: ${HANGI[m]}.`);
   }
-  const GRAFIK = [['Kütüphaneden alınan kitaplar', ['Roman', 'Şiir', 'Masal', 'Anı']], ['Öğrencilerin sevdiği sporlar', ['Futbol', 'Yüzme', 'Tenis', 'Voleybol']], ['Kantinde satılanlar', ['Ayran', 'Simit', 'Süt', 'Meyve']]];
 
   const veri = {
     orta: [
       function veriTuru() {
-        const n = Math.random() < .5, d = sec(n ? NICEL : KATEGORIK);
-        return sik(`${n}-${d}`, `Hangi araştırma sorusunun verisi <u>${n ? 'nicel (kesikli)' : 'kategorik'}</u> veridir?`, d, secN(n ? KATEGORIK : NICEL, 3), n ? 'Cevaplar sayılarak bulunan sayılardır: nicel (kesikli) veri.' : 'Cevaplar sayı değil, tür ya da grup adıdır: kategorik veri.');
+        const n = Math.random() < .5, [d] = sorular(1, n), y = sorular(3, !n);
+        return sik(`${n}-${d}-${imza(y)}`, `Hangi araştırma sorusunun verisi <u>${n ? 'nicel (kesikli)' : 'kategorik'}</u> veridir?`, d, y, TUR_NEDEN[+n]);
       },
       function turUclusu() {
-        const t = sec(['KNK', 'NKN', 'KKN', 'NNK', 'KNN', 'NKK']), n = secN(NICEL, 3), k = secN(KATEGORIK, 3), l = [...t].map(x => (x === 'N' ? n : k).pop()), yaz = s => [...s].map(x => TUR[x]).join(' – ');
-        return sik(`${t}-${l[0].slice(0, 14)}`, `<span class="solYazi">I. ${l[0]}<br>II. ${l[1]}<br>III. ${l[2]}</span>Bu araştırma sorularının veri türleri sırasıyla hangisidir?`, yaz(t), secN(['KNK', 'NKN', 'KKN', 'NNK', 'KNN', 'NKK'].filter(x => x !== t), 3).map(yaz), 'Cevabı sayı olan nicel, tür ya da grup adı olan kategoriktir.');
+        const T3 = ['KNK', 'NKN', 'KKN', 'NNK', 'KNN', 'NKK'], t = sec(T3), n = sorular(3, true), k = sorular(3, false), l = [...t].map(x => (x === 'N' ? n : k).pop()), yaz = s => [...s].map(x => x === 'N' ? 'Nicel' : 'Kategorik').join(' – ');
+        return sik(`${t}-${imza(l)}`, `${maddeli(l)}Bu araştırma sorularının veri türleri sırasıyla hangisidir?`, yaz(t), secN(T3.filter(x => x !== t), 3).map(yaz), 'Cevabı sayı olan nicel, tür ya da grup adı olan kategoriktir.');
       },
       function arastirmaSorusu() {
-        const d = sec([...NICEL, ...KATEGORIK]), y = secN(BILGI, 3);
-        return sik(`${d.slice(0, 24)}-${y[0].slice(0, 8)}`, 'Hangisi <u>veri toplanarak</u> cevaplanabilecek bir araştırma sorusudur?', d, y, 'Veri toplanır ve veriler değişebilir. Diğerlerinin bilinen tek bir cevabı vardır.');
+        const n = Math.random() < .5, d = soruYap(sec(GRUPLAR)[0], sec(n ? NICEL : KATEGORIK)[0], n), y = secN(BILGI, 3);
+        return sik(`${d}-${imza(y)}`, 'Hangisi <u>veri toplanarak</u> cevaplanabilecek bir araştırma sorusudur?', d, y, 'Veri toplanır ve veriler değişebilir. Diğerlerinin bilinen tek bir cevabı vardır.');
       },
-      function ortalamaBul() {
-        const n = r(4, 6); let l; do l = sayilar(n, 2, 20); while (topla(l) % n || new Set(l).size < 3);
-        return sayi(`${l}`, `${sec(VERI)} verilmiştir. Bu verilerin <u>aritmetik ortalaması</u> kaçtır?`, topla(l) / n, `Toplam ${topla(l)}, veri sayısı ${n}: ${topla(l)} ÷ ${n} = ${topla(l) / n}.`, { sekil: kartlar(l) });
+      function cevapEsle() {
+        const n = Math.random() < .5, v = sec(n ? NICEL : KATEGORIK), c = n ? Array.from({ length: 6 }, () => r(v[1], v[2])) : karistir([...v[2], sec(v[2]), sec(v[2])]), S = (x, y) => soruYap('Öğrencilerin', x[0], y);
+        const y = n ? secN(KATEGORIK, 3).map(x => S(x, false)) : [...secN(NICEL, 2).map(x => S(x, true)), S(sec(KATEGORIK.filter(x => x[1] !== v[1])), false)];
+        return sik(`${v[0]}-${c}`, `Bir ankette şu cevaplar toplanmıştır:<br><b>${c.join(', ')}</b><br>Hangi araştırma sorusunun cevapları olabilir?`, S(v, n), y, TUR_NEDEN[+n]);
       },
-      function ortancaTek() {
-        const n = sec([5, 7]); let l; do l = sayilar(n, 3, 40); while (ortancaBul(l) === l[(n - 1) / 2] || new Set(l).size < n - 1);
-        return sayi(`${l}`, `${sec(VERI)} verilmiştir. Bu verilerin <u>ortancası</u> kaçtır?`, ortancaBul(l), `Sırala: ${sirali(l).join(', ')}. Ortadaki ${ortancaBul(l)}.`, { sekil: kartlar(l) });
+      function kacNicel() {
+        const k = r(1, 4), n = secN(NICEL, k).map(x => x[0]), l = karistir([...n, ...secN(KATEGORIK, 5 - k).map(x => x[0])]);
+        return sayi(imza(l), `Öğrencilerden toplanan bu verilerin kaç tanesi <u>nicel (kesikli)</u> veridir?<span class="solYazi">${l.map(x => `• ${x}`).join('<br>')}</span>`, k, `Nicel olanlar: ${n.join(', ')}. Toplam ${k} tane.`);
       },
-      function tepeBul() {
-        const [l, t] = tepeli(8, 11, 19, 3);
-        return sayi(`${l}`, `${sec(VERI)} verilmiştir. Bu verilerin <u>tepe değeri</u> kaçtır?`, t, `En çok tekrar eden veri ${t} (3 kez).`, { sekil: kartlar(l) });
+      function karsilastirma() {
+        const n = Math.random() < .5, d = soruYap(sec(IKI_GRUP), sec(n ? NICEL : KATEGORIK)[0], n), y = secN(GRUPLAR, 3).map(g => { const m = Math.random() < .5; return soruYap(g[0], sec(m ? NICEL : KATEGORIK)[0], m); });
+        return sik(`${d}-${imza(y)}`, 'Hangi araştırma sorusu <u>iki veri grubunu karşılaştırmayı</u> gerektirir?', d, y, 'Bu soruda iki ayrı grup vardır. Diğerlerinde veri tek gruptan toplanır.');
       },
-      function kokYaprakOku() {
-        const l = [...sayilar(3, 10, 19), ...sayilar(r(2, 4), 20, 29), ...sayilar(r(2, 3), 31, 48)], s = sirali(l), i = r(0, 2), e = sec([15, 20, 25, 30]);
-        const [m, c, z] = [['En büyük veri ile en küçük veri arasındaki <u>fark</u> kaçtır?', s.at(-1) - s[0], `En büyük ${s.at(-1)}, en küçük ${s[0]}: fark ${s.at(-1) - s[0]}.`], [`<b>${e}</b> sayısından <u>büyük</u> kaç veri vardır?`, l.filter(x => x > e).length, `${e} sayısından büyükler: ${s.filter(x => x > e).join(', ')}. Toplam ${l.filter(x => x > e).length} veri.`], ['Toplam kaç veri vardır?', l.length, `Her yaprak bir veridir: ${l.length} yaprak var.`]][i];
-        return sayi(`${s}-${i}-${i === 1 ? e : ''}`, `Kök-yaprak gösteriminde kök onlar, yaprak birler basamağıdır. ${m}`, c, z, { sekil: kokYaprak(l) });
-      },
-      function sutunOku() {
-        const [bas, ad] = sec(GRAFIK), adim = sec([2, 5, 10]), d = sayilar(4, 1, 6).map(x => x * adim), i = r(0, 2), [a, b] = secN([0, 1, 2, 3], 2).sort((x, y) => d[y] - d[x]);
-        if (d[a] === d[b]) d[a] += adim;
-        const [m, c, z] = [['Grafikteki değerlerin toplamı kaçtır?', topla(d), `${d.join(' + ')} = ${topla(d)}.`], [`<b>${ad[a]}</b> sayısı, <b>${ad[b]}</b> sayısından kaç fazladır?`, d[a] - d[b], `${d[a]} − ${d[b]} = ${d[a] - d[b]}.`], [`<b>${ad[a]}</b> ve <b>${ad[b]}</b> sayılarının toplamı kaçtır?`, d[a] + d[b], `${d[a]} + ${d[b]} = ${d[a] + d[b]}.`]][i];
-        return sayi(`${ad[0]}-${d}-${i}-${a}${b}`, `Grafik: ${bas}. ${m}`, c, z, { sekil: sutun(ad, d, adim) });
+      function hedefKitle() {
+        const n = Math.random() < .5, [kimin, d, y] = sec(GRUPLAR), v = sec(n ? NICEL : KATEGORIK)[0];
+        return sik(`${kimin}-${v}`, `<b>${soruYap(kimin, v, n)}</b><br>Bu araştırmanın verileri kimlerden toplanmalıdır?`, d, y, 'Veri, soruda adı geçen gruptan toplanır; tek kişi ya da başka bir grup onu temsil etmez.');
       }
     ],
     zor: [
-      function ortancaCift() {
-        const n = sec([6, 8]); let l; do l = sayilar(n, 5, 40); while (new Set(l).size < n - 1); const s = sirali(l), c = ortancaBul(l);
-        return sayi(`${l}`, `${sec(VERI)} verilmiştir. Bu verilerin <u>ortancası</u> kaçtır?`, c, `Sırala: ${s.join(', ')}. Ortada ${s[n / 2 - 1]} ve ${s[n / 2]} var: ortalamaları ${Y(c)}.`, { sekil: kartlar(l) });
+      function tabloTuru() {
+        const n = Math.random() < .5, v = sec(n ? NICEL.filter(x => x[2] - x[1] >= 3 && x[2] < 20) : KATEGORIK), say = Array.from({ length: 4 }, () => r(2, 14)), b = n ? r(v[1], v[2] - 3) : 0, ad = n ? [0, 1, 2, 3].map(i => b + i) : v[2].map(buyuk);
+        const d = n ? 'Nicel; cevaplar sayılabilen değerlerdir.' : 'Kategorik; cevaplar tür ya da grup adıdır.', y = n ? ['Kategorik; cevaplar gruplara ayrılmıştır.', 'Kategorik; tabloda dört satır vardır.', 'Nicel; tabloda dört satır vardır.'] : ['Nicel; tabloda sayılar vardır.', 'Nicel; öğrenciler sayılmıştır.', 'Kategorik; tabloda dört satır vardır.'];
+        return sik(`${v[0]}-${b}-${say}`, 'Öğrencilerin verdiği cevaplar tabloda toplanmıştır. Öğrencilerden toplanan veri hangi türdür, neden?', d, y, n ? 'Öğrencinin verdiği cevap bir sayıdır.' : 'Öğrencinin verdiği cevap sayı değildir. Tablodaki sayılar, o cevabı kaç kişinin verdiğini gösterir.', { sekil: tablo([buyuk(v[0]), 'Öğrenci sayısı'], ad.map((x, i) => [x, say[i]])) });
       },
-      function kokOrtanca() {
-        const n = sec([[3, 4, 2], [2, 4, 3], [2, 3, 2], [4, 3, 2]]), l = n.flatMap((k, i) => sayilar(k, 10 + i * 10, 19 + i * 10)), c = ortancaBul(l);
-        return sayi(`${sirali(l)}`, 'Kök-yaprak gösterimi verilen verilerin <u>ortancası</u> kaçtır?', c, `${l.length} veri var, ortadaki ${(l.length + 1) / 2}. sıradaki: ${c}.`, { sekil: kokYaprak(l) });
+      function ayniKonu() {
+        const n = Math.random() < .5, [ad, N2, K2, B1] = sec(KONU), kimin = sec(GRUPLAR)[0], S = (x, y) => soruYap(kimin, x[0], y), [d, bos] = karistir(n ? N2 : K2);
+        return sik(`${n}-${kimin}-${d[0]}`, `Araştırma konusu <b>${ad}</b>. Hangi soru <u>${n ? 'nicel (kesikli)' : 'kategorik'}</u> veri toplamaya uygundur?`, S(d, n), [...(n ? K2 : N2).map(x => S(x, !n)), B1], `${TUR_NEDEN[+n]} “${B1}” sorusunun amacı açık değildir.`);
       },
-      function eksikNot() {
-        const n = r(4, 5), o = r(12, 18) * 5; let l, c; do { l = sayilar(n - 1, 10, 20).map(x => x * 5); c = o * n - topla(l); } while (c < 40 || c > 100);
-        return sayi(`${o}-${l}`, `${sec(AD)}, ${n} sınavdan aldığı notların ortalamasının <b>${o}</b> olmasını istiyor. İlk ${n - 1} notu <b>${l.join(', ')}</b> olduğuna göre son sınavdan kaç almalıdır?`, c, `Gereken toplam ${n} × ${o} = ${n * o}. ${n * o} − ${topla(l)} = ${c}.`);
+      function hangileriTur() {
+        const n = Math.random() < .5;
+        return hangileri(n ? 'N' : 'K', `Hangilerinin verisi <u>${n ? 'nicel (kesikli)' : 'kategorik'}</u> veridir?`, x => sorular(x, n), x => sorular(x, !n), TUR_NEDEN[+n]);
       },
-      function eklenenKisi() {
-        const n = r(4, 9), o = r(8, 30), k = sec([1, 1, 2]);
-        return sayi(`${n}-${o}-${k}`, `<b>${n}</b> öğrencinin çözdüğü problem sayılarının ortalaması <b>${o}</b> olarak bulunuyor. Gruba bir öğrenci katılınca ortalama <b>${k} artıyor</b>. Yeni öğrenci kaç problem çözmüştür?`, (n + 1) * (o + k) - n * o, `Yeni toplam ${n + 1} × ${o + k} = ${(n + 1) * (o + k)}, eski toplam ${n * o}. Fark ${(n + 1) * (o + k) - n * o}.`);
+      function hangileriArastirma() {
+        return hangileri('A', 'Hangileri <u>araştırma sorusu</u> olmaya uygundur?', x => karistir([...sorular(2, true), ...sorular(2, false)]).slice(0, x), x => secN([...BILGI, ...BELIRSIZ], x), 'Uygun soruda amaç açıktır, veri toplanır ve veriler değişebilir.');
       },
-      function temsilEden() {
-        if (Math.random() < .4) {
-          const ne = sec(['en sevdiği renkler', 'en sevdiği meyveler', 'kan grupları', 'en sevdiği spor dalları', 'göz renkleri']);
-          return { ...sik(`k-${ne}`, `Bir sınıftaki öğrencilerin <b>${ne}</b> araştırılıyor. Bu veriyi hangi merkezî eğilim ölçüsü özetleyebilir?`, 'Tepe değer', [], 'Veri kategorik: toplanamaz ve büyüklüğe göre sıralanamaz. En çok tekrar eden kategori bulunur.'), siklar: ['Aritmetik ortalama', 'Ortanca', 'Tepe değer'] };
-        }
-        const t = r(3, 9), l = secN([0, 1, 2, 3, 4, 5, 6], 5).map(x => t + x), u = r(8, 12) * 10, v = karistir([...l, u]);
-        return sik(`u-${sirali(l)}-${u}`, 'Bu veri setini en iyi hangisi temsil eder, neden?', `Ortanca; çünkü ${u} uç değerdir.`, [`Tepe değer; çünkü en çok ${u} tekrar eder.`, 'Ortalama; çünkü uç değerden etkilenmez.', 'Ortalama; çünkü veriler dengeli dağılmıştır.'], `${u} diğerlerinden çok büyük, ortalamayı yükseltir. Ortanca uç değerden etkilenmez.`, { sekil: kartlar(v) });
+      function nedenDegil() {
+        const bilgi = Math.random() < .5, s = sec(bilgi ? BILGI : BELIRSIZ), N = ['Amacı ve kimlere sorulacağı açık değildir.', 'Cevabı bellidir; veri toplamak gerekmez.'], y = secN(['Cevabı sayı olan soru araştırma sorusu olamaz.', 'Kategorik veriyle araştırma yapılamaz.', 'Araştırma soruları daha uzun olmalıdır.', 'Araştırma sorusu yalnız öğretmenlere sorulur.'], 2);
+        return sik(`${s}-${imza(y)}`, `<b>“${s}”</b><br>Bu soru neden iyi bir araştırma sorusu <u>değildir</u>?`, N[+bilgi], [N[+!bilgi], ...y], bilgi ? 'Herkesin bulacağı cevap aynıdır, veri değişmez.' : 'Neyin araştırıldığı ve verinin kimlerden toplanacağı belli değildir.');
       },
-      function noktaGrafik() {
-        const bas = r(20, 40), say = [r(1, 2), r(1, 4), r(1, 4), r(1, 4), r(1, 2)]; if (topla(say) % 2 === 0) say[0]++;
-        const l = say.flatMap((n, i) => Array(n).fill(bas + i)), i = r(0, 1), e = bas + r(1, 2), n = l.length;
-        const [m, c, z] = [['Yolcu sayılarının <u>ortancası</u> kaçtır?', ortancaBul(l), `${n} sefer var; soldan ${(n + 1) / 2}. nokta ${ortancaBul(l)}.`], [`Kaç seferde <b>${e}</b> yolcudan <u>fazla</u> yolcu taşınmıştır?`, l.filter(x => x > e).length, `${e} sayısının sağındaki noktalar sayılır: ${l.filter(x => x > e).length}.`]][i];
-        return sayi(`${bas}-${say}-${i}-${i ? e : ''}`, `Nokta grafiğinde her nokta bir seferi, sayılar o seferdeki yolcu sayısını gösterir. ${m}`, c, z, { sekil: noktaSekil(bas, say) });
+      function soruDuzelt() {
+        const [soz, bozuk, duzgun, y, sayi] = sec(DUZELT), n = sec(sayi);
+        return sik(`${soz}-${n}`, `<b>“${bozuk}”</b><br>Bu soruda <u>${soz}</u> sözü kişiye göre değişir. Hangi soru daha uygundur?`, duzgun(n), y, `Sayı verilince (${n}) herkes aynı şeyi anlar, değişken belirlenebilir olur.`);
       },
-      function olcuIfade() {
-        let l, t; do [l, t] = tepeli(5, 2, 15, 2); while (topla(l) % 5);
-        const o = topla(l) / 5, m = ortancaBul(l), D3 = [['Ortalama', o], ['Ortanca', m], ['Tepe değer', t]], ILE = { Ortanca: 'ortanca', 'Tepe değer': 'tepe değer' };
-        const ifade = [[0, 1], [0, 2], [1, 2]].flatMap(([i, j]) => [['büyüktür', 'den', D3[i][1] > D3[j][1]], ['küçüktür', 'den', D3[i][1] < D3[j][1]], ['eşittir', 'e', D3[i][1] === D3[j][1]]].map(([s, e, d]) => [`${D3[i][0]}, ${ILE[D3[j][0]]}${j === 1 ? (e === 'e' ? 'ya' : 'dan') : (e === 'e' ? 'e' : 'den')} ${s}.`, d]));
-        return sik(`${sirali(l)}`, 'Bu veriler için hangisi <u>doğrudur</u>?', sec(ifade.filter(x => x[1]))[0], secN(ifade.filter(x => !x[1]), 3).map(x => x[0]), `Ortalama ${o}, ortanca ${m}, tepe değer ${t}.`, { sekil: kartlar(l) });
-      }
+      function veriIfade() { return ifadeSorusu('', VERI_DOGRU, VERI_YANLIS, 'v'); }
     ]
   };
 

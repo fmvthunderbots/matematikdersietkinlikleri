@@ -22,11 +22,7 @@ const degerSik = (s, v) => tekSik(s, x => yakin(deger(x), v));
 const toplam = l => l.reduce((a, b) => a + b, 0);
 const topDeger = m => toplam(duz(m).split(' + ').map(deger));
 const kart = s => [...s.sekil.matchAll(/<span>(.*?)<\/span>/g)].map(x => x[1]);
-const veri = s => kart(s).map(Number);
 const satir = s => [...s.sekil.matchAll(/<tr>(.*?)<\/tr>/g)].map(x => [...x[1].matchAll(/<td>(.*?)<\/td>/g)].map(y => y[1])).filter(x => x.length);
-const kokten = s => satir(s).flatMap(([k, y]) => duz(y).trim().split(/\s+/).map(b => +(k + b)));
-const orta = l => { const s = [...l].sort((a, b) => a - b); return (s[Math.floor((s.length - 1) / 2)] + s[Math.ceil((s.length - 1) / 2)]) / 2; };
-const tepe = l => { const k = [...new Set(l)].map(x => [l.filter(y => y === x).length, x]).sort((a, b) => b[0] - a[0]); assert.ok(k.length === 1 || k[0][0] > k[1][0], 'tek tepe değer yok: ' + l); return k[0][1]; };
 const yuvar = (v, b) => Math.floor(v * 10 ** b + .5 + 1e-9) / 10 ** b;
 const BAS = { 'birler': 0, 'onda birler': 1, 'yüzde birler': 2, 'binde birler': 3 };
 const MM = { km: 1e6, hm: 1e5, dam: 1e4, m: 1e3, dm: 100, cm: 10, mm: 1 };
@@ -35,6 +31,13 @@ const uz = m => { const [, v, b] = duz(m).match(/^(.*?) (km|hm|dam|m|dm|cm|mm)$/
 const uzler = m => [...duz(m).matchAll(/(\d+(?:\u00a0\d{3})*(?:,\d+)?) (km|hm|dam|dm|cm|mm|m)(?![a-zçğıöşü])/g)].map(x => deger(x[1]) * MM[x[2]]);
 const biter = v => { const q = v[1]; let p = v[0]; for (let i = 0; i < 8; i++) p = p * 10 % q; return p === 0; };
 const kesir = m => duz(m).match(/(\d+)\/(\d+)/).slice(1).map(Number);
+// Veri: nicel sorularda "sayıları" geçer; araştırma sorusu bir grubun birden çok verisini sorar
+const nicelMi = x => /sayıları/.test(x), arastirmaMi = x => /(sayıları kaçtır| nelerdir| nedir)\?/.test(x);
+const maddeler = s => duz(s.metin).match(/I\. (.*?\?) II\. (.*?\?) III\. (.*?\?)/).slice(1);
+const hangi = (s, f) => { const l = maddeler(s).map((x, i) => f(x) && ['I', 'II', 'III'][i]).filter(Boolean), m = l.length === 1 ? 'Yalnız ' + l[0] : l.length === 2 ? l.join(' ve ') : 'I, II ve III'; return tekSik(s, x => x === m); };
+const SOZ = [[/^(roman|masal|şiir|hikâye)$/, /kitap türleri/], [/^(kütüphane|ev|park|okul)$/, /kitap okuduğu yerler/], [/^(futbol|yüzme|tenis|voleybol)$/, /spor dalları/], [/^(spor salonu|park|okul bahçesi|sahil)$/, /spor yaptığı yerler/], [/^(kedi|köpek|balık|kuş)$/, /evcil hayvan türleri/], [/^(kedi|at|yunus|tavşan)$/, /sevdiği hayvanlar/],
+  [/^(pop|halk müziği|caz|klasik müzik)$/, /müzik türleri/], [/^(gitar|keman|piyano|bağlama)$/, /çalgılar/], [/^(yürüyerek|servisle|otobüsle|bisikletle)$/, /geliş yolları/], [/^(otobüs|tren|vapur|metro)$/, /ulaşım araçları/], [/^(elma|muz|çilek|kiraz)$/, /meyveler/], [/^(süt|çay|meyve suyu|ayran)$/, /içecekler/], [/^(kutu oyunu|saklambaç|bilmece|top oyunu)$/, /oyun türleri/], [/^(park|ev|sokak|okul bahçesi)$/, /oyun oynadığı yerler/],
+  [/^(çınar|çam|meşe|ceviz)$/, /ağaçlar/], [/^(kâğıt|cam|plastik|pil)$/, /atık türleri/], [/^(kahverengi|mavi|yeşil|ela)$/, /göz renkleri/], [/^(siyah|kumral|sarı|kahverengi)$/, /saç renkleri/], [/^(mavi|mor|turuncu|yeşil)$/, /sevdiği renkler/], [/^(ilkbahar|yaz|sonbahar|kış)$/, /mevsimler/], [/^(matematik|müzik|fen bilimleri|Türkçe)$/, /dersler/], [/^(Ankara|İzmir|Erzurum|Trabzon)$/, /iller/]];
 
 const COZ = {
   cozumluYaz: s => toplam([...duz(s.metin).matchAll(/(\d) × (1\/)?(\d+)/g)].map(x => x[2] ? x[1] / x[3] : x[1] * x[3])),
@@ -104,29 +107,22 @@ const COZ = {
   turSayisi: s => { const u = uzler(s.metin); return s.birim === 'tur' ? u[1] / u[0] : u[0] * kalin(s)[1] / 1e6; },
   seritCevre: s => 2 * toplam(uzler(s.metin)) / 1000,
 
-  veriTuru: s => tekSik(s, x => /sayıları/.test(x) === s.metin.includes('nicel')),
-  turUclusu(s) { const l = duz(s.metin).match(/I\. (.*?\?) II\. (.*?\?) III\. (.*?\?)/).slice(1); return tekSik(s, x => x === l.map(y => /sayıları/.test(y) ? 'Nicel' : 'Kategorik').join(' – ')); },
-  ortalamaBul: s => toplam(veri(s)) / veri(s).length,
-  ortancaTek: s => orta(veri(s)),
-  tepeBul: s => tepe(veri(s)),
-  kokYaprakOku(s) { const l = kokten(s); return /fark/.test(s.metin) ? Math.max(...l) - Math.min(...l) : /büyük<\/u> kaç/.test(s.metin) ? l.filter(x => x > kalin(s)[0]).length : l.length; },
-  sutunOku(s) {
-    const y = [...s.sekil.matchAll(/central">(\d+)</g)].map(x => +x[1]), adim = y[1] - y[0], c = [...s.sekil.matchAll(/,([\d.]+)H/g)].map(x => +x[1]), u = c[0] - c[1];
-    const ad = [...s.sekil.matchAll(/central">([^\d<]+)</g)].map(x => x[1]), d = Object.fromEntries([...s.sekil.matchAll(/width="40" height="([\d.]+)"/g)].map((x, i) => [ad[i], Math.round(x[1] / u * adim)])), k = [...s.metin.matchAll(/<b>(.*?)<\/b>/g)].map(x => d[x[1]]);
-    return !k.length ? toplam(Object.values(d)) : s.metin.includes('fazla') ? k[0] - k[1] : k[0] + k[1];
+  veriTuru: s => tekSik(s, x => nicelMi(x) === s.metin.includes('nicel')),
+  turUclusu: s => { const l = maddeler(s); return tekSik(s, x => x === l.map(y => nicelMi(y) ? 'Nicel' : 'Kategorik').join(' – ')); },
+  arastirmaSorusu: s => tekSik(s, arastirmaMi),
+  cevapEsle(s) {
+    const c = s.metin.match(/<b>(.*?)<\/b>/)[1].split(', '); if (c.every(x => /^\d+$/.test(x))) return tekSik(s, nicelMi);
+    const [, konu] = SOZ.find(([a]) => c.every(x => a.test(x))) || assert.fail('tanınmayan cevaplar: ' + c); return tekSik(s, x => konu.test(x) && !nicelMi(x));
   },
-  ortancaCift: s => orta(veri(s)),
-  kokOrtanca: s => orta(kokten(s)),
-  eksikNot(s) { const [o, ...l] = kalin(s), n = +duz(s.metin).match(/(\d) sınavdan/)[1]; assert.strictEqual(l.length, n - 1); return o * n - toplam(l); },
-  eklenenKisi: s => { const [n, o, k] = kalin(s); return (n + 1) * (o + k) - n * o; },
-  noktaGrafik(s) {
-    const yer = [...s.sekil.matchAll(/<text x="([\d.]+)"[^>]*>(\d+)</g)].map(x => [+x[1], +x[2]]), l = [...s.sekil.matchAll(/<circle cx="([\d.]+)"/g)].map(x => yer.find(y => Math.abs(y[0] - x[1]) < 2)[1]);
-    return s.metin.includes('ortancası') ? orta(l) : l.filter(x => x > kalin(s)[0]).length;
-  },
-  olcuIfade(s) {
-    const l = veri(s), D = { ortalama: toplam(l) / l.length, ortanca: orta(l), tepe: tepe(l) };
-    return tekSik(s, x => { const m = x.toLocaleLowerCase('tr-TR').match(/^(ortalama|ortanca|tepe).*?, (ortanca|tepe).* (büyüktür|küçüktür|eşittir)\.$/), f = D[m[1]] - D[m[2]]; return m[3] === 'büyüktür' ? f > 0 : m[3] === 'küçüktür' ? f < 0 : f === 0; });
-  }
+  kacNicel: s => { const l = duz(s.metin).split('• ').slice(1); assert.strictEqual(l.length, 5); return l.filter(nicelMi).length; },
+  karsilastirma: s => tekSik(s, x => /^(\S+ ve \S+) /.test(x)),
+  hedefKitle(s) { const k = [['6-A', /^6-A/], ['Okulumuzdaki', /her sınıfından/], ['Satranç', /^Satranç kulübündeki/], ['Kütüphaneye', /üye öğrencilerden/], ['Yaz kampına', /^Kampa katılan/], ['Okul korosundaki', /^Korodaki/]].find(x => duz(s.metin).startsWith(x[0])); return tekSik(s, x => k[1].test(x)); },
+  tabloTuru: s => { const h = satir(s).map(x => x[0]), sayili = h.every(x => /^\d+$/.test(x)); assert.strictEqual(h.length, 4); assert.strictEqual(new Set(h).size, 4); return tekSik(s, x => x.startsWith(sayili ? 'Nicel; cevaplar' : 'Kategorik; cevaplar') && !x.includes('ayrılmıştır')); },
+  ayniKonu: s => tekSik(s, x => arastirmaMi(x) && nicelMi(x) === s.metin.includes('nicel')),
+  hangileriTur: s => hangi(s, x => nicelMi(x) === s.metin.includes('nicel (kesikli)</u>')),
+  hangileriArastirma: s => hangi(s, arastirmaMi),
+  nedenDegil: s => tekSik(s, x => x.startsWith(/ m[iıuü]d[iıuü]r\?/.test(duz(s.metin).match(/“(.*?)”/)[1]) ? 'Amacı' : 'Cevabı bellidir')),
+  soruDuzelt: s => tekSik(s, x => /\d/.test(x))
 };
 
 test('ondalık sayı yazma ve okuma', () => {
@@ -147,7 +143,7 @@ for (const [konu, h] of Object.entries(HAVUZ)) for (const [z, l] of Object.entri
         assert.ok(s.cevap > 0 && Number.isInteger(Math.round(s.cevap * 1e7) / 1e4), `binde birden küçük basamak: ${s.cevap}`);   // tuş takımıyla rahat yazılır
         assert.ok(String(s.cevap).length <= 8 && cevapDogruMu(s, Y(s.cevap)), m); assert.ok(!cevapDogruMu(s, Y(s.cevap + 1)));
         assert.ok(duz(s.cozum).includes(Y(s.cevap)), `çözümde sonuç yok: ${duz(s.cozum)} / ${cevapYaz(s)}`);
-      } else { assert.strictEqual(new Set(s.siklar).size, s.siklar.length, 'aynı şık: ' + s.siklar); assert.strictEqual(s.siklar.length, f.name === 'temsilEden' && s.siklar.length === 3 ? 3 : 4, m); }
+      } else { assert.strictEqual(new Set(s.siklar).size, s.siklar.length, 'aynı şık: ' + s.siklar); assert.strictEqual(s.siklar.length, 4, m); }
       if (s.tip === 'sik') { assert.strictEqual(s.siklar.filter(x => x === s.cevap).length, 1); assert.ok(cevapDogruMu(s, s.cevap)); }
       if (s.tip === 'sira') { assert.ok(cevapDogruMu(s, [...s.cevap])); assert.ok(!cevapDogruMu(s, [...s.siklar])); }
       if (!COZ[f.name]) continue;
@@ -158,7 +154,7 @@ for (const [konu, h] of Object.entries(HAVUZ)) for (const [z, l] of Object.entri
 }
 
 test('bütün hesaplı tipler bağımsız denetleniyor', () => {
-  const muaf = ['bolmeIfade', 'uygunBirim', 'arastirmaSorusu', 'temsilEden'];
+  const muaf = ['bolmeIfade', 'uygunBirim', 'veriIfade'];
   const adlar = Object.values(HAVUZ).flatMap(h => Object.values(h).flat().map(f => f.name));
   assert.strictEqual(new Set(adlar).size, adlar.length);
   assert.deepStrictEqual(adlar.filter(a => !COZ[a] && !muaf.includes(a)), []);
@@ -179,6 +175,9 @@ test('görülen soru yeniden gelmez: 60 bireysel, 20 grup, karışık', () => {
     const son = oyna(oyunlar); assert.strictEqual(new Set(son).size, son.length, ad);
   }
 });
-test('soru tipleri sırayla döner: 12 bireysel tırmanışta 70 tipin hepsi gelir', () => {
-  for (let i = 0; i < 20; i++) assert.strictEqual(new Set(oyna(Array(12).fill(denemeUret)).map(a => a.split('|')[0])).size, 70);
+test('veri konusunda ortalama, ortanca, tepe değer ve grafik sorulmaz', () => {
+  for (const f of Object.values(HAVUZ.veri).flat()) for (let i = 0; i < 100; i++) assert.ok(!/ortalama|ortanca|tepe değer|grafi|yaprak/i.test(JSON.stringify(f())), f.name);
+});
+test('soru tipleri sırayla döner: 12 bireysel tırmanışta 69 tipin hepsi gelir', () => {
+  for (let i = 0; i < 20; i++) assert.strictEqual(new Set(oyna(Array(12).fill(denemeUret)).map(a => a.split('|')[0])).size, 69);
 });

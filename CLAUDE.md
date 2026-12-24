@@ -79,7 +79,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 sürpriz), `node --test oyunlar/yazili_zirvesi/` ile denenir.
   Puan `scores_yazili_zirvesi`; jeton (puan/20, en çok 100) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Tema kış dağcılığı;
   yılbaşı/Noel ögesi yok (MEB). Denemek için `?yerel=1` (puan ve jeton yazılmaz).
-  6. sınıf aynı sayfadır, adrese `?sinif=6` eklenir: soru motoru `soru6.js` (`soru.js`'in yardımcılarını kullanır; 5 konu, 70 soru tipi; bireyselde 7 soru
+  6. sınıf aynı sayfadır, adrese `?sinif=6` eklenir: soru motoru `soru6.js` (`soru.js`'in yardımcılarını kullanır; 5 konu, 69 soru tipi; veri konusunda yalnız veri türü ve araştırma sorusu, ortalama/ortanca/grafik yok (kullanıcı istedi); bireyselde 7 soru
   1-1-2-1-2, grupta 22 soru), virgüllü cevap yazılır. Puan `scores_yazili_zirvesi_6`; jeton `jeton.js` `OYUNLAR`'dan (tipik puan 800, tahmin). Sayfadaki değişiklik iki sınıfı da etkiler.
 - `arsiv/`: hiçbir sayfanın kullanmadığı dosyalar (`app.js`, `test*.vbs`, `bol.jpg`). Silinmedi.
 - Kökte kalanlar: `index.html`, `oyunlar.js`, portal arka planları (`arkaplan5-7.jpg`), `simge.*` (kurulum
