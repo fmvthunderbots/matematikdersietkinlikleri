@@ -263,9 +263,11 @@
       }
     ],
     zor: [
-      function yaricapBul() {
-        const a = r(5, 20); let d; do d = r(4, 2 * a - 1); while (d === a);
-        return sayi(`yaricapBul-${a}-${d}`, `A ve B merkezli <u>eş</u> çemberler iki noktada kesişiyor. Kesişim noktalarından biri K’dir. |AB| = <b>${d} cm</b> ve ABK üçgeninin çevresi <b>${2 * a + d} cm</b> ise bir çemberin yarıçapı kaç santimetredir?`, a, `İki yarıçapın toplamı: ${2 * a + d} − ${d} = ${2 * a} cm. Yarıçap: ${2 * a} ÷ 2 = ${a} cm.`, { birim: 'cm' });
+      function esCember() {   // şekilde yarıçaplar ile merkezler arası eşit görünür
+        const a = r(4, 15), uc = Math.random() < .5, sekil = cemberler(uc ? [[0, 4], [4, 4], [8, 4]] : [[0, 4], [4, 4]], [[0, 1]]);
+        return uc
+          ? sayi(`esCember-uc-${a}`, `Şekildeki <u>eş</u> çemberlerin her biri yanındakinin merkezinden geçiyor. |AC| = <b>${2 * a} cm</b> ise ABK üçgeninin çevresi kaç santimetredir?`, 3 * a, `|AC| iki yarıçaptır. Yarıçap: ${2 * a} ÷ 2 = ${a} cm. ABK eşkenardır, çevresi: 3 × ${a} = ${3 * a} cm.`, { birim: 'cm', sekil })
+          : sayi(`esCember-iki-${a}`, `Şekildeki <u>eş</u> çemberler birbirinin merkezinden geçiyor. ABK üçgeninin çevresi <b>${3 * a} cm</b> ise bir çemberin yarıçapı kaç santimetredir?`, a, `|AK|, |BK| ve |AB| birer yarıçaptır; ABK eşkenardır. Yarıçap: ${3 * a} ÷ 3 = ${a} cm.`, { birim: 'cm', sekil });
       },
       function cemberSec() {   // şekle bakıp kare sayarak çözülür
         const esit = Math.random() < .5, hedef = CESIT[esit ? 0 : 2], c = sec(CEMBER_CIFT.filter(x => cesit(...x) === hedef));

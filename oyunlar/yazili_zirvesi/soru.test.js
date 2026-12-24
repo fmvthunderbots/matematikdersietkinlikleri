@@ -48,7 +48,11 @@ const COZ = {
   cemberTablo(s) { const [a, b, d] = hucre(s).map(tam); assert.ok(ucgenOlur(a, b, d)); return cesit(a, b, d); },
   cemberCevre(s) { const [r, d] = sayilar(s.metin); assert.ok(ucgenOlur(r, r, d)); return 2 * r + d; },
   cemberSahne(s) { const [a, b, d] = sayilar(s.metin); assert.ok(ucgenOlur(a, b, d)); return a + b + d; },
-  yaricapBul(s) { const [d, c] = sayilar(s.metin), r = (c - d) / 2; assert.ok(ucgenOlur(r, r, d)); return r; },
+  esCember(s) {   // çizilen çemberlerden ölçekle hesaplar
+    const c = [...s.sekil.matchAll(/<circle cx="([\d.]+)"[^>]*r="([\d.]+)" fill="none"/g)].map(x => [+x[1], +x[2]]), r = c[0][1], [m, ...fazla] = sayilar(s.metin); assert.strictEqual(fazla.length, 0);
+    c.forEach((x, i) => { assert.strictEqual(x[1], r); if (i) assert.ok(Math.abs(x[0] - c[i - 1][0] - r) < .2); });
+    const cevre = 2 * r + c[1][0] - c[0][0]; return Math.round(s.metin.includes('|AC|') ? cevre * m / (c[2][0] - c[0][0]) : r * m / cevre);
+  },
   cemberSec(s) {   // çizilen çemberlerden ölçer
     const u = +s.sekil.match(/M([\d.]+),0V/g)[1].match(/M([\d.]+)/)[1], c = [...s.sekil.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="none"/g)].map(x => x.slice(1).map(v => v / u)); assert.strictEqual(c.length, 8);
     const uyan = s.siklar.filter((_, i) => { const [p, q] = [c[2 * i], c[2 * i + 1]], k = [p[2], q[2], q[0] - p[0]]; assert.ok(k.every(Number.isInteger) && p[1] === q[1] && ucgenOlur(...k), k); return duz(s.metin).includes(cesit(...k).toLocaleLowerCase('tr-TR')); });
