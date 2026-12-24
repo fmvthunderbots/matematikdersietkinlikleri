@@ -528,27 +528,30 @@
 
   const HAVUZ = { cokgen, cember, sayi: sayilar, problem, dikdortgen };
 
-  // son: görülen anahtarlar, eskiden yeniye (cihazın hatırladıkları). kalipSon: bu oyunda kullanılan kalıplar. zorluk boşsa ikisinden biri.
-  // En uzun süredir sorulmayan kalıptan görülmemiş bir soru verir; kalıp tükendiyse sıradakine geçer, hepsi tükendiyse en eski soruyu tekrarlar.
-  function soruUret(konu, zorluk, son = [], kalipSon = []) {
-    const yer = new Map(son.map((a, i) => [a, i])), kalipYer = new Map(son.map((a, i) => [a.split('|')[0], i]));
-    const aday = karistir((zorluk ? [zorluk] : ['orta', 'zor']).flatMap(z => HAVUZ[konu][z].map(f => ({ f, z, sira: (kalipYer.get(f.name) ?? -1) + (kalipSon.includes(f.name) ? 1e6 : 0) })))).sort((a, b) => a.sira - b.sira);
-    let en = null;
-    for (const { f, z } of aday) for (let i = 0; i < 80; i++) {
-      const s = f(), anahtar = `${f.name}|${s.anahtar}`, y = yer.get(anahtar) ?? -1;
-      if (!en || y < en.y) en = { y, s: { ...s, anahtar, konu, zorluk: z, kalip: f.name } };
-      if (y < 0) { kalipSon.push(f.name); return en.s; }
+  // Soru seçimi (iki sınıfta ortak). DENEME: bir tırmanışın [konu, zorluk] planı; GRUP: konu başına soru sayısı.
+  function uretici(HAVUZ, DENEME, GRUP) {
+    // son: görülen anahtarlar, eskiden yeniye (cihazın hatırladıkları). kalipSon: bu oyunda kullanılan kalıplar. zorluk boşsa ikisinden biri.
+    // En uzun süredir sorulmayan kalıptan görülmemiş bir soru verir; kalıp tükendiyse sıradakine geçer, hepsi tükendiyse en eski soruyu tekrarlar.
+    function soruUret(konu, zorluk, son = [], kalipSon = []) {
+      const yer = new Map(son.map((a, i) => [a, i])), kalipYer = new Map(son.map((a, i) => [a.split('|')[0], i]));
+      const aday = karistir((zorluk ? [zorluk] : ['orta', 'zor']).flatMap(z => HAVUZ[konu][z].map(f => ({ f, z, sira: (kalipYer.get(f.name) ?? -1) + (kalipSon.includes(f.name) ? 1e6 : 0) })))).sort((a, b) => a.sira - b.sira);
+      let en = null;
+      for (const { f, z } of aday) for (let i = 0; i < 80; i++) {
+        const s = f(), anahtar = `${f.name}|${s.anahtar}`, y = yer.get(anahtar) ?? -1;
+        if (!en || y < en.y) en = { y, s: { ...s, anahtar, konu, zorluk: z, kalip: f.name } };
+        if (y < 0) { kalipSon.push(f.name); return en.s; }
+      }
+      kalipSon.push(en.s.kalip); return en.s;
     }
-    kalipSon.push(en.s.kalip); return en.s;
-  }
-  function setUret(plan, son) {
-    const kalip = [], gorulen = [...son];
-    return plan.map(([k, z]) => { const s = soruUret(k, z, gorulen, kalip); gorulen.push(s.anahtar); return s; });
+    function setUret(plan, son) {
+      const kalip = [], gorulen = [...son];
+      return plan.map(([k, z]) => { const s = soruUret(k, z, gorulen, kalip); gorulen.push(s.anahtar); return s; });
+    }
+    return { soruUret, denemeUret: (son = []) => setUret(DENEME, son), grupUret: (son = []) => setUret(Object.entries(GRUP).flatMap(([k, n]) => Array.from({ length: n }, (_, i) => [k, i % 2 ? 'zor' : 'orta'])), son) };
   }
   // Bir tırmanış = gerçek yazılının dağılımı (1-2-2-2-1)
-  const denemeUret = (son = []) => setUret([['cokgen', null], ['cember', 'orta'], ['cember', 'zor'], ['sayi', 'orta'], ['sayi', 'zor'], ['problem', 'orta'], ['problem', 'zor'], ['dikdortgen', null]], son);
-  const GRUP_DAGILIM = { cokgen: 3, cember: 5, sayi: 6, problem: 5, dikdortgen: 3 };
-  const grupUret = (son = []) => setUret(Object.entries(GRUP_DAGILIM).flatMap(([k, n]) => Array.from({ length: n }, (_, i) => [k, i % 2 ? 'zor' : 'orta'])), son);
+  const DENEME = [['cokgen', null], ['cember', 'orta'], ['cember', 'zor'], ['sayi', 'orta'], ['sayi', 'zor'], ['problem', 'orta'], ['problem', 'zor'], ['dikdortgen', null]];
+  const { soruUret, denemeUret, grupUret } = uretici(HAVUZ, DENEME, { cokgen: 3, cember: 5, sayi: 6, problem: 5, dikdortgen: 3 });
 
   function cevapDogruMu(s, v) {
     if (s.tip === 'sayi') return sayiOku(v) === s.cevap;
@@ -557,7 +560,8 @@
   }
   const cevapYaz = s => s.tip === 'sayi' ? Y(s.cevap) + (s.birim ? ' ' + s.birim : '') : s.cevap;
 
-  const ZirveSoru = { KONULAR, HAVUZ, Y, sayiOku, okunus, kartSayisi, soruUret, denemeUret, grupUret, cevapDogruMu, cevapYaz };
+  const ZirveSoru = { KONULAR, HAVUZ, Y, sayiOku, okunus, kartSayisi, soruUret, denemeUret, grupUret, cevapDogruMu, cevapYaz,
+    yardim: { r, sec, karistir, secN, AD, sayi, sik, sira, tablo, svg, yazi, nokta, izgara, ifadeSorusu, uretici, MUREKKEP, DOLGU, KIRMIZI } };   // soru6.js kullanır
   if (typeof module !== 'undefined' && module.exports) module.exports = ZirveSoru;
   else globalThis.ZirveSoru = ZirveSoru;
 })();

@@ -75,10 +75,12 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   (puan/10) kendiliğinden kumbaraya (`scores_4islem1kelime_kumbara`) girer; Dolabım = dükkân, şifreyle açılır, cihaz
   hatırlar (`dibk_pin_<ad>`). Öğretmen adı seçilince giriş ekranında ⚙️ Ayarlar (oyun sayısı, kazanılan jeton,
   kumbara, şifre değiştirme; şifre sütunu gizli başlar). Denemek için `?test=1` (veritabanına bağlanmaz).
-- `oyunlar/yazili_zirvesi/` (5. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 58 soru tipi;
+- `oyunlar/yazili_zirvesi/` (5 ve 6. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 58 soru tipi;
   bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 sürpriz), `node --test oyunlar/yazili_zirvesi/` ile denenir.
   Puan `scores_yazili_zirvesi`; jeton (puan/20, en çok 100) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Tema kış dağcılığı;
   yılbaşı/Noel ögesi yok (MEB). Denemek için `?yerel=1` (puan ve jeton yazılmaz).
+  6. sınıf aynı sayfadır, adrese `?sinif=6` eklenir: soru motoru `soru6.js` (`soru.js`'in yardımcılarını kullanır; 5 konu, 70 soru tipi; bireyselde 7 soru
+  1-1-2-1-2, grupta 22 soru), virgüllü cevap yazılır. Puan `scores_yazili_zirvesi_6`; jeton `jeton.js` `OYUNLAR`'dan (tipik puan 800, tahmin). Sayfadaki değişiklik iki sınıfı da etkiler.
 - `arsiv/`: hiçbir sayfanın kullanmadığı dosyalar (`app.js`, `test*.vbs`, `bol.jpg`). Silinmedi.
 - Kökte kalanlar: `index.html`, `oyunlar.js`, portal arka planları (`arkaplan5-7.jpg`), `simge.*` (kurulum
   dosyası bunları kökten indirir), `Portal_Kurulumu.bat`.
