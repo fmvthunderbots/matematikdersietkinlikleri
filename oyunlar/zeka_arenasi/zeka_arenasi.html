@@ -990,7 +990,7 @@ function buildPlan(mode){
 function startGame(){
   if(!S.stu)return;
   ac();RUN++;
-  Object.assign(S,{plan:buildPlan(S.mode),lvl:0,score:0,streak:0,bestStreak:0,mist:0,perfRun:0,stars:[],lvlDone:0,totalSecs:0,failed:false,quit:false});
+  Object.assign(S,{plan:buildPlan(S.mode),lvl:0,score:0,streak:0,bestStreak:0,mist:0,perfRun:0,stars:[],lvlDone:0,totalSecs:0,failed:false,quit:false,jeton:false});
   /* öğrencinin kaydını dinle: önbellek sıcak kalır, sayfa kapanırken kayıt tek mesajla gider */
   if(DB){if(S.watch)S.watch.off();S.watch=DB.ref(SCORE_ROOT+'/'+S.mode+'/'+stuKey(S.stu));S.watch.on('value',()=>{},()=>{});}
   show('sGame');startLevel();
@@ -1078,7 +1078,12 @@ function autoSave(){
   bPut(S.mode,makeEntry(S.totalSecs+(S.done?0:Math.round((Date.now()-S.t0)/1000))));
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave();});
-addEventListener('pagehide',autoSave);
+addEventListener('pagehide',()=>{autoSave();if($('#sGame').classList.contains('active'))jetonVer();});
+/* 5. sınıf: puan/10 jeton 4 İşlem 1 Kelime kumbarasına, oyun başına bir kez (ortak/jeton_bilgi.js) */
+function jetonVer(){
+  if(ACTIVE_NODE!=='students_grade_5'||!S.stu||S.jeton)return;
+  S.jeton=true;jetonYatir(S.stu.ad,S.score,'zeka');
+}
 async function finishGame(){
   const stu=S.stu||{ad:'Oyuncu'};
   const entry=makeEntry(S.totalSecs);
@@ -1096,6 +1101,7 @@ async function finishGame(){
   $('#lbRes').innerHTML='<ol class="lb"><li class="empty">Kaydediliyor…</li></ol>';
   const sv=$('#rSave');sv.className='savemsg';sv.textContent='Puanın kaydediliyor…';
   if(entry.score<=0){sv.textContent='Puanın 0 olduğu için tabloya kayıt yapılmadı.';renderBoard('#lbRes',S.mode,entry.key);return;}
+  jetonVer();
   const res=await bPut(S.mode,entry);
   if(res.saved){sv.classList.add('ok');sv.textContent='✅ '+entry.score.toLocaleString('tr-TR')+' puanın İlk 10 tablosuna kaydedildi!';}
   else if(res.offline){sv.classList.add('warn');sv.textContent='⚠️ İnternete ulaşılamadı, puanın yalnızca bu cihaza kaydedildi.';}

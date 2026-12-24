@@ -1,9 +1,11 @@
 // 6. sınıf oyunlarında oyun bitince "+N jeton kazandın" yazısı (Matematik Dünyası jetonu).
+// 5. sınıf oyunları bireysel oyunun sonunda jetonYatir(ad, puan, oyun) çağırır (aşağıda).
 // Oyunun firebase-database betiğinden SONRA yüklenir. Firebase'in push/transaction'ını sarar: jeton.js OYUNLAR'daki
 // bir düğüme puan yazılınca o kaydın jetonunu hesaplar, ekranın üst ortasında gösterir (dokununca kapanır).
 // jeton.js ayrı kapsamda çalışır: oyunun kendi adNormal/OYUNLAR gibi adlarıyla çakışmasın.
 (() => {
   const R = window.firebase && firebase.database && firebase.database.Reference;
+  window.jetonYatir = async () => {};   // Firebase yoksa oyun sonu ekranı bozulmasın
   if (!R) return;
   const J = fetch(new URL('../oyunlar/matematik_dunyasi/jeton.js', document.currentScript.src)).then(r => r.text())
     .then(s => new Function(s + '\nreturn {oyunJetonu, adNormal, kayitAd, kayitPuan, kayitZaman, YIL_BAS, OYUNLAR};')());
@@ -18,6 +20,30 @@
       yaz(j.oyunJetonu(dugum, j.kayitPuan(kayit), typeof onceki === 'function' ? await onceki(j) : (onceki && j.kayitPuan(onceki)) || 0));
     } catch (e) {}
   }
+
+  // 5. sınıf: jeton (puan/10) 4 İşlem 1 Kelime kumbarasına girer; Dolabım, kantin ve bahçe oradan harcar.
+  // bol: puanı çok yüksek oyunda daha büyük bölen. Oyunların kendi öğrenci listesi olabilir; kumbara adı
+  // students_grade_5'teki yazımla arar, o yüzden ad oraya çevrilir. Listede olmayana jeton yazılmaz.
+  let besler = null, cikiyor = false;
+  addEventListener('pagehide', () => { cikiyor = true; });   // oyunun kendi dinleyicisinden önce kurulur
+  const besListe = () => besler ||= firebase.database().ref('students_grade_5').once('value')
+    .then(s => String(s.val() || '').split('\n').map(x => x.trim()).filter(Boolean)).catch(() => { besler = null; return []; });
+  window.jetonYatir = async (ad, puan, oyun, bol = 10) => {
+    try {
+      const miktar = Math.round(puan / bol);
+      if (!(miktar > 0)) return;
+      const {adNormal} = await J, name = (await besListe()).find(x => adNormal(x) === adNormal(ad));
+      if (!name) return;
+      const ref = firebase.database().ref('scores_4islem1kelime_kumbara'), kayit = {name, ts: Date.now(), islem: 'yatir', miktar, oyun};
+      if (cikiyor) return void fetch(ref + '.json', {method: 'POST', body: JSON.stringify(kayit), keepalive: true});   // sayfa kapanırken push yetişmez
+      await ref.push(kayit);
+      yaz(miktar, '4 İşlem 1 Kelime’de kantinde, dolabında ve bahçede harcayabilirsin');
+      const d = document.getElementById('jetonBilgi');
+      setTimeout(() => d.remove(), 8000);   // yeni oyunun üstünde kalmasın
+    } catch (e) { console.warn('Jeton yatırılamadı:', e); }
+  };
+  // Liste oyun başında gelsin: öğrenci biter bitmez çıkarsa da jeton yazılmış olur.
+  if (document.currentScript.dataset.sinif === '5') addEventListener('load', () => { if (firebase.apps.length) besListe(); });
 
   const push = R.prototype.push;
   R.prototype.push = function(deger, ...dahasi){
@@ -43,7 +69,7 @@
     return sonuc;
   };
 
-  function yaz(n){
+  function yaz(n, alt = (n >= 300 ? 'Bir oyunda en fazla 300 jeton. ' : '') + 'Matematik Dünyası kantininde harcayabilirsin'){
     if (n === null) return;
     let d = document.getElementById('jetonBilgi');
     if (!d) {
@@ -55,7 +81,7 @@
       document.body.appendChild(d);
     }
     d.innerHTML = n > 0
-      ? `🪙 +${n} jeton kazandın!<div style="font-size:13px;font-weight:700;opacity:.85">${n >= 300 ? 'Bir oyunda en fazla 300 jeton. ' : ''}Matematik Dünyası kantininde harcayabilirsin</div>`
+      ? `🪙 +${n} jeton kazandın!<div style="font-size:13px;font-weight:700;opacity:.85">${alt}</div>`
       : '🪙 Rekorunu geçince jeton kazanırsın!';
     if (d.animate) d.animate([{opacity: 0, transform: 'translate(-50%,-24px) scale(.8)'}, {opacity: 1, transform: 'translate(-50%,0) scale(1)'}], {duration: 350, easing: 'ease-out'});
   }

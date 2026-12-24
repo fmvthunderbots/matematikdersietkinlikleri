@@ -9,6 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="../../ortak/jeton_bilgi.js" data-sinif="5"></script>
 <style>
   :root { --cam: rgba(10, 16, 40, .72); --kenar: rgba(120, 170, 255, .35); --mavi: #5cc8ff; --sari: #ffd54a; --kirmizi: #ff4d5e; --yesil: #3ee08f; }
   * { box-sizing: border-box; }
@@ -1136,6 +1137,7 @@ function skorKaydet() {
   if (!db || !oyuncu) { $('bitisKayit').textContent = 'Puan kaydedilemedi (bağlantı yok).'; return; }
   o.kayitli = true;
   const kayit = { name: oyuncu, fullName: oyuncu, score: o.puan, date: new Date().toLocaleString('tr-TR'), timestamp: Date.now() };
+  jetonYatir(oyuncu, o.puan, 'galaksi');
   db.ref(DB_NODE).push(kayit)
     .then(() => {
       const sira = [...ilk10].filter(k => k.name !== oyuncu || k.score > o.puan).concat(kayit).sort((a, b) => b.score - a.score).findIndex(k => k === kayit) + 1;
@@ -1148,6 +1150,7 @@ function skorKaydet() {
 function erkenKaydet() {
   if (!o || o.sinif || o.kayitli || !oyuncu || o.puan <= 0 || !/^(soru|yaklas|varis)$/.test(durum)) return;
   o.kayitli = true;
+  jetonYatir(oyuncu, Math.min(o.puan, 1000000), 'galaksi');
   const kayit = { name: oyuncu, fullName: oyuncu, score: Math.min(o.puan, 1000000), date: new Date().toLocaleString('tr-TR'), timestamp: Date.now() };
   try { fetch(`${FIREBASE_CONFIG.databaseURL}/${DB_NODE}.json`, { method: 'POST', body: JSON.stringify(kayit), keepalive: true }); } catch (e) {}
 }

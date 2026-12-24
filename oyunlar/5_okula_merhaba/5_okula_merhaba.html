@@ -1865,6 +1865,7 @@
   <!-- FIREBASE SDK (Eş Zamanlı Bulut Sıralaması İçin) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="../../ortak/jeton_bilgi.js" data-sinif="5"></script>
 
   <!-- JAVASCRIPT OYUN MOTORU -->
   <script>
@@ -2948,6 +2949,7 @@
       if (!existingBest || newEntry.score >= existingBest.score) {
         pushScoreToCloud(newEntry);
       }
+      jetonYatir(finalName, state.score, 'carpma');   // rekor olmasa da her oyun jeton
     }
 
     function renderLeaderboard() {

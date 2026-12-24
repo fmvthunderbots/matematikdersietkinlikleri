@@ -13,6 +13,7 @@
     <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="../../ortak/jeton_bilgi.js" data-sinif="5"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
   <style>
@@ -4572,6 +4573,7 @@ function soundJoker() {
 
       // Firebase'e kaydet (Tarih sütunu olmadan)
       saveScoreToFirebase(studentName, score, correctCount);
+      jetonYatir(studentName, score, 'arena', 100);   // tipik puan 17.000: 10'a bölünse bir oyun 1700 jeton ederdi
     }
 
     /* ==========================================================

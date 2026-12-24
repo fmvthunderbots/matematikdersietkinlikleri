@@ -75,6 +75,10 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   (puan/10) kendiliğinden kumbaraya (`scores_4islem1kelime_kumbara`) girer; Dolabım = dükkân, şifreyle açılır, cihaz
   hatırlar (`dibk_pin_<ad>`). Öğretmen adı seçilince giriş ekranında ⚙️ Ayarlar (oyun sayısı, kazanılan jeton,
   kumbara, şifre değiştirme; şifre sütunu gizli başlar). Denemek için `?test=1` (veritabanına bağlanmaz).
+  Eski 5. sınıf oyunları da (Zihinden Çarpma, Geombala, Kutuplarda Geometri, Cumhuriyet Ekspresi, Yazılı Arenası, Galaksi Kuryesi, Zeka Oyunları `?sinif=5`)
+  bireysel oyun bitince aynı kumbaraya puan/10 jeton yatırır: `ortak/jeton_bilgi.js` `jetonYatir(ad, puan, oyun, bol)`; ad `students_grade_5` yazımına çevrilir, listede olmayana yazılmaz.
+  Yazılı Arenası puan/100 (tipik puan 17.000). Grup/düello jeton vermez. Yeni 5. sınıf oyunu: firebase-database satırından sonra
+  `<script src="../../ortak/jeton_bilgi.js" data-sinif="5"></script>`, oyun sonunda `jetonYatir(...)`. Anıtkabir Yolu puan/ad tutmaz, jetonu yok.
 - `oyunlar/yazili_zirvesi/` (5 ve 6. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 58 soru tipi;
   bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 sürpriz), `node --test oyunlar/yazili_zirvesi/` ile denenir.
   Puan `scores_yazili_zirvesi`; jeton (puan/10, tavan yok) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Dikdörtgenin çevresi konusu 30 Aralık 2026 Çarşamba günü bireysel ve grupta açılır (`CEVRE_ACILIS`), o güne kadar yerine önceki konulardan soru gelir. Çemberden Üçgene konusunda üçgenin çevresi sorulmaz (kullanıcı istedi): çeşit, neden ve yarıçap/çaptan çıkarım sorulur. Tema kış dağcılığı;
