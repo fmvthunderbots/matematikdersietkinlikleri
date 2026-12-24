@@ -89,7 +89,7 @@ function potaYeri(W, H, b){
 }
 // Buz pateni pisti: alanın içine oturan elips
 function pistYeri(W, H){ const [x0, y0, x1, y1] = ALAN.paten; return {cx: (x0 + x1) / 2 * W, cy: (y0 + y1) / 2 * H, rx: (x1 - x0) / 2 * W - 6, ry: (y1 - y0) / 2 * H - 6}; }
-function zeminSvg(W, H, b){
+function zeminSvg(W, H, b, camYeri = () => true){
   const X = f => f * W, Y = f => f * H, [fx0, fy0, fx1, fy1] = ALAN.futbol, [bx0, by0, bx1, by1] = ALAN.basket, [vx0, vy0, vx1, vy1] = ALAN.voleybol;
   // Okul logosu (meşale): yuvarlak kırpılır; kapının üstünde büyük, kapı kanatlarında küçük
   let lgNo = 0;
@@ -99,7 +99,6 @@ function zeminSvg(W, H, b){
   const pencere = [[.2, .42], [.58, .8]].map(([p, q]) => [.097, .148].map(y => Array.from({length: 5}, (_, i) =>
     kutu(p + i * (q - p) / 5 + .007, y, p + (i + 1) * (q - p) / 5 - .007, y + .034, 'rx="2" fill="url(#bhCam)" stroke="#94a3b8" stroke-width="1.5"')).join('')).join('')).join('');
   // Karlı çam (taban ortası x,y; boy h piksel)
-  const kose = sol => typeof yapiVar === 'function' && yapiVar(sol);   // köşede şubenin yapısı varsa (ortak/kis_senlik.js) çam çizilmez
   const cam = (x, y, h) => `<ellipse cx="${x}" cy="${y}" rx="${h * .3}" ry="${h * .05}" fill="#475569" opacity=".2"/><rect x="${x - h * .035}" y="${y - h * .14}" width="${h * .07}" height="${h * .14}" fill="#6b4226"/>` +
     [0, 1, 2].map(i => { const yb = y - h * (.12 + .24 * i), hw = h * (.32 - .08 * i), ya = yb - h * .4;
       return `<path d="M${x - hw} ${yb} L${x} ${ya} L${x + hw} ${yb} Q${x} ${yb - h * .06} ${x - hw} ${yb}Z" fill="${i % 2 ? '#1d6b40' : '#17603a'}"/>` +
@@ -233,7 +232,7 @@ function zeminSvg(W, H, b){
     ${kutu(0, .225, 1, .25, 'fill="url(#bhTas)"')}${kutu(0, .25, 1, 1, 'fill="url(#bhKarZ)"')}
     ${kutu(.19, .2, .44, .222, 'rx="9" fill="#2f9e44"')}${kutu(.56, .2, .81, .222, 'rx="9" fill="#2f9e44"')}
     ${kutu(.19, .196, .44, .207, 'rx="6" fill="#fff"')}${kutu(.56, .196, .81, .207, 'rx="6" fill="#fff"')}
-    ${bayrak}${kose(true) ? '' : cam(X(.045), Y(.222), Y(.19))}${kose(false) ? '' : cam(X(.955), Y(.222), Y(.19))}${yollar}${yilbasiMi() || senlikMi() ? kemer : ''}
+    ${bayrak}${[.045, .955].filter(x => camYeri(x, .222)).map(x => cam(X(x), Y(.222), Y(.19))).join('')}${yollar}${yilbasiMi() || senlikMi() ? kemer : ''}
     ${futbol}${basket}
     <g filter="url(#bhGolge)">${kutu(vx0 - .01, vy0 - .014, vx1 + .01, vy1 + .014, 'rx="10" fill="#0f766e"')}</g>
     ${kutu(vx0 + .012, vy0 + .012, vx1 - .012, vy1 - .008, 'fill="#2dd4bf" stroke="#fff" stroke-width="2.5"')}${kutu(vx0 + .012, vy0 + .012, vx1 - .012, vy1 - .008, 'fill="url(#bhSerp)"')}
@@ -242,7 +241,7 @@ function zeminSvg(W, H, b){
     ${park}${pist}${alanKar('kartopu', '#e3ecf7')}${alanKar('kardan', '#e8eff8')}
     ${toplarYigin(ALAN.kartopu[0] + .02, ALAN.kartopu[1] + .2)}${toplarYigin(ALAN.kartopu[2] - .02, ALAN.kartopu[1] + .2)}${toplarYigin(ALAN.kardan[2] - .02, ALAN.kardan[1] + .04)}
     ${kantin}${tepe}
-    ${yigin(.15, .975, b * .4)}${yigin(.45, .975, b * .3)}${yigin(.63, .978, b * .38)}${yigin(.9, .975, b * .34)}${yigin(.265, .59, b * .3)}${yigin(.735, .59, b * .3)}
+    ${yigin(.15, .975, b * .4)}${yigin(.45, .975, b * .3)}${yigin(.66, .978, b * .38)}${yigin(.9, .975, b * .34)}${yigin(.265, .59, b * .3)}${yigin(.735, .59, b * .3)}
   </svg>`;
 }
 // Ayakta duran süsler (ağaç, çam, fener, bank, kar duvarı, kardan adam): ayrı eleman; ayak hizasına göre önde/arkada görünür
@@ -367,7 +366,8 @@ function bahceKur(ilk){
   // Karakterler küçük: bahçeye daha çok etkinlik ve boş alan sığsın
   const yb = yilbasiMi();
   const b = Math.max(24, Math.min(38, W / 31, H / 15.5)), say = {futbol: 0, voleybol: 0, basket: 0, gezi: 0, kartopu: 0, kardan: 0, paten: 0, kizak: 0};
-  saha.innerHTML = zeminSvg(W, H, b);
+  const yapilar = typeof yapiGorunen === 'function' ? yapiGorunen() : [], camYeri = (x, y) => !yapilar.some(p => Math.abs(p.yer - x) < .05 && Math.abs(p.ayak - y) < .08);   // şubenin yapısının (ortak/kis_senlik.js) durduğu yere çam çizilmez
+  saha.innerHTML = zeminSvg(W, H, b, camYeri);
   const tb = saha.querySelector('.tabela'), tbMax = W * .43;   // tabela yazısı doğal genişlikte; sığmazsa daralt
   if (tb && tb.getComputedTextLength() > tbMax) { tb.setAttribute('textLength', tbMax); tb.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   const dekor = (cls, x, y, w, h, svg) => { const el = document.createElement('div'); el.className = 'bh-dekor ' + cls;
@@ -375,7 +375,7 @@ function bahceKur(ilk){
   if (senlikMi() && typeof senlikKur === 'function') {}   // şenlikte meydandaki çamı ortak/kis_senlik.js çizer
   else if (yb) dekor('bh-agac', .5 * W, .553 * H, b * 2.5, b * 3.57, AGAC_SVG);   // ağaç küçülmesin
   else dekor('', .5 * W, .553 * H, b * 2.2, b * 3.4, CAM_SVG);   // yılbaşı bitince meydanda süssüz çam
-  [[.75, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
+  [[.75, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].filter(([x, y]) => camYeri(x, y)).forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
   [[.445, .5], [.555, .5], [.2, .585], [.8, .585]].forEach(([x, y]) => dekor('', x * W, y * H, b * .42, b * 1.26, FENER_SVG));
   [[.1, .6], [.9, .6], [.72, .6]].forEach(([x, y]) => dekor('', x * W, y * H, b * 1.1, b * .57, BANK_SVG));
   const [kx0, , kx1] = ALAN.kartopu, kw = (kx1 - kx0 - .03) * W, kcx = (kx0 + kx1) / 2 * W;
