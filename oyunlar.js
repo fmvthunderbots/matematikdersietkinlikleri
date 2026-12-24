@@ -233,6 +233,13 @@ const SISTEM_OYUNLARI = [
         image: "./oyunlar/ondalik_rallisi/ondalik_rallisi.jpg",
         url: "./oyunlar/ondalik_rallisi/ondalik_rallisi.html"
     },
+    {
+        id: "oyun-33",
+        title: "Yazılı Zirvesi",
+        grade: "5",
+        image: "./oyunlar/yazili_zirvesi/yazili_zirvesi.jpg",
+        url: "./oyunlar/yazili_zirvesi/yazili_zirvesi.html"
+    },
     // YENİ OYUN EKLEMEK İÇİN ALT TARAFA ŞU ŞABLONU KOPYALAYABİLİRSİNİZ:
     /*
     ,
