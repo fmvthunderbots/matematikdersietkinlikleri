@@ -231,6 +231,11 @@ const EVCIL_CIZ = {
     <path d="M19 37 q3 -1 6 1 M21 41 q3 -1 6 1" stroke="#14532d" stroke-width=".9" fill="none"/>
     <circle cx="38" cy="29" r="9" fill="#fde047" stroke="#ca8a04" stroke-width="1.1"/><path d="M33 23 q3 -1.5 6 0 M33 26 q3 -1.5 6 0" stroke="#1f2937" stroke-width=".8" fill="none"/>
     <circle cx="40" cy="28" r="1.7" fill="#1f2937"/><circle cx="40.5" cy="27.5" r=".55" fill="#fff"/><path d="M45 28 Q50 30 46 35 Q44 32 44.5 30Z" fill="#fb923c"/><circle cx="41" cy="34" r="1.6" fill="#3b82f6"/>`,
+  evcil_sultan: EVCIL_GOLGE + `<path d="M25 56 v-5 M32 56 v-5" stroke="#94a3b8" stroke-width="1.7" stroke-linecap="round"/><path d="M17 45 L1 56 L4 49 L0 48 L13 38Z" fill="#64748b" stroke="#475569" stroke-width=".8"/>
+    <ellipse cx="27" cy="41" rx="13.5" ry="11.5" fill="#a8b3c2" stroke="#475569" stroke-width="1.1"/><path d="M14 37 Q26 30 34 43 Q22 50 14 37Z" fill="#64748b"/><path d="M19 40 Q27 37 33 43 Q25 46.5 19 40Z" fill="#fff"/>
+    <path d="M32 24 Q28 12 18 9 Q26 8 31 12 Q29 5 24 1 Q33 3 36.5 12 Q37.5 6 36 2 Q42 9 42 21Z" fill="#fde047" stroke="#ca8a04" stroke-width="1" stroke-linejoin="round"/>
+    <circle cx="38" cy="28" r="9" fill="#fef08a" stroke="#ca8a04" stroke-width="1.1"/><circle cx="36.5" cy="32" r="3" fill="#fb923c"/><circle cx="41" cy="26.5" r="1.7" fill="#1f2937"/><circle cx="41.5" cy="26" r=".55" fill="#fff"/>
+    <path d="M46 26.5 Q51.5 28.5 47.5 34.5 Q45 32 45 29Z" fill="#cbd5e1" stroke="#475569" stroke-width=".7"/>`,
   evcil_kedi: EVCIL_GOLGE + `<path d="M12 46 Q2 40 6 26 Q8 22 10 27 Q8 37 16 42Z" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
     <rect x="15" y="44" width="5.5" height="12" rx="2.75" fill="#f97316"/><rect x="31" y="44" width="5.5" height="12" rx="2.75" fill="#f97316"/>
     <ellipse cx="27" cy="42" rx="15" ry="9" fill="#fb923c" stroke="#c2410c" stroke-width="1"/><path d="M20 35 v6 M26 34 v6 M32 35 v5" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round"/>
@@ -259,6 +264,7 @@ ESYA_LISTE.push(...[...[
   {id:'evcil_hamster', kat:'evcil', ad:'Hamster', fiyat:500},
   {id:'evcil_kaplumbaga', kat:'evcil', ad:'Kaplumbağa', fiyat:600},
   {id:'evcil_kus', kat:'evcil', ad:'Muhabbet Kuşu', fiyat:700},
+  {id:'evcil_sultan', kat:'evcil', ad:'Sultan Papağanı', fiyat:800},
   {id:'evcil_kedi', kat:'evcil', ad:'Kedi', fiyat:900},
   {id:'evcil_kopek', kat:'evcil', ad:'Köpek', fiyat:900},
 ].map(e => Object.assign(e, {raf: 'klasik'}))].map(e => Object.assign(e, {eskiFiyat: e.fiyat, ciz: EVCIL_CIZ[e.id], svg: `<g transform="translate(-2 160)">${EVCIL_CIZ[e.id]}</g>`})));

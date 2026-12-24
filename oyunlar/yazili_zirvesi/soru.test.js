@@ -2,7 +2,8 @@
 // Cevaplar soru metninden, üreteçten bağımsız bir yolla yeniden hesaplanır.
 const test = require('node:test');
 const assert = require('node:assert');
-const { HAVUZ, KONULAR, Y, sayiOku, okunus, kartSayisi, soruUret, denemeUret, grupUret, cevapDogruMu } = require('./soru.js');
+const { HAVUZ, KONULAR, Y, sayiOku, okunus, kartSayisi, soruUret, denemeUret: denemeTarihli, grupUret: grupTarihli, CEVRE_ACILIS, cevapDogruMu } = require('./soru.js');
+const denemeUret = son => denemeTarihli(son, CEVRE_ACILIS), grupUret = son => grupTarihli(son, CEVRE_ACILIS);   // bütün konular açık
 
 const N = 400;
 const duz = s => s.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '');
@@ -177,6 +178,21 @@ test('deneme 8 soru, yazılı dağılımında; grup 22 soru; tekrar yok', () => 
     assert.deepStrictEqual(say(g), [3, 5, 6, 5, 3]);
     for (const l of [d, g]) { assert.strictEqual(new Set(l.map(s => s.anahtar)).size, l.length); assert.strictEqual(new Set(l.map(s => s.kalip)).size, l.length); }
   }
+});
+
+test('dikdörtgenin çevresi 30 Aralık Çarşamba bitince açılır; önce yerine önceki konulardan soru gelir', () => {
+  const kapali = new Date(2026, 11, 30, 23, 59).getTime(), acik = new Date(2026, 11, 31).getTime(), say = l => Object.keys(KONULAR).map(k => l.filter(s => s.konu === k).length), ek = new Set();
+  let son = [];
+  for (let i = 0; i < 200; i++) {
+    const d = denemeTarihli([], kapali), g = grupTarihli([], kapali), fark = say(d).map((n, j) => n - [1, 2, 2, 2, 0][j]);
+    assert.deepStrictEqual([...fark].sort(), [0, 0, 0, 0, 1]); assert.strictEqual(fark[4], 0); ek.add(fark.indexOf(1));
+    assert.deepStrictEqual(say(g), [4, 5, 7, 6, 0]);
+    for (const l of [d, g]) assert.strictEqual(new Set(l.map(s => s.kalip)).size, l.length);
+    assert.strictEqual(say(denemeTarihli([], acik))[4], 1); assert.strictEqual(say(grupTarihli([], acik))[4], 3);
+  }
+  assert.strictEqual(ek.size, 4);
+  for (let i = 0; i < 40; i++) son = son.concat((i % 4 ? denemeTarihli : grupTarihli)(son, kapali).map(s => s.anahtar));
+  assert.strictEqual(new Set(son).size, son.length);
 });
 
 const oyna = (oyunlar) => { const son = []; for (const uret of oyunlar) for (const s of uret([...son])) son.push(s.anahtar); return son; };

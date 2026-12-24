@@ -502,13 +502,13 @@ const karistir = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { con
 const goster = (id, acik) => $(id).classList.toggle('gizli', !acik);
 // Adres ?sinif=6 ise 6. sınıf oyunu; ekler yoksa 5. sınıf
 const SINIF = new URLSearchParams(location.search).get('sinif') === '6' ? 6 : 5, SORU = SINIF === 6 ? 7 : 8;
-const { KONULAR, Y, sayiOku, denemeUret, grupUret, cevapDogruMu, cevapYaz } = SINIF === 6 ? ZirveSoru6 : ZirveSoru;
+const { KONULAR, Y, sayiOku, denemeUret, grupUret, konuAcik = () => true, cevapDogruMu, cevapYaz } = SINIF === 6 ? ZirveSoru6 : ZirveSoru;
 $('sinifNo').textContent = SINIF; $('soruSay').textContent = SORU; document.title = document.title.replace('5.', SINIF + '.');
 const KONU_SIRA = Object.keys(KONULAR);
 const YEREL = new URLSearchParams(location.search).has('yerel');   // deneme: Firebase okunur, kayıt yazılmaz
 const kisaAd = ad => String(ad || '').trim().split(/\s+/).slice(0, 2).join(' ');
 function bildir(m) { const e = document.createElement('div'); e.className = 'bildirim'; e.textContent = m; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); }
-$('konular').innerHTML = KONU_SIRA.map(k => `<span>${KONULAR[k].ad}</span>`).join('');
+$('konular').innerHTML = KONU_SIRA.map(k => `<span>${KONULAR[k].ad}${konuAcik(k) ? '' : ': 31 Aralık’ta açılır 🔒'}</span>`).join('');
 
 /* Görülen sorular: cihaz son 3000 soruyu hatırlar, sonraki oyunlarda da tekrar gelmez */
 const GECMIS_ANAHTAR = SINIF === 6 ? 'zirve_gecmis_6' : 'zirve_gecmis';
@@ -689,7 +689,7 @@ function sahneHedef() {
 }
 function etabaGit(i, yazi = true) {
   if (yazi) {
-    $('etapAlt').textContent = `${i + 1}. etap: ${KONULAR[KONU_SIRA[i]].ad}`; $('etapAd').textContent = ETAPLAR[i].ad;
+    $('etapAlt').textContent = `${i + 1}. etap: ${i === 4 && B.sorular[SORU - 1].konu !== KONU_SIRA[4] ? 'Önceki konulardan' : KONULAR[KONU_SIRA[i]].ad}`; $('etapAd').textContent = ETAPLAR[i].ad;
     const y = $('etapYazi'); y.classList.remove('goster'); void y.offsetWidth; y.classList.add('goster'); etapSes();
   }
   if (i !== sahne.yeni) { sahne.yeni = i; sahne.t0 = performance.now(); }
@@ -858,7 +858,7 @@ addEventListener('keydown', e => {
 
 /* ================= BİREYSEL TIRMANIŞ ================= */
 const TABAN_PUAN = { orta: 100, zor: 150 }, HIZ_SURE = { orta: 60, zor: 90 }, HIZ_PUAN = 50, SERI_PUAN = 20;
-const JETON_BOL = 20, JETON_TAVAN = 100, jetonHesap = p => SINIF === 6 ? 0 : Math.min(JETON_TAVAN, Math.round(p / JETON_BOL));
+const JETON_BOL = 10, jetonHesap = p => SINIF === 6 ? 0 : Math.round(p / JETON_BOL);   // 2000 puan = 200 jeton (4 İşlem 1 Kelime ile aynı)
 const ESYA = [   // yolda önceden görünür: iyileri al, kötülerden kaç
   { e: HALAT, a: 'Sağlam Halat', etiket: '+60', p: 60, iyi: true }, { e: '☕', a: 'Sıcak Termos', etiket: '+40', p: 40, iyi: true },
   { e: '🧭', a: 'Pusula', etiket: '+50', p: 50, iyi: true }, { e: '🔦', a: 'Kafa Feneri: sıradaki doğru 2 kat', etiket: '2 kat', x2: true, iyi: true },
@@ -920,7 +920,7 @@ function bireyselCevap(dogru) {
 }
 function sonraki() {
   B.i++; sahne.ilerleme = B.i / SORU; $('bSoru').innerHTML = '';
-  const bitti = B.i >= SORU, konuNo = bitti ? 4 : KONU_SIRA.indexOf(B.sorular[B.i].konu);
+  const bitti = B.i >= SORU, konuNo = B.i >= SORU - 1 ? 4 : KONU_SIRA.indexOf(B.sorular[B.i].konu);
   if (!bitti) ustCiz();
   yuruyus(bitti ? bBitir : soruGoster, !bitti);
   if (konuNo !== sahne.yeni) etabaGit(konuNo);
@@ -979,9 +979,9 @@ function bBitir() {
   durum = 'sonuc'; muzikDurdur(); kutlamaSesi(); alkisSes(); ustCiz(); ekranlar('sonuc'); $('sonuc').firstElementChild.scrollTop = 0;
   $('sBaslik').textContent = B.dogru === SORU ? 'Tam isabet, zirve senin!' : B.dogru >= SORU * .7 ? 'Harika bir tırmanış!' : B.dogru >= SORU / 2 ? 'Zirveye ulaştın!' : 'Zirveye çıktın, şimdi güçlenme zamanı!';
   $('sonucAd').textContent = oyuncu; $('sPuan').textContent = B.puan; $('sDogru').textContent = `${B.dogru}/${SORU}`; $('sSeri').textContent = B.enSeri;
-  $('karne').innerHTML = KONU_SIRA.map(k => { const l = B.sonuc.filter(x => x.konu === k), d = l.filter(x => x.dogru).length; return `<div><span>${KONULAR[k].ad}</span><span class="${d === l.length ? 'tam' : 'eksik'}">${d}/${l.length} ${d === l.length ? '✓' : 'tekrar et'}</span></div>`; }).join('');
+  $('karne').innerHTML = KONU_SIRA.filter(k => B.sonuc.some(x => x.konu === k)).map(k => { const l = B.sonuc.filter(x => x.konu === k), d = l.filter(x => x.dogru).length; return `<div><span>${KONULAR[k].ad}</span><span class="${d === l.length ? 'tam' : 'eksik'}">${d}/${l.length} ${d === l.length ? '✓' : 'tekrar et'}</span></div>`; }).join('');
   const jeton = jetonHesap(B.puan); goster('sJeton', jeton > 0);
-  $('sJeton').innerHTML = `🪙 +${jeton} jeton kazandın!<small>4 İşlem 1 Kelime’deki Dolabım’da harcayabilirsin</small>`;
+  $('sJeton').innerHTML = `🪙 +${jeton} jeton kazandın!<small>4 İşlem 1 Kelime’de okul bahçesinde ve Dolabım’da harcayabilirsin</small>`;
   if (B.kayitli) return;
   B.kayitli = true;
   if (B.puan <= 0) { $('sKayit').textContent = '0 puan kaydedilmez. Tekrar tırman!'; return; }

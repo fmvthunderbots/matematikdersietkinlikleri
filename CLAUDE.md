@@ -29,7 +29,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   Yeni oyun: `oyunlar/<yeni_oyun>/` klasörü açın, `oyunlar.js` listesinin sonuna `./oyunlar/<yeni_oyun>/...` yazın.
   Portal en son ekleneni en başta gösterir; `sabit: true` olanlar (4 İşlem 1 Kelime, Matematik Dünyası) hep ilk karttır.
 - `ortak/`: birden fazla oyunun kullandığı görseller; oyunlardan `../../ortak/...` ile çağrılır.
-  `ortak/karakter.js` (karakter/eşya çizimleri, 141 eşya; `yilbasi: true` olanlar dükkânın "❄️ Kış" sekmesinde; 11 evcil hayvan `kat: 'evcil'` karakteri takip eder; Evcil Hayvan sekmesinde iki raf (`EVCIL_RAF`): 6 kış hayvanı (`raf: 'kis'`, `EVCIL_BITIS` 1 Şubat 2027'de dükkândan, avatardan ve bahçeden kalkar; `evcilVar`) ve 5 klasik (`raf: 'klasik'`: hamster, kaplumbağa, muhabbet kuşu, kedi, köpek; hep kalır); `ozel: 'takvim'` olan Kar Tilkisi satılmaz, yalnız takvimden kazanılır) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
+  `ortak/karakter.js` (karakter/eşya çizimleri, 142 eşya; `yilbasi: true` olanlar dükkânın "❄️ Kış" sekmesinde; 12 evcil hayvan `kat: 'evcil'` karakteri takip eder; Evcil Hayvan sekmesinde iki raf (`EVCIL_RAF`): 6 kış hayvanı (`raf: 'kis'`, `EVCIL_BITIS` 1 Şubat 2027'de dükkândan, avatardan ve bahçeden kalkar; `evcilVar`) ve 6 klasik (`raf: 'klasik'`: hamster, kaplumbağa, muhabbet kuşu, sultan papağanı, kedi, köpek; hep kalır); `ozel: 'takvim'` olan Kar Tilkisi satılmaz, yalnız takvimden kazanılır) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
   `pencere()` ve `bildir()`; alert/prompt yerine) 4 İşlem 1 Kelime ile Matematik Dünyası'nın ortak kodudur.
   `ortak/bahce.js` iki oyunun okul bahçesidir (öğrenci karakterini yürütür, sahalara katılır, kantine girer); sayfanın ana
   betiğinden sonra yüklenir, sayfa `bahceAdlari`, `bahceGiy`, `bahceSahip`, `bahceOdul`, `bahcePuan`, `bahceRozet`, `kantinAc` tanımlar.
@@ -77,7 +77,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   kumbara, şifre değiştirme; şifre sütunu gizli başlar). Denemek için `?test=1` (veritabanına bağlanmaz).
 - `oyunlar/yazili_zirvesi/` (5 ve 6. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 58 soru tipi;
   bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 sürpriz), `node --test oyunlar/yazili_zirvesi/` ile denenir.
-  Puan `scores_yazili_zirvesi`; jeton (puan/20, en çok 100) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Tema kış dağcılığı;
+  Puan `scores_yazili_zirvesi`; jeton (puan/10, tavan yok) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Dikdörtgenin çevresi konusu 31 Aralık 2026'da açılır (`CEVRE_ACILIS`), o güne kadar yerine önceki konulardan soru gelir. Tema kış dağcılığı;
   yılbaşı/Noel ögesi yok (MEB). Denemek için `?yerel=1` (puan ve jeton yazılmaz).
   6. sınıf aynı sayfadır, adrese `?sinif=6` eklenir: soru motoru `soru6.js` (`soru.js`'in yardımcılarını kullanır; 5 konu, 69 soru tipi; veri konusunda yalnız veri türü ve araştırma sorusu, ortalama/ortanca/grafik yok (kullanıcı istedi); bireyselde 7 soru
   1-1-2-1-2, grupta 22 soru), virgüllü cevap yazılır. Puan `scores_yazili_zirvesi_6`; jeton `jeton.js` `OYUNLAR`'dan (tipik puan 800, tahmin). Sayfadaki değişiklik iki sınıfı da etkiler.

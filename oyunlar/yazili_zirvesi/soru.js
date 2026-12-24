@@ -565,7 +565,11 @@
   }
   // Bir tırmanış = gerçek yazılının dağılımı (1-2-2-2-1)
   const DENEME = [['cokgen', null], ['cember', 'orta'], ['cember', 'zor'], ['sayi', 'orta'], ['sayi', 'zor'], ['problem', 'orta'], ['problem', 'zor'], ['dikdortgen', null]];
-  const { soruUret, denemeUret, grupUret } = uretici(HAVUZ, DENEME, { cokgen: 3, cember: 5, sayi: 6, problem: 5, dikdortgen: 3 });
+  const tam = uretici(HAVUZ, DENEME, { cokgen: 3, cember: 5, sayi: 6, problem: 5, dikdortgen: 3 }), soruUret = tam.soruUret;
+  // Dikdörtgenin çevresi 30 Aralık 2026 Çarşamba'dan sonra açılır (kullanıcı istedi); o güne kadar yerine önceki konulardan soru gelir.
+  const CEVRE_ACILIS = new Date(2026, 11, 31).getTime(), konuAcik = (k, t = Date.now()) => k !== 'dikdortgen' || t >= CEVRE_ACILIS;
+  const kume = t => konuAcik('dikdortgen', t) ? tam : uretici(HAVUZ, [...DENEME.slice(0, -1), [sec(['cokgen', 'cember', 'sayi', 'problem']), null]], { cokgen: 4, cember: 5, sayi: 7, problem: 6 });
+  const denemeUret = (son, t) => kume(t).denemeUret(son), grupUret = (son, t) => kume(t).grupUret(son);
 
   function cevapDogruMu(s, v) {
     if (s.tip === 'sayi') return sayiOku(v) === s.cevap;
@@ -574,7 +578,7 @@
   }
   const cevapYaz = s => s.tip === 'sayi' ? Y(s.cevap) + (s.birim ? ' ' + s.birim : '') : s.cevap;
 
-  const ZirveSoru = { KONULAR, HAVUZ, Y, sayiOku, okunus, kartSayisi, soruUret, denemeUret, grupUret, cevapDogruMu, cevapYaz,
+  const ZirveSoru = { KONULAR, HAVUZ, Y, sayiOku, okunus, kartSayisi, soruUret, denemeUret, grupUret, konuAcik, CEVRE_ACILIS, cevapDogruMu, cevapYaz,
     yardim: { r, sec, karistir, secN, AD, sayi, sik, sira, tablo, svg, yazi, nokta, izgara, ifadeSorusu, uretici, MUREKKEP, DOLGU, KIRMIZI } };   // soru6.js kullanır
   if (typeof module !== 'undefined' && module.exports) module.exports = ZirveSoru;
   else globalThis.ZirveSoru = ZirveSoru;
