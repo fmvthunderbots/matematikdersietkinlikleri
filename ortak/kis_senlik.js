@@ -1,11 +1,11 @@
 // Kış Şenliği (20 Aralık 2026 – 22 Ocak 2027, SENLIK_BAS/SENLIK_BITIS ortak/karakter.js): okul bahçesine eklenen etkinlikler.
 // 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) bahce.js'ten SONRA yükler; bahçe kurulunca senlikKur, her karede senlikAdim çağrılır.
 //  - Kış Takvimi: her gün bir kutu; o gün en az bir oyun oynayan açar. Art arda açılan günler seri olur (hafta sonu ve 1 Ocak seriyi bozmaz).
-//  - Şube Kardan Kalesi: meydanda; şubenin her oyunu bir kar bloğu (öğrencinin bütün oyunları sayılır). Tamamlanınca şubeye havai fişek ve ödül.
+//  - Şube Kardan Kalesi: meydanda; şubenin her oyunu bir kar bloğu (öğrencinin bütün oyunları sayılır). Tamamlanınca ödül; biten kalenin yanında (ya da Kaleler penceresinde) "Kutla" düğmesi çıkar, gösteriyi şubedeki herkes görür.
 //  - Kar Hazinesi: her gün kar yığınlarında 3 sandık; bulan soruyu çözer, doğruysa jeton.
 //  - Havai Fişek: FISEK_FIYAT jetona fırlatılır, bahçedeki herkes gökte adını ve seçtiği yazıyı görür.
 //  - Çam Ağacı (Kış Çamı): meydandaki çam şubenin çamıdır; az süsle başlar, yanına gelen jetonuyla süs takar (SUS_FIYAT), şubedeki herkes görür.
-// Kayıtlar dolaba yazılır: {islem: 'odul', tur: 'takvim'|'hazine'|'kale', anahtar, miktar}, {islem: 'kazan', esya}, {islem: 'fisek', mesaj}, {islem: 'susle', sus}.
+// Kayıtlar dolaba yazılır: {islem: 'odul', tur: 'takvim'|'hazine'|'kale', anahtar, miktar}, {islem: 'kazan', esya}, {islem: 'fisek', mesaj}, {islem: 'susle', sus}, {islem: 'kutla', sube}.
 // Sayfa ayrıca şunları tanımlar: bahceKim(ad) kişi anahtarı, bahceSube(ad), bahceSubeler() (şube -> öğrenci sayısı),
 //   bahceSubeAdlari(şube) -> şubenin öğrenci adları, bahceOyunlar(bas) -> [{kim, sube, ts}], bahceBakiye(), bahceHarca(miktar, kayit), bahceOyunIpucu (kutuyu açmak için ne oynanır).
 // Saf hesaplar (takvim serisi, ödül, kale ilerlemesi, hazine yeri) DOM'a dokunmaz; ortak/kis_senlik.test.js dener.
@@ -247,9 +247,11 @@ const SENLIK_STIL = `
 .sn-mesaj{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:5003;max-width:70%;padding:8px 18px;border-radius:999px;background:rgba(15,23,42,.78);color:#fde68a;
   font:900 15px/1.3 system-ui,sans-serif;text-align:center;border:2px solid #fde68a;pointer-events:none;animation:snMesaj 5.5s ease forwards}
 @keyframes snMesaj{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.saha.sn-kutla .ogr{animation:snZipla .4s ease-out infinite alternate}.saha.sn-kutla .ogr:nth-child(3n){animation-delay:-.15s}.saha.sn-kutla .ogr:nth-child(3n+1){animation-delay:-.3s}
+@keyframes snZipla{to{translate:0 -30%}}
 @media (max-width:767px){.sn-dug{gap:5px}.sn-dug button{padding:4px 9px;font-size:11px}.sn-mesaj{font-size:12px}}
 @media (max-width:1100px),(max-height:560px){.sn-dug button span{display:none}.sn-dug button{padding:4px 9px}.sn-dug button b{font-size:17px}}
-@media (prefers-reduced-motion:reduce){.sn-dug button.yanson::after,.sn-takvim span.bugun,.sn-yan,.sn-renk{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.sn-dug button.yanson::after,.sn-takvim span.bugun,.sn-yan,.sn-renk,.saha.sn-kutla .ogr{animation:none}}`;
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', `<style>${SENLIK_STIL}</style>`);
 
 const benimKayitlar = islem => dolap.filter(r => r && r.name === oyuncu && r.islem === islem);
@@ -310,16 +312,32 @@ const kaleOdulBekliyor = B => B.sen.kaleTam && !ogretmen(oyuncu) && !odulAlindi(
 async function kaleOdulAl(B){
   oyuncuyuDurdur(B);
   odulVer('kale', 'kale', KALE_JETON); sesJeton();
-  fisekGoster(B, null, `${benimSube()} kalesi tamamlandı!`);
-  await pencere({ikon: '🏰', baslik: 'Kaleniz tamamlandı!', metin: `Şubenizin kardan kalesi bitti, tepesinde bayrağımız dalgalanıyor. Birlikte başardınız! Sana <b>${KALE_JETON} jeton</b>.`});
+  const c = await pencere({ikon: '🏰', baslik: 'Kaleniz tamamlandı!', metin: `Şubenizin kardan kalesi bitti, tepesinde bayrağımız dalgalanıyor. Birlikte başardınız! Sana <b>${KALE_JETON} jeton</b>.`, dugmeler: KUTLA_DUGME('Sonra')});
+  if (c) kutla();
+}
+// Kutlama: havai fişek, konfeti, herkes zıplar. Şubenin bahçedeki öbür ekranları kayıttan görür; kişi başı dakikada en çok bir kayıt yazılır (veritabanı şişmesin).
+const KUTLA_DUGME = kapat => [{yazi: kapat, deger: false}, {yazi: '🎉 Kutla!', tur: 'ana', deger: true}];
+const gosteriGorunur = (r, sube, adlar) => r.islem === 'fisek' ? r.name === oyuncu || adlar.has(r.name) : r.islem === 'kutla' && !!sube && kayitSube(r) === sube;
+function kutla(){
+  const B = bahce; if (!B || !B.sen) return;   // pencere açıkken bahçe yeniden kurulmuş olabilir
+  if (!benimKayitlar('kutla').some(r => r.ts > Date.now() - 60000)) { const kayit = {islem: 'kutla', sube: benimSube()}; dolapYaz(kayit); fisekGorulen = Math.max(fisekGorulen, kayit.ts); }
+  kutlaGoster(B, oyuncu); [523, 659, 784, 1047, 784, 1047].forEach((n, i) => nota(n, i * .13, .35, 'triangle', .1));
+}
+let kutlaSay = 0;
+function kutlaGoster(B, ad){
+  const S = B.sen, {W, H} = B, saha = $('saha');
+  fisekGoster(B, ad, `Kalemizi bitirdik, yaşasın ${benimSube()}!`, 12);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && S.parca.length < 1500) for (let i = 0; i < 140; i++) S.parca.push({x: W * Math.random(), y: -H * 1.6 * Math.random(), vx: W * (.06 * Math.random() - .03), vy: H * .2, o: 1, sol: .13, kagit: true, renk: FISEK_RENK[i % FISEK_RENK.length]});
+  S.fisekSure = 8; saha.classList.add('sn-kutla'); clearTimeout(kutlaSay); kutlaSay = setTimeout(() => saha.classList.remove('sn-kutla'), 8000);
 }
 async function kalelerAc(B){
   if (penAcik()) return; oyuncuyuDurdur(B);
-  const {ilerleme, sube} = kaleDurum();
+  const {ilerleme, sube, ben} = kaleDurum(), bitti = !!ben && ben.oran >= 1;
   const sira = [...ilerleme.entries()].sort((a, c) => c[1].oran - a[1].oran || a[0].localeCompare(c[0], 'tr'));
   const satir = sira.map(([c, v]) => `<span class="sn-sube${c === sube ? ' ben' : ''}${v.oran >= 1 ? ' tam' : ''}"><span>${esc(c)}</span><u><b style="width:${Math.max(3, v.oran * 100)}%"></b></u><span>${v.oran >= 1 ? '✅' : '%' + Math.floor(v.oran * 100)}</span></span>`).join('');
-  await pencere({ikon: '🏰', baslik: 'Şube Kardan Kaleleri', metin: (satir || 'Şube listesi henüz gelmedi.') +
-    `<small>Şubende oynanan her oyun kaleye bir kar bloğu ekler, oynadığın bütün oyunlar sayılır. Kale bitince tepesine bayrak çekilir, şubedeki herkese <b>${KALE_JETON} jeton</b>!</small>`});
+  const c = await pencere({ikon: bitti ? '🏆' : '🏰', baslik: bitti ? `${sube} kalesini bitirdi!` : 'Şube Kardan Kaleleri', metin: (satir || 'Şube listesi henüz gelmedi.') +
+    `<small>Şubende oynanan her oyun kaleye bir kar bloğu ekler, oynadığın bütün oyunlar sayılır. Kale bitince tepesine bayrak çekilir, şubedeki herkese <b>${KALE_JETON} jeton</b>!</small>`, dugmeler: bitti ? KUTLA_DUGME('Tamam') : undefined});
+  if (c && bitti) kutla();
 }
 async function takvimAc(B){
   if (penAcik()) return; oyuncuyuDurdur(B);
@@ -378,12 +396,14 @@ async function fisekAl(B){
   fisekGoster(B, oyuncu, FISEK_YAZI[sec]); sesJeton();
 }
 // Havai fişek gösterisi: gökte roketler yükselip patlar; üstte kimin fırlattığı yazar.
-function fisekGoster(B, ad, yazi){
+const FISEK_RENK = ['#f87171', '#fde047', '#60a5fa', '#34d399', '#f472b6', '#fb923c', '#ffffff'];
+function fisekGoster(B, ad, yazi, adet = 6){
   const {W, H} = B, S = B.sen, og = ad && ogretmen(ad);
   const kim = !ad ? '' : ad === oyuncu ? 'Sen' : og ? og.etiket : kisaAd(ad);
+  document.querySelectorAll('.sn-mesaj').forEach(e => e.remove());   // art arda gösteride yazılar üst üste binmesin
   const m = document.createElement('div'); m.className = 'sn-mesaj'; m.textContent = '🎆 ' + (kim ? kim + ': ' : '') + yazi; $('saha').appendChild(m); setTimeout(() => m.remove(), 5600);
-  const az = matchMedia('(prefers-reduced-motion: reduce)').matches, renk = ['#f87171', '#fde047', '#60a5fa', '#34d399', '#f472b6', '#fb923c', '#ffffff'];
-  for (let i = 0; i < (az ? 2 : 6); i++) S.roket.push({x: W * (.15 + .7 * Math.random()), y: H * .62, hx: H * (.08 + .22 * Math.random()), v: H * (.9 + .4 * Math.random()), gec: i * .45, renk: renk[Math.floor(Math.random() * renk.length)]});
+  const az = matchMedia('(prefers-reduced-motion: reduce)').matches, renk = FISEK_RENK;
+  for (let i = 0; i < (az ? 2 : adet) && S.roket.length < 24; i++) S.roket.push({x: W * (.15 + .7 * Math.random()), y: H * .62, hx: H * (.08 + .22 * Math.random()), v: H * (.9 + .4 * Math.random()), gec: i * .45, renk: renk[Math.floor(Math.random() * renk.length)]});
   S.fisekSure = 6;
 }
 function fisekAdim(B, dt){
@@ -400,9 +420,10 @@ function fisekAdim(B, dt){
     return false;
   });
   S.parca = S.parca.filter(p => {
-    p.vy += g * dt; p.vx *= Math.pow(.35, dt); p.vy *= Math.pow(.6, dt); p.x += p.vx * dt; p.y += p.vy * dt; p.o -= dt * .55;
+    p.vy += g * dt; p.vx *= Math.pow(.35, dt); p.vy *= Math.pow(.6, dt); p.x += p.vx * dt; p.y += p.vy * dt; p.o -= dt * (p.sol || .55);
     if (p.o <= 0) return false;
-    ctx.globalAlpha = p.o; ctx.fillStyle = p.renk; ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, 6.28); ctx.fill();
+    ctx.globalAlpha = p.o; ctx.fillStyle = p.renk;
+    if (p.kagit) ctx.fillRect(p.x, p.y, 3 + 4 * Math.abs(Math.sin(p.y * .06)), 8); else { ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, 6.28); ctx.fill(); }
     return true;
   });
   ctx.globalAlpha = 1;
@@ -411,18 +432,18 @@ function fisekAdim(B, dt){
 function senlikAdim(B, now, dt){
   const S = B.sen; if (!S) return;
   fisekAdim(B, dt);
-  // Saniyede bir: başkalarının fişeği (dolaba yeni gelen kayıt), takvim işareti
+  // Saniyede bir: başkalarının fişeği ve kale kutlaması (dolaba yeni gelen kayıt), takvim işareti
   if ((S.kontrol -= dt) <= 0) {
     S.kontrol = 1;
-    const yeni = dolap.filter(r => r && r.islem === 'fisek' && r.ts > fisekGorulen && r.ts > Date.now() - 60000 && (r.name === oyuncu || S.adlar.has(r.name))).sort((a, c) => a.ts - c.ts);
-    if (yeni.length) { const r = yeni[yeni.length - 1]; fisekGorulen = r.ts; fisekGoster(B, r.name, FISEK_YAZI[r.mesaj] || FISEK_YAZI[0]); }
+    const sube = benimSube(), yeni = dolap.filter(r => r && r.ts > fisekGorulen && r.ts > Date.now() - 60000 && gosteriGorunur(r, sube, S.adlar)).sort((a, c) => a.ts - c.ts);
+    if (yeni.length) { const r = yeni[yeni.length - 1]; fisekGorulen = r.ts; if (r.islem === 'kutla') kutlaGoster(B, r.name); else fisekGoster(B, r.name, FISEK_YAZI[r.mesaj] || FISEK_YAZI[0]); }
     isaretYenile(B);
     if (camKayit().length !== S.camSay) camCiz(B);   // başkası süs taktı
   }
   const P = B.P; if (P.katildi || penAcik()) return;
   // Kaleye yaklaşınca şubelerin durumu (uzaklaşıp gelince yine); sandığa yaklaşınca soru
   const yakin = P.y < .27 * B.H && Math.hypot(P.x - .945 * B.W, (P.y - .235 * B.H) * 1.4) < B.b * 1.4;
-  if (yakin && !S.kaleYakin) { if (kaleOdulBekliyor(B)) kaleOdulAl(B); else kalelerAc(B); }
+  if (yakin && !S.kaleYakin) { kaleCiz(B); if (kaleOdulBekliyor(B)) kaleOdulAl(B); else kalelerAc(B); }
   S.kaleYakin = yakin;
   const camY = Math.hypot(P.x - .5 * B.W, (P.y - .56 * B.H) * 1.4) < B.b * 1.3;
   if (camY && !S.camYakin) camAc(B);

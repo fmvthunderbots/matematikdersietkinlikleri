@@ -43,14 +43,14 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   günde bir kez sayılır (`dolapDurumu` `odul`), 5. sınıfta kumbaraya `yatir` girer (sayfanın `bahceOdul`). Soru hakkı cihazda (localStorage `noel_<ad>_<gün>`).
   Kış Şenliği (`SENLIK_BAS` 20 Aralık 2026 – `SENLIK_BITIS` 23 Ocak 2027, `ortak/karakter.js`): sayfalar bu aralıkta bahce.js'ten sonra
   `ortak/kis_senlik.js` yükler. İçinde Kış Takvimi (oyun oynanan gün kutu açılır; seri 3/5 → ek jeton, 7 → Kar Tilkisi; hafta sonu ve 1 Ocak seriyi bozmaz),
-  Şube Kardan Kalesi (sağ üst köşede, oradaki çamın yerine; hedef öğrenci sayısı × 10 oyun, oynanan her oyun sayılır, günlük sınır yok; bitince bayrak ve şubedeki herkese 1000 jeton),
+  Şube Kardan Kalesi (sağ üst köşede, oradaki çamın yerine; hedef öğrenci sayısı × 10 oyun, oynanan her oyun sayılır, günlük sınır yok; bitince bayrak ve şubedeki herkese 1000 jeton; biten kalenin yanında "🎉 Kutla!" çıkar: fişek, konfeti, herkes zıplar, şubenin bahçesindeki herkes görür, kayıt kişi başı dakikada en çok bir),
   Kar Hazinesi (günde 3 sandık, soru), Havai Fişek (50 jeton, hazır yazılar) ve Kış Çamı (bahçede "Çam Ağacı" yazar; meydanın ortasında, şubenin çamı;
   süssüz başlar, yanına gelen jetonla süs takar; 16 süs çeşidi `SUS_FIYAT`/`SUS_AD`, yanıp sönen ışıklar ve ışık zinciri (en çok 3);
   süsler çakışmayan 34 yuvaya girer, dolunca en eski süsün yerine yenisi geçer; tepe yıldızı şubede bir kez;
   açılan sayfada büyük çamın yanında şubedeki bütün öğrencilerin adı alfabetik durur, yanında taktığı süsler, `camAdlar`) var.
   Şenlik düğmeleri bahçe başlığının yanında. Birden çok şubesi olan öğretmen bahçeye girince şube seçer (6. sınıfta `OGRETMEN` `senlik`: Batıkan 6-A/6-B, Derya 6-D/6-E, Meryem 6-C sorulmaz; 5. sınıfta `siniflar`) (başlıkta 🏫 düğmesi; cihaz hatırlar
   `senlik_sube_<ad>`), o şubenin çamını ve kalesini görür; öğretmenin süs kaydı `{islem:'susle', sus, sube}`. Bahçede ayrıca kızak tepesi ve kendi kardan adamını süsleme var.
-  Dolap kayıtları: `{islem:'odul', tur, anahtar, miktar}` (aynı tur+anahtar bir kez, `ODUL_TAVAN`), `{islem:'kazan', esya}`, `{islem:'fisek', mesaj}`, `{islem:'susle', sus}`, `{islem:'kardan', sapka, gozluk, yaka}`.
+  Dolap kayıtları: `{islem:'odul', tur, anahtar, miktar}` (aynı tur+anahtar bir kez, `ODUL_TAVAN`), `{islem:'kazan', esya}`, `{islem:'fisek', mesaj}`, `{islem:'susle', sus}`, `{islem:'kutla', sube}`, `{islem:'kardan', sapka, gozluk, yaka}`.
   Sayfalar şenlik için `bahceKim`, `bahceSube`, `bahceSubeler`, `bahceSubeAdlari`, `bahceOyunlar`, `bahceBakiye`, `bahceHarca`, `bahceOyunIpucu` tanımlar.
   Tarih dışında denemek için adrese `senlik=1` ekleyin. Görünen metinlerde yılbaşı/Noel sözcüğü yok (MEB); kemerde "MUTLU YILLAR" yazar (kullanıcı istedi); kod adları (`noelSoru`, `yilbasi`) eski kaldı.
   Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
@@ -72,6 +72,10 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   (puan/10) kendiliğinden kumbaraya (`scores_4islem1kelime_kumbara`) girer; Dolabım = dükkân, şifreyle açılır, cihaz
   hatırlar (`dibk_pin_<ad>`). Öğretmen adı seçilince giriş ekranında ⚙️ Ayarlar (oyun sayısı, kazanılan jeton,
   kumbara, şifre değiştirme; şifre sütunu gizli başlar). Denemek için `?test=1` (veritabanına bağlanmaz).
+- `oyunlar/yazili_zirvesi/` (5. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 58 soru tipi;
+  bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 sürpriz), `node --test oyunlar/yazili_zirvesi/` ile denenir.
+  Puan `scores_yazili_zirvesi`; jeton (puan/20, en çok 100) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Tema kış dağcılığı;
+  yılbaşı/Noel ögesi yok (MEB). Denemek için `?yerel=1` (puan ve jeton yazılmaz).
 - `arsiv/`: hiçbir sayfanın kullanmadığı dosyalar (`app.js`, `test*.vbs`, `bol.jpg`). Silinmedi.
 - Kökte kalanlar: `index.html`, `oyunlar.js`, portal arka planları (`arkaplan5-7.jpg`), `simge.*` (kurulum
   dosyası bunları kökten indirir), `Portal_Kurulumu.bat`.

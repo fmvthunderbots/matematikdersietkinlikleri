@@ -44,6 +44,15 @@ test('kale: öğrencinin bütün oyunları sayılır (günlük sınır yok), hed
   assert.strictEqual(kaleEvre(0), 0); assert.strictEqual(kaleEvre(.25), 2); assert.strictEqual(kaleEvre(1), 10);
 });
 
+test('kutlama: yalnız o şubenin bahçesinde görünür, öğretmeninki seçtiği şubede; fişek eskisi gibi', () => {
+  Object.assign(ctx, {ogretmen: n => n === 'Öğretmen', bahceSube: n => ({A: '5-A', C: '5-B', Öğretmen: '5-A'})[n] || '', oyuncu: 'A'});
+  const gor = vm.runInContext('gosteriGorunur', ctx), ad = new Set(['B']);
+  assert.ok(gor({islem: 'kutla', name: 'A', sube: '5-A'}, '5-A', ad)); assert.ok(!gor({islem: 'kutla', name: 'C', sube: '5-A'}, '5-A', ad));
+  assert.ok(gor({islem: 'kutla', name: 'Öğretmen', sube: '5-B'}, '5-B', ad)); assert.ok(!gor({islem: 'kutla', name: 'Öğretmen', sube: '5-B'}, '5-A', ad));
+  assert.ok(!gor({islem: 'kutla', name: 'yok'}, '', ad));
+  assert.ok(gor({islem: 'fisek', name: 'B'}, '5-A', ad)); assert.ok(!gor({islem: 'fisek', name: 'C'}, '5-A', ad)); assert.ok(!gor({islem: 'al', name: 'B'}, '5-A', ad));
+});
+
 test('hazine: kişi ve güne göre sabit, 3 farklı yer', () => {
   const a = hazineYerleri('ALİ', '2026-12-21');
   esit(a, hazineYerleri('ALİ', '2026-12-21'));
