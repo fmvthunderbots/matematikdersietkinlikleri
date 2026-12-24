@@ -205,6 +205,11 @@
       function cokgenAdi() {
         const n = r(5, 9);
         return sik(`cokgenAdi-${n}`, `Kenar ve köşe sayılarının toplamı <b>${2 * n}</b> olan çokgen hangisidir?`, COKGEN_AD[n], secN(Object.keys(COKGEN_AD).filter(x => +x !== n && Math.abs(x - n) <= 3), 3).map(x => COKGEN_AD[x]), `Kenar ve köşe sayısı eşittir: ${2 * n} ÷ 2 = ${n}. Çokgen ${COKGEN_AD[n].toLocaleLowerCase('tr-TR')}dir.`);
+      },
+      function ikizkenarAci() {   // MEB: ikizkenar üçgende açılar, iç açılar toplamı 180°
+        const tepe = r(2, 16) * 10, taban = (180 - tepe) / 2;
+        if (Math.random() < .5) return sayi(`ikizkenarAci-t-${taban}`, `Bir ikizkenar üçgende eşit kenarlara bakan açılardan biri <b>${taban}°</b>’dir. Üçgenin üçüncü açısı kaç derecedir?`, tepe, `Eşit kenarlara bakan açılar eşittir: ${taban}° + ${taban}° = ${2 * taban}°. Üçüncü açı: 180° − ${2 * taban}° = ${tepe}°.`, { birim: '°' });
+        return sayi(`ikizkenarAci-${tepe}`, `Bir ikizkenar üçgende eşit kenarların arasındaki açı <b>${tepe}°</b>’dir. Eşit kenarlara bakan açılardan biri kaç derecedir?`, taban, `Kalan iki açı: 180° − ${tepe}° = ${180 - tepe}°. Bu iki açı eşittir: ${180 - tepe}° ÷ 2 = ${taban}°.`, { birim: '°' });
       }
     ],
     zor: [
@@ -423,6 +428,12 @@
       function abakusEkle() {
         const n = birlestir(0, r(1, 5) * 10, r(1, 5) * 100 + r(1, 5), r(1, 5) * 100 + r(1, 5)), a = r(1, 4), b = r(1, 4), c = n + a * 1e6 + b * 10;
         return sayi(`abakusEkle-${n}-${a}-${b}`, `Abaküsün <b>milyonlar</b> basamağına ${a}, <b>onlar</b> basamağına ${b} boncuk eklenirse hangi sayı oluşur?`, c, `Abaküste ${Y(n)} var. Milyonlar ${a}, onlar ${b} artar: ${Y(c)}.`, { sekil: abakus(n) });
+      },
+      function kosulluSayi() {   // MEB: rakamlar birer kez, bölükler verilmiş, en büyük / en küçük sayı
+        const r7 = secN([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 7), m = sec(r7.filter(x => x)), kalan = r7.filter(x => x !== m), bin = secN(kalan, 3), bir = kalan.filter(x => !bin.includes(x)), buyuk = Math.random() < .5;
+        const n = +(`${m}${bin.join('')}` + [...bir].sort((a, b) => buyuk ? b - a : a - b).join(''));
+        return sayi(`kosulluSayi-${[...r7].sort().join('')}-${m}-${bin.join('')}-${buyuk}`, `<b>${[...r7].sort((a, b) => a - b).join(', ')}</b> rakamlarının her biri birer kez kullanılarak yedi basamaklı bir sayı yazılacak. Sayının milyonlar bölüğünde <b>${m}</b>, binler bölüğünde <b>${bin.join('')}</b> olacak. Yazılabilecek <u>en ${buyuk ? 'büyük' : 'küçük'}</u> sayı kaçtır?`, n,
+          `Milyonlar bölüğünde ${m}, binler bölüğünde ${bin.join('')} var. Kalan ${bir.join(', ')} rakamları birler bölüğüne ${buyuk ? 'büyükten küçüğe' : 'küçükten büyüğe'} yazılır: ${Y(n)} (${okunus(n)}).`);
       }
     ]
   };
@@ -481,6 +492,16 @@
       function taksit() {
         const m = sec([200, 250, 300, 400, 500]), q = r(4, 9), k = r(1, m / 50 - 1) * 50, d = m * q + k;
         return sayi(`taksit-${d}-${m}`, `Bir aile <b>${TL(d)}</b> borcunu ayda en fazla <b>${TL(m)}</b> ödeyerek bitirecek. Borç en kısa sürede kaç ayda biter?`, q + 1, `${q} ayda ${TL(m * q)} ödenir, ${TL(k)} kalır. 1 ay daha gerekir: ${q + 1} ay.`, { birim: 'ay' });
+      },
+      function agacKurtar() {   // MEB: geri dönüşüm, haftalık atık kâğıt
+        const k = sec([12, 15, 16, 18, 20, 24, 25]), m = r(3, 12), h = r(4, 12), w = k * m, a = r(Math.ceil(w * .3), Math.floor(w * .45)), b = w - a;
+        return sayi(`agacKurtar-${a}-${b}-${k}-${h}`, `Geri dönüşüm kampanyasında sınıflardan biri her hafta <b>${a} kg</b>, öteki <b>${b} kg</b> atık kâğıt topluyor. Her <b>${k} kg</b> atık kâğıt, bir ağacın kesilmesini önlüyor. İki sınıf <b>${h} haftada</b> kaç ağacın kesilmesini önler?`, m * h,
+          `Bir haftada ${a} + ${b} = ${w} kg. ${h} haftada ${w} × ${h} = ${Y(w * h)} kg. ${Y(w * h)} ÷ ${k} = ${m * h} ağaç.`, { birim: 'ağaç' });
+      },
+      function albumSayfa() {   // MEB: bölüm ve kalanı yorumlama
+        const p = r(6, 12), q = r(12, 60), k = r(1, p - 1), F = p * q + k, tur = r(0, 2), ad = sec(AD);
+        const [soru, c, son] = [['Albümün kaç sayfası <u>tamamen dolar</u>?', q, `Tamamen dolan ${q} sayfa.`], ['Fotoğraf konan <u>son sayfada</u> kaç fotoğraf olur?', k, `Son sayfada ${k} fotoğraf olur.`], ['Fotoğraflar için <u>toplam</u> kaç sayfa kullanılır?', q + 1, `Kalan ${k} fotoğrafa 1 sayfa daha: ${q + 1} sayfa.`]][tur];
+        return sayi(`albumSayfa-${F}-${p}-${tur}`, `${ad}, <b>${F}</b> fotoğrafı albüme yerleştiriyor. Albümün her sayfasına <b>${p}</b> fotoğraf sığıyor ve sayfalar sırayla dolduruluyor. ${soru}`, c, `${F} ÷ ${p} = ${q}, kalan ${k}. ${son}`);
       }
     ],
     zor: [
@@ -511,6 +532,16 @@
         const yanlis = [yaz(g, a, y + 1), yaz(g, a, y - 1), yaz(g, a % 12 + 1, y), yaz(g + 2, a, y)];
         return sik(`dogumTarihi-${bg}-${ba}-${by}-${da}-${dg}`, `${ad}, <b>${yaz(bg, ba, 2026)}</b> tarihinde <b>${by} yaş ${da} ay ${dg} günlük</b> oluyor. ${ad} hangi tarihte doğmuştur? (1 ay = 30 gün)`, d, secN(yanlis, 3),
           `Gün: ${bg} − ${dg} = ${g}. Ay: ${t > 12 ? `${ba} aydan ${da} ay çıkmaz, 1 yıl boz: ${t} − ${da}` : `${ba} − ${da}`} = ${a}. Yıl: ${t > 12 ? 2025 : 2026} − ${by} = ${y}.`);
+      },
+      function depoSu() {   // MEB: depoya giren ve çıkan su
+        const g = r(10, 30), e = r(8, 40) * 5, h = e + r(4, 30) * 5, har = g * (h - e), B = Math.ceil(har / 100) * 100 + r(2, 30) * 100, c = B - har;
+        return sayi(`depoSu-${B}-${e}-${h}-${g}`, `Bir seranın su deposunda <b>${Y(B)} L</b> su var. Yağmur suyu toplayıcı depoya her gün <b>${e} L</b> su ekliyor, damla sulama sistemi depodan her gün <b>${h} L</b> su harcıyor. <b>${g} gün</b> sonra depoda kaç litre su kalır?`, c,
+          `Eklenen: ${e} × ${g} = ${Y(e * g)} L. Harcanan: ${h} × ${g} = ${Y(h * g)} L. ${Y(B)} + ${Y(e * g)} − ${Y(h * g)} = ${Y(c)} L.`, { birim: 'L' });
+      },
+      function yaziciSure() {   // MEB: geçen süre, dakikaya çevirme, bölme
+        const d = sec([12, 15, 16, 18, 20, 24, 25, 30, 35, 40]), n = r(4, 12), bas = r(8, 12) * 60 + r(0, 11) * 5, T = n * d, son = bas + T;
+        return sayi(`yaziciSure-${bas}-${d}-${n}`, `Bir 3B yazıcı özdeş satranç piyonlarını birer birer basıyor. Bir piyonun basımı <b>${d} dakika</b> sürüyor. Yazıcı saat <b>${saat(bas)}</b> olunca çalışmaya başlıyor, aralıksız çalışıp saat <b>${saat(son)}</b> olunca işini bitiriyor. Kaç piyon basılmıştır?`, n,
+          `Geçen süre: ${saat(son)} − ${saat(bas)} = ${Math.floor(T / 60)} saat${T % 60 ? ` ${T % 60} dakika` : ''} = ${T} dakika. ${T} ÷ ${d} = ${n} piyon.`, { birim: 'piyon' });
       }
     ]
   };
@@ -553,6 +584,11 @@
       function cevreGerekce() {
         const t = r(5, 20) * 2 + 1, ad = sec(AD);
         return sik(`cevreGerekce-${t}`, `${ad}, “Kenar uzunlukları doğal sayı ve çevre uzunluğu <b>${t} cm</b> olan bir dikdörtgen çizdim.” diyor. Hangisi doğrudur?`, 'Doğru olamaz. Çevre uzunluğu çift sayı olmalıdır.', [`Doğru olabilir. Kenarlar ${Math.floor(t / 4)} cm ve ${t - Math.floor(t / 4)} cm olur.`, 'Doğru olamaz. Çevre uzunluğu 10’un katı olmalıdır.', `Doğru olabilir. ${t} sayısı bir doğal sayıdır.`], `Kısa + uzun kenar: ${t} ÷ 2 = ${(t - 1) / 2},5 cm. İki doğal sayının toplamı bu olamaz; çevre çift sayı olmalıdır.`);
+      },
+      function kenarAralik() {   // MEB: kısa kenar aralıkta, uzun kenarın alabileceği değerler
+        const a = r(2, 5), b = a + r(2, 4), s = 2 * b + r(1, 6), az = Math.random() < .5, c = az ? s - b : s - a;
+        return sayi(`kenarAralik-${s}-${a}-${b}-${az}`, `Kenar uzunlukları santimetre cinsinden doğal sayı olan bir dikdörtgenin çevre uzunluğu <b>${2 * s} cm</b>. Kısa kenarı en az <b>${a} cm</b>, en çok <b>${b} cm</b> olacak. Uzun kenarı <u>en ${az ? 'az' : 'çok'}</u> kaç santimetre olabilir?`, c,
+          `Kısa + uzun kenar: ${2 * s} ÷ 2 = ${s} cm. Kısa kenar ${b} cm olursa uzun kenar ${s - b} cm, ${a} cm olursa ${s - a} cm olur. En ${az ? 'az' : 'çok'} ${c} cm.`, { birim: 'cm' });
       }
     ]
   };

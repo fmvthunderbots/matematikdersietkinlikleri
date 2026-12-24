@@ -234,6 +234,15 @@
       function direkAralik() {
         const a = sec([4, 5, 8]); let L; do L = r(a + 1, a === 8 ? 60 : 90); while (L % a === 0);
         return sayi(`${L}-${a}`, `Uzunluğu <b>${L} m</b> olan yolun başından sonuna kadar eşit aralıklarla <b>${a + 1}</b> direk dikilmiştir. Yan yana iki direğin arası kaç metredir?`, yu(L / a), `${a + 1} direk arasında ${a} aralık var: ${L} ÷ ${a} = ${Y(yu(L / a))} m.`, { birim: 'm', sekil: direkler(a + 1, L) });
+      },
+      function yakitKarsilastir() {   // MEB: 1 L ile gidilen yol, kesir ve ondalık gösterimle karşılaştırma
+        for (;;) {
+          const b = r(10, 16), arac = [...'ABCD'].map(ad => { const L = sec([2, 4, 5, 10]); return { ad, L, km: Math.round(L * (b + r(-9, 9) / 10)) }; }), v = arac.map(x => yu(x.km / x.L)), m = Math.max(...v);
+          const [b1, b2] = [...v].sort((x, y) => y - x); if (b1 - b2 < .2) continue;   // en iyi iki araç birbirine çok yakın olmasın
+          const i = v.indexOf(m);
+          return { ...sik(arac.map(x => `${x.km}/${x.L}`).join('-'), 'Tabloda dört aracın gittiği yol ve harcadığı benzin verilmiştir. Araçlar yol boyunca eşit miktarda benzin harcıyor. Hangi araç <u>1 L benzinle en uzun</u> yolu gider?', 'ABCD'[i], [],
+            `1 L ile gidilen yol: ${arac.map((x, j) => `${x.ad} ${K(x.km, x.L)} = ${Y(v[j])} km`).join('; ')}. En uzun yolu ${'ABCD'[i]} aracı gider.`, { sekil: tablo(['Araç', 'Yol (km)', 'Benzin (L)'], arac.map(x => [x.ad, x.km, x.L])) }), siklar: ['A', 'B', 'C', 'D'] };
+        }
       }
     ]
   };
@@ -279,6 +288,25 @@
       function kesrinKesri() {
         const ne = sec(['pizzanın', 'pastanın', 'böreğin']), [a, b] = sec([[3, 4], [2, 3], [4, 5], [5, 6], [3, 5], [6, 7], [5, 8], [3, 8], [8, 9]]), [c, d] = sec([[1, 2], [1, 3], [2, 3], [3, 4], [1, 4], [2, 5]]);
         return kesirSik(`${ne}-${a}/${b}-${c}/${d}`, `Dolapta bir ${ne} <b>${Ke(a, b)}</b> var. ${sec(AD)}, kalan bu parçanın <b>${Ke(c, d, ekNi)}</b> yedi. Yediği kısım <u>bütün</u> ${ne} kaçta kaçıdır?`, [a * c, b * d], [[a + c, b + d], [a * d, b * c], [a * (d - c), b * d], [c, d]], `${K(a, b)} × ${K(c, d)} = ${K(a * c, b * d)}${sade(a * c, b * d)[0] === a * c ? '' : ` = ${kesirYaz(a * c, b * d)}`}.`);
+      },
+      function kampanya() {   // MEB: kırtasiye kampanyası, şartı sağlayınca yüzde indirim
+        const U = [['defter', 'Defter'], ['kalem', 'Kalem'], ['silgi', 'Silgi'], ['boya kalemi', 'Boya kalemi'], ['cetvel', 'Cetvel'], ['dosya', 'Dosya'], ['makas', 'Makas']], ad = sec(AD);
+        for (;;) {
+          const u = secN(U, 3), f = u.map(() => r(8, 40) + sec([0, .5])), n = u.map(() => r(2, 4)), t = yu(topla(f.map((x, i) => x * n[i])));
+          if (t < 150 || t > 290) continue;
+          const ind = yu(t / 10), c = t >= 200 ? yu(t - ind) : t;
+          return sayi(u.map((x, i) => `${n[i]}${x[0]}${f[i]}`).join('-'), `${ad} kırtasiyeden <b>${n[0]}</b> ${u[0][0]}, <b>${n[1]}</b> ${u[1][0]} ve <b>${n[2]}</b> ${u[2][0]} alacak. Kırtasiyede <b>200 TL</b> ve üzeri alışverişte toplam tutardan <b>%10</b> indirim yapılıyor. ${ad} kaç TL öder?`, c,
+            `Toplam: ${f.map((x, i) => `${n[i]} × ${Y(x)}`).join(' + ')} = ${Y(t)} TL. ${t >= 200 ? `200 TL ve üzeri: %10 indirim ${Y(ind)} TL. ${Y(t)} − ${Y(ind)} = ${Y(c)} TL.` : `200 TL’ye ulaşmıyor, indirim yok: ${Y(c)} TL.`}`,
+            { birim: 'TL', sekil: tablo(['Ürün', 'Fiyatı'], u.map((x, i) => [x[1], `${Y(f[i].toFixed(2))} TL`])) });
+        }
+      },
+      function ikiMarket() {   // MEB: iki markette farklı indirim
+        for (;;) {
+          const ne = sec(['zeytinyağının', 'deterjanın', 'kahvenin', 'balın', 'peynirin']), P = r(8, 30) * 20, p = sec([20, 25, 30]), d = r(2, 6) * 10, q = sec([10, 20]), a = P * (100 - p) / 100, b = (P - d) * (100 - q) / 100;
+          if (a === b) continue;
+          return sayi(`${ne}-${P}-${p}-${d}-${q}`, `İki markette aynı ${ne} fiyatı <b>${P} TL</b>’dir. Birinci market fiyata <b>%${p}</b> indirim yapıyor. İkinci market önce <b>${d} TL</b> indirim yapıyor, sonra yeni fiyata <b>%${q}</b> indirim daha yapıyor. İki marketteki son fiyatların farkı kaç TL’dir?`, Math.abs(a - b),
+            `Birinci market: ${P} − ${P * p / 100} = ${a} TL. İkinci market: ${P} − ${d} = ${P - d} TL, ${P - d} − ${(P - d) * q / 100} = ${b} TL. Fark: ${Math.max(a, b)} − ${Math.min(a, b)} = ${Y(Math.abs(a - b))} TL.`, { birim: 'TL' });
+        }
       }
     ],
     zor: [
@@ -371,6 +399,11 @@
       function boyFarki() {
         const [a1, a2] = secN(AD, 2), a = r(135, 165); let b; do b = sec([140, 150, 160, 170, 145, 155, 165]); while (b === a);
         return sayi(`${a}-${b}`, `${a1} <b>${a} cm</b>, ${a2} <b>${Y(b / 100)} m</b> boyundadır. Boyları arasındaki fark kaç <u>santimetredir</u>?`, Math.abs(a - b), `${Y(b / 100)} m = ${b} cm. Fark: ${Math.max(a, b)} − ${Math.min(a, b)} = ${Math.abs(a - b)} cm.`, { birim: 'cm' });
+      },
+      function parkRafi() {   // MEB: birim çevirip bölme, kalan yer
+        const b = sec([40, 45, 50, 60, 75, 80]), n = r(4, 15), art = Math.random() < .5 ? 0 : r(1, Math.floor(b / 10) - 1) * 10, cm = n * b + art, [v, u] = Math.random() < .5 ? [cm / 10, 'dm'] : [cm / 100, 'm'];
+        return sayi(`${cm}-${b}-${u}`, `Okul bahçesine uzunluğu <b>${Y(v)} ${u}</b> olan bir bisiklet park rafı konuyor. Rafta her bisiklete <b>${b} cm</b> yer ayrılıyor. Rafa yan yana en çok kaç bisiklet konabilir?`, n,
+          `${Y(v)} ${u} = ${Y(cm)} cm. ${Y(cm)} ÷ ${b} = ${n}${art ? `, kalan ${art} cm` : ''}. En çok ${n} bisiklet konur.`, { birim: 'bisiklet' });
       }
     ],
     zor: [
@@ -466,6 +499,18 @@
     return sik(`${k}${m}-${imza(l)}`, `${maddeli(l)}${soru}`, HANGI[m], secN(HANGI.filter((x, i) => i && i !== m), 3), `${cozum} Doğru cevap: ${HANGI[m]}.`);
   }
 
+  // [yönlendirmeyen soru, aynı konuda yönlendiren sorular]: yönlendiren sorular hep "... mısın?" diye biter (test buna bakar)
+  const ANKET = [
+    ['Kantinde en çok hangi yiyeceği alırsın?', ['Sağlıklı ve lezzetli tostu kantinde alır mısın?', 'Herkes simit alıyor; sen de simit alır mısın?', 'Pahalı ve sağlıksız cipsi yine de alır mısın?']],
+    ['En çok hangi tür kitap okumayı seversin?', ['Çok sürükleyici olan macera kitaplarını sever misin?', 'Sıkıcı şiirler yerine hikâye okumak ister misin?', 'Sınıfın çoğu gibi sen de masal okumayı sever misin?']],
+    ['Okul gezisinin nereye yapılmasını istersin?', ['Harika bir yer olan hayvanat bahçesine gitmek ister misin?', 'Herkesin istediği müzeye sen de gitmek istemez misin?', 'Sıkıcı bir park yerine eğlence merkezine gitmek ister misin?']],
+    ['Okulda hangi spor kulübüne katılmak istersin?', ['En eğlenceli spor olan basketbol kulübüne katılır mısın?', 'Arkadaşlarının çoğu gibi voleybolu seçer misin?', 'Yorucu koşu yerine yüzmeyi seçmek ister misin?']],
+    ['Yeni oyun alanında hangi oyunu oynamak istersin?', ['Çok eğlenceli bir takım oyunu olan futbolu oynamak ister misin?', 'Herkesin sevdiği saklambacı sen de oynamak istemez misin?', 'Tehlikeli salıncak yerine kaydırak ister misin?']],
+    ['Sınıf panosunun hangi renk olmasını istersin?', ['Göz alıcı kırmızı bir pano ister misin?', 'Herkesin sevdiği maviyi sen de seçmez misin?', 'Soluk gri yerine canlı turuncu ister misin?']]
+  ];
+  const KATILIM_KONU = ['yeni oyun alanı için tercihlerini', 'kantinde satılacak yiyecekler için isteklerini', 'kütüphaneye alınacak kitaplar için tercihlerini', 'okul gezisinin yeri için isteklerini'];
+  const TEMSIL_EDER = ['Her sınıf düzeyinden rastgele seçilen 60 öğrenciye', 'Her şubeden rastgele seçilen beşer öğrenciye'];
+  const TEMSIL_ETMEZ = ['Yalnız 6. sınıflardan seçilen 15 öğrenciye', 'Yalnız okulun futbol takımındaki öğrencilere', 'Anketi hazırlayanların yakın arkadaşlarına', 'Teneffüste bahçeye ilk çıkan 10 öğrenciye', 'Yalnız 8. sınıflardaki öğrencilere', 'Yalnız bir şubedeki öğrencilere'];
   const veri = {
     orta: [
       function veriTuru() {
@@ -496,6 +541,11 @@
       function hedefKitle() {
         const n = Math.random() < .5, [kimin, d, y] = sec(GRUPLAR), v = sec(n ? NICEL : KATEGORIK)[0];
         return sik(`${kimin}-${v}`, `<b>${soruYap(kimin, v, n)}</b><br>Bu araştırmanın verileri kimlerden toplanmalıdır?`, d, y, 'Veri, soruda adı geçen gruptan toplanır; tek kişi ya da başka bir grup onu temsil etmez.');
+      },
+      function yonlendirici() {   // MEB: anket sorusu cevaplayanı yönlendirmemeli
+        if (Math.random() < .5) { const [d, y] = sec(ANKET); return sik(d, 'Bir anket için hazırlanan sorulardan hangisi cevaplayanı <u>yönlendirmez</u>?', d, y, 'Uygun anket sorusu bir seçeneği övmez ya da kötülemez, cevabı kişiye bırakır.'); }
+        const [b, ...o] = secN(ANKET, 4), c = sec(b[1]);
+        return sik(`${c}-${imza(o.map(x => x[0]))}`, 'Bir anket için hazırlanan sorulardan hangisi cevaplayanı <u>yönlendirir</u>?', c, o.map(x => x[0]), `“${c}” sorusu bir seçeneği öne çıkarıyor, cevaplayanı etkiler.`);
       }
     ],
     zor: [
@@ -523,7 +573,11 @@
         const [soz, bozuk, duzgun, y, sayi] = sec(DUZELT), n = sec(sayi);
         return sik(`${soz}-${n}`, `<b>“${bozuk}”</b><br>Bu soruda <u>${soz}</u> sözü kişiye göre değişir. Hangi soru daha uygundur?`, duzgun(n), y, `Sayı verilince (${n}) herkes aynı şeyi anlar, değişken belirlenebilir olur.`);
       },
-      function veriIfade() { return ifadeSorusu('', VERI_DOGRU, VERI_YANLIS, 'v'); }
+      function veriIfade() { return ifadeSorusu('', VERI_DOGRU, VERI_YANLIS, 'v'); },
+      function katilimciSec() {   // MEB: katılımcılar bütün grubu temsil etmeli
+        const ne = sec(KATILIM_KONU), d = sec(TEMSIL_EDER), y = secN(TEMSIL_ETMEZ, 3);
+        return sik(`${ne}-${d}-${imza(y)}`, `Okul yönetimi, 5, 6, 7 ve 8. sınıflardaki <u>bütün</u> öğrencilerin ${ne} öğrenmek istiyor. Anket kimlere uygulanırsa sonuçlar bütün öğrencileri en iyi yansıtır?`, d, y, 'Katılımcılar her gruptan rastgele seçilirse bütün öğrencileri temsil eder. Tek bir sınıf ya da grup herkesi yansıtmaz.');
+      }
     ]
   };
 

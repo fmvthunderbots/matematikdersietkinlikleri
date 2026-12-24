@@ -76,6 +76,12 @@ const COZ = {
   kalanKesir: s => { const [n, k] = kalin(s); return n * (1 - k); },
   kesirdenDiger: s => { const [k, n] = kalin(s); return n / k - n; },
   yuzdeKalan: s => { const [n, p] = kalin(s); return n * (100 - p) / 100; },
+  yakitKarsilastir(s) { const l = satir(s).map(([a, km, L]) => [a, deger(km) / deger(L)]).sort((x, y) => y[1] - x[1]); assert.ok(l[0][1] > l[1][1]); assert.deepStrictEqual(s.siklar, ['A', 'B', 'C', 'D']); return l[0][0]; },
+  kampanya(s) { const [a, b, c, e, p] = kalin(s), f = satir(s).map(([, x]) => S(x)[0]), t = a * f[0] + b * f[1] + c * f[2]; return t >= e ? t * (100 - p) / 100 : t; },
+  ikiMarket(s) { const [P, p, d, q] = kalin(s); return Math.abs(P * (100 - p) / 100 - (P - d) * (100 - q) / 100); },
+  parkRafi(s) { const v = duz(s.metin).match(/uzunluğu (.+?) olan/)[1], b = kalin(s)[1]; return Math.floor(uz(v) / 10 / b + 1e-9); },
+  yonlendirici: s => tekSik(s, x => /yönlendirmez/.test(s.metin) !== /m[ıiuü]s[ıiuü]n\?$/.test(x)),
+  katilimciSec: s => tekSik(s, x => /rastgele/.test(x)),
   paraUstu: s => { const [f, kg, v] = kalin(s); return v - f * kg; },
   indirimli: s => { const [f, p] = kalin(s); return f * (100 - p) / 100; },
   kesrinKesri: s => { const [a, b] = kalin(s); return degerSik(s, a * b); },
@@ -178,6 +184,6 @@ test('görülen soru yeniden gelmez: 60 bireysel, 20 grup, karışık', () => {
 test('veri konusunda ortalama, ortanca, tepe değer ve grafik sorulmaz', () => {
   for (const f of Object.values(HAVUZ.veri).flat()) for (let i = 0; i < 100; i++) assert.ok(!/ortalama|ortanca|tepe değer|grafi|yaprak/i.test(JSON.stringify(f())), f.name);
 });
-test('soru tipleri sırayla döner: 12 bireysel tırmanışta 69 tipin hepsi gelir', () => {
-  for (let i = 0; i < 20; i++) assert.strictEqual(new Set(oyna(Array(12).fill(denemeUret)).map(a => a.split('|')[0])).size, 69);
+test('soru tipleri sırayla döner: 13 bireysel tırmanışta 75 tipin hepsi gelir', () => {
+  for (let i = 0; i < 20; i++) assert.strictEqual(new Set(oyna(Array(13).fill(denemeUret)).map(a => a.split('|')[0])).size, 75);
 });

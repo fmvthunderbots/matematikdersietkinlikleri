@@ -34,6 +34,13 @@ const olc = s => { const c = [...s.sekil.matchAll(/<circle cx="([\d.]+)"[^>]*r="
 const olcuYazi = s => [...s.sekil.matchAll(/central">(\d+) k?c?m</g)].map(x => +x[1]);
 const oranli = (s, u) => { assert.ok(ucgenOlur(...u)); const p = olc(s); [1, 2].forEach(i => assert.ok(Math.abs(p[i] / p[0] - u[i] / u[0]) < .02, 'şekil ölçüyle uyuşmuyor')); };
 const COZ = {
+  ikizkenarAci: s => { const x = sayilar(s.metin)[0]; return /arasındaki/.test(s.metin) ? (180 - x) / 2 : 180 - 2 * x; },
+  kosulluSayi(s) { const [l, m, bin] = [...s.metin.matchAll(/<b>(.*?)<\/b>/g)].map(x => x[1]), k = l.split(', ').filter(x => !(m + bin).includes(x)).sort(); return +(m + bin + (s.metin.includes('en büyük') ? k.reverse() : k).join('')); },
+  agacKurtar(s) { const [a, b, k, h] = sayilar(s.metin); return (a + b) * h / k; },
+  albumSayfa(s) { const [F, p] = sayilar(s.metin), u = s.metin.match(/<u>(.*?)<\/u>/)[1]; return u === 'tamamen dolar' ? Math.floor(F / p) : u === 'son sayfada' ? F % p : Math.ceil(F / p); },
+  depoSu(s) { const [B, e, h, g] = sayilar(s.metin); return B + g * (e - h); },
+  yaziciSure(s) { const [a, b] = s.metin.match(/\d\d\.\d\d/g).map(dakika); return (b - a) / +s.metin.match(/(\d+) dakika/)[1]; },
+  kenarAralik(s) { const [c, a, b] = sayilar(s.metin); return s.metin.includes('<u>en az</u>') ? c / 2 - b : c / 2 - a; },
   kosegenSay: s => (s.sekil.match(/<circle/g) || []).length - 3,
   cokgenAdi: s => ({ 5: 'Beşgen', 6: 'Altıgen', 7: 'Yedigen', 8: 'Sekizgen', 9: 'Dokuzgen' })[sayilar(s.metin)[0] / 2],
   kosegenToplam: s => ({ 4: 2, 5: 5, 6: 9 })[sayilar(s.metin)[0] / 2],
@@ -210,8 +217,8 @@ test('görülen soru yeniden gelmez: 60 bireysel, 20 grup, karışık', () => {
     const son = oyna(oyunlar); assert.strictEqual(new Set(son).size, son.length, ad);
   }
 });
-test('soru tipleri sırayla döner: 9 bireysel tırmanışta 58 tipin hepsi gelir', () => {
-  for (let i = 0; i < 20; i++) assert.strictEqual(new Set(oyna(Array(9).fill(denemeUret)).map(a => a.split('|')[0])).size, 58);
+test('soru tipleri sırayla döner: 10 bireysel tırmanışta 65 tipin hepsi gelir', () => {
+  for (let i = 0; i < 20; i++) assert.strictEqual(new Set(oyna(Array(10).fill(denemeUret)).map(a => a.split('|')[0])).size, 65);
 });
 test('havuz tükenince en eski görülen soru gelir', () => {
   const hepsi = new Set(); for (let i = 0; i < 4000; i++) for (const f of HAVUZ.cokgen.zor) hepsi.add(`${f.name}|${f().anahtar}`);
