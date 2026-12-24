@@ -1397,6 +1397,6 @@ if (PARAM.get('test') === '1') {
   window.TEST_SONUC = hatalar;
 }
 </script>
-<script>document.write('<script src="../../ortak/' + (Date.now() < KIS_BITIS ? 'bahce' : 'bahce_yaz') + '.js"><\/script>' + (senlikMi() ? '<script src="../../ortak/kis_senlik.js"><\/script>' : ''));   // 1 Mart'ta kış bahçesi yerine kış öncesi bahçe</script>
+<script>document.write('<script src="../../ortak/' + (Date.now() < KIS_BITIS ? 'bahce' : 'bahce_yaz') + '.js"><\/script>' + (senlikMi() || Date.now() < KIS_BITIS ? '<script src="../../ortak/kis_senlik.js"><\/script>' : ''));   // 1 Mart'ta kış bahçesi yerine kış öncesi bahçe</script>
 </body>
 </html>

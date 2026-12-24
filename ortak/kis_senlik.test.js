@@ -44,6 +44,20 @@ test('kale: öğrencinin bütün oyunları sayılır (günlük sınır yok), hed
   assert.strictEqual(kaleEvre(0), 0); assert.strictEqual(kaleEvre(.25), 2); assert.strictEqual(kaleEvre(1), 10);
 });
 
+test('haftalık yapılar: haftalar boşluksuz sıralı, her oyun yalnız kendi haftasının yapısına sayılır, bitiren şube bitmiş kalır', () => {
+  const [Y, simdi, aktif] = vm.runInContext('[YAPILAR, yapiSimdi, yapiAktif]', ctx), g = 864e5;
+  Y.forEach((y, i) => { assert.ok(y.bitis > y.bas && y.bitis <= vm.runInContext('SENLIK_BITIS', ctx)); if (i) assert.strictEqual(y.bas, Y[i - 1].bitis); });
+  assert.strictEqual(new Set(Y.map(y => y.id)).size, Y.length); assert.strictEqual(Y[0].id, 'kale');   // 'kale' ödül kayıtlarında var, değişmez
+  assert.strictEqual(new Date(Y[1].bas).getDay(), 1); assert.ok(aktif(Y[0], Y[1].bas - 1) && !aktif(Y[0], Y[1].bas) && aktif(Y[1], Y[1].bas));
+  assert.strictEqual(simdi(Y[1].bas - 1).id, 'kale'); assert.strictEqual(simdi(Y[1].bas).id, 'kule'); assert.strictEqual(simdi(Y[1].bitis + 9 * g).id, Y[Y.length - 1].id);
+  const oyun = [Y[1].bas - 1, Y[1].bas, Y[1].bas + g, Y[1].bitis].map(ts => ({kim: 'A', sube: '5-A', ts})), s = new Map([['5-A', 2], ['5-B', 3]]);
+  assert.strictEqual(kaleIlerleme(oyun, s, Y[0]).get('5-A').sayi, 1); assert.strictEqual(kaleIlerleme(oyun, s, Y[1]).get('5-A').sayi, 2);
+  const m = kaleIlerleme(oyun, s, Y[0], new Set(['5-B', '9-Z'])); assert.strictEqual(m.get('5-B').oran, 1); assert.ok(m.get('5-A').oran < 1 && !m.has('9-Z'));
+  ctx.yildizNok = () => '';   // bahce.js'te
+  Y.forEach(y => { const c = Array.from({length: 11}, (_, e) => y.ciz(e)); assert.strictEqual(new Set(c).size, 11, y.id + ': her evre farklı'); c.forEach(x => assert.ok(!/undefined|NaN/.test(x))); });
+  assert.ok(Y[1].ciz(10).includes('sn-isin') && !Y[1].ciz(9).includes('sn-isin'));
+});
+
 test('kutlama: yalnız o şubenin bahçesinde görünür, öğretmeninki seçtiği şubede; fişek eskisi gibi', () => {
   Object.assign(ctx, {ogretmen: n => n === 'Öğretmen', bahceSube: n => ({A: '5-A', C: '5-B', Öğretmen: '5-A'})[n] || '', oyuncu: 'A'});
   const gor = vm.runInContext('gosteriGorunur', ctx), ad = new Set(['B']);
