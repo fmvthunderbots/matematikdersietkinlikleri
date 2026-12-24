@@ -43,7 +43,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   günde bir kez sayılır (`dolapDurumu` `odul`), 5. sınıfta kumbaraya `yatir` girer (sayfanın `bahceOdul`). Soru hakkı cihazda (localStorage `noel_<ad>_<gün>`).
   Kış Şenliği (`SENLIK_BAS` 20 Aralık 2026 – `SENLIK_BITIS` 23 Ocak 2027, `ortak/karakter.js`): sayfalar bu aralıkta bahce.js'ten sonra
   `ortak/kis_senlik.js` yükler. İçinde Kış Takvimi (oyun oynanan gün kutu açılır; seri 3/5 → ek jeton, 7 → Kar Tilkisi; hafta sonu ve 1 Ocak seriyi bozmaz),
-  Şube Kardan Kalesi (sağ üst köşede, oradaki çamın yerine; hedef öğrenci sayısı × 10 oyun, öğrenci başına günde en çok 3; bitince bayrak ve 200 jeton),
+  Şube Kardan Kalesi (sağ üst köşede, oradaki çamın yerine; hedef öğrenci sayısı × 10 oyun, oynanan her oyun sayılır, günlük sınır yok; bitince bayrak ve şubedeki herkese 1000 jeton),
   Kar Hazinesi (günde 3 sandık, soru), Havai Fişek (50 jeton, hazır yazılar) ve Kış Çamı (bahçede "Çam Ağacı" yazar; meydanın ortasında, şubenin çamı;
   süssüz başlar, yanına gelen jetonla süs takar; 16 süs çeşidi `SUS_FIYAT`/`SUS_AD`, yanıp sönen ışıklar ve ışık zinciri (en çok 3);
   süsler çakışmayan 34 yuvaya girer, dolunca en eski süsün yerine yenisi geçer; tepe yıldızı şubede bir kez;

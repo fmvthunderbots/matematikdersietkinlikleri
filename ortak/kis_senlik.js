@@ -1,7 +1,7 @@
 // Kış Şenliği (20 Aralık 2026 – 22 Ocak 2027, SENLIK_BAS/SENLIK_BITIS ortak/karakter.js): okul bahçesine eklenen etkinlikler.
 // 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) bahce.js'ten SONRA yükler; bahçe kurulunca senlikKur, her karede senlikAdim çağrılır.
 //  - Kış Takvimi: her gün bir kutu; o gün en az bir oyun oynayan açar. Art arda açılan günler seri olur (hafta sonu ve 1 Ocak seriyi bozmaz).
-//  - Şube Kardan Kalesi: meydanda; şubenin her oyunu bir kar bloğu (öğrenci başına günde en çok 3). Tamamlanınca şubeye havai fişek ve ödül.
+//  - Şube Kardan Kalesi: meydanda; şubenin her oyunu bir kar bloğu (öğrencinin bütün oyunları sayılır). Tamamlanınca şubeye havai fişek ve ödül.
 //  - Kar Hazinesi: her gün kar yığınlarında 3 sandık; bulan soruyu çözer, doğruysa jeton.
 //  - Havai Fişek: FISEK_FIYAT jetona fırlatılır, bahçedeki herkes gökte adını ve seçtiği yazıyı görür.
 //  - Çam Ağacı (Kış Çamı): meydandaki çam şubenin çamıdır; az süsle başlar, yanına gelen jetonuyla süs takar (SUS_FIYAT), şubedeki herkes görür.
@@ -10,8 +10,8 @@
 //   bahceSubeAdlari(şube) -> şubenin öğrenci adları, bahceOyunlar(bas) -> [{kim, sube, ts}], bahceBakiye(), bahceHarca(miktar, kayit), bahceOyunIpucu (kutuyu açmak için ne oynanır).
 // Saf hesaplar (takvim serisi, ödül, kale ilerlemesi, hazine yeri) DOM'a dokunmaz; ortak/kis_senlik.test.js dener.
 
-const KALE_KISI = 10, KALE_GUNLUK = 3;   // şube hedefi: öğrenci başına 10 oyun; bir öğrencinin günde en çok 3 oyunu sayılır
-const TAKVIM_JETON = 30, HAZINE_JETON = 20, KALE_JETON = 200, TAKVIM_ESYA = 'evcil_tilki';
+const KALE_KISI = 10;   // şube hedefi: öğrenci başına 10 oyun; oynanan her oyun sayılır
+const TAKVIM_JETON = 30, HAZINE_JETON = 20, KALE_JETON = 1000, TAKVIM_ESYA = 'evcil_tilki';
 const FISEK_YAZI = ['Herkese selam!', 'Haydi, birlikte oynayalım!', 'Matematik güçtür!', 'Kalemizi birlikte büyütelim!', 'Mutlu yıllar!'];
 
 const gunAnahtar = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -35,12 +35,11 @@ function takvimOdul(seri, esyaVar){
 }
 // Kale: şube -> {sayi, hedef, oran}. oyunlar: [{kim, sube, ts}], subeler: Map(şube -> öğrenci sayısı)
 function kaleIlerleme(oyunlar, subeler){
-  const gun = new Map(), m = new Map();
+  const m = new Map();
   subeler.forEach((boy, c) => m.set(c, {sayi: 0, hedef: Math.max(1, boy) * KALE_KISI, oran: 0}));
   oyunlar.forEach(o => {
     if (!m.has(o.sube) || o.ts < SENLIK_BAS || o.ts >= SENLIK_BITIS) return;
-    const k = o.kim + '|' + gunAnahtar(o.ts), n = (gun.get(k) || 0) + 1; gun.set(k, n);
-    if (n <= KALE_GUNLUK) m.get(o.sube).sayi++;
+    m.get(o.sube).sayi++;
   });
   m.forEach(v => { v.oran = Math.min(1, v.sayi / v.hedef); });
   return m;
@@ -320,7 +319,7 @@ async function kalelerAc(B){
   const sira = [...ilerleme.entries()].sort((a, c) => c[1].oran - a[1].oran || a[0].localeCompare(c[0], 'tr'));
   const satir = sira.map(([c, v]) => `<span class="sn-sube${c === sube ? ' ben' : ''}${v.oran >= 1 ? ' tam' : ''}"><span>${esc(c)}</span><u><b style="width:${Math.max(3, v.oran * 100)}%"></b></u><span>${v.oran >= 1 ? '✅' : '%' + Math.floor(v.oran * 100)}</span></span>`).join('');
   await pencere({ikon: '🏰', baslik: 'Şube Kardan Kaleleri', metin: (satir || 'Şube listesi henüz gelmedi.') +
-    `<small>Şubende oynanan her oyun kaleye bir kar bloğu ekler (bir öğrencinin günde en çok ${KALE_GUNLUK} oyunu sayılır). Kale bitince tepesine bayrak çekilir, şubedeki herkese <b>${KALE_JETON} jeton</b>!</small>`});
+    `<small>Şubende oynanan her oyun kaleye bir kar bloğu ekler, oynadığın bütün oyunlar sayılır. Kale bitince tepesine bayrak çekilir, şubedeki herkese <b>${KALE_JETON} jeton</b>!</small>`});
 }
 async function takvimAc(B){
   if (penAcik()) return; oyuncuyuDurdur(B);

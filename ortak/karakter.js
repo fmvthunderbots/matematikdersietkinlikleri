@@ -281,7 +281,7 @@ const senlikMi = (t = Date.now()) => SENLIK_DENE || (t >= SENLIK_BAS && t < SENL
 // Şenlik ödülü kaydı {islem: 'odul', tur, anahtar, miktar}: aynı (tur, anahtar) bir kez sayılır, miktar ODUL_TAVAN'ı geçemez.
 // 6. sınıfta jetonu dolapDurumu sayar, 5. sınıfta kumbaraya girer. {islem: 'kazan', esya}: ödül olarak gelen eşya (jeton harcatmaz).
 // {islem: 'fisek', mesaj}: havai fişek, FISEK_FIYAT jeton.
-const ODUL_TAVAN = {takvim: 130, hazine: 20, kale: 200}, FISEK_FIYAT = 50;
+const ODUL_TAVAN = {takvim: 130, hazine: 20, kale: 1000}, FISEK_FIYAT = 50;
 // Kış Çamı süsleri: {islem:'susle', sus}; fiyat buradan okunur (kayıttaki sayıya güvenilmez)
 // ışıklar en ucuz, düz toplar orta, özel süsler biraz pahalı, ışık zinciri ve tepe yıldızı (şubede bir kez) en pahalı
 const SUS_FIYAT = {isik: 10, isikr: 15, kozalak: 15, top: 20, topm: 20, kar: 20, sarkit: 20, kalp: 20, ykucuk: 20, gumus: 25, kurdele: 25, topa: 30, fener: 30, bayrak: 30, zincir: 40, yildiz: 100};

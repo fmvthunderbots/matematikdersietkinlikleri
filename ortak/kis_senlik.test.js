@@ -34,12 +34,12 @@ test('ödül: 30 jeton; 3. gün +50, 5. gün +100, 7. gün Kar Tilkisi; tavanı 
   for (let i = 1; i < 40; i++) assert.ok(takvimOdul(i, i > 7).jeton <= ODUL_TAVAN.takvim, i);
 });
 
-test('kale: öğrenci başına günde en çok 3 oyun, hedef şube boyu x 10, şenlik öncesi sayılmaz', () => {
+test('kale: öğrencinin bütün oyunları sayılır (günlük sınır yok), hedef şube boyu x 10, şenlik öncesi sayılmaz', () => {
   const g = 864e5, t = SENLIK_BAS + 10 * 3600e3;
   const oyun = [...Array(5)].map(() => ({kim: 'A', sube: '5-A', ts: t}))
     .concat([{kim: 'A', sube: '5-A', ts: t + g}, {kim: 'B', sube: '5-A', ts: t}, {kim: 'C', sube: '5-B', ts: SENLIK_BAS - 1}, {kim: 'D', sube: '9-Z', ts: t}]);
   const m = kaleIlerleme(oyun, new Map([['5-A', 2], ['5-B', 3]]));
-  assert.strictEqual(m.get('5-A').sayi, 5); assert.strictEqual(m.get('5-A').hedef, 2 * KALE_KISI);
+  assert.strictEqual(m.get('5-A').sayi, 7); assert.strictEqual(m.get('5-A').hedef, 2 * KALE_KISI);
   assert.strictEqual(m.get('5-B').sayi, 0); assert.ok(!m.has('9-Z'));
   assert.strictEqual(kaleEvre(0), 0); assert.strictEqual(kaleEvre(.25), 2); assert.strictEqual(kaleEvre(1), 10);
 });
