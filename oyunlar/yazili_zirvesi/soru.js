@@ -54,6 +54,7 @@
   const MUREKKEP = '#12325b', DOLGU = '#dceafb', KIRMIZI = '#d62839';
   const svg = (w, h, ic) => `<svg viewBox="0 0 ${w} ${h}" style="--en:${w}" role="img" aria-label="Soru şekli" font-family="Nunito, sans-serif" font-weight="800">${ic}</svg>`;
   const yazi = (x, y, t, b = 15, renk = MUREKKEP) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${b}" fill="${renk}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+  const etiket = (...a) => yazi(...a).replace('<text', '<text stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round"');   // çizgi üstünde de okunur
   const nokta = (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${MUREKKEP}"/>`;
   const cokgenCiz = (p, dolgu = DOLGU) => `<polygon points="${p.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${dolgu}" stroke="${MUREKKEP}" stroke-width="2.6" stroke-linejoin="round"/>`;
   const izgara = (en, boy, u, x0 = 0, y0 = 0) => {
@@ -83,7 +84,7 @@
     return svg(Math.round(w), Math.round(h), ic.join(''));
   }
   const kesisim = (r1, r2, d) => { const x = (r1 * r1 - r2 * r2 + d * d) / (2 * d); return [x, Math.sqrt(r1 * r1 - x * x)]; };
-  function cemberler(merkez, ucgenler, { kareli = false, harf = 'ABC', tepe = 'KL', olcu = null } = {}) {   // merkez: [[x, yarıçap], ...]
+  function cemberler(merkez, ucgenler, { kareli = false, harf = 'ABC', tepe = 'KL', olcu = null, kenar = [], yaricap = [] } = {}) {   // merkez: [[x, yarıçap], ...]; olcu |AB|, kenar [|AK|, |BK|], yaricap [A'dan D'ye, B'den E'ye] yazıları
     const sol = Math.min(...merkez.map(m => m[0] - m[1])), sag = Math.max(...merkez.map(m => m[0] + m[1])), R = Math.max(...merkez.map(m => m[1]));
     const u = kareli ? Math.min(26, 420 / (sag - sol + 2)) : Math.min(26, 300 / (sag - sol)), pay = kareli ? u : 12;
     const X = x => (x - sol) * u + pay, Y0 = R * u + pay, w = (sag - sol) * u + 2 * pay, h = 2 * R * u + 2 * pay, ic = [];
@@ -92,7 +93,16 @@
     merkez.forEach(([x, y]) => ic.push(`<circle cx="${X(x).toFixed(1)}" cy="${Y0.toFixed(1)}" r="${(y * u).toFixed(1)}" fill="none" stroke="${MUREKKEP}" stroke-width="2.4"/>`));
     merkez.forEach(([x], i) => ic.push(nokta(X(x), Y0), yazi(X(x) + (i === 0 ? -9 : 9), Y0 + 13, harf[i])));
     ucgenler.forEach(([i, j], n) => { const [kx, ky] = kesisim(merkez[i][1], merkez[j][1], merkez[j][0] - merkez[i][0]), x = X(merkez[i][0] + kx), y = Y0 - ky * u; ic.push(nokta(x, y), yazi(x, y - 13, tepe[n])); });
-    if (olcu) ic.push(yazi((X(merkez[0][0]) + X(merkez[1][0])) / 2, Y0 + 14, olcu, 13, KIRMIZI));
+    if (olcu) ic.push(etiket((X(merkez[0][0]) + X(merkez[1][0])) / 2, Y0 + 14, olcu, 15, KIRMIZI));
+    if (kenar.length) {
+      const [[, a], [d, b]] = merkez, [kx, ky] = kesisim(a, b, d), A = X(0), K = [X(kx), Y0 - ky * u], B = X(d);
+      if (kenar[0]) ic.push(etiket((A + K[0]) / 2 - ky / a * 24, (Y0 + K[1]) / 2 - kx / a * 14, kenar[0], 15, KIRMIZI));
+      if (kenar[1]) ic.push(etiket((B + K[0]) / 2 + ky / b * 24, (Y0 + K[1]) / 2 - (d - kx) / b * 14, kenar[1], 15, KIRMIZI));
+    }
+    yaricap.forEach((t, i) => {
+      if (!t) return; const [m, y] = merkez[i], x = X(m), dx = (i ? .707 : -.707) * y * u, dy = -.707 * y * u;
+      ic.push(`<path d="M${x.toFixed(1)},${Y0.toFixed(1)}l${dx.toFixed(1)},${dy.toFixed(1)}" stroke="${KIRMIZI}" stroke-width="2.4"/>`, nokta(x, Y0), nokta(x + dx, Y0 + dy), etiket(x + dx * 1.14, Y0 + dy * 1.14, 'DE'[i], 15), etiket(x + dx / 2, Y0 + dy / 2, t, 15, KIRMIZI));
+    });
     const ust = kareli ? 16 : 0;   // "1 br" ölçeği
     if (!kareli) return svg(Math.round(w), Math.round(h), ic.join(''));
     const olcek = `<path d="M${w - u - 38},8h${u}M${w - u - 38},4v8M${w - 38},4v8" stroke="${MUREKKEP}" stroke-width="2" fill="none"/>${yazi(w - 18, 8, '1 br', 13)}`;
@@ -238,9 +248,17 @@
     ['Yarıçapları farklı iki çemberle her zaman çeşitkenar üçgen elde edilir.', 'Merkezler arası uzaklık yarıçaplardan birine eşitse üçgen ikizkenar olur.']
   ];
   const SAHNE = [
-    ['Bir parktaki iki fıskiyeden biri', 'diğeri', 'uzağa kadar su atıyor. Fıskiyelerin arası', 'Suladıkları bölgelerin kesişim noktasına bir fidan dikiliyor. Fıskiyeler ve fidan', 'm', [6, 12]],
-    ['Dağdaki iki telsizden biri', 'diğeri', 'uzağa kadar yayın yapıyor. Telsizlerin arası', 'Yayın sınırlarının kesiştiği noktaya bir kamp kuruluyor. Telsizler ve kamp', 'km', [4, 10]],
-    ['İki deniz fenerinden biri', 'diğeri', 'uzağa kadar ışık veriyor. Fenerlerin arası', 'Işık sınırlarının kesiştiği noktada bir tekne var. Fenerler ve tekne', 'km', [5, 12]]
+    ['Parktaki A ve B fıskiyeleri', 'uzağa su atıyor. Suladıkları bölgelerin sınırlarının kesiştiği K noktasına fidan dikiliyor.', 'Fıskiyelerin', 'm', [6, 12]],
+    ['Dağdaki A ve B telsizleri', 'uzağa yayın yapıyor. Yayın sınırlarının kesiştiği K noktasına kamp kuruluyor.', 'Telsizlerin', 'km', [4, 10]],
+    ['A ve B deniz fenerleri', 'uzağa ışık veriyor. Işık sınırlarının kesiştiği K noktasında bir tekne var.', 'Fenerlerin', 'km', [5, 12]]
+  ];
+  // ölçüleri üstüne yazılacak şekil: üçgen ne çok basık ne çok dar
+  function sekilUclu(enAz, enCok, tur) { for (;;) { const u = cemberUclu(enAz, enCok, tur), [a, b, d] = u; if (d >= .7 * Math.max(a, b) && d <= .82 * (a + b) && Math.min(a, b) >= .55 * Math.max(a, b)) return u; } }
+  const CEMBER_NEDEN = [   // [verilen bilgi, sonuç, neden, çizilebilecek [yarıçap, yarıçap, uzaklık]]
+    ['A ve B merkezli çemberler <u>eştir</u>.', 'İkizkenardır: |AK| = |BK|', '|AK| ve |BK| eş çemberlerin yarıçaplarıdır.', [[5, 5, 7], [5, 5, 8], [4, 4, 6], [6, 6, 8]]],
+    ['A merkezli çember <u>B noktasından</u> geçiyor.', 'İkizkenardır: |AB| = |AK|', '|AB| ve |AK|, A merkezli çemberin yarıçaplarıdır.', [[5, 3, 5], [6, 4, 6], [4, 6, 4], [7, 5, 7]]],
+    ['B merkezli çember <u>A noktasından</u> geçiyor.', 'İkizkenardır: |AB| = |BK|', '|AB| ve |BK|, B merkezli çemberin yarıçaplarıdır.', [[3, 5, 5], [4, 6, 6], [6, 4, 4], [5, 7, 7]]],
+    ['A ve B merkezli eş çemberler <u>birbirinin merkezinden</u> geçiyor.', 'Eşkenardır: |AB| = |AK| = |BK|', 'Üç kenar da eş çemberlerin yarıçapıdır.', [[5, 5, 5]]]
   ];
   const cember = {
     orta: [
@@ -252,22 +270,21 @@
         const [a, b, d] = cemberUclu(2, 3);
         return cesitSik(`cemberKareli-${a}-${b}-${d}`, 'Birim kareli zemindeki <b>ABK</b> üçgeni kenarlarına göre hangisidir?', a, b, d, 'Kareleri say: |AK| ve |BK| yarıçaptır. ' + cesitNeden(a, b, d, 'br'), { sekil: cemberler([[0, a], [d, b]], [[0, 1]], { kareli: true }) });
       },
-      function cemberCevre() {
-        const a = r(4, 15); let d; do d = r(4, Math.floor(1.8 * a)); while (d === a);
-        return sayi(`cemberCevre-${a}-${d}`, `A ve B merkezli çemberlerin yarıçapları <b>${a} cm</b>, merkezleri arasındaki uzaklık <b>${d} cm</b>’dir. ABK üçgeninin çevre uzunluğu kaç santimetredir?`, 2 * a + d, `|AK| = |BK| = ${a} cm (yarıçap). Çevre: ${a} + ${a} + ${d} = ${2 * a + d} cm.`, { birim: 'cm', sekil: cemberler([[0, a], [d, a]], [[0, 1]]) });
+      function cemberKenar() {   // kenarın yarıçap olduğunu şekilden çıkarır
+        const es = Math.random() < .5, n = r(4, 12), [a, b, d] = es ? [n, n, Math.round(1.4 * n)] : sekilUclu(4, 12, 2), k = es || Math.random() < .5 ? 'BK' : 'AK', c = k === 'AK' ? a : b;
+        return sayi(`cemberKenar-${a}-${b}-${d}-${k}`, es ? '<u>Eş</u> çemberlerin merkezleri A ve B’dir. Şekle göre <b>|BK|</b> kaç santimetredir?' : `A ve B merkezli çemberler K noktasında kesişiyor. Şekle göre <b>|${k}|</b> kaç santimetredir?`, c,
+          es ? `Eş çemberlerin yarıçapları eşittir: |BK| = |AD| = ${a} cm.` : `Aynı çemberin yarıçapları eşittir: |${k}| = |${k === 'AK' ? 'AD' : 'BE'}| = ${c} cm.`, { birim: 'cm', sekil: cemberler([[0, a], [d, b]], [[0, 1]], { yaricap: [a + ' cm', es ? '' : b + ' cm'] }) });
       },
       function cemberIfade() { return ifadeSorusu(CEMBER_ON, CEMBER_DOGRU, CEMBER_YANLIS, 'cemberIfade'); },
       function cemberSahne() {
-        const s = sec(SAHNE), [a, b, d] = cemberUclu(s[5][0], s[5][1], 2), br = s[4];
-        return sayi(`cemberSahne-${br}-${a}-${b}-${d}`, `${s[0]} <b>${a} ${br}</b>, ${s[1]} <b>${b} ${br}</b> ${s[2]} <b>${d} ${br}</b>’dir. ${s[3]} köşe kabul edilirse üçgenin çevresi kaç ${br} olur?`, a + b + d, `Kenarlar: ${a} ${br}, ${b} ${br}, ${d} ${br}. Toplam: ${a + b + d} ${br}.`, { birim: br });
+        const [kim, ne, ara, br, sinir] = sec(SAHNE), [a, b, d] = sekilUclu(...sinir, r(0, 2));
+        return cesitSik(`cemberSahne-${br}-${a}-${b}-${d}`, `${kim} sırasıyla <b>${a} ${br}</b> ve <b>${b} ${br}</b> ${ne} ${ara} arası şekilde yazılı. ABK üçgeni kenarlarına göre hangisidir?`, a, b, d, cesitNeden(a, b, d, br), { sekil: cemberler([[0, a], [d, b]], [[0, 1]], { olcu: `${d} ${br}` }) });
       }
     ],
     zor: [
-      function esCember() {   // şekilde yarıçaplar ile merkezler arası eşit görünür
-        const a = r(4, 15), uc = Math.random() < .5, sekil = cemberler(uc ? [[0, 4], [4, 4], [8, 4]] : [[0, 4], [4, 4]], [[0, 1]]);
-        return uc
-          ? sayi(`esCember-uc-${a}`, `Şekildeki <u>eş</u> çemberlerin her biri yanındakinin merkezinden geçiyor. |AC| = <b>${2 * a} cm</b> ise ABK üçgeninin çevresi kaç santimetredir?`, 3 * a, `|AC| iki yarıçaptır. Yarıçap: ${2 * a} ÷ 2 = ${a} cm. ABK eşkenardır, çevresi: 3 × ${a} = ${3 * a} cm.`, { birim: 'cm', sekil })
-          : sayi(`esCember-iki-${a}`, `Şekildeki <u>eş</u> çemberler birbirinin merkezinden geçiyor. ABK üçgeninin çevresi <b>${3 * a} cm</b> ise bir çemberin yarıçapı kaç santimetredir?`, a, `|AK|, |BK| ve |AB| birer yarıçaptır; ABK eşkenardır. Yarıçap: ${3 * a} ÷ 3 = ${a} cm.`, { birim: 'cm', sekil });
+      function cemberCap() {   // bir kenar çaptan, ikisi şekilden
+        const [a, b, d] = sekilUclu(4, 10, r(0, 2)), i = r(0, 1), y = [a, b][i], kenar = [a + ' cm', b + ' cm']; kenar[i] = '';
+        return cesitSik(`cemberCap-${a}-${b}-${d}-${i}`, `${'AB'[i]} merkezli çemberin <u>çapı</u> <b>${2 * y} cm</b>’dir. Diğer ölçüler şekilde yazılı. ABK üçgeni kenarlarına göre hangisidir?`, a, b, d, `Yarıçap, çapın yarısıdır: |${'AB'[i]}K| = ${y} cm. ${cesitNeden(a, b, d, 'cm')}`, { sekil: cemberler([[0, a], [d, b]], [[0, 1]], { olcu: d + ' cm', kenar }) });
       },
       function cemberSec() {   // şekle bakıp kare sayarak çözülür
         const esit = Math.random() < .5, hedef = CESIT[esit ? 0 : 2], c = sec(CEMBER_CIFT.filter(x => cesit(...x) === hedef));
@@ -294,9 +311,9 @@
           return cesitSik(`ucCember-${a}-${b}-${c}-${d}-${e}-${ad}`, `A, B ve C merkezli çemberler birim kareli zemine çizilmiştir. <b>${ad}</b> üçgeni kenarlarına göre hangisidir?`, x, y, z, cesitNeden(x, y, z, 'br'), { sekil: cemberler([[0, a], [d, b], [d + e, c]], [[0, 1], [1, 2]], { kareli: true }) });
         }
       },
-      function kareliCevre() {
-        const [a, b, d] = cemberUclu(2, 4);
-        return sayi(`kareliCevre-${a}-${b}-${d}`, 'Birim kareli zemindeki <b>ABK</b> üçgeninin çevre uzunluğu kaç birimdir?', a + b + d, `|AK| = ${a} br ve |BK| = ${b} br (yarıçaplar), |AB| = ${d} br. Toplam: ${a + b + d} br.`, { birim: 'br', sekil: cemberler([[0, a], [d, b]], [[0, 1]], { kareli: true }) });
+      function cemberNeden() {   // ölçü yok: hangi kenarların yarıçap olduğundan çeşidi bulur
+        const [bilgi, cevap, neden, olculer] = sec(CEMBER_NEDEN), [a, b, d] = sec(olculer);
+        return { ...sik(`cemberNeden-${a}-${b}-${d}`, `${bilgi} ABK üçgeni için hangisi doğrudur?`, cevap, [], neden, { sekil: cemberler([[0, a], [d, b]], [[0, 1]]) }), siklar: CEMBER_NEDEN.map(x => x[1]) };
       }
     ]
   };
@@ -566,8 +583,8 @@
   // Bir tırmanış = gerçek yazılının dağılımı (1-2-2-2-1)
   const DENEME = [['cokgen', null], ['cember', 'orta'], ['cember', 'zor'], ['sayi', 'orta'], ['sayi', 'zor'], ['problem', 'orta'], ['problem', 'zor'], ['dikdortgen', null]];
   const tam = uretici(HAVUZ, DENEME, { cokgen: 3, cember: 5, sayi: 6, problem: 5, dikdortgen: 3 }), soruUret = tam.soruUret;
-  // Dikdörtgenin çevresi 30 Aralık 2026 Çarşamba'dan sonra açılır (kullanıcı istedi); o güne kadar yerine önceki konulardan soru gelir.
-  const CEVRE_ACILIS = new Date(2026, 11, 31).getTime(), konuAcik = (k, t = Date.now()) => k !== 'dikdortgen' || t >= CEVRE_ACILIS;
+  // Dikdörtgenin çevresi 30 Aralık 2026 Çarşamba günü açılır, bireysel ve grup (kullanıcı istedi); o güne kadar yerine önceki konulardan soru gelir.
+  const CEVRE_ACILIS = new Date(2026, 11, 30).getTime(), konuAcik = (k, t = Date.now()) => k !== 'dikdortgen' || t >= CEVRE_ACILIS;
   const kume = t => konuAcik('dikdortgen', t) ? tam : uretici(HAVUZ, [...DENEME.slice(0, -1), [sec(['cokgen', 'cember', 'sayi', 'problem']), null]], { cokgen: 4, cember: 5, sayi: 7, problem: 6 });
   const denemeUret = (son, t) => kume(t).denemeUret(son), grupUret = (son, t) => kume(t).grupUret(son);
 

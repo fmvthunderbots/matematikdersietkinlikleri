@@ -77,7 +77,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   kumbara, şifre değiştirme; şifre sütunu gizli başlar). Denemek için `?test=1` (veritabanına bağlanmaz).
 - `oyunlar/yazili_zirvesi/` (5 ve 6. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 58 soru tipi;
   bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 sürpriz), `node --test oyunlar/yazili_zirvesi/` ile denenir.
-  Puan `scores_yazili_zirvesi`; jeton (puan/10, tavan yok) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Dikdörtgenin çevresi konusu 31 Aralık 2026'da açılır (`CEVRE_ACILIS`), o güne kadar yerine önceki konulardan soru gelir. Tema kış dağcılığı;
+  Puan `scores_yazili_zirvesi`; jeton (puan/10, tavan yok) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Dikdörtgenin çevresi konusu 30 Aralık 2026 Çarşamba günü bireysel ve grupta açılır (`CEVRE_ACILIS`), o güne kadar yerine önceki konulardan soru gelir. Çemberden Üçgene konusunda üçgenin çevresi sorulmaz (kullanıcı istedi): çeşit, neden ve yarıçap/çaptan çıkarım sorulur. Tema kış dağcılığı;
   yılbaşı/Noel ögesi yok (MEB). Denemek için `?yerel=1` (puan ve jeton yazılmaz).
   6. sınıf aynı sayfadır, adrese `?sinif=6` eklenir: soru motoru `soru6.js` (`soru.js`'in yardımcılarını kullanır; 5 konu, 69 soru tipi; veri konusunda yalnız veri türü ve araştırma sorusu, ortalama/ortanca/grafik yok (kullanıcı istedi); bireyselde 7 soru
   1-1-2-1-2, grupta 22 soru), virgüllü cevap yazılır. Puan `scores_yazili_zirvesi_6`; jeton `jeton.js` `OYUNLAR`'dan (tipik puan 800, tahmin). Sayfadaki değişiklik iki sınıfı da etkiler.

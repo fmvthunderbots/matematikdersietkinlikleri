@@ -30,6 +30,9 @@ const tl = m => [...duz(m).matchAll(/([\d\u00a0]+) TL/g)].map(x => tam(x[1]));
 const dakika = s => { const [a, b] = s.split('.').map(Number); return a * 60 + b; };
 const sec4 = s => ['A', 'B', 'C', 'D'].indexOf(s);
 
+const olc = s => { const c = [...s.sekil.matchAll(/<circle cx="([\d.]+)"[^>]*r="([\d.]+)" fill="none"/g)].map(x => [+x[1], +x[2]]); assert.strictEqual(c.length, 2); return [c[0][1], c[1][1], c[1][0] - c[0][0]]; };
+const olcuYazi = s => [...s.sekil.matchAll(/central">(\d+) k?c?m</g)].map(x => +x[1]);
+const oranli = (s, u) => { assert.ok(ucgenOlur(...u)); const p = olc(s); [1, 2].forEach(i => assert.ok(Math.abs(p[i] / p[0] - u[i] / u[0]) < .02, 'şekil ölçüyle uyuşmuyor')); };
 const COZ = {
   kosegenSay: s => (s.sekil.match(/<circle/g) || []).length - 3,
   cokgenAdi: s => ({ 5: 'Beşgen', 6: 'Altıgen', 7: 'Yedigen', 8: 'Sekizgen', 9: 'Dokuzgen' })[sayilar(s.metin)[0] / 2],
@@ -47,12 +50,16 @@ const COZ = {
     return s.siklar[k && a ? 0 : k ? 1 : a ? 2 : 3];
   },
   cemberTablo(s) { const [a, b, d] = hucre(s).map(tam); assert.ok(ucgenOlur(a, b, d)); return cesit(a, b, d); },
-  cemberCevre(s) { const [r, d] = sayilar(s.metin); assert.ok(ucgenOlur(r, r, d)); return 2 * r + d; },
-  cemberSahne(s) { const [a, b, d] = sayilar(s.metin); assert.ok(ucgenOlur(a, b, d)); return a + b + d; },
-  esCember(s) {   // çizilen çemberlerden ölçekle hesaplar
-    const c = [...s.sekil.matchAll(/<circle cx="([\d.]+)"[^>]*r="([\d.]+)" fill="none"/g)].map(x => [+x[1], +x[2]]), r = c[0][1], [m, ...fazla] = sayilar(s.metin); assert.strictEqual(fazla.length, 0);
-    c.forEach((x, i) => { assert.strictEqual(x[1], r); if (i) assert.ok(Math.abs(x[0] - c[i - 1][0] - r) < .2); });
-    const cevre = 2 * r + c[1][0] - c[0][0]; return Math.round(s.metin.includes('|AC|') ? cevre * m / (c[2][0] - c[0][0]) : r * m / cevre);
+  // Çember şekilleri çizimden ölçülür: [A yarıçapı, B yarıçapı, merkezler arası] piksel; yazılı ölçüler bu orana uymalı
+  cemberKenar(s) {
+    const [p, q] = olc(s), y = olcuYazi(s), es = s.metin.includes('Eş'); assert.strictEqual(y.length, es ? 1 : 2); if (es) assert.strictEqual(p, q); else assert.ok(Math.abs(y[0] / y[1] - p / q) < .02);
+    return s.metin.includes('|AK|') ? y[0] : es ? y[0] : y[1];
+  },
+  cemberSahne(s) { const [a, b] = sayilar(s.metin), y = olcuYazi(s); assert.strictEqual(y.length, 1); oranli(s, [a, b, y[0]]); return cesit(a, b, y[0]); },
+  cemberCap(s) { const [cap, ...f] = sayilar(s.metin), [d, k] = olcuYazi(s), A = s.metin.startsWith('A'), u = A ? [cap / 2, k, d] : [k, cap / 2, d]; assert.strictEqual(f.length, 0); oranli(s, u); return cesit(...u); },
+  cemberNeden(s) {
+    const [a, b, d] = olc(s), e = (x, y) => { const f = Math.abs(x - y) / Math.max(x, y); assert.ok(f < .005 || f > .15, 'şekil kararsız: ' + f); return f < .005; }, u = [e(a, b), e(d, a), e(d, b)];
+    assert.strictEqual(s.metin.includes('eş'), u[0]); return s.siklar[u[0] && u[1] ? 3 : u.indexOf(true)];
   },
   cemberSec(s) {   // çizilen çemberlerden ölçer
     const u = +s.sekil.match(/M([\d.]+),0V/g)[1].match(/M([\d.]+)/)[1], c = [...s.sekil.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="none"/g)].map(x => x.slice(1).map(v => v / u)); assert.strictEqual(c.length, 8);
@@ -146,9 +153,9 @@ for (const [konu, h] of Object.entries(HAVUZ)) for (const [z, l] of Object.entri
       if (s.tip === 'sik') { assert.strictEqual(s.siklar.filter(x => x === s.cevap).length, 1); assert.ok(cevapDogruMu(s, s.cevap)); }
       if (s.tip === 'sira') { assert.deepStrictEqual([...s.siklar].sort(), [...s.cevap].sort()); assert.ok(cevapDogruMu(s, [...s.cevap])); assert.ok(!cevapDogruMu(s, [...s.siklar])); }
       if (COZ[f.name]) assert.deepStrictEqual(COZ[f.name](s), s.cevap, duz(s.metin));
-      if (/^(cemberKareli|ucCember|kareliCevre)$/.test(f.name)) {   // çizilen yarıçaplar ile kenarlar tutarlı, üçgen kapanır
+      if (/^(cemberKareli|ucCember)$/.test(f.name)) {   // çizilen yarıçaplar ile kenarlar tutarlı, üçgen kapanır
         const k = s.cozum.match(/\d+(?= br)/g).slice(0, 3).map(Number); assert.ok(ucgenOlur(...k), s.cozum);
-        assert.strictEqual(f.name === 'kareliCevre' ? k[0] + k[1] + k[2] : cesit(...k), s.cevap);
+        assert.strictEqual(cesit(...k), s.cevap);
         const u = +s.sekil.match(/M([\d.]+),0V/g)[1].match(/M([\d.]+)/)[1], c = [...s.sekil.matchAll(/<circle cx="([\d.]+)"[^>]*r="([\d.]+)" fill="none"/g)].map(x => [x[1] / u, x[2] / u]);
         const [p, q] = s.metin.includes('BCL') ? [c[1], c[2]] : [c[0], c[1]];
         [p[1], q[1], q[0] - p[0]].forEach((v, j) => assert.ok(Math.abs(v - k[j]) < .02, `${f.name} şekil ${v} ≠ ${k[j]}`));
@@ -158,7 +165,7 @@ for (const [konu, h] of Object.entries(HAVUZ)) for (const [z, l] of Object.entri
 }
 
 test('bütün sayısal ve hesaplı tipler bağımsız denetleniyor', () => {
-  const muaf = ['cokgenIfade', 'cokgenGerekce', 'cemberIfade', 'cemberKareli', 'ucCember', 'kareliCevre', 'cemberAdim', 'benKimim', 'cevreGerekce'];
+  const muaf = ['cokgenIfade', 'cokgenGerekce', 'cemberIfade', 'cemberKareli', 'ucCember', 'cemberAdim', 'benKimim', 'cevreGerekce'];
   const adlar = Object.values(HAVUZ).flatMap(h => Object.values(h).flat().map(f => f.name));
   assert.strictEqual(new Set(adlar).size, adlar.length);
   assert.deepStrictEqual(adlar.filter(a => !COZ[a] && !muaf.includes(a)), []);
@@ -180,8 +187,8 @@ test('deneme 8 soru, yazılı dağılımında; grup 22 soru; tekrar yok', () => 
   }
 });
 
-test('dikdörtgenin çevresi 30 Aralık Çarşamba bitince açılır; önce yerine önceki konulardan soru gelir', () => {
-  const kapali = new Date(2026, 11, 30, 23, 59).getTime(), acik = new Date(2026, 11, 31).getTime(), say = l => Object.keys(KONULAR).map(k => l.filter(s => s.konu === k).length), ek = new Set();
+test('dikdörtgenin çevresi 30 Aralık Çarşamba açılır; önce yerine önceki konulardan soru gelir', () => {
+  const kapali = new Date(2026, 11, 29, 23, 59).getTime(), acik = new Date(2026, 11, 30).getTime(), say = l => Object.keys(KONULAR).map(k => l.filter(s => s.konu === k).length), ek = new Set();
   let son = [];
   for (let i = 0; i < 200; i++) {
     const d = denemeTarihli([], kapali), g = grupTarihli([], kapali), fark = say(d).map((n, j) => n - [1, 2, 2, 2, 0][j]);
@@ -194,6 +201,8 @@ test('dikdörtgenin çevresi 30 Aralık Çarşamba bitince açılır; önce yeri
   for (let i = 0; i < 40; i++) son = son.concat((i % 4 ? denemeTarihli : grupTarihli)(son, kapali).map(s => s.anahtar));
   assert.strictEqual(new Set(son).size, son.length);
 });
+
+test('çember konusunda üçgenin çevresi sorulmaz', () => { for (const f of Object.values(HAVUZ.cember).flat()) for (let i = 0; i < 100; i++) { const s = f(); assert.ok(!/çevre/i.test(duz(s.metin + s.cozum)), f.name); } });
 
 const oyna = (oyunlar) => { const son = []; for (const uret of oyunlar) for (const s of uret([...son])) son.push(s.anahtar); return son; };
 test('görülen soru yeniden gelmez: 60 bireysel, 20 grup, karışık', () => {

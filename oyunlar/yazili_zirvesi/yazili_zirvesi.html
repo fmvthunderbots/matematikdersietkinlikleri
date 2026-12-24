@@ -508,7 +508,7 @@ const KONU_SIRA = Object.keys(KONULAR);
 const YEREL = new URLSearchParams(location.search).has('yerel');   // deneme: Firebase okunur, kayıt yazılmaz
 const kisaAd = ad => String(ad || '').trim().split(/\s+/).slice(0, 2).join(' ');
 function bildir(m) { const e = document.createElement('div'); e.className = 'bildirim'; e.textContent = m; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); }
-$('konular').innerHTML = KONU_SIRA.map(k => `<span>${KONULAR[k].ad}${konuAcik(k) ? '' : ': 31 Aralık’ta açılır 🔒'}</span>`).join('');
+$('konular').innerHTML = KONU_SIRA.map(k => `<span>${KONULAR[k].ad}${konuAcik(k) ? '' : ': 30 Aralık’ta açılır 🔒'}</span>`).join('');
 
 /* Görülen sorular: cihaz son 3000 soruyu hatırlar, sonraki oyunlarda da tekrar gelmez */
 const GECMIS_ANAHTAR = SINIF === 6 ? 'zirve_gecmis_6' : 'zirve_gecmis';
