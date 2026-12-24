@@ -492,6 +492,7 @@ button:focus-visible, .girdi:focus-visible { outline: 3px solid var(--buz); outl
 
 <script src="soru.js"></script>
 <script src="soru6.js"></script>
+<script src="soru7.js"></script>
 <script>
 /* ================= YARDIMCILAR ================= */
 const $ = id => document.getElementById(id);
@@ -500,9 +501,9 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const sec = a => a[Math.floor(Math.random() * a.length)];
 const karistir = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const goster = (id, acik) => $(id).classList.toggle('gizli', !acik);
-// Adres ?sinif=6 ise 6. sınıf oyunu; ekler yoksa 5. sınıf
-const SINIF = new URLSearchParams(location.search).get('sinif') === '6' ? 6 : 5, SORU = SINIF === 6 ? 7 : 8;
-const { KONULAR, Y, sayiOku, denemeUret, grupUret, konuAcik = () => true, cevapDogruMu, cevapYaz } = SINIF === 6 ? ZirveSoru6 : ZirveSoru;
+// Adres ?sinif=6 ya da ?sinif=7 ise o sınıfın oyunu; ekler yoksa 5. sınıf
+const SINIF = { 6: 6, 7: 7 }[new URLSearchParams(location.search).get('sinif')] || 5, SORU = SINIF === 5 ? 8 : 7;
+const { KONULAR, Y, sayiOku, denemeUret, grupUret, konuAcik = () => true, cevapDogruMu, cevapYaz } = { 5: ZirveSoru, 6: ZirveSoru6, 7: ZirveSoru7 }[SINIF];
 $('sinifNo').textContent = SINIF; $('soruSay').textContent = SORU; document.title = document.title.replace('5.', SINIF + '.');
 const KONU_SIRA = Object.keys(KONULAR);
 const YEREL = new URLSearchParams(location.search).has('yerel');   // deneme: Firebase okunur, kayıt yazılmaz
@@ -511,7 +512,7 @@ function bildir(m) { const e = document.createElement('div'); e.className = 'bil
 $('konular').innerHTML = KONU_SIRA.map(k => `<span>${KONULAR[k].ad}${konuAcik(k) ? '' : ': 30 Aralık’ta açılır 🔒'}</span>`).join('');
 
 /* Görülen sorular: cihaz son 3000 soruyu hatırlar, sonraki oyunlarda da tekrar gelmez */
-const GECMIS_ANAHTAR = SINIF === 6 ? 'zirve_gecmis_6' : 'zirve_gecmis';
+const GECMIS_ANAHTAR = SINIF === 5 ? 'zirve_gecmis' : 'zirve_gecmis_' + SINIF;
 function gecmisOku() { try { return JSON.parse(localStorage.getItem(GECMIS_ANAHTAR) || '[]'); } catch (e) { return []; } }
 function gecmisEkle(anahtar) { try { localStorage.setItem(GECMIS_ANAHTAR, JSON.stringify(gecmisOku().concat(anahtar).slice(-3000))); } catch (e) {} }
 
@@ -608,8 +609,8 @@ const FIREBASE_CONFIG = {
   appId: "1:111639321624:web:b6d14149d55b3982d6376d"
 };
 // 5. sınıfın jetonu 4 İşlem 1 Kelime'nin kumbarasına girer (Dolabım'da harcar).
-// 6. sınıfta jeton puandan sayılır: matematik_dunyasi/jeton.js OYUNLAR; yazısını ortak/jeton_bilgi.js gösterir.
-const DB_NODE = SINIF === 6 ? 'scores_yazili_zirvesi_6' : 'scores_yazili_zirvesi', KUMBARA_NODE = 'scores_4islem1kelime_kumbara', STUDENTS_NODE = `students_grade_${SINIF}`;
+// 6. sınıfta jeton puandan sayılır: matematik_dunyasi/jeton.js OYUNLAR; yazısını ortak/jeton_bilgi.js gösterir. 7. sınıfın jetonu yok.
+const DB_NODE = SINIF === 5 ? 'scores_yazili_zirvesi' : 'scores_yazili_zirvesi_' + SINIF, KUMBARA_NODE = 'scores_4islem1kelime_kumbara', STUDENTS_NODE = `students_grade_${SINIF}`;
 let db = null, ogrenciler = [], ilk10 = [], oyuncu = '';
 try {
   firebase.initializeApp(FIREBASE_CONFIG); db = firebase.database();
@@ -800,7 +801,7 @@ let aktif = null;   // {s, kap, kilit, yazilan, secim, gonder, devam}
 const PUAN_AD = { orta: 'Orta', zor: 'Zor' };
 function soruKur(kap, s, ust, puan, onCevap, hizli = false) {
   const harf = 'ABCD', tekHarf = s.siklar && s.siklar.every(x => x.length === 1), uzun = s.siklar ? Math.max(...s.siklar.map(x => x.replace(/<[^>]*>/g, '').length)) : 0;
-  const rakamlar = l => l.map(x => `<button data-t="${x}">${x}</button>`).join(''), sil = '<button class="sil" data-t="sil" aria-label="Sil">⌫</button>', virgul = SINIF === 6 ? '<button data-t="," aria-label="Virgül">,</button>' : '';
+  const rakamlar = l => l.map(x => `<button data-t="${x}">${x}</button>`).join(''), sil = '<button class="sil" data-t="sil" aria-label="Sil">⌫</button>', virgul = SINIF >= 6 ? '<button data-t="," aria-label="Virgül">,</button>' : '';
   const bicim = s.tip === 'sira' || uzun > 46 ? 'tekli' : tekHarf ? 'dortlu' : s.siklar && s.siklar.length === 3 ? 'uc' : '';
   const cevap = s.tip === 'sayi'
     ? `<div class="kutucuk bosKutu" aria-live="polite">cevabını yaz</div><div class="tuslar${virgul && ' virgullu'}">${virgul ? rakamlar([1, 2, 3]) + sil + rakamlar([4, 5, 6]) + virgul + rakamlar([7, 8, 9, 0]) : rakamlar([1, 2, 3, 4, 5, 6, 7, 8, 9]) + sil + rakamlar([0])}<button class="onay" data-t="onay">Cevapla</button></div>`
@@ -825,7 +826,7 @@ function soruKur(kap, s, ust, puan, onCevap, hizli = false) {
         return bitir(a.yazilan);
       }
       if (t === 'sil') a.yazilan = a.yazilan.slice(0, -1); else if (/^\d$/.test(t) && a.yazilan.length < 11) a.yazilan += t;
-      else if (t === ',' && SINIF === 6 && !a.yazilan.includes(',')) a.yazilan = (a.yazilan || '0') + ','; else return;
+      else if (t === ',' && SINIF >= 6 && !a.yazilan.includes(',')) a.yazilan = (a.yazilan || '0') + ','; else return;
       tusSes(); kutu.classList.toggle('bosKutu', !a.yazilan); kutu.innerHTML = a.yazilan ? Y(a.yazilan) + (s.birim ? ` <small>${s.birim}</small>` : '') : 'cevabını yaz';
     } else if (s.tip === 'sik') { if (s.siklar[+t] !== undefined) bitir(s.siklar[+t]); }
     else if (t === 'onay') { if (a.secim.length === s.siklar.length) bitir(a.secim.map(i => s.siklar[i])); }
@@ -858,7 +859,7 @@ addEventListener('keydown', e => {
 
 /* ================= BİREYSEL TIRMANIŞ ================= */
 const TABAN_PUAN = { orta: 100, zor: 150 }, HIZ_SURE = { orta: 60, zor: 90 }, HIZ_PUAN = 50, SERI_PUAN = 20;
-const JETON_BOL = 10, jetonHesap = p => SINIF === 6 ? 0 : Math.round(p / JETON_BOL);   // 2000 puan = 200 jeton (4 İşlem 1 Kelime ile aynı)
+const JETON_BOL = 10, jetonHesap = p => SINIF === 5 ? Math.round(p / JETON_BOL) : 0;   // 2000 puan = 200 jeton (4 İşlem 1 Kelime ile aynı)
 const ESYA = [   // yolda önceden görünür: iyileri al, kötülerden kaç
   { e: HALAT, a: 'Sağlam Halat', etiket: '+60', p: 60, iyi: true }, { e: '☕', a: 'Sıcak Termos', etiket: '+40', p: 40, iyi: true },
   { e: '🧭', a: 'Pusula', etiket: '+50', p: 50, iyi: true }, { e: '🔦', a: 'Kafa Feneri: sıradaki doğru 2 kat', etiket: '2 kat', x2: true, iyi: true },

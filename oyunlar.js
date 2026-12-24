@@ -247,6 +247,13 @@ const SISTEM_OYUNLARI = [
         image: "./oyunlar/yazili_zirvesi/yazili_zirvesi.jpg",
         url: "./oyunlar/yazili_zirvesi/yazili_zirvesi.html?sinif=6"
     },
+    {
+        id: "oyun-35",
+        title: "Yazılı Zirvesi",
+        grade: "7",
+        image: "./oyunlar/yazili_zirvesi/yazili_zirvesi.jpg",
+        url: "./oyunlar/yazili_zirvesi/yazili_zirvesi.html?sinif=7"
+    },
     // YENİ OYUN EKLEMEK İÇİN ALT TARAFA ŞU ŞABLONU KOPYALAYABİLİRSİNİZ:
     /*
     ,

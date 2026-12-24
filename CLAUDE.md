@@ -79,12 +79,16 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   bireysel oyun bitince aynı kumbaraya puan/10 jeton yatırır: `ortak/jeton_bilgi.js` `jetonYatir(ad, puan, oyun, bol)`; ad `students_grade_5` yazımına çevrilir, listede olmayana yazılmaz.
   Yazılı Arenası puan/100 (tipik puan 17.000). Grup/düello jeton vermez. Yeni 5. sınıf oyunu: firebase-database satırından sonra
   `<script src="../../ortak/jeton_bilgi.js" data-sinif="5"></script>`, oyun sonunda `jetonYatir(...)`. Anıtkabir Yolu puan/ad tutmaz, jetonu yok.
-- `oyunlar/yazili_zirvesi/` (5 ve 6. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 58 soru tipi;
+- `oyunlar/yazili_zirvesi/` (5, 6 ve 7. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 58 soru tipi;
   bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 sürpriz), `node --test oyunlar/yazili_zirvesi/` ile denenir.
   Puan `scores_yazili_zirvesi`; jeton (puan/10, tavan yok) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Dikdörtgenin çevresi konusu 30 Aralık 2026 Çarşamba günü bireysel ve grupta açılır (`CEVRE_ACILIS`), o güne kadar yerine önceki konulardan soru gelir. Çemberden Üçgene konusunda üçgenin çevresi sorulmaz (kullanıcı istedi): çeşit, neden ve yarıçap/çaptan çıkarım sorulur. Tema kış dağcılığı;
   yılbaşı/Noel ögesi yok (MEB). Denemek için `?yerel=1` (puan ve jeton yazılmaz).
   6. sınıf aynı sayfadır, adrese `?sinif=6` eklenir: soru motoru `soru6.js` (`soru.js`'in yardımcılarını kullanır; 5 konu, 69 soru tipi; veri konusunda yalnız veri türü ve araştırma sorusu, ortalama/ortanca/grafik yok (kullanıcı istedi); bireyselde 7 soru
-  1-1-2-1-2, grupta 22 soru), virgüllü cevap yazılır. Puan `scores_yazili_zirvesi_6`; jeton `jeton.js` `OYUNLAR`'dan (tipik puan 800, tahmin). Sayfadaki değişiklik iki sınıfı da etkiler.
+  1-1-2-1-2, grupta 22 soru), virgüllü cevap yazılır. Puan `scores_yazili_zirvesi_6`; jeton `jeton.js` `OYUNLAR`'dan (tipik puan 800, tahmin). Sayfadaki değişiklik üç sınıfı da etkiler.
+  7. sınıf: adrese `?sinif=7`; soru motoru `soru7.js` (`soru.js` ve `soru6.js` yardımcılarını kullanır). Konular 2. yazılı Senaryo 3: yüzey alanı (7.4.2), hacim bağıntısı (7.4.4),
+  hacim birimleri (7.4.5), yüzey alanı/hacim problemleri (7.4.6), veri ve karar (7.6.1: veri türü, ortalama, ortanca, tepe değer, açıklık, ortalama mutlak sapma);
+  rasyonel sayılar, görünüm ve birim küp sayma yok (kullanıcı Senaryo 3 dedi). 57 soru tipi; bireyselde 7 soru 2-1-1-1-2, grupta 22 soru; virgüllü cevap.
+  Puan `scores_yazili_zirvesi_7`, öğrenciler `students_grade_7`; jeton yok.
 - `arsiv/`: hiçbir sayfanın kullanmadığı dosyalar (`app.js`, `test*.vbs`, `bol.jpg`). Silinmedi.
 - Kökte kalanlar: `index.html`, `oyunlar.js`, portal arka planları (`arkaplan5-7.jpg`), `simge.*` (kurulum
   dosyası bunları kökten indirir), `Portal_Kurulumu.bat`.
