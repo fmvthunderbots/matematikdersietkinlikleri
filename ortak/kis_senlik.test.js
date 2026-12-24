@@ -52,10 +52,22 @@ test('haftalık yapılar: haftalar boşluksuz sıralı, her oyun yalnız kendi h
   assert.strictEqual(simdi(Y[1].bas - 1).id, 'kale'); assert.strictEqual(simdi(Y[1].bas).id, 'kule'); assert.strictEqual(simdi(Y[1].bitis + 9 * g).id, Y[Y.length - 1].id);
   const oyun = [Y[1].bas - 1, Y[1].bas, Y[1].bas + g, Y[1].bitis].map(ts => ({kim: 'A', sube: '5-A', ts})), s = new Map([['5-A', 2], ['5-B', 3]]);
   assert.strictEqual(kaleIlerleme(oyun, s, Y[0]).get('5-A').sayi, 1); assert.strictEqual(kaleIlerleme(oyun, s, Y[1]).get('5-A').sayi, 2);
-  const m = kaleIlerleme(oyun, s, Y[0], new Set(['5-B', '9-Z'])); assert.strictEqual(m.get('5-B').oran, 1); assert.ok(m.get('5-A').oran < 1 && !m.has('9-Z'));
+  const m = kaleIlerleme(oyun, s, Y[0], new Map([['5-B', 0], ['9-Z', 1]])); assert.strictEqual(m.get('5-B').oran, 1); assert.ok(m.get('5-A').oran < 1 && !m.has('9-Z'));
   ctx.yildizNok = () => '';   // bahce.js'te
   Y.forEach(y => { const c = Array.from({length: 11}, (_, e) => y.ciz(e)); assert.strictEqual(new Set(c).size, 11, y.id + ': her evre farklı'); c.forEach(x => assert.ok(!/undefined|NaN/.test(x))); });
   assert.ok(Y[1].ciz(10).includes('sn-isin') && !Y[1].ciz(9).includes('sn-isin'));
+});
+
+test('yapı ödülü: ilk bitiren 1000, ikinci 500, sonrakiler 200; sıra hedefi dolduran oyunun saatinden, alınmış ödülün sırası değişmez', () => {
+  const [Y, odul] = vm.runInContext('[YAPILAR, yapiOdul]', ctx), t = Y[1].bas, s = new Map([['A', 1], ['B', 1], ['C', 2], ['D', 1], ['E', 1]]);
+  esit([1, 2, 3, 4, 5].map(odul), [1000, 500, 200, 200, 200]); assert.ok(odul(1) <= ODUL_TAVAN.kale);
+  const oyna = (sube, n, bas) => Array.from({length: n}, (_, i) => ({kim: sube, sube, ts: bas + i}));
+  // A önce başladı ama 10. oyunu en son geldi; B çok oynadı ama hedefi C'den sonra doldurdu; E bitmedi. Kayıtlar karışık sırada.
+  const oyun = [...oyna('B', 40, t + 500), ...oyna('A', 9, t), {kim: 'A', sube: 'A', ts: t + 9000}, ...oyna('C', 20, t + 100), ...oyna('D', 10, t + 2000), ...oyna('E', 9, t)].reverse();
+  const sira = m => Object.fromEntries([...m].map(([c, v]) => [c, v.sira]));
+  esit(sira(kaleIlerleme(oyun, s, Y[1])), {A: 4, B: 2, C: 1, D: 3, E: 0});
+  esit(sira(kaleIlerleme(oyun, new Map([...s, ['C', 9]]), Y[1], new Map([['C', 1]]))), {A: 4, B: 2, C: 1, D: 3, E: 0});   // C'nin mevcudu arttı: yine birinci
+  esit(sira(kaleIlerleme(oyun, s, Y[1], new Map([['B', 2]]))), {A: 4, B: 2, C: 1, D: 3, E: 0});   // ikincinin ödülü önce alındı: birincinin yeri boş bekler
 });
 
 test('kutlama: yalnız o şubenin bahçesinde görünür, öğretmeninki seçtiği şubede; fişek eskisi gibi', () => {

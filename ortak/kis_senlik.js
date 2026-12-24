@@ -2,17 +2,17 @@
 // 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) bahce.js'ten SONRA yükler; bahçe kurulunca senlikKur, her karede senlikAdim çağrılır.
 //  - Kış Takvimi: her gün bir kutu; o gün en az bir oyun oynayan açar. Art arda açılan günler seri olur (hafta sonu ve 1 Ocak seriyi bozmaz).
 //  - Haftalık yapı yarışması (YAPILAR): her hafta şubeler yeni bir şey inşa eder (Kardan Kale, Işık Kulesi); o hafta şubede oynanan her oyun bir blok.
-//    Bitiren şubeye ödül ve "Kutla" düğmesi; yapısı 1 Mart'a (KIS_BITIS) kadar bahçesinde kalır. Bitmeyen yapı haftanın sonunda kalkar.
+//    Bitiren şubede herkese sıraya göre jeton (ilk 1000, ikinci 500, sonrakiler 200; 5 ve 6. sınıf ayrı yarışır) ve "Kutla" düğmesi; yapısı 1 Mart'a (KIS_BITIS) kadar bahçesinde kalır. Bitmeyen yapı haftanın sonunda kalkar.
 //  - Kar Hazinesi: her gün kar yığınlarında 3 sandık; bulan soruyu çözer, doğruysa jeton.
 //  - Havai Fişek: FISEK_FIYAT jetona fırlatılır, bahçedeki herkes gökte adını ve seçtiği yazıyı görür.
 //  - Çam Ağacı (Kış Çamı): meydandaki çam şubenin çamıdır; az süsle başlar, yanına gelen jetonuyla süs takar (SUS_FIYAT), şubedeki herkes görür.
-// Kayıtlar dolaba yazılır: {islem: 'odul', tur: 'takvim'|'hazine'|'kale' (haftalık yapı, anahtar = yapının id'si, ayrıca sube), anahtar, miktar}, {islem: 'kazan', esya}, {islem: 'fisek', mesaj}, {islem: 'susle', sus}, {islem: 'kutla', sube, yapi}.
+// Kayıtlar dolaba yazılır: {islem: 'odul', tur: 'takvim'|'hazine'|'kale' (haftalık yapı, anahtar = yapının id'si, ayrıca sube ve sira), anahtar, miktar}, {islem: 'kazan', esya}, {islem: 'fisek', mesaj}, {islem: 'susle', sus}, {islem: 'kutla', sube, yapi}.
 // Sayfa ayrıca şunları tanımlar: bahceKim(ad) kişi anahtarı, bahceSube(ad), bahceSubeler() (şube -> öğrenci sayısı),
 //   bahceSubeAdlari(şube) -> şubenin öğrenci adları, bahceOyunlar(bas) -> [{kim, sube, ts}], bahceBakiye(), bahceHarca(miktar, kayit), bahceOyunIpucu (kutuyu açmak için ne oynanır).
 // Saf hesaplar (takvim serisi, ödül, kale ilerlemesi, hazine yeri) DOM'a dokunmaz; ortak/kis_senlik.test.js dener.
 
 const KALE_KISI = 10;   // şube hedefi: öğrenci başına 10 oyun; oynanan her oyun sayılır
-const TAKVIM_JETON = 30, HAZINE_JETON = 20, KALE_JETON = 1000, TAKVIM_ESYA = 'evcil_tilki';
+const TAKVIM_JETON = 30, HAZINE_JETON = 20, TAKVIM_ESYA = 'evcil_tilki';
 const FISEK_YAZI = ['Herkese selam!', 'Haydi, birlikte oynayalım!', 'Matematik güçtür!', 'Haydi, birlikte inşa edelim!', 'Mutlu yıllar!'];
 
 const gunAnahtar = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -43,16 +43,20 @@ const YAPILAR = [
 ];
 const yapiAktif = (y, t = Date.now()) => t >= y.bas && t < y.bitis;
 const yapiSimdi = (t = Date.now()) => YAPILAR.filter(y => t >= y.bas).pop() || YAPILAR[0];   // bu haftanın yapısı; yarışma yoksa en son yapılan
-// İlerleme: şube -> {sayi, hedef, oran}. oyunlar: [{kim, sube, ts}], subeler: Map(şube -> öğrenci sayısı).
-// bitiren: ödülü alınmış şubeler; mevcut sonradan artsa ya da puanlar silinse de yapıları tam kalır.
-function kaleIlerleme(oyunlar, subeler, y = YAPILAR[0], bitiren = new Set()){
-  const m = new Map();
-  subeler.forEach((boy, c) => m.set(c, {sayi: 0, hedef: Math.max(1, boy) * KALE_KISI, oran: 0}));
+const yapiOdul = sira => sira === 1 ? 1000 : sira === 2 ? 500 : 200;   // en çoğu ODUL_TAVAN.kale (karakter.js)
+// İlerleme: şube -> {sayi, hedef, oran, sira}. oyunlar: [{kim, sube, ts}], subeler: Map(şube -> öğrenci sayısı). sira: hedefi dolduran oyunun saatine göre bitirme sırası (bitmemişse 0).
+// bitiren: ödülü alınmış şube -> sırası; mevcut sonradan artsa ya da puanlar silinse de yapısı tam, sırası aynı kalır.
+function kaleIlerleme(oyunlar, subeler, y = YAPILAR[0], bitiren = new Map()){
+  const m = new Map(), ts = new Map();
+  subeler.forEach((boy, c) => { m.set(c, {sayi: 0, hedef: Math.max(1, boy) * KALE_KISI, oran: 0, sira: bitiren.get(c) || 0}); ts.set(c, []); });
   oyunlar.forEach(o => {
     if (!m.has(o.sube) || o.ts < y.bas || o.ts >= y.bitis) return;
-    m.get(o.sube).sayi++;
+    m.get(o.sube).sayi++; ts.get(o.sube).push(o.ts);
   });
   m.forEach((v, c) => { v.oran = bitiren.has(c) ? 1 : Math.min(1, v.sayi / v.hedef); });
+  const dolu = new Set([...m.values()].map(v => v.sira)), an = ([c, v]) => ts.get(c).sort((a, b) => a - b)[v.hedef - 1] ?? Infinity; let s = 1;
+  [...m].filter(([, v]) => v.oran >= 1 && !v.sira).map(e => [e[0], e[1], an(e)]).sort((a, b) => a[2] - b[2] || a[0].localeCompare(b[0], 'tr'))
+    .forEach(([, v]) => { while (dolu.has(s)) s++; v.sira = s++; });
   return m;
 }
 const kaleEvre = oran => Math.min(10, Math.floor(oran * 10 + 1e-9));
@@ -339,7 +343,9 @@ function senlikKur(B, ilk){
 }
 function isaretYenile(B){ const t = B.sen && B.sen.dug && B.sen.dug.querySelector('[data-sn="takvim"]'); if (t) t.classList.toggle('yanson', takvimAcilir()); }
 function yapiDurum(y){
-  const bitiren = new Set(dolap.filter(r => r && r.islem === 'odul' && r.tur === 'kale' && r.anahtar === y.id).map(r => r.sube || bahceSube(r.name)));
+  const bitiren = new Map();
+  dolap.filter(r => r && r.islem === 'odul' && r.tur === 'kale' && r.anahtar === y.id).sort((a, b) => a.ts - b.ts)
+    .forEach(r => { const c = r.sube || bahceSube(r.name); if (!bitiren.get(c)) bitiren.set(c, r.sira > 0 ? r.sira : 0); });
   const ilerleme = kaleIlerleme(bahceOyunlar(y.bas), bahceSubeler(), y, bitiren), sube = benimSube(), ben = ilerleme.get(sube);
   return {ilerleme, sube, ben, bitti: !!ben && ben.oran >= 1};
 }
@@ -356,8 +362,9 @@ const odulVar = o => o.bitti && !ogretmen(oyuncu) && !odulAlindi('kale', o.y.id)
 const odulBekleyen = B => B.yapi.find(odulVar);
 async function yapiOdulAl(B, y){
   oyuncuyuDurdur(B);
-  odulVer('kale', y.id, KALE_JETON, {sube: benimSube()}); sesJeton();
-  const c = await pencere({ikon: y.ikon, baslik: y.tamam, metin: `${y.tamamYazi} Birlikte başardınız! Sana <b>${KALE_JETON} jeton</b>. Bu ${y.yalin} kış boyunca bahçenizde kalacak.`, dugmeler: KUTLA_DUGME('Sonra')});
+  const {sube, ben: {sira}} = yapiDurum(y), jeton = yapiOdul(sira);
+  odulVer('kale', y.id, jeton, {sube, sira}); sesJeton();
+  const c = await pencere({ikon: y.ikon, baslik: y.tamam, metin: `${y.tamamYazi} ${sira === 1 ? 'İlk bitiren şube siz oldunuz!' : `Şubeler arasında ${sira}. oldunuz!`} Sana <b>${jeton} jeton</b>. Bu ${y.yalin} kış boyunca bahçenizde kalacak.`, dugmeler: KUTLA_DUGME('Sonra')});
   if (c) kutla(y);
 }
 // Kutlama: havai fişek, konfeti, herkes zıplar. Şubenin bahçedeki öbür ekranları kayıttan görür; kişi başı dakikada en çok bir kayıt yazılır (veritabanı şişmesin).
@@ -379,9 +386,9 @@ const gunYazi = t => new Date(t).toLocaleDateString('tr-TR', {day: 'numeric', mo
 async function yapilarAc(B, y){
   if (penAcik()) return; oyuncuyuDurdur(B);
   const {ilerleme, sube, bitti} = yapiDurum(y), sonraki = YAPILAR[YAPILAR.indexOf(y) + 1];
-  const sira = [...ilerleme.entries()].sort((a, c) => c[1].oran - a[1].oran || a[0].localeCompare(c[0], 'tr'));
-  const satir = sira.map(([c, v]) => `<span class="sn-sube${c === sube ? ' ben' : ''}${v.oran >= 1 ? ' tam' : ''}"><span>${esc(c)}</span><u><b style="width:${Math.max(3, v.oran * 100)}%"></b></u><span>${v.oran >= 1 ? '✅' : '%' + Math.floor(v.oran * 100)}</span></span>`).join('');
-  const kural = yapiAktif(y) ? `Şubende oynanan her oyun ${y.yonelme} bir ${y.blok} ekler, oynadığın bütün oyunlar sayılır. Son gün <b>${gunYazi(y.bitis - 1)}</b>. Bitince ${y.son}, ${y.yalin} kış boyunca bahçende kalır ve şubedeki herkese <b>${KALE_JETON} jeton</b>!`
+  const sira = [...ilerleme.entries()].sort((a, c) => (a[1].sira || 99) - (c[1].sira || 99) || c[1].oran - a[1].oran || a[0].localeCompare(c[0], 'tr'));
+  const satir = sira.map(([c, v]) => `<span class="sn-sube${c === sube ? ' ben' : ''}${v.oran >= 1 ? ' tam' : ''}"><span>${esc(c)}</span><u><b style="width:${Math.max(3, v.oran * 100)}%"></b></u><span>${v.oran >= 1 ? ['🥇', '🥈'][v.sira - 1] || '✅' : '%' + Math.floor(v.oran * 100)}</span></span>`).join('');
+  const kural = yapiAktif(y) ? `Şubende oynanan her oyun ${y.yonelme} bir ${y.blok} ekler, oynadığın bütün oyunlar sayılır. Son gün <b>${gunYazi(y.bitis - 1)}</b>. Bitince ${y.son}, ${y.yalin} kış boyunca bahçende kalır. İlk bitiren şubede herkese <b>${yapiOdul(1)} jeton</b>, ikincide <b>${yapiOdul(2)}</b>, sonra bitirenlerde <b>${yapiOdul(3)}</b>!`
     : `Bu yarışma ${gunYazi(y.bitis - 1)} günü bitti. Bitiren şubelerin ${y.yalin}si kış boyunca bahçesinde kalır.`;
   const c = await pencere({ikon: bitti ? '🏆' : y.ikon, baslik: bitti ? `${sube} ${y.belirtme} bitirdi!` : y.baslik, metin: (satir || 'Şube listesi henüz gelmedi.') +
     `<small>${kural}${sonraki && Date.now() < sonraki.bas ? ` Sıradaki yarışma <b>${gunYazi(sonraki.bas)}</b> başlıyor: ${sonraki.ikon} ${sonraki.ad}.` : ''}</small>`, dugmeler: bitti ? KUTLA_DUGME('Tamam') : undefined});

@@ -44,8 +44,8 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   Kış Şenliği (`SENLIK_BAS` 20 Aralık 2026 – `SENLIK_BITIS` 23 Ocak 2027, `ortak/karakter.js`): sayfalar bu aralıkta bahce.js'ten sonra
   `ortak/kis_senlik.js` yükler. İçinde Kış Takvimi (oyun oynanan gün kutu açılır; seri 3/5 → ek jeton, 7 → Kar Tilkisi; hafta sonu ve 1 Ocak seriyi bozmaz),
   haftalık yapı yarışması (`YAPILAR`, kis_senlik.js: Kardan Kale 20-27 Aralık sağ üst köşede, Işık Kulesi 28 Aralık-3 Ocak sol üst köşede, oradaki çamların yerine; yeni hafta = yeni satır + çizim;
-  hedef öğrenci sayısı × 10 oyun, o hafta oynanan her oyun sayılır, günlük sınır yok; bitince şubedeki herkese 1000 jeton ve yapı `KIS_BITIS`'e (1 Mart 2027) kadar o şubenin bahçesinde kalır,
-  bitmeyen hafta sonunda kalkar; ödül kaydı `{islem:'odul', tur:'kale', anahtar: yapı id, sube}` şubeyi bitirmiş sayar, mevcut artsa da yapı bozulmaz. Bu yüzden kis_senlik.js şenlikten sonra da 1 Mart'a kadar yüklenir, o dönemde yalnız kazanılmış yapıları çizer;
+  hedef öğrenci sayısı × 10 oyun, o hafta oynanan her oyun sayılır, günlük sınır yok; ilk bitiren şubede herkese 1000, ikincide 500, sonrakilerde 200 jeton (`yapiOdul`; sıra hedefi dolduran oyunun saatinden, 5 ve 6. sınıf ayrı) ve yapı `KIS_BITIS`'e (1 Mart 2027) kadar o şubenin bahçesinde kalır,
+  bitmeyen hafta sonunda kalkar; ödül kaydı `{islem:'odul', tur:'kale', anahtar: yapı id, sube, sira}` şubeyi bitirmiş sayar, mevcut artsa da yapı ve sıra bozulmaz. Bu yüzden kis_senlik.js şenlikten sonra da 1 Mart'a kadar yüklenir, o dönemde yalnız kazanılmış yapıları çizer;
   biten yapının yanında "🎉 Kutla!" çıkar: fişek, konfeti, herkes zıplar, şubenin bahçesindeki herkes görür, kayıt kişi başı dakikada en çok bir),
   Kar Hazinesi (günde 3 sandık, soru), Havai Fişek (50 jeton, hazır yazılar) ve Kış Çamı (bahçede "Çam Ağacı" yazar; meydanın ortasında, şubenin çamı;
   süssüz başlar, yanına gelen jetonla süs takar; 16 süs çeşidi `SUS_FIYAT`/`SUS_AD`, yanıp sönen ışıklar ve ışık zinciri (en çok 3);
