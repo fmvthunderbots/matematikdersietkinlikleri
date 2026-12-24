@@ -98,6 +98,15 @@
     const olcek = `<path d="M${w - u - 38},8h${u}M${w - u - 38},4v8M${w - 38},4v8" stroke="${MUREKKEP}" stroke-width="2" fill="none"/>${yazi(w - 18, 8, '1 br', 13)}`;
     return svg(Math.round(w), Math.round(h + ust), `<g transform="translate(0 ${ust})">${ic.join('')}</g>${olcek}`);
   }
+  function kareliCemberler(c) {   // 4 çember çifti: [yarıçap, yarıçap, merkezler arası]; yarıçap ≤ 3, en ≤ 10
+    const u = 18, ic = [izgara(23, 15, u)];
+    c.forEach(([a, b, d], i) => {
+      const x0 = 1 + i % 2 * 11, y0 = 1 + (i >> 1) * 7, x = x0 + ((10 - a - b - d) >> 1) + a, y = y0 + 3, [kx, ky] = kesisim(a, b, d);
+      [[x, a], [x + d, b]].forEach(([m, y1]) => ic.push(`<circle cx="${m * u}" cy="${y * u}" r="${y1 * u}" fill="none" stroke="${MUREKKEP}" stroke-width="2.4"/>`, nokta(m * u, y * u)));
+      ic.push(nokta((x + kx) * u, (y - ky) * u), yazi(x0 * u, y0 * u, 'ABCD'[i], 20, KIRMIZI));
+    });
+    return svg(23 * u, 15 * u, ic.join(''));
+  }
   function abakus(n) {
     const b = String(n).padStart(9, '0').split('').map(Number), W = 396, taban = 176, ic = [];
     ['MİLYONLAR', 'BİNLER', 'BİRLER'].forEach((t, i) => ic.push(`<rect x="${i * 132}" y="0" width="132" height="20" fill="${i % 2 ? '#fff' : '#d7e3f2'}" stroke="${MUREKKEP}"/>`, yazi(i * 132 + 66, 11, t, 12)));
@@ -214,6 +223,7 @@
       if (kesisir(a, b, d) && cesit(a, b, d) === CESIT[tur]) return [a, b, d];
     }
   }
+  const CEMBER_CIFT = [2, 3].flatMap(a => [2, 3].flatMap(b => [2, 3, 4].map(d => [a, b, d]))).filter(x => kesisir(...x));
   const CEMBER_ON = 'İki noktada kesişen iki çemberin merkezleri ile kesişim noktalarından biri birleştirilip üçgen çiziliyor. ';
   const CEMBER_DOGRU = [
     ['Yarıçapları farklı iki çemberle ikizkenar üçgen elde edilebilir.', 'Merkezler arası uzaklık yarıçaplardan birine eşitse üçgen ikizkenar olur (3 cm, 6 cm, 6 cm).'],
@@ -257,9 +267,11 @@
         const a = r(5, 20); let d; do d = r(4, 2 * a - 1); while (d === a);
         return sayi(`yaricapBul-${a}-${d}`, `A ve B merkezli <u>eş</u> çemberler iki noktada kesişiyor. Kesişim noktalarından biri K’dir. |AB| = <b>${d} cm</b> ve ABK üçgeninin çevresi <b>${2 * a + d} cm</b> ise bir çemberin yarıçapı kaç santimetredir?`, a, `İki yarıçapın toplamı: ${2 * a + d} − ${d} = ${2 * a} cm. Yarıçap: ${2 * a} ÷ 2 = ${a} cm.`, { birim: 'cm' });
       },
-      function uzaklikBul() {
-        const [a, b, d] = cemberUclu(5, 15, 2);
-        return sayi(`uzaklikBul-${a}-${b}-${d}`, `Yarıçapları <b>${a} cm</b> ve <b>${b} cm</b> olan çemberler K noktasında kesişiyor. Merkezleri A ve B’dir. ABK üçgeninin çevresi <b>${a + b + d} cm</b> ise |AB| kaç santimetredir?`, d, `İki kenar yarıçaptır: ${a} + ${b} = ${a + b} cm. |AB| = ${a + b + d} − ${a + b} = ${d} cm.`, { birim: 'cm' });
+      function cemberSec() {   // şekle bakıp kare sayarak çözülür
+        const esit = Math.random() < .5, hedef = CESIT[esit ? 0 : 2], c = sec(CEMBER_CIFT.filter(x => cesit(...x) === hedef));
+        let y; do y = secN(CEMBER_CIFT.filter(x => cesit(...x) !== hedef), 3); while (!y.some(([a, b]) => (a === b) === esit));   // çeldirici: yarıçap ilişkisi aynı, üçgen farklı
+        const k = karistir([c, ...y]), h = 'ABCD'[k.indexOf(c)];
+        return { ...sik(`cemberSec-${k.map(x => x.join('')).join('-')}-${esit}`, `Her çember çiftinin merkezleri ile bir kesişim noktası birleştirilirse hangisinde <u>${hedef.toLocaleLowerCase('tr-TR')}</u> oluşur?`, h, [], `Kareleri say: iki kenar yarıçap, üçüncü kenar merkezler arası uzaklıktır. ${h}: ${cesitNeden(...c, 'br')}`, { sekil: kareliCemberler(k) }), siklar: ['A', 'B', 'C', 'D'] };
       },
       function ikizkenarUzaklik() {
         const a = r(4, 9), b = a + r(2, 3), d = sec([a, b]), y = [];

@@ -49,7 +49,11 @@ const COZ = {
   cemberCevre(s) { const [r, d] = sayilar(s.metin); assert.ok(ucgenOlur(r, r, d)); return 2 * r + d; },
   cemberSahne(s) { const [a, b, d] = sayilar(s.metin); assert.ok(ucgenOlur(a, b, d)); return a + b + d; },
   yaricapBul(s) { const [d, c] = sayilar(s.metin), r = (c - d) / 2; assert.ok(ucgenOlur(r, r, d)); return r; },
-  uzaklikBul(s) { const [a, b, c] = sayilar(s.metin); assert.ok(ucgenOlur(a, b, c - a - b)); return c - a - b; },
+  cemberSec(s) {   // çizilen çemberlerden ölçer
+    const u = +s.sekil.match(/M([\d.]+),0V/g)[1].match(/M([\d.]+)/)[1], c = [...s.sekil.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="none"/g)].map(x => x.slice(1).map(v => v / u)); assert.strictEqual(c.length, 8);
+    const uyan = s.siklar.filter((_, i) => { const [p, q] = [c[2 * i], c[2 * i + 1]], k = [p[2], q[2], q[0] - p[0]]; assert.ok(k.every(Number.isInteger) && p[1] === q[1] && ucgenOlur(...k), k); return duz(s.metin).includes(cesit(...k).toLocaleLowerCase('tr-TR')); });
+    assert.strictEqual(uyan.length, 1); return uyan[0];
+  },
   ikizkenarUzaklik(s) { const [a, b] = sayilar(s.metin), u = s.siklar.filter(x => ucgenOlur(a, b, tam(x)) && (tam(x) === a || tam(x) === b)); assert.strictEqual(u.length, 1); return u[0]; },
   okunusSec: s => { const n = sayilar(s.metin)[0], u = s.siklar.filter(x => oku(x) === n); assert.strictEqual(u.length, 1); return u[0]; },
   sayiYaz: s => oku(duz(s.metin).match(/“(.*?)”/)[1]),
