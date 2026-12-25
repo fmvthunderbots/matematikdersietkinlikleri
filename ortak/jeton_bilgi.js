@@ -22,15 +22,15 @@
   }
 
   // 5. sınıf: jeton (puan/10) 4 İşlem 1 Kelime kumbarasına girer; Dolabım, kantin ve bahçe oradan harcar.
-  // bol: puanı çok yüksek oyunda daha büyük bölen. Oyunların kendi öğrenci listesi olabilir; kumbara adı
+  // Oyunların kendi öğrenci listesi olabilir; kumbara adı
   // students_grade_5'teki yazımla arar, o yüzden ad oraya çevrilir. Listede olmayana jeton yazılmaz.
   let besler = null, cikiyor = false;
   addEventListener('pagehide', () => { cikiyor = true; });   // oyunun kendi dinleyicisinden önce kurulur
   const besListe = () => besler ||= firebase.database().ref('students_grade_5').once('value')
     .then(s => String(s.val() || '').split('\n').map(x => x.trim()).filter(Boolean)).catch(() => { besler = null; return []; });
-  window.jetonYatir = async (ad, puan, oyun, bol = 10) => {
+  window.jetonYatir = async (ad, puan, oyun) => {
     try {
-      const miktar = Math.round(puan / bol);
+      const miktar = Math.round(puan / 10);
       if (!(miktar > 0)) return;
       const {adNormal} = await J, name = (await besListe()).find(x => adNormal(x) === adNormal(ad));
       if (!name) return;

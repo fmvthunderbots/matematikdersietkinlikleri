@@ -76,8 +76,8 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   hatırlar (`dibk_pin_<ad>`). Öğretmen adı seçilince giriş ekranında ⚙️ Ayarlar (oyun sayısı, kazanılan jeton,
   kumbara, şifre değiştirme; şifre sütunu gizli başlar). Denemek için `?test=1` (veritabanına bağlanmaz).
   Eski 5. sınıf oyunları da (Zihinden Çarpma, Geombala, Kutuplarda Geometri, Cumhuriyet Ekspresi, Yazılı Arenası, Galaksi Kuryesi, Zeka Oyunları `?sinif=5`)
-  bireysel oyun bitince aynı kumbaraya puan/10 jeton yatırır: `ortak/jeton_bilgi.js` `jetonYatir(ad, puan, oyun, bol)`; ad `students_grade_5` yazımına çevrilir, listede olmayana yazılmaz.
-  Yazılı Arenası puan/100 (tipik puan 17.000). Grup/düello jeton vermez. Yeni 5. sınıf oyunu: firebase-database satırından sonra
+  bireysel oyun bitince aynı kumbaraya puan/10 jeton yatırır: `ortak/jeton_bilgi.js` `jetonYatir(ad, puan, oyun)`; ad `students_grade_5` yazımına çevrilir, listede olmayana yazılmaz.
+  Yazılı Arenası da puan/10 (tipik oyun ~1700 jeton; kullanıcı 25 Aralık 2026'da onayladı). Grup/düello jeton vermez. Yeni 5. sınıf oyunu: firebase-database satırından sonra
   `<script src="../../ortak/jeton_bilgi.js" data-sinif="5"></script>`, oyun sonunda `jetonYatir(...)`. Anıtkabir Yolu puan/ad tutmaz, jetonu yok.
 - `oyunlar/yazili_zirvesi/` (5, 6 ve 7. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 65 soru tipi;
   bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 sürpriz), `node --test oyunlar/yazili_zirvesi/` ile denenir.

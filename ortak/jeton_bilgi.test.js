@@ -22,11 +22,11 @@ function kur(firebaseVar = true){
 test('puanın onda biri, öğrencinin 5. sınıf listesindeki yazımıyla kumbaraya girer', async () => {
   const {window, yazilan, el} = kur();
   await window.jetonYatir('  ışık  deneme ', 2000, 'geombala');
-  await window.jetonYatir('İPEK SU ÖRNEK', 17129, 'arena', 100);
+  await window.jetonYatir('İPEK SU ÖRNEK', 17129, 'arena');
   assert.deepEqual(yazilan.map(([d, {ts, ...r}]) => [d, r]), [
     ['scores_4islem1kelime_kumbara', {name: 'Işık DENEME', islem: 'yatir', miktar: 200, oyun: 'geombala'}],
-    ['scores_4islem1kelime_kumbara', {name: 'İpek Su ÖRNEK', islem: 'yatir', miktar: 171, oyun: 'arena'}]]);
-  assert.match(el.innerHTML, /\+171 jeton/); assert.match(el.innerHTML, /4 İşlem 1 Kelime/);
+    ['scores_4islem1kelime_kumbara', {name: 'İpek Su ÖRNEK', islem: 'yatir', miktar: 1713, oyun: 'arena'}]]);
+  assert.match(el.innerHTML, /\+1713 jeton/); assert.match(el.innerHTML, /4 İşlem 1 Kelime/);
 });
 test('sıfır, eksi ve bozuk puana, listede olmayan ada jeton yazılmaz', async () => {
   const {window, yazilan} = kur();
