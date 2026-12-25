@@ -537,12 +537,12 @@ function sesAyarla(acik) {
 }
 $('sesDugme').onclick = () => { sesHazir(); sesAyarla(!sesAcik); };
 sesAyarla(sesAcik);
-function nota(f, bas, sure, tip = 'sine', hacim = .1, cikis = ana) {
+function nota(f, bas, sure, tip = 'sine', hacim = .1) {
   if (!AC || !sesAcik) return;
   const t = AC.currentTime + bas, o = AC.createOscillator(), g = AC.createGain();
   o.type = tip; o.frequency.setValueAtTime(f, t);
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(hacim, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + sure);
-  o.connect(g); g.connect(cikis || ana); o.start(t); o.stop(t + sure + .05);
+  o.connect(g); g.connect(ana); o.start(t); o.stop(t + sure + .05);
 }
 function hisirti(bas, sure, f1, f2, hacim = .08, q = 1.2) {
   if (!AC || !sesAcik) return;
@@ -568,34 +568,19 @@ const bayrakSes = () => { hisirti(0, .12, 900, 600, .05, 1); hisirti(.11, .12, 1
 const kutlamaSesi = () => [523, 659, 784, 1047].forEach((f, i) => nota(f, i * .11, .4, 'triangle', .07));
 const alkisSes = () => { for (let i = 0; i < 16; i++) hisirti(i * .07 + Math.random() * .05, .1, 2400, 1900, .03, 1.5); };
 
-/* Sakin tırmanış müziği (84 BPM, Re minör pentatonik) ve sürekli rüzgâr. Soru çözülürken müzik kısılır. */
-const MUZIK_AKOR = [[293.66, 440, 587.33], [349.23, 440, 698.46], [261.63, 392, 523.25], [293.66, 392, 587.33]], MUZIK_BAS = [146.83, 174.61, 130.81, 146.83];
-let muzik = null;
-function muzikBaslat() {
-  if (!AC || muzik) return;
-  const g = AC.createGain(); g.gain.value = .0001; g.connect(ana);
+/* Sürekli rüzgâr. Arka plan müziği yok (kullanıcı istedi). */
+let ruzgar = null;
+function ruzgarBaslat() {
+  if (!AC || ruzgar) return;
   const k = AC.createBufferSource(), sz = AC.createBiquadFilter(), rg = AC.createGain(), lfo = AC.createOscillator(), lg = AC.createGain();
   k.buffer = gurultu; k.loop = true; sz.type = 'bandpass'; sz.frequency.value = 520; sz.Q.value = .8; rg.gain.value = .02;
   lfo.frequency.value = .13; lg.gain.value = 240; lfo.connect(lg); lg.connect(sz.frequency); k.connect(sz); sz.connect(rg); rg.connect(ana); k.start(); lfo.start();
-  muzik = { g, k, lfo, rg, adim: 0, zaman: AC.currentTime + .1 };
-  const s8 = 60 / 84 / 2;
-  muzik.id = setInterval(() => {
-    const m = muzik; if (m.zaman < AC.currentTime) m.zaman = AC.currentTime + .02;
-    while (m.zaman < AC.currentTime + .4) {
-      const bar = Math.floor(m.adim / 8) % 4, st = m.adim % 8, t = m.zaman - AC.currentTime, a = MUZIK_AKOR[bar];
-      if (st === 0) nota(MUZIK_BAS[bar], t, 2.4, 'triangle', .05, m.g);
-      if (st !== 5) nota(a[[0, 1, 2, 1, 2, 0, 1, 2][st]], t, .9, 'sine', .04, m.g);
-      if (st === 3 && bar % 2) nota(a[2] * 1.5, t, 1.2, 'sine', .018, m.g);
-      m.adim++; m.zaman += s8;
-    }
-  }, 80);
+  ruzgar = { k, lfo, rg };
 }
-const muzikSeviye = v => { if (muzik) muzik.g.gain.setTargetAtTime(v, AC.currentTime, .6); };
-function muzikDurdur() {
-  if (!muzik) return;
-  const m = muzik; muzik = null; clearInterval(m.id);
-  [m.g, m.rg].forEach(g => g.gain.setTargetAtTime(.0001, AC.currentTime, .3));
-  setTimeout(() => { m.k.stop(); m.lfo.stop(); m.g.disconnect(); m.rg.disconnect(); }, 1800);
+function ruzgarDurdur() {
+  if (!ruzgar) return;
+  const r = ruzgar; ruzgar = null; r.rg.gain.setTargetAtTime(.0001, AC.currentTime, .3);
+  setTimeout(() => { r.k.stop(); r.lfo.stop(); r.rg.disconnect(); }, 1800);
 }
 
 /* ================= FIREBASE: ÖĞRENCİ LİSTESİ VE İLK 10 ================= */
@@ -658,7 +643,7 @@ $('basla').onclick = () => {
 $('adSoyad').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('basla').click(); } });
 function ekranlar(...acik) { $('jetonBilgi')?.remove(); ['giris', 'bireysel', 'grup', 'sonuc', 'kazanan', 'soruModal', 'olayModal', 'grupEfekt'].forEach(id => goster(id, acik.includes(id))); }
 function anaMenu() {
-  erkenKaydet(); durum = 'menu'; aktif = null; yuru = null; fenerTemizle(); muzikDurdur(); kutlamaKapat();
+  erkenKaydet(); durum = 'menu'; aktif = null; yuru = null; fenerTemizle(); ruzgarDurdur(); kutlamaKapat();
   sahne.ilerleme = 0; etabaGit(0, false); ekranlar('giris');
 }
 ['bMenu', 'gMenu', 'sonucMenu', 'kazananMenu'].forEach(id => $(id).onclick = anaMenu);
@@ -875,7 +860,7 @@ function bireyselBasla() {
   $('pHayaletAd').textContent = hayalet ? (hayalet.name === oyuncu ? `Rekorun: ${hayalet.score}` : `${kisaAd(hayalet.name)}: ${hayalet.score}`) : '';
   $('bAd').textContent = kisaAd(oyuncu); $('bSoru').innerHTML = '';
   Object.assign(sahne, { serit: 0, ilerleme: 0 }); etabaGit(0, false);
-  ekranlar('bireysel'); durum = 'start'; ustCiz(); muzikBaslat(); muzikSeviye(.9);
+  ekranlar('bireysel'); durum = 'start'; ustCiz(); ruzgarBaslat();
   fenerBaslat(() => { etabaGit(0); setTimeout(() => { if (durum === 'start') soruGoster(); }, 2300); });
 }
 function ustCiz() {
@@ -895,7 +880,7 @@ function fenerBaslat(bitti) {
   fenerZaman.push(setTimeout(() => { $('fenerYazi').textContent = 'Tırmanış başlasın!'; baslaSes(); $('fenerler').classList.add('git'); bitti(); }, 2600), setTimeout(fenerTemizle, 3400));
 }
 function soruGoster() {
-  const s = B.sorular[B.i]; durum = 'soru'; muzikSeviye(.35); gecmisEkle(s.anahtar);
+  const s = B.sorular[B.i]; durum = 'soru'; gecmisEkle(s.anahtar);
   $('bSoru').innerHTML = '<div class="kart soruKart"></div>'; ustCiz();
   soruKur($('bSoru').firstChild, s, `${KONULAR[s.konu].ad} · ${PUAN_AD[s.zorluk]}`, '', bireyselCevap, true);
   B.soruBas = performance.now(); hizCiz();
@@ -929,7 +914,7 @@ function sonraki() {
 }
 /* Sorular arası yürüyüş: eşya iki şeritten gelir, dağcı yana geçerek alır ya da kaçar */
 function yuruyus(bitince, esyali) {
-  durum = 'yuru'; muzikSeviye(1); sahne.serit = sahne.serit || sec([-1, 1]);
+  durum = 'yuru'; sahne.serit = sahne.serit || sec([-1, 1]);
   const iyi = sec(ESYA.filter(x => x.iyi && !(x.x2 && B.x2))), kotu = sec(ESYA.filter(x => !x.iyi)), yer = sec([-1, 1]), tur = Math.random();
   const esya = !esyali ? [] : tur < .55 ? [{ ...iyi, serit: yer }, { ...kotu, serit: -yer }] : tur < .8 ? [{ ...iyi, serit: -sahne.serit }] : [{ ...kotu, serit: sahne.serit }];
   yuru = { bas: performance.now(), sure: esyali ? 4300 : 3000, esya, bitince, islendi: false };
@@ -977,7 +962,7 @@ const skorKaydi = () => ({ name: oyuncu, fullName: oyuncu, score: B.puan, dogru:
 const jetonKaydi = () => ({ name: oyuncu, ts: Date.now(), islem: 'yatir', miktar: jetonHesap(B.puan), oyun: 'zirve' });
 function bBitir() {
   if (durum === 'sonuc') return;
-  durum = 'sonuc'; muzikDurdur(); kutlamaSesi(); alkisSes(); ustCiz(); ekranlar('sonuc'); $('sonuc').firstElementChild.scrollTop = 0;
+  durum = 'sonuc'; ruzgarDurdur(); kutlamaSesi(); alkisSes(); ustCiz(); ekranlar('sonuc'); $('sonuc').firstElementChild.scrollTop = 0;
   $('sBaslik').textContent = B.dogru === SORU ? 'Tam isabet, zirve senin!' : B.dogru >= SORU * .7 ? 'Harika bir tırmanış!' : B.dogru >= SORU / 2 ? 'Zirveye ulaştın!' : 'Zirveye çıktın, şimdi güçlenme zamanı!';
   $('sonucAd').textContent = oyuncu; $('sPuan').textContent = B.puan; $('sDogru').textContent = `${B.dogru}/${SORU}`; $('sSeri').textContent = B.enSeri;
   $('karne').innerHTML = KONU_SIRA.filter(k => B.sonuc.some(x => x.konu === k)).map(k => { const l = B.sonuc.filter(x => x.konu === k), d = l.filter(x => x.dogru).length; return `<div><span>${KONULAR[k].ad}</span><span class="${d === l.length ? 'tam' : 'eksik'}">${d}/${l.length} ${d === l.length ? '✓' : 'tekrar et'}</span></div>`; }).join('');
@@ -1018,7 +1003,7 @@ const OLAYLAR = [
 const GRUP_PUAN = { orta: 20, zor: 30 };
 const G = { takim: [], sira: 0, kartlar: [], acilan: 0, sonTur: null };
 function grupBasla() {
-  kutlamaKapat(); durum = 'grup'; ekranlar('grup'); sahne.serit = 0; sahne.ilerleme = 0; etabaGit(0, false); muzikBaslat(); muzikSeviye(.6); baslaSes();
+  kutlamaKapat(); durum = 'grup'; ekranlar('grup'); sahne.serit = 0; sahne.ilerleme = 0; etabaGit(0, false); ruzgarBaslat(); baslaSes();
   const kartlar = karistir([...grupUret(gecmisOku()).map(s => ({ s })), ...OLAYLAR.map(o => ({ o }))]);
   Object.assign(G, { takim: TAKIMLAR.map(t => ({ ...t, puan: 0, x2: false, yer: 0, faz: 0, efekt: '', efektBas: 0 })), sira: 0, kartlar, acilan: 0, sonTur: null });
   $('sonTurDugme').disabled = false; $('sonTurDugme').textContent = '⏳ Son Tur'; bitirSifirla();
@@ -1090,7 +1075,7 @@ let bitirZaman = 0;
 function bitirSifirla() { clearTimeout(bitirZaman); bitirZaman = 0; $('bitirDugme').textContent = '🏔️ Tırmanışı Bitir'; }
 $('bitirDugme').onclick = () => { if (bitirZaman) { bitirSifirla(); return kazananGoster(); } $('bitirDugme').textContent = 'Emin misin? Tekrar bas'; bitirZaman = setTimeout(bitirSifirla, 3000); };
 function kazananGoster() {
-  durum = 'kazanan'; muzikDurdur(); alkisSes(); const l = [...G.takim].sort((a, b) => b.puan - a.puan), berabere = l[0].puan === l[1].puan;
+  durum = 'kazanan'; ruzgarDurdur(); alkisSes(); const l = [...G.takim].sort((a, b) => b.puan - a.puan), berabere = l[0].puan === l[1].puan;
   $('kzEmoji').textContent = berabere ? '🤝' : '🏔️'; $('kzBaslik').textContent = berabere ? 'Zirve paylaşıldı!' : `${l[0].ad} zirvede!`;
   $('kzListe').innerHTML = l.map(t => `<li><span class="ad">${['🥇', '🥈', '🥉'][l.filter(x => x.puan > t.puan).length]} ${t.e} ${t.ad}</span><span class="p">${t.puan}</span></li>`).join('');
   ekranlar('kazanan'); if (!berabere) kutlamaAc({ name: l[0].ad, score: l[0].puan, renk: l[0].renk }, 0, 'Zirveye ilk ulaşan takım sizsiniz. Bayrağınız dağın tepesinde dalgalanıyor!');
