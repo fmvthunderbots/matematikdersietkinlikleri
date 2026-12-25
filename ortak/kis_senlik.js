@@ -130,13 +130,15 @@ function kaleSvg(e){
       <polygon points="${yildizNok(.7312 * G, .5 * G, .125 * G)}" fill="#fff"/></g>`; }
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }
-// Işık Kulesi: buzdan deniz feneri, 100x130, taban y=126. Evre 1 zemin, 2-5 katlar, 6 kapı ve pencereler, 7 balkon, 8 fener odası, 9 çatı, 10 ışık.
+// Işık Kulesi: karla kaplı buzdan deniz feneri, 100x130, taban y=126. Evre 1 zemin, 2-5 katlar, 6 kapı ve pencereler, 7 balkon, 8 fener odası, 9 çatı, 10 ışık.
 function kuleSvg(e){
   const g = y => 13 + (y - 44) * 11 / 70;   // gövdenin yarı eni: yukarı doğru daralır
   const kat = (a, b, r) => `<path d="M${50 - g(a)} ${a} L${50 - g(b)} ${b} H${50 + g(b)} L${50 + g(a)} ${a}Z" fill="${r}" stroke="#5b86b0" stroke-width="1.1"/>` +
     [1, 2].map(i => { const y = a - (a - b) * i / 3; return `<path d="M${50 - g(y)} ${y} H${50 + g(y)}" stroke="#7ea6cb" stroke-width=".7"/>`; }).join('');
-  const pencere = (x, y) => `<rect x="${x - 3}" y="${y - 5}" width="6" height="9" rx="3" fill="#fde047" stroke="#b45309" stroke-width=".8"/>`;
-  let s = '<defs><linearGradient id="kuBuz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3fb"/></linearGradient><linearGradient id="kuMavi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7cc4fb"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>' +
+  const kar = d => `<path d="${d}" fill="#fff" stroke="#b9d3ea" stroke-width=".7" stroke-linejoin="round"/>`;
+  const sarkit = (y, ...l) => l.map(([x, h]) => `<path d="M${x - 1.4} ${y} L${x} ${y + h} L${x + 1.4} ${y}Z" fill="#e0f4ff" stroke="#7fb6e3" stroke-width=".5"/>`).join('');
+  const pencere = (x, y) => isikliPencere(x, y) + kar(`M${x - 4.5} ${y + 5.6} Q${x - 4} ${y + 2.6} ${x} ${y + 3} Q${x + 4} ${y + 2.6} ${x + 4.5} ${y + 5.6}Z`) + kar(`M${x - 3.8} ${y - 2.6} Q${x - 3} ${y - 7.4} ${x} ${y - 7.2} Q${x + 3} ${y - 7.4} ${x + 3.8} ${y - 2.6} Q${x} ${y - 6} ${x - 3.8} ${y - 2.6}Z`);
+  let s = '<defs><linearGradient id="kuBuz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3fb"/></linearGradient><linearGradient id="kuMavi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#6db1f2"/></linearGradient>' +
     '<linearGradient id="kuIsin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fde047" stop-opacity="0"/><stop offset=".5" stop-color="#fde047" stop-opacity=".95"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></linearGradient></defs>';
   s += '<ellipse cx="50" cy="126" rx="42" ry="4" fill="#334155" opacity=".18"/>';
   if (e < 1) return `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">${s}<path d="M16 126 Q26 108 42 114 Q52 104 64 115 Q78 110 84 126Z" fill="#fff" stroke="#dbe4ef"/><rect x="32" y="114" width="14" height="12" rx="1.5" fill="url(#kuBuz)" stroke="#5b86b0"/><rect x="48" y="117" width="12" height="9" rx="1.5" fill="url(#kuMavi)" stroke="#5b86b0"/>
@@ -146,10 +148,12 @@ function kuleSvg(e){
   if (e >= 3) s += kat(98, 80, 'url(#kuMavi)');
   if (e >= 4) s += kat(80, 62, 'url(#kuBuz)');
   if (e >= 5) s += kat(62, 44, 'url(#kuMavi)');
-  if (e >= 6) s += '<path d="M43 114 V104 Q50 95 57 104 V114Z" fill="#92400e" stroke="#78350f"/><circle cx="54" cy="108" r="1" fill="#facc15"/>' + pencere(50, 89) + pencere(50, 71) + pencere(50, 54);
-  if (e >= 7) s += '<rect x="32" y="40" width="36" height="4.5" rx="1.5" fill="#e0f2fe" stroke="#5b86b0"/><path d="M34 40 V34 M42 40 V34 M58 40 V34 M66 40 V34 M33 34 H67" stroke="#5b86b0" stroke-width="1.2" fill="none"/>';
+  if (e >= 6) s += '<path d="M43 114 V104 Q50 95 57 104 V114Z" fill="#92400e" stroke="#78350f"/><circle cx="54" cy="108" r="1" fill="#facc15"/>' + kar('M41 105 Q42 94 50 94 Q58 94 59 105 Q56 100 50 99.6 Q44 100 41 105Z') + pencere(50, 87) + pencere(50, 70) + pencere(50, 54);
+  if (e >= 7) s += '<rect x="32" y="40" width="36" height="4.5" rx="1.5" fill="#e0f2fe" stroke="#5b86b0"/><path d="M34 40 V34 M42 40 V34 M58 40 V34 M66 40 V34 M33 34 H67" stroke="#5b86b0" stroke-width="1.2" fill="none"/>' + sarkit(44.5, [34, 7], [38, 4], [42, 6], [58, 4.5], [62, 7.5], [66, 4]) + kar('M31 41.5 Q31 37 36 38 Q42 35.5 50 37.5 Q58 35.5 64 38 Q69 37 69 41.5Z') + kar('M32 34.6 Q33 31.6 37 32.6 H63 Q67 31.6 68 34.6Z');
   if (e >= 8) s += `<rect x="41" y="24" width="18" height="16" rx="1.5" fill="${e >= 10 ? '#fef9c3' : '#dbeafe'}" stroke="#5b86b0" stroke-width="1.1"/><path d="M47 24 V40 M53 24 V40" stroke="#5b86b0" stroke-width=".8"/>`;
-  if (e >= 9) s += '<path d="M37 24 Q50 4 63 24Z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/><path d="M41 21 Q50 9 59 21" stroke="#fff" stroke-width="1.6" fill="none" opacity=".85"/><circle cx="50" cy="12" r="2.2" fill="#facc15"/>';
+  if (e >= 9) s += sarkit(24, [38, 5], [43, 3], [57, 3], [62, 5.5]) + '<path d="M35 24.5 Q46 18 50 9 Q54 18 65 24.5Z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>' + kar('M50 8 Q54 17 64.5 22 Q66 24.6 62 23.6 Q59 20.6 56 23 Q53 19.4 50 22.4 Q47 19.4 44 23 Q41 20.6 38 23.6 Q34 24.6 35.5 22 Q46 17 50 8Z') +
+    '<path d="M50 .8 V8.8 M46.5 2.8 L53.5 6.8 M53.5 2.8 L46.5 6.8" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>';
+  s += kar('M6 126 Q8 116 18 117 Q23 109 31 114 Q38 114 41 126Z') + kar('M59 126 Q62 116 70 116 Q77 108 84 116 Q92 116 94 126Z');   // dipteki kar yığını
   if (e >= 10) s += '<g class="sn-isin"><path d="M50 32 L0 20 V44Z M50 32 L100 20 V44Z" fill="url(#kuIsin)"/></g><circle cx="50" cy="32" r="15" fill="#fde68a" opacity=".45" class="bh-parilti"/><circle cx="50" cy="32" r="5" fill="#fffbeb" stroke="#facc15" stroke-width="1.5"/>';
   return `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }
