@@ -277,11 +277,13 @@ Object.assign(ESYA, {
   ogr_dilara: {id:'ogr_dilara', kat:'karakter', c:'#7c3aed', c2:'#5b21b6'}
 });
 // Yılbaşı dönemi 3 Ocak 2027 akşamı biter: dükkânın Yılbaşı sekmesi, bahçedeki ağaç, kemer, çatı ışıkları ve dolaşan kardan adam kalkar.
-// Kar (kış bahçesi) 1 Mart 2027'ye kadar sürer; sonra sayfa kış öncesi bahçeyi (ortak/bahce_yaz.js) yükler.
-const YILBASI_BITIS = new Date(2027, 0, 4).getTime(), KIS_BITIS = new Date(2027, 2, 1).getTime();
+// Kar (kış bahçesi) şenlikten bir hafta sonra, 8 Mart 2027'de kalkar (son hafta biten yapının ödülü o hafta girişte alınabilsin); sonra sayfa kış öncesi bahçeyi (ortak/bahce_yaz.js) yükler.
+const YILBASI_BITIS = new Date(2027, 0, 4).getTime(), KIS_BITIS = new Date(2027, 2, 8).getTime();
 const yilbasiMi = (t = Date.now()) => t < YILBASI_BITIS;
-// Kış Şenliği 20 Aralık 2026 – 22 Ocak 2027 (dönem sonu): Kış Takvimi, şube kardan kaleleri, kar hazinesi, havai fişek (ortak/kis_senlik.js).
-const SENLIK_BAS = new Date(2026, 11, 20).getTime(), SENLIK_BITIS = new Date(2027, 0, 23).getTime();
+// Kış Şenliği 20 Aralık 2026 – 28 Şubat 2027: Kış Takvimi, şube kardan kaleleri, kar hazinesi, havai fişek (ortak/kis_senlik.js).
+const SENLIK_BAS = new Date(2026, 11, 20).getTime(), SENLIK_BITIS = new Date(2027, 2, 1).getTime();
+// Yarıyıl tatili (25 Ocak – 7 Şubat 2027): haftalık yapı yarışması yok, takvim serisi bozulmaz. "Mutlu yıllar" yazıları da tatille biter.
+const TATIL_BAS = new Date(2027, 0, 25).getTime(), TATIL_BITIS = new Date(2027, 1, 8).getTime();
 const SENLIK_DENE = typeof location !== 'undefined' && /[?&]senlik=1\b/.test(location.search);   // deneme: tarih dışında da açık
 const senlikMi = (t = Date.now()) => SENLIK_DENE || (t >= SENLIK_BAS && t < SENLIK_BITIS);
 // Şenlik ödülü kaydı {islem: 'odul', tur, anahtar, miktar}: aynı (tur, anahtar) bir kez sayılır, miktar ODUL_TAVAN'ı geçemez.
@@ -292,10 +294,10 @@ const ODUL_TAVAN = {takvim: 130, hazine: 20, kale: 1000}, FISEK_FIYAT = 50;
 // ışıklar en ucuz, düz toplar orta, özel süsler biraz pahalı, ışık zinciri ve tepe yıldızı (şubede bir kez) en pahalı
 const SUS_FIYAT = {isik: 10, isikr: 15, kozalak: 15, top: 20, topm: 20, kar: 20, sarkit: 20, kalp: 20, ykucuk: 20, gumus: 25, kurdele: 25, topa: 30, fener: 30, bayrak: 30, zincir: 40, yildiz: 100};
 // Yılbaşı bitince alınmamış yılbaşı eşyası dükkândan kalkar; alınmış olan giyilip çıkarılabilsin diye görünür.
-// Kış hayvanları (raf 'kis') kış teması boyunca kalır: EVCIL_BITIS (1 Şubat 2027) gelince dükkândan, avatardan ve bahçeden kalkar. Klasik hayvanlar hep kalır.
-const EVCIL_BITIS = new Date(2027, 1, 1).getTime();
+// Kış hayvanları (raf 'kis') şenlik boyunca kalır: EVCIL_BITIS (1 Mart 2027) gelince dükkândan, avatardan ve bahçeden kalkar. Klasik hayvanlar hep kalır.
+const EVCIL_BITIS = SENLIK_BITIS;
 const evcilVar = (id, t = Date.now()) => !!(ESYA[id] && (ESYA[id].raf !== 'kis' || t < EVCIL_BITIS));
-const EVCIL_RAF = [['kis', "❄️ Kış hayvanları: 31 Ocak'a kadar seninle"], ['klasik', '🐾 Klasik evcil hayvanlar: hep seninle']];
+const EVCIL_RAF = [['kis', "❄️ Kış hayvanları: 28 Şubat'a kadar seninle"], ['klasik', '🐾 Klasik evcil hayvanlar: hep seninle']];
 const satista = (e, sahip, t = Date.now()) => e.raf === 'kis' && t >= EVCIL_BITIS ? false : e.ozel ? sahip.has(e.id) : !e.yilbasi || yilbasiMi(t) || sahip.has(e.id);   // ozel: yalnız ödülle gelir
 const KATEGORI = (yilbasiMi() ? [['yilbasi','❄️ Kış']] : []).concat([['karakter','Karakter'],['renk','Renk'],['arka','Arka Plan'],['aksesuar','Aksesuar'],['evcil','🐾 Evcil Hayvan']]);   // yılbaşı: e.yilbasi olanlar, katmanları ayrı
 // Bahçede dolaşan kardan adam doğru cevaba günde bir kez bunlardan birini (öğrencide yoksa) hediye eder.

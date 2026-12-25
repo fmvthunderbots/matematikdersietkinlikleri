@@ -8,11 +8,13 @@ const {takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre,
 
 const esit = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));   // vm nesneleri başka prototipte
 
-test('takvim 20 Aralık pazar başlar, 22 Ocak cuma biter', () => {
+test('takvim 20 Aralık pazar başlar, 28 Şubat pazar biter; pencerede yalnız o ay görünür', () => {
   const g = takvimGunleri();
-  assert.strictEqual(g[0], '2026-12-20'); assert.strictEqual(g[g.length - 1], '2027-01-22'); assert.strictEqual(g.length, 34);
+  assert.strictEqual(g[0], '2026-12-20'); assert.strictEqual(g[g.length - 1], '2027-02-28'); assert.strictEqual(g.length, 71);
   assert.ok(izinliGun('2026-12-26') && izinliGun('2026-12-27') && izinliGun('2027-01-01'));
   assert.ok(!izinliGun('2026-12-21') && !izinliGun('2026-12-31'));
+  assert.ok(izinliGun('2027-01-25') && izinliGun('2027-02-05') && !izinliGun('2027-01-22') && !izinliGun('2027-02-08'));   // yarıyıl tatili
+  const ay = vm.runInContext('takvimAyi', ctx); esit(['2026-12-25', '2027-01-10', '2027-02-26', '2027-03-03'].map(k => [ay(k)[0], ay(k).length]), [['2026-12-20', 12], ['2027-01-01', 31], ['2027-02-01', 28], ['2026-12-20', 12]]);
 });
 
 test('seri: hafta sonu ve 1 Ocak bozmaz, boş okul günü bozar', () => {
@@ -22,6 +24,8 @@ test('seri: hafta sonu ve 1 Ocak bozmaz, boş okul günü bozar', () => {
   assert.strictEqual(takvimSeri(s('2026-12-21', '2026-12-23'), '2026-12-23'), 1);   // 22'si boş
   assert.strictEqual(takvimSeri(s('2026-12-24', '2026-12-25', '2026-12-28'), '2026-12-28'), 3);   // 26-27 hafta sonu
   assert.strictEqual(takvimSeri(s('2026-12-31', '2027-01-04'), '2027-01-04'), 2);   // 1 Ocak ve hafta sonu
+  assert.strictEqual(takvimSeri(s('2027-01-21', '2027-01-22', '2027-02-08'), '2027-02-08'), 3);   // yarıyıl tatili bozmaz
+  assert.strictEqual(takvimSeri(s('2027-02-08', '2027-02-10'), '2027-02-10'), 1);   // tatilden sonra boş okul günü bozar
   assert.strictEqual(takvimSeri(s(), '2026-12-10'), 0);   // takvim dışı
 });
 
@@ -44,13 +48,15 @@ test('kale: öğrencinin bütün oyunları sayılır (günlük sınır yok), hed
   assert.strictEqual(kaleEvre(0), 0); assert.strictEqual(kaleEvre(.25), 2); assert.strictEqual(kaleEvre(1), 10);
 });
 
-test('haftalık yapılar: haftalar boşluksuz sıralı, her oyun yalnız kendi haftasının yapısına sayılır, bitiren şube bitmiş kalır', () => {
+test('haftalık yapılar: haftalar sıralı (boşluk yalnız yarıyıl tatili), her oyun yalnız kendi haftasının yapısına sayılır, bitiren şube bitmiş kalır', () => {
   const [Y, simdi, aktif] = vm.runInContext('[YAPILAR, yapiSimdi, yapiAktif]', ctx), g = 864e5;
-  Y.forEach((y, i) => { assert.ok(y.bitis > y.bas && y.bitis <= vm.runInContext('SENLIK_BITIS', ctx)); if (i) assert.strictEqual(y.bas, Y[i - 1].bitis); });
+  Y.forEach((y, i) => { assert.ok(y.bitis > y.bas && y.bitis <= vm.runInContext('SENLIK_BITIS', ctx)); if (i && y.id !== 'saat') assert.strictEqual(y.bas, Y[i - 1].bitis); });
+  const [tb, ts, kb] = vm.runInContext('[TATIL_BAS, TATIL_BITIS, KIS_BITIS]', ctx); assert.strictEqual(Y[4].bitis, tb); assert.strictEqual(Y[5].bas, ts); assert.ok(!Y.some(y => aktif(y, tb) || aktif(y, ts - 1))); assert.strictEqual(simdi(tb).id, 'balon');
+  assert.ok(kb >= Y[Y.length - 1].bitis + 5 * g);   // son haftanın ödülü şenlikten sonraki okul haftasında alınabilsin
   assert.strictEqual(new Set(Y.map(y => y.id)).size, Y.length); assert.strictEqual(Y[0].id, 'kale');   // 'kale' ödül kayıtlarında var, değişmez
   assert.strictEqual(new Date(Y[1].bas).getDay(), 1); assert.ok(aktif(Y[0], Y[1].bas - 1) && !aktif(Y[0], Y[1].bas) && aktif(Y[1], Y[1].bas));
-  assert.strictEqual(simdi(Y[1].bas - 1).id, 'kale'); assert.strictEqual(simdi(Y[1].bas).id, 'kule'); assert.strictEqual(simdi(Y[Y.length - 1].bitis + 9 * g).id, 'balon');
-  assert.deepStrictEqual(Array.from(Y, y => y.id), ['kale', 'kule', 'gozlemevi', 'degirmen', 'balon']); assert.strictEqual(Y[Y.length - 1].bitis, vm.runInContext('SENLIK_BITIS', ctx));   // 22 Ocak'a kadar boş hafta yok
+  assert.strictEqual(simdi(Y[1].bas - 1).id, 'kale'); assert.strictEqual(simdi(Y[1].bas).id, 'kule'); assert.strictEqual(simdi(Y[Y.length - 1].bitis + 5 * g).id, 'roket');
+  assert.deepStrictEqual(Array.from(Y, y => y.id), ['kale', 'kule', 'gozlemevi', 'degirmen', 'balon', 'saat', 'dolap', 'roket']); assert.strictEqual(Y[Y.length - 1].bitis, vm.runInContext('SENLIK_BITIS', ctx));   // 28 Şubat'a kadar
   Y.forEach((y, i) => { assert.ok(!Object.keys(Y[0]).some(k => y[k] === undefined), y.id + ': eksik alan'); if (i) assert.strictEqual(new Date(y.bas).getDay(), 1);
     Y.forEach((z, j) => { if (j > i) assert.ok(Math.hypot((y.yer - z.yer) * 1.4, y.ayak - z.ayak) > .2, y.id + '-' + z.id + ' üst üste'); }); });
   const oyun = [Y[1].bas - 1, Y[1].bas, Y[1].bas + g, Y[1].bitis].map(ts => ({kim: 'A', sube: '5-A', ts})), s = new Map([['5-A', 2], ['5-B', 3]]);

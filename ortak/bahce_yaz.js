@@ -1,4 +1,4 @@
-// Kış öncesi okul bahçesi: sayfalar 1 Mart 2027'den sonra ortak/bahce.js (kış) yerine bunu yükler (KIS_BITIS, ortak/karakter.js).
+// Kış öncesi okul bahçesi: sayfalar 8 Mart 2027'den sonra ortak/bahce.js (kış) yerine bunu yükler (KIS_BITIS, ortak/karakter.js).
 // Okul bahçesi: 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) ortak kullanır. Sayfanın ana <script>'inden SONRA yüklenir
 // (yüklenince #saha, #bhSoru, #btnAyril düğmelerine bağlanır). Bahçede değişiklik iki sınıfa birden yansır.
 // Elemanların adı bh- ile başlar: oyunun kendi .soru / .ipucu kutularıyla çakışmasın.

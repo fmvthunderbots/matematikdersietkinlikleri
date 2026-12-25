@@ -150,7 +150,7 @@ function zeminSvg(W, H, b, camYeri = () => true){
   const kfs2 = Math.min(Y(.02), X(.108) / 10.5), kemerYol = `M${X(.442)} ${Y(.29)} Q${X(.5)} ${Y(.271)} ${X(.558)} ${Y(.29)}`;
   const kemer = [.445, .555].map(f => `<path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#fff" stroke-width="5"/><path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#dc2626" stroke-width="5" stroke-dasharray="4 4"/><circle cx="${X(f)}" cy="${Y(.243)}" r="4" fill="#facc15"/>`).join('') +
     `<path d="M${X(.437)} ${Y(.268)} Q${X(.5)} ${Y(.248)} ${X(.563)} ${Y(.268)} L${X(.563)} ${Y(.298)} Q${X(.5)} ${Y(.278)} ${X(.437)} ${Y(.298)}Z" fill="#b91c1c" stroke="#facc15" stroke-width="2"/>
-    <path id="bhKemerYol" d="${kemerYol}" fill="none"/><text font-size="${kfs2}" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Baloo 2,sans-serif"><textPath href="#bhKemerYol" startOffset="50%" text-anchor="middle" textLength="${X(.108)}" lengthAdjust="spacingAndGlyphs">MUTLU YILLAR</textPath></text>`;
+    <path id="bhKemerYol" d="${kemerYol}" fill="none"/><text font-size="${kfs2}" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Baloo 2,sans-serif"><textPath href="#bhKemerYol" startOffset="50%" text-anchor="middle" textLength="${X(.108)}" lengthAdjust="spacingAndGlyphs">${Date.now() < TATIL_BAS ? 'MUTLU YILLAR' : 'KIŞ ŞENLİĞİ'}</textPath></text>`;
   // Buz pateni pisti: kar seddi, buz, paten izleri, parıltı
   const R = pistYeri(W, H);
   const pist = `<ellipse cx="${R.cx}" cy="${R.cy + 3}" rx="${R.rx + 9}" ry="${R.ry + 8}" fill="#fff" filter="url(#bhGolge)"/>

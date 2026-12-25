@@ -116,9 +116,10 @@ test('evcil hayvanlar: kendi sekmesi, avatarda çizilir, Kar Tilkisi satılmaz',
   assert.ok(!satista(ESYA.evcil_tilki, new Set()));
   assert.ok(satista(ESYA.evcil_tilki, new Set(['evcil_tilki'])));
   assert.ok(satista(ESYA.evcil_penguen, new Set()));
-  const subat = new Date(2027, 1, 1).getTime();   // kış hayvanları 31 Ocak'tan sonra kalkar, klasikler kalır
-  assert.ok(!satista(ESYA.evcil_penguen, new Set(['evcil_penguen']), subat));
-  assert.ok(satista(ESYA.evcil_kedi, new Set(), subat));
+  const mart = new Date(2027, 2, 1).getTime();   // kış hayvanları 28 Şubat'tan sonra kalkar, klasikler kalır
+  assert.ok(satista(ESYA.evcil_penguen, new Set(), mart - 1));
+  assert.ok(!satista(ESYA.evcil_penguen, new Set(['evcil_penguen']), mart));
+  assert.ok(satista(ESYA.evcil_kedi, new Set(), mart));
   assert.strictEqual(ESYA_LISTE.filter(e => e.raf === 'klasik').length, 6);
   assert.ok(ESYA_LISTE.filter(e => e.kat === 'evcil').every(e => e.ciz && ['kis', 'klasik'].includes(e.raf)));
 });

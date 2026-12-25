@@ -29,7 +29,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   Yeni oyun: `oyunlar/<yeni_oyun>/` klasörü açın, `oyunlar.js` listesinin sonuna `./oyunlar/<yeni_oyun>/...` yazın.
   Portal en son ekleneni en başta gösterir; `sabit: true` olanlar (4 İşlem 1 Kelime, Matematik Dünyası) hep ilk karttır.
 - `ortak/`: birden fazla oyunun kullandığı görseller; oyunlardan `../../ortak/...` ile çağrılır.
-  `ortak/karakter.js` (karakter/eşya çizimleri, 142 eşya; `yilbasi: true` olanlar dükkânın "❄️ Kış" sekmesinde; 12 evcil hayvan `kat: 'evcil'` karakteri takip eder; Evcil Hayvan sekmesinde iki raf (`EVCIL_RAF`): 6 kış hayvanı (`raf: 'kis'`, `EVCIL_BITIS` 1 Şubat 2027'de dükkândan, avatardan ve bahçeden kalkar; `evcilVar`) ve 6 klasik (`raf: 'klasik'`: hamster, kaplumbağa, muhabbet kuşu, sultan papağanı, kedi, köpek; hep kalır); `ozel: 'takvim'` olan Kar Tilkisi satılmaz, yalnız takvimden kazanılır) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
+  `ortak/karakter.js` (karakter/eşya çizimleri, 142 eşya; `yilbasi: true` olanlar dükkânın "❄️ Kış" sekmesinde; 12 evcil hayvan `kat: 'evcil'` karakteri takip eder; Evcil Hayvan sekmesinde iki raf (`EVCIL_RAF`): 6 kış hayvanı (`raf: 'kis'`, `EVCIL_BITIS` 1 Mart 2027'de dükkândan, avatardan ve bahçeden kalkar; `evcilVar`) ve 6 klasik (`raf: 'klasik'`: hamster, kaplumbağa, muhabbet kuşu, sultan papağanı, kedi, köpek; hep kalır); `ozel: 'takvim'` olan Kar Tilkisi satılmaz, yalnız takvimden kazanılır) ve `ortak/pencere.js` (sayfanın kendi uyarı penceresi
   `pencere()` ve `bildir()`; alert/prompt yerine) 4 İşlem 1 Kelime ile Matematik Dünyası'nın ortak kodudur.
   `ortak/bahce.js` iki oyunun okul bahçesidir (öğrenci karakterini yürütür, sahalara katılır, kantine girer); sayfanın ana
   betiğinden sonra yüklenir, sayfa `bahceAdlari`, `bahceGiy`, `bahceSahip`, `bahceOdul`, `bahcePuan`, `bahceRozet`, `kantinAc` tanımlar.
@@ -37,15 +37,15 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   2026-12: kış teması (karlı zemin, kar yağışı, yılbaşı ağacı; kar topu, kardan adam, buz pateni alanları), karakterler küçültüldü,
   bahçe kaydırmasız tek ekrana sığar. Tema tarihle kendiliğinden biter (`ortak/karakter.js`): `YILBASI_BITIS` (4 Ocak 2027) gelince
   dükkânın Yılbaşı sekmesi ve alınmamış yılbaşı eşyaları (`satista`), bahçedeki ağaç, kemer, çatı ışıkları ve dolaşan kardan adam kalkar; kar sürer.
-  `KIS_BITIS` (1 Mart 2027) gelince sayfalar `bahce.js` yerine kış öncesi bahçeyi (`ortak/bahce_yaz.js`) yükler (`document.write` satırı).
+  `KIS_BITIS` (8 Mart 2027: şenlikten bir hafta sonra, son haftanın ödülü alınabilsin) gelince sayfalar `bahce.js` yerine kış öncesi bahçeyi (`ortak/bahce_yaz.js`) yükler (`document.write` satırı).
   Kardan adam (2026-12-09'a kadar Noel Baba; MEB yüzünden değişti) bahçede dolaşır, yanına gelene günde bir soru (`noelSoru`) sorar; doğru cevaba `NOEL_JETON` (50) jeton ve `NOEL_HEDIYE`'den
   öğrencide olmayan bir süs verir: dolaba `{islem: 'hediye'}` kaydı (süs yoksa `esya: 'jeton'`). 6. sınıfta jeton bu kayıttan
   günde bir kez sayılır (`dolapDurumu` `odul`), 5. sınıfta kumbaraya `yatir` girer (sayfanın `bahceOdul`). Soru hakkı cihazda (localStorage `noel_<ad>_<gün>`).
-  Kış Şenliği (`SENLIK_BAS` 20 Aralık 2026 – `SENLIK_BITIS` 23 Ocak 2027, `ortak/karakter.js`): sayfalar bu aralıkta bahce.js'ten sonra
-  `ortak/kis_senlik.js` yükler. İçinde Kış Takvimi (oyun oynanan gün kutu açılır; seri 3/5 → ek jeton, 7 → Kar Tilkisi; hafta sonu ve 1 Ocak seriyi bozmaz),
-  haftalık yapı yarışması (`YAPILAR`, kis_senlik.js: Kardan Kale 20-27 Aralık sağ üst köşede, Işık Kulesi 28 Aralık-3 Ocak sol üst köşede, Yıldız Gözlemevi 4-10 Ocak kantinin solunda, Rüzgâr Değirmeni 11-17 Ocak pistin sağ altında, Keşif Balonu 18-22 Ocak pistin sol altında; oradaki çam çizilmez; yeni hafta = yeni satır + çizim;
-  hedef öğrenci sayısı × 10 oyun, o hafta oynanan her oyun sayılır, günlük sınır yok; ilk bitiren şubede herkese 1000, ikincide 500, sonrakilerde 200 jeton (`yapiOdul`; sıra hedefi dolduran oyunun saatinden, 5 ve 6. sınıf ayrı) ve yapı `KIS_BITIS`'e (1 Mart 2027) kadar o şubenin bahçesinde kalır,
-  bitmeyen hafta sonunda kalkar; ödül kaydı `{islem:'odul', tur:'kale', anahtar: yapı id, sube, sira}` şubeyi bitirmiş sayar, mevcut artsa da yapı ve sıra bozulmaz. Bu yüzden kis_senlik.js şenlikten sonra da 1 Mart'a kadar yüklenir, o dönemde yalnız kazanılmış yapıları çizer ve alınmamış yapı ödülünü girişte verir;
+  Kış Şenliği (`SENLIK_BAS` 20 Aralık 2026 – `SENLIK_BITIS` 1 Mart 2027, kullanıcı 25 Aralık'ta şubat sonuna uzattı; `ortak/karakter.js`): sayfalar bu aralıkta bahce.js'ten sonra
+  `ortak/kis_senlik.js` yükler. İçinde Kış Takvimi (oyun oynanan gün kutu açılır; seri 3/5 → ek jeton, 7 → Kar Tilkisi; hafta sonu, 1 Ocak ve yarıyıl tatili `TATIL_BAS`/`TATIL_BITIS` 25 Ocak-7 Şubat seriyi bozmaz; pencerede yalnız o ay görünür),
+  haftalık yapı yarışması (`YAPILAR`, kis_senlik.js: Kardan Kale 20-27 Aralık sağ üst köşede, Işık Kulesi 28 Aralık-3 Ocak sol üst köşede, Yıldız Gözlemevi 4-10 Ocak kantinin solunda, Rüzgâr Değirmeni 11-17 Ocak pistin sağ altında, Keşif Balonu 18-24 Ocak pistin sol altında, tatilde yarışma yok, Saat Kulesi 8-14 Şubat futbol sahasının sağ altında, Dönme Dolap 15-21 Şubat parkın sağında, Uzay Roketi 22-28 Şubat futbol sahasının sol üstünde; oradaki çam çizilmez; yeni hafta = yeni satır + çizim;
+  hedef öğrenci sayısı × 10 oyun, o hafta oynanan her oyun sayılır, günlük sınır yok; ilk bitiren şubede herkese 1000, ikincide 500, sonrakilerde 200 jeton (`yapiOdul`; sıra hedefi dolduran oyunun saatinden, 5 ve 6. sınıf ayrı) ve yapı `KIS_BITIS`'e (7 Mart 2027 sonu) kadar o şubenin bahçesinde kalır,
+  bitmeyen hafta sonunda kalkar; ödül kaydı `{islem:'odul', tur:'kale', anahtar: yapı id, sube, sira}` şubeyi bitirmiş sayar, mevcut artsa da yapı ve sıra bozulmaz. Bu yüzden kis_senlik.js şenlikten sonra da 7 Mart'a kadar yüklenir, o dönemde yalnız kazanılmış yapıları çizer ve alınmamış yapı ödülünü girişte verir;
   biten yapının yanında "🎉 Kutla!" çıkar: fişek, konfeti, herkes zıplar, şubenin bahçesindeki herkes görür, kayıt kişi başı dakikada en çok bir),
   Kar Hazinesi (günde 3 sandık, soru), Havai Fişek (50 jeton, hazır yazılar) ve Kış Çamı (bahçede "Çam Ağacı" yazar; meydanın ortasında, şubenin çamı;
   süssüz başlar, yanına gelen jetonla süs takar; 16 süs çeşidi `SUS_FIYAT`/`SUS_AD`, yanıp sönen ışıklar ve ışık zinciri (en çok 3);
@@ -55,7 +55,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   `senlik_sube_<ad>`), o şubenin çamını ve yapılarını görür; öğretmenin süs kaydı `{islem:'susle', sus, sube}`. Bahçede ayrıca kızak tepesi ve kendi kardan adamını süsleme var.
   Dolap kayıtları: `{islem:'odul', tur, anahtar, miktar}` (aynı tur+anahtar bir kez, `ODUL_TAVAN`), `{islem:'kazan', esya}`, `{islem:'fisek', mesaj}`, `{islem:'susle', sus}`, `{islem:'kutla', sube, yapi}`, `{islem:'kardan', sapka, gozluk, yaka}`.
   Sayfalar şenlik için `bahceKim`, `bahceSube`, `bahceSubeler`, `bahceSubeAdlari`, `bahceOyunlar`, `bahceBakiye`, `bahceHarca`, `bahceOyunIpucu` tanımlar.
-  Tarih dışında denemek için adrese `senlik=1` ekleyin. Görünen metinlerde yılbaşı/Noel sözcüğü yok (MEB); kemerde "MUTLU YILLAR" yazar (kullanıcı istedi); kod adları (`noelSoru`, `yilbasi`) eski kaldı.
+  Tarih dışında denemek için adrese `senlik=1` ekleyin. Görünen metinlerde yılbaşı/Noel sözcüğü yok (MEB); kemerde "MUTLU YILLAR" yazar (kullanıcı istedi), yarıyıl tatilinden sonra "KIŞ ŞENLİĞİ"; fişeğin "Mutlu yıllar!" yazısı da tatille kalkar; kod adları (`noelSoru`, `yilbasi`) eski kaldı.
   Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
 - `oyunlar/matematik_dunyasi/`: 6. sınıfların okul dünyası. Jeton = 6. sınıf oyunlarının puanları (`jeton.js`
   `OYUNLAR`; yeni 6. sınıf oyunu skor kaydediyorsa oraya bir satır ekleyin). Kantinde eşya alınır, bahçede gezilir.
