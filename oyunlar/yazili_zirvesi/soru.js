@@ -595,8 +595,18 @@
 
   const HAVUZ = { cokgen, cember, sayi: sayilar, problem, dikdortgen };
 
-  // Soru seçimi (iki sınıfta ortak). DENEME: bir tırmanışın [konu, zorluk] planı; GRUP: konu başına soru sayısı.
-  function uretici(HAVUZ, DENEME, GRUP) {
+  // Grup modunda soru tipinin zorluğuna göre puanı: 10 bakıp tanıma, 20 tek adım, 30 iki adım ya da gerekçe, 40 çok adım, 50 en zor. Yeni soru tipi buraya da yazılır (testi var).
+  const PUAN = {
+    10: 'kosegenHangisi duzgunMu cemberTablo cemberKenar okunusSec karsilastir basamakAdi kareliSec',
+    20: 'kosegenSay cokgenIfade cokgenAdi cemberKareli cemberIfade cemberSahne sayiYaz basamakDegeri abakusOku likToplam buyuktenKucuge kutuluIslem enHizliPompa enUygun kenarBul kenarOlamaz cevreOlamaz',
+    30: 'ikizkenarAci ucgenCesidi cokgenGerekce cemberCap ikizkenarUzaklik cemberAdim cemberNeden milyarYaz bolukTablo cozumlemeSec carpimToplam bolukDegistir abakusEkle dortSinif otobusSay ikiDers taksit agacKurtar albumSayfa butceEksik cevreGerekce',
+    40: 'cemberSec ucCember ayniRakam kartlar bosKoltuk birliktePompa ucDers dogumTarihi yaziciSure farkliKenar katKenar kenarAralik',
+    50: 'kosegenToplam benKimim kosulluSayi bitki aralikAyi depoSu kacDikdortgen'
+  };
+
+  // Soru seçimi (üç sınıfta ortak). DENEME: bir tırmanışın [konu, zorluk] planı; GRUP: konu başına soru sayısı; PUAN: grup puanı → soru tipleri.
+  function uretici(HAVUZ, DENEME, GRUP, PUAN) {
+    const puan = Object.fromEntries(Object.entries(PUAN).flatMap(([p, tipler]) => tipler.split(' ').map(t => [t, +p])));
     // son: görülen anahtarlar, eskiden yeniye (cihazın hatırladıkları). kalipSon: bu oyunda kullanılan kalıplar. zorluk boşsa ikisinden biri.
     // En uzun süredir sorulmayan kalıptan görülmemiş bir soru verir; kalıp tükendiyse sıradakine geçer, hepsi tükendiyse en eski soruyu tekrarlar.
     function soruUret(konu, zorluk, son = [], kalipSon = []) {
@@ -605,7 +615,7 @@
       let en = null;
       for (const { f, z } of aday) for (let i = 0; i < 80; i++) {
         const s = f(), anahtar = `${f.name}|${s.anahtar}`, y = yer.get(anahtar) ?? -1;
-        if (!en || y < en.y) en = { y, s: { ...s, anahtar, konu, zorluk: z, kalip: f.name } };
+        if (!en || y < en.y) en = { y, s: { ...s, anahtar, konu, zorluk: z, kalip: f.name, puan: puan[f.name] } };
         if (y < 0) { kalipSon.push(f.name); return en.s; }
       }
       kalipSon.push(en.s.kalip); return en.s;
@@ -618,10 +628,10 @@
   }
   // Bir tırmanış = gerçek yazılının dağılımı (1-2-2-2-1)
   const DENEME = [['cokgen', null], ['cember', 'orta'], ['cember', 'zor'], ['sayi', 'orta'], ['sayi', 'zor'], ['problem', 'orta'], ['problem', 'zor'], ['dikdortgen', null]];
-  const tam = uretici(HAVUZ, DENEME, { cokgen: 3, cember: 5, sayi: 6, problem: 5, dikdortgen: 3 }), soruUret = tam.soruUret;
+  const tam = uretici(HAVUZ, DENEME, { cokgen: 3, cember: 5, sayi: 6, problem: 5, dikdortgen: 3 }, PUAN), soruUret = tam.soruUret;
   // Dikdörtgenin çevresi 30 Aralık 2026 Çarşamba günü açılır, bireysel ve grup (kullanıcı istedi); o güne kadar yerine önceki konulardan soru gelir.
   const CEVRE_ACILIS = new Date(2026, 11, 30).getTime(), konuAcik = (k, t = Date.now()) => k !== 'dikdortgen' || t >= CEVRE_ACILIS;
-  const kume = t => konuAcik('dikdortgen', t) ? tam : uretici(HAVUZ, [...DENEME.slice(0, -1), [sec(['cokgen', 'cember', 'sayi', 'problem']), null]], { cokgen: 4, cember: 5, sayi: 7, problem: 6 });
+  const kume = t => konuAcik('dikdortgen', t) ? tam : uretici(HAVUZ, [...DENEME.slice(0, -1), [sec(['cokgen', 'cember', 'sayi', 'problem']), null]], { cokgen: 4, cember: 5, sayi: 7, problem: 6 }, PUAN);
   const denemeUret = (son, t) => kume(t).denemeUret(son), grupUret = (son, t) => kume(t).grupUret(son);
 
   function cevapDogruMu(s, v) {

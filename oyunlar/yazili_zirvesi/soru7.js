@@ -529,7 +529,15 @@
   const HAVUZ = { yuzey, hacim, birim, problem, veri };
   // Bir tırmanış = Senaryo 3 dağılımı (yüzey 2, hacim 1, birim 1, problem 1, veri 2)
   const DENEME = [['yuzey', 'orta'], ['yuzey', 'zor'], ['hacim', null], ['birim', null], ['problem', null], ['veri', 'orta'], ['veri', 'zor']];
-  const { soruUret, denemeUret, grupUret } = uretici(HAVUZ, DENEME, { yuzey: 5, hacim: 4, birim: 4, problem: 4, veri: 5 });
+  // Grup puanı → soru tipleri (ölçüsü soru.js'te)
+  const PUAN = {
+    10: 'yuzeyIfade tabanYukseklik litreCevir uygunBirim aciklikBul tepeDeger turHangisi cizgiGrafik',
+    20: 'kupYuzey enBuyukYuz karsiYuz hacimHesap kupHacim eksikAyrit birimCevir esitHacim ortalamaBul ortancaBul grafikOku',
+    30: 'yuzeyHesap acinimAlan kupAyritBul hacimSira suYuksekligi hacimIfade birimSirala kutuLitre depoLitre eksikBirim birimIfade akvaryumSu musluk kamyonSefer kutuYukseklik temsilDeger istikrarli veriIfade',
+    40: 'acikKutu kupDiz kesilenPrizma kupAyritHacim katHacim ayniHacim toplamHacim paketKagit odaBoya yagmurDeposu ambalajSec hatSec eksikVeri yeniVeri',
+    50: 'ayritBul ayritKat torfViyol havuzFayans tasBatir omsBul'
+  };
+  const { soruUret, denemeUret, grupUret } = uretici(HAVUZ, DENEME, { yuzey: 5, hacim: 4, birim: 4, problem: 4, veri: 5 }, PUAN);
 
   const ZirveSoru7 = { KONULAR, HAVUZ, Y, sayiOku, soruUret, denemeUret, grupUret, cevapDogruMu, cevapYaz };
   if (dugum) module.exports = ZirveSoru7;

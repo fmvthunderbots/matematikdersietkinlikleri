@@ -224,3 +224,16 @@ test('havuz tükenince en eski görülen soru gelir', () => {
   const hepsi = new Set(); for (let i = 0; i < 4000; i++) for (const f of HAVUZ.cokgen.zor) hepsi.add(`${f.name}|${f().anahtar}`);
   const son = [...hepsi], ilk = new Set(son.slice(0, 6)); for (let i = 0; i < 20; i++) assert.ok(ilk.has(soruUret('cokgen', 'zor', son).anahtar));
 });
+
+test('grup puanı: her soru tipinin zorluğuna göre puanı var, 50 arada bir çıkar', () => {
+  for (const f of ['./soru.js', './soru6.js', './soru7.js']) {
+    const M = require(f);
+    for (const k in M.HAVUZ) for (const z of ['orta', 'zor']) {
+      const kalip = [];   // kullanılan kalıp sona kaldığı için her tip bir kez gelir
+      for (const _ of M.HAVUZ[k][z]) { const s = M.soruUret(k, z, [], kalip); assert.ok((z === 'orta' ? [10, 20, 30, 40] : [30, 40, 50]).includes(s.puan), `${f} ${k} ${s.kalip}: ${s.puan}`); }
+      assert.strictEqual(new Set(kalip).size, M.HAVUZ[k][z].length, `${f} ${k} ${z}`);
+    }
+    let elli = 0; for (let i = 0; i < 200; i++) { const p = M.grupUret([]).map(s => s.puan); elli += p.filter(x => x === 50).length; assert.ok(new Set(p).size >= 4, `${f} ${p}`); }
+    assert.ok(elli / 200 > .5 && elli / 200 < 3, `${f} oyun başına 50 puan: ${elli / 200}`);
+  }
+});

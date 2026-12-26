@@ -584,7 +584,15 @@
   const HAVUZ = { ondalik, bolme, problem, uzunluk, veri };
   // Bir tırmanış = gerçek yazılının dağılımı (1-1-2-1-2)
   const DENEME = [['ondalik', null], ['bolme', null], ['problem', 'orta'], ['problem', 'zor'], ['uzunluk', null], ['veri', 'orta'], ['veri', 'zor']];
-  const { soruUret, denemeUret, grupUret } = uretici(HAVUZ, DENEME, { ondalik: 3, bolme: 3, problem: 6, uzunluk: 4, veri: 6 });
+  // Grup puanı → soru tipleri (ölçüsü soru.js'te)
+  const PUAN = {
+    10: 'basamakDegeri6 yuzlukModel devirAcilim devirCizgisi uygunBirim birimBul veriTuru arastirmaSorusu cevapEsle hedefKitle',
+    20: 'cozumluYaz toplamHangisi yuvarla dogruOku kesirOndalik esitPaylas duzgunKenar bardakDoldur kalanKesir paraUstu kesrinKesri birimCevir esitUzunluk boyFarki turUclusu kacNicel karsilastirma yonlendirici',
+    30: 'yuvarlaHangisi ondalikSirala ikiDeger hesapMakinesi bolmeIfade atikTopla kesirdenDiger yuzdeKalan indirimli surahiBosluk indirimTaksit ucUca parkRafi eskiOlcu uzunlukSirala turSayisi tabloTuru ayniKonu nedenDegil soruDuzelt veriIfade katilimciSec',
+    40: 'seritBasamak fiyatTopla devirliHangisi devirliKesir kesirSirala kacinciRakam direkAralik kampanya ikiMarket muzeSuresi bellekDosya kdvToplam ikinciPaket ipZinciri karsilikliYuru misirKesri telEkle seritCevre hangileriTur hangileriArastirma',
+    50: 'usluToplam yakitKarsilastir bahceAlani fidanBoyu kesimSuresi'
+  };
+  const { soruUret, denemeUret, grupUret } = uretici(HAVUZ, DENEME, { ondalik: 3, bolme: 3, problem: 6, uzunluk: 4, veri: 6 }, PUAN);
 
   function cevapDogruMu(s, v) {
     if (s.tip !== 'sayi') return Z.cevapDogruMu(s, v);
