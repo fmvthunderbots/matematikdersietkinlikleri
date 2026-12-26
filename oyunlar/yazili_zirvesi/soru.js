@@ -631,10 +631,7 @@
   }
   const cevapYaz = s => s.tip === 'sayi' ? Y(s.cevap) + (s.birim ? ' ' + s.birim : '') : s.cevap;
 
-  // Grup modunda sorunun zorluk basamağı, 1-5: zor havuzu +2, cevabı yazılan ya da sıralanan +1, çözümü iki ve daha çok işlemli olan +1 (üç sınıfta ortak)
-  const zorlukBasamagi = s => 1 + (s.zorluk === 'zor' ? 2 : 0) + (s.tip !== 'sik' ? 1 : 0) + ((s.cozum.replace(/<[^>]*>/g, '').match(/=/g) || []).length > 1 ? 1 : 0);
-
-  const ZirveSoru = { KONULAR, HAVUZ, Y, sayiOku, okunus, kartSayisi, soruUret, denemeUret, grupUret, konuAcik, CEVRE_ACILIS, cevapDogruMu, cevapYaz, zorlukBasamagi,
+  const ZirveSoru = { KONULAR, HAVUZ, Y, sayiOku, okunus, kartSayisi, soruUret, denemeUret, grupUret, konuAcik, CEVRE_ACILIS, cevapDogruMu, cevapYaz,
     yardim: { r, sec, karistir, secN, AD, sayi, sik, sira, tablo, svg, yazi, nokta, izgara, ifadeSorusu, uretici, MUREKKEP, DOLGU, KIRMIZI } };   // soru6.js kullanır
   if (typeof module !== 'undefined' && module.exports) module.exports = ZirveSoru;
   else globalThis.ZirveSoru = ZirveSoru;
