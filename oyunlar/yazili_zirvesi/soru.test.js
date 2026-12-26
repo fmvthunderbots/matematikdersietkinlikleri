@@ -224,3 +224,13 @@ test('havuz tükenince en eski görülen soru gelir', () => {
   const hepsi = new Set(); for (let i = 0; i < 4000; i++) for (const f of HAVUZ.cokgen.zor) hepsi.add(`${f.name}|${f().anahtar}`);
   const son = [...hepsi], ilk = new Set(son.slice(0, 6)); for (let i = 0; i < 20; i++) assert.ok(ilk.has(soruUret('cokgen', 'zor', son).anahtar));
 });
+
+test('grup puanı: zorluk basamağı 1-5, zor havuzu daha yüksek, her sınıfın oyununda en az 4 farklı puan', () => {
+  const { zorlukBasamagi } = require('./soru.js');
+  assert.deepStrictEqual([['orta', 'sik', 'a'], ['orta', 'sayi', '3 + 4 = 7'], ['orta', 'sayi', '3 + 4 = 7, 7 × 2 = 14'], ['zor', 'sik', '<b class="x">a</b>'], ['zor', 'sira', '1 = 1, 2 = 2']].map(([zorluk, tip, cozum]) => zorlukBasamagi({ zorluk, tip, cozum })), [1, 2, 3, 3, 5]);
+  for (const f of ['./soru.js', './soru6.js', './soru7.js']) for (let i = 0; i < 25; i++) {
+    const g = require(f).grupUret([]), b = g.map(zorlukBasamagi);
+    assert.ok(b.every(x => Number.isInteger(x) && x >= 1 && x <= 5), f); assert.ok(new Set(b).size >= 4, f);
+    g.forEach((s, j) => assert.ok(s.zorluk === 'zor' ? b[j] >= 3 : b[j] <= 3, f));
+  }
+});

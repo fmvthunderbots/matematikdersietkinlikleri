@@ -212,6 +212,11 @@ button:focus-visible, .girdi:focus-visible { outline: 3px solid var(--buz); outl
 .takim .orta { min-width: 0; }
 .takim .x2 { font-size: 11px; font-weight: 900; color: var(--altin); }
 .takim .p { margin-left: auto; font: 800 27px 'Baloo 2', sans-serif; color: var(--altin); }
+.takim { position: relative; } .takim.arti { box-shadow: 0 0 0 3px #2fbf71; } .takim.eksi { box-shadow: 0 0 0 3px #f0544f; }
+.takim .fark { position: absolute; right: 8px; bottom: -17px; z-index: 2; padding: 1px 12px; border-radius: 999px; background: #17834b; color: #fff; font: 800 21px/1.25 'Baloo 2', sans-serif; animation: gir .4s ease; } .takim.eksi .fark { background: #c22f2a; }
+#smKart .soruUst { flex-wrap: wrap; } #smKart .soruPuan { font-size: 16px; margin-left: auto; } #smKart .soruPuan b { font: 800 25px/1.2 'Baloo 2', sans-serif; margin-left: 6px; } .yildizlar { letter-spacing: 1px; }
+@media (max-width: 480px) { #smKart .soruPuan { font-size: 13px; padding: 2px 9px; } #smKart .soruPuan b { font-size: 21px; margin-left: 3px; } .yildizlar { letter-spacing: 0; } .takim .fark { font-size: 17px; right: 3px; } }
+#smKart.altin { border-color: var(--altin); box-shadow: 0 0 34px rgba(255, 209, 102, .6); }
 #grupPist { width: calc(100% - 32px); margin: 0 16px; height: clamp(84px, 17vh, 150px); flex-shrink: 0; border-radius: 16px; border: 2px solid rgba(255, 255, 255, .4); display: block; }
 .izgara { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(3, 1fr); gap: 9px; padding: 10px 16px 4px; }
 .kampKart {
@@ -234,8 +239,10 @@ button:focus-visible, .girdi:focus-visible { outline: 3px solid var(--buz); outl
 .sansSec button:hover, .sansSec button:focus-visible { background: rgba(255, 255, 255, .22); }
 .sansSec b { color: var(--altin); margin-left: 6px; }
 .sansSonuc { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 7px; }
-.sansSonuc li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 15px; border-radius: 13px; background: rgba(255, 255, 255, .08); font-weight: 900; font-size: 18px; animation: gir .4s ease; }
-.sansSonuc b { font: 800 23px 'Baloo 2', sans-serif; white-space: nowrap; } .sansSonuc .arti b { color: #a8ffcb; } .sansSonuc .eksi b { color: #ffc4bd; }
+#olayModal .sansOlan { font-size: 20px; font-weight: 900; color: var(--altin); margin-top: 10px; }
+.sansSonuc li { display: grid; grid-template-columns: 1fr auto minmax(92px, auto); align-items: center; text-align: left; gap: 12px; padding: 8px 15px; border-radius: 13px; background: rgba(255, 255, 255, .08); font-weight: 900; font-size: 18px; animation: gir .4s ease; }
+.sansSonuc b { font: 800 25px/1.2 'Baloo 2', sans-serif; white-space: nowrap; text-align: right; } .sansSonuc s { font-size: 17px; opacity: .65; margin-right: 5px; }
+.sansSonuc i { font: 800 14px/1.3 'Baloo 2', sans-serif; opacity: .7; padding: 1px 11px; border-radius: 999px; } .sansSonuc .arti i, .sansSonuc .eksi i { font-size: 21px; opacity: 1; color: #fff; background: #17834b; } .sansSonuc .eksi i { background: #c22f2a; }
 #olayModal .sansBekle { font-size: 24px; font-weight: 900; margin: 22px 0; animation: gir .5s ease infinite alternate; }
 .izgara.final .kampKart:not(:disabled) { border-color: var(--altin); box-shadow: 0 0 14px rgba(255, 209, 102, .55); }
 .halat { width: 1em; height: 1em; vertical-align: -.12em; font-size: inherit; }
@@ -419,7 +426,7 @@ button:focus-visible, .girdi:focus-visible { outline: 3px solid var(--buz); outl
         <div class="bilgi"><b><span id="soruSay">8</span> soru, 5 etap, 1 zirve!</b> Soruları kafandan çöz. Süre bitse de çözebilirsin; hızlı ve üst üste doğru çözen ek puan alır. Etaplar arasında yolda eşya çıkar: iyileri al, kötülerden kaç.</div>
       </div>
       <div id="grupForm" class="gizli">
-        <div class="bilgi">🔴 <b>Kırmızı Krampon</b>, 🔵 <b>Mavi Pusula</b> ve 🟡 <b>Sarı Fener</b> sırayla kamp bayrağı açar. 30 bayrakta <b>22 soru</b> ve <b>8 şans kartı</b> var: yer değiştir, puan kap, öne geç! Orta soru <b>20</b>, zor soru <b>40</b> puan; son 6 bayrakta puanlar <b>2 kat</b>. Yanlış cevap puan düşürmez.</div>
+        <div class="bilgi">🔴 <b>Kırmızı Krampon</b>, 🔵 <b>Mavi Pusula</b> ve 🟡 <b>Sarı Fener</b> sırayla kamp bayrağı açar. 30 bayrakta <b>22 soru</b> ve <b>8 şans kartı</b> var: yer değiştir, puan kap, öne geç! Sorular zorluğuna göre <b>10–70 puan</b>, 3 bayrakta <b>⭐ +50</b> gizli. Yanlış cevap puan düşürmez.</div>
       </div>
       <div class="konular" id="konular"></div>
       <button id="basla" class="buyukDugme">Tırmanışa Başla ⛏️</button>
@@ -1016,36 +1023,41 @@ const OLAYLAR = [
   { e: '🌫️', a: 'Yoğun Sis', d: 'Yolu göremediniz, geri döndünüz.', tur: 'puan', p: -30 },
   { e: '🧊', a: 'Buzlu Taş', d: 'Ayağınız kaydı, yavaşladınız.', tur: 'puan', p: -20 }
 ];
-const GRUP_PUAN = { orta: 20, zor: 40 }, BAYRAK = 30, SON_ETAP = 6;
-const sonEtap = () => G.sonTur !== null || G.acilan >= BAYRAK - SON_ETAP;   // son 6 bayrak ve son tur: puanlar 2 kat, kart çıkmaz
+const GRUP_PUAN = [0, 10, 20, 30, 50, 70], ALTIN = 50, BAYRAK = 30, SON_ETAP = 3;   // GRUP_PUAN: zorluk basamağına göre (soru.js zorlukBasamagi)
+const sonEtap = () => G.sonTur !== null || G.acilan >= BAYRAK - SON_ETAP;   // herkesin son hamlesi: kart çıkmaz
 const G = { takim: [], sira: 0, kartlar: [], acilan: 0, sonTur: null };
 function grupBasla() {
   kutlamaKapat(); durum = 'grup'; ekranlar('grup'); sahne.serit = 0; sahne.ilerleme = 0; etabaGit(0, false); ruzgarBaslat(); baslaSes();
   const olaylar = [...OLAYLAR.slice(0, 5), ...karistir(OLAYLAR.slice(5)).slice(0, 3)];
   const kartlar = GrupSans.diz(grupUret(gecmisOku()).map(s => ({ s })), olaylar.map(o => ({ o })), 3, SON_ETAP);   // açılış sırası: hangi bayrağa dokunulursa dokunulsun sıradaki çıkar
-  Object.assign(G, { takim: TAKIMLAR.map(t => ({ ...t, puan: 0, x2: false, yer: 0, faz: 0, efekt: '', efektBas: 0 })), sira: 0, kartlar, acilan: 0, sonTur: null, lider: null });
+  // Altın Bayrak: ikisi aradaki, biri son 3 hamledeki bir soruda. Puanı herkes için değil bir takım için artırır ki sıralama değişebilsin.
+  [...karistir(kartlar.slice(3, -SON_ETAP).filter(k => k.s)).slice(0, 2), sec(kartlar.slice(-SON_ETAP))].forEach(k => k.altin = true);
+  Object.assign(G, { takim: TAKIMLAR.map(t => ({ ...t, puan: 0, fark: 0, x2: false, yer: 0, faz: 0, efekt: '', efektBas: 0 })), sira: 0, kartlar, acilan: 0, sonTur: null, lider: null });
   $('sonTurDugme').disabled = false; $('sonTurDugme').textContent = '⏳ Son Tur'; bitirSifirla();
   $('izgara').classList.remove('final'); $('izgara').innerHTML = kartlar.map((_, i) => `<button class="kampKart" aria-label="${i + 1}. bayrak"><span class="e">🚩</span>${i + 1}</button>`).join('');
   [...$('izgara').children].forEach((b, i) => b.onclick = () => bayrakAc(i));
   takimCiz(); pistBoyutla();
 }
 function takimCiz() {
-  $('takimlar').innerHTML = G.takim.map((t, i) => `<div class="takim ${i === G.sira ? 'aktif' : ''}" style="${i === G.sira ? `border-color:${t.renk}` : ''}"><span class="e">${t.e}</span><div class="orta"><div class="ad">${t === G.lider ? '👑 ' : ''}${t.ad}</div>${t.x2 ? '<div class="x2">🔦 Sıradaki doğru 2 kat</div>' : ''}</div><span class="p">${t.puan}</span></div>`).join('');
-  const t = G.takim[G.sira]; $('gSira').textContent = `Sıra: ${t.e} ${t.ad}${G.sonTur !== null ? ` · Kalan hamle: ${G.sonTur}` : ''}${sonEtap() ? ' · Puanlar 2 kat!' : ''}`;
+  $('takimlar').innerHTML = G.takim.map((t, i) => `<div class="takim ${i === G.sira ? 'aktif' : ''} ${t.fark > 0 ? 'arti' : t.fark < 0 ? 'eksi' : ''}" style="${i === G.sira ? `border-color:${t.renk}` : ''}"><span class="e">${t.e}</span><div class="orta"><div class="ad">${t.puan ? ['🥇', '🥈', '🥉'][G.takim.filter(x => x.puan > t.puan).length] + ' ' : ''}${t.ad}</div>${t.x2 ? '<div class="x2">🔦 Sıradaki doğru 2 kat</div>' : ''}</div><span class="p">${t.puan}</span>${t.fark ? `<span class="fark">${farkYaz(t.fark)}</span>` : ''}</div>`).join('');
+  const t = G.takim[G.sira]; $('gSira').textContent = `Sıra: ${t.e} ${t.ad}${G.sonTur !== null ? ` · Kalan hamle: ${G.sonTur}` : ''}`;
 }
+const farkYaz = f => f > 0 ? '+' + f : '−' + -f;
 function takimEfekt(i, tur) { G.takim[i].efekt = tur; G.takim[i].efektBas = performance.now(); }
 function bayrakAc(i) {
   const el = $('izgara').children[i]; if (el.disabled || durum !== 'grup' || !$('soruModal').classList.contains('gizli') || !$('olayModal').classList.contains('gizli')) return;
   const k = sonEtap() ? G.kartlar.pop() : G.kartlar.shift();   // sondakiler hep soru
-  sesHazir(); bayrakSes(); k.o ? olayAc(k.o, el) : grupSoru(k.s, el, i);
+  sesHazir(); bayrakSes(); G.takim.forEach(t => t.fark = 0); takimCiz();
+  k.o ? olayAc(k.o, el) : grupSoru(k, el, i);
 }
-function grupSoru(s, el, i) {
-  const no = G.sira, t = G.takim[no], kat = (t.x2 ? 2 : 1) * (sonEtap() ? 2 : 1), puan = GRUP_PUAN[s.zorluk] * kat; gecmisEkle(s.anahtar); goster('soruModal', true);
-  soruKur($('smKart'), s, `${t.e} ${t.ad} · ${i + 1}. bayrak · ${KONULAR[s.konu].ad}`, `${PUAN_AD[s.zorluk]} · ${puan} puan${kat > 1 ? ` (${kat} kat)` : ''}`, dogru => {
+function grupSoru({ s, altin }, el, i) {
+  const no = G.sira, t = G.takim[no], b = ZirveSoru.zorlukBasamagi(s), puan = GRUP_PUAN[b] * (t.x2 ? 2 : 1) + (altin ? ALTIN : 0); gecmisEkle(s.anahtar); goster('soruModal', true);
+  $('smKart').classList.toggle('altin', !!altin); if (altin) { etapSes(); bildir(`⭐ Altın Bayrak! +${ALTIN} puan`); }
+  soruKur($('smKart'), s, `${t.e} ${t.ad} · ${i + 1}. bayrak · ${KONULAR[s.konu].ad}`, `<span class="yildizlar" aria-label="Zorluk ${b}/5">${'★'.repeat(b)}${'☆'.repeat(5 - b)}</span>${t.x2 ? ' 🔦 2 kat' : ''}${altin ? ` ⭐ +${ALTIN}` : ''} <b>${puan} puan</b>`, dogru => {
     el.disabled = true; el.innerHTML = `<span class="e">${dogru ? t.e : '💨'}</span>${dogru ? '+' + puan : 'kaydı'}`;
-    if (dogru) { t.puan += puan; t.x2 = false; dogruSes(); firlaSes(); } else { yanlisSes(); kaymaSes(); }
+    if (dogru) { t.puan += puan; t.fark = puan; t.x2 = false; dogruSes(); firlaSes(); } else { yanlisSes(); kaymaSes(); }
     takimCiz(); takimEfekt(no, dogru ? 'firla' : 'kay');
-    grupEfekt(dogru, t, puan, () => cozumGoster(dogru, dogru ? `Doğru! ${t.ad} +${puan} puan` : 'Bu kez olmadı.', () => { goster('soruModal', false); siradaki(); }));
+    grupEfekt(dogru, t, puan, () => cozumGoster(dogru, dogru ? `Doğru! ${t.ad}: ${t.puan - puan} + ${puan} = ${t.puan} puan` : `Bu kez olmadı. ${t.ad}: puan değişmedi (${t.puan}).`, () => { goster('soruModal', false); siradaki(); }));
   });
 }
 /* Cevap sonrası: doğruysa takımın dağcısı zirveye doğru fırlar, yanlışsa karda kayar */
@@ -1068,14 +1080,16 @@ function olayAc(o, el) {
   const no = G.sira, t = G.takim[no], puanlar = G.takim.map(x => x.puan), sec = GrupSans.secenekler(o, puanlar, no);
   const kur = alt => { $('olayKart').innerHTML = `<small class="sansUst">ŞANS KARTI · ${t.e} ${t.ad}</small><div class="e">${simge(o.e)}</div><h2>${o.a}</h2><p>${o.d}</p>${alt}`; };
   const bitir = secim => {
-    const { puan: yeni, teselli } = GrupSans.sonuc(o, puanlar, no, secim), fark = yeni.map((p, i) => p - puanlar[i]), degisen = fark.some(f => f), iyi = o.tur === 'x2' || fark[no] > 0 || (fark[no] === 0 && fark.some(f => f < 0));
-    const not = secim === 'kalsin' ? 'Yerinizde kaldınız.' : o.tur === 'x2' ? 'Fener yandı!' : !degisen ? 'Puanınız yoktu, kaybınız da yok.' : teselli ? `Kart boşa çıktı, yerine +${GrupSans.TESELLI} puan!` : '';
+    const { puan: yeni, teselli } = GrupSans.sonuc(o, puanlar, no, secim), fark = yeni.map((p, i) => p - puanlar[i]), degisen = fark.some(f => f), ad = i => G.takim[i].ad, artan = [0, 1, 2].filter(i => fark[i] > 0), azalan = [0, 1, 2].filter(i => fark[i] < 0), iyi = o.tur === 'x2' || fark[no] > 0 || (fark[no] === 0 && fark.some(f => f < 0));
+    const not = secim === 'kalsin' ? 'Yerinizde kaldınız, puanlar aynı.' : o.tur === 'x2' ? `${ad(no)} sıradaki doğru cevabında 2 kat puan alacak!` : !degisen ? 'Puanınız yoktu, kaybınız da yok.' : teselli ? `Kart kimseyi etkilemedi. Yerine ${ad(no)} ${GrupSans.TESELLI} puan kazandı!`
+      : artan.length && azalan.length ? (o.tur === 'kanca' ? `${ad(no)}, ${ad(azalan[0])} takımından ${fark[no]} puan kaptı!` : `${ad(artan[0])} ile ${ad(azalan[0])} yer değiştirdi!`)
+      : artan.length ? `${ad(no)} ${o.tur === 'gec' ? 'öne atladı, ' : ''}${fark[no]} puan kazandı!` : `${azalan.map(i => `${ad(i)} ${-fark[i]}`).join(' ve ')} puan kaybetti!`;
     iyi ? iyiSes() : degisen ? kotuSes() : fenerSes();
-    kur(`<ul class="sansSonuc">${G.takim.map((x, i) => fark[i] ? `<li class="${fark[i] > 0 ? 'arti' : 'eksi'}"><span>${x.e} ${x.ad}</span><b>${puanlar[i]} → ${yeni[i]}</b></li>` : '').join('')}</ul>${not ? `<p>${not}</p>` : ''}<button class="buyukDugme dar" id="olayTamam">Devam ▶</button>`);
+    kur(`<p class="sansOlan">${not}</p>${degisen ? `<ul class="sansSonuc">${G.takim.map((x, i) => `<li class="${fark[i] > 0 ? 'arti' : fark[i] < 0 ? 'eksi' : ''}"><span>${x.e} ${x.ad}</span><i>${fark[i] ? farkYaz(fark[i]) : 'aynı'}</i><b>${fark[i] ? `<s>${puanlar[i]}</s> ` : ''}${yeni[i]}</b></li>`).join('')}</ul>` : ''}<button class="buyukDugme dar" id="olayTamam">Devam ▶</button>`);
     $('olayTamam').focus({ preventScroll: true });
     $('olayTamam').onclick = () => {
       if (o.tur === 'x2') t.x2 = true;
-      G.takim.forEach((x, i) => { x.puan = yeni[i]; if (fark[i]) takimEfekt(i, fark[i] > 0 ? 'firla' : 'kay'); });
+      G.takim.forEach((x, i) => { x.puan = yeni[i]; x.fark = fark[i]; if (fark[i]) takimEfekt(i, fark[i] > 0 ? 'firla' : 'kay'); });
       el.disabled = true; el.innerHTML = `<span class="e">${simge(o.e)}</span>${t.e}`;
       goster('olayModal', false); siradaki();
     };
@@ -1100,14 +1114,14 @@ function siradaki() {
   if (G.acilan === BAYRAK - SON_ETAP && G.sonTur === null) sonEtapAc();
 }
 function sonEtapAc() {
-  $('izgara').classList.add('final'); etapSes();
-  $('olayKart').innerHTML = `<div class="e">🚩</div><h2>Zirve Etabı!</h2><p>Son ${SON_ETAP} bayrak. Artık şans kartı yok, her doğru cevap <b>2 kat puan</b>: orta ${GRUP_PUAN.orta * 2}, zor ${GRUP_PUAN.zor * 2}!</p><button class="buyukDugme dar" id="olayTamam">Devam ▶</button>`;
+  $('izgara').classList.add('final'); $('sonTurDugme').disabled = true; etapSes();
+  $('olayKart').innerHTML = `<div class="e">🚩</div><h2>Son 3 Bayrak!</h2><p>Her takımın bir hamlesi kaldı. Birinde <b>⭐ Altın Bayrak (+${ALTIN})</b> gizli. Kime çıkacak?</p><button class="buyukDugme dar" id="olayTamam">Devam ▶</button>`;
   goster('olayModal', true); $('olayTamam').focus({ preventScroll: true }); $('olayTamam').onclick = () => goster('olayModal', false);
 }
 $('sonTurDugme').onclick = () => {
   if (G.sonTur !== null) return;
   G.sonTur = Math.min(3, BAYRAK - G.acilan); $('izgara').classList.add('final'); $('sonTurDugme').disabled = true; $('sonTurDugme').textContent = '⏳ Son tur başladı';
-  takimCiz(); bildir('Son tur! Her takımın bir hamlesi kaldı, puanlar 2 kat.');
+  takimCiz(); bildir(`Son tur! Her takımın bir hamlesi kaldı. Birinde ⭐ Altın Bayrak (+${ALTIN}) gizli.`);
 };
 let bitirZaman = 0;
 function bitirSifirla() { clearTimeout(bitirZaman); bitirZaman = 0; $('bitirDugme').textContent = '🏔️ Tırmanışı Bitir'; }
