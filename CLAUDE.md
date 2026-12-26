@@ -80,7 +80,9 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   Yazılı Arenası da puan/10 (tipik oyun ~1700 jeton; kullanıcı 25 Aralık 2026'da onayladı). Grup/düello jeton vermez. Yeni 5. sınıf oyunu: firebase-database satırından sonra
   `<script src="../../ortak/jeton_bilgi.js" data-sinif="5"></script>`, oyun sonunda `jetonYatir(...)`. Anıtkabir Yolu puan/ad tutmaz, jetonu yok.
 - `oyunlar/yazili_zirvesi/` (5, 6 ve 7. sınıf, 2. yazılıya hazırlık; bireysel ve grup, düello yok): soru motoru `soru.js` (5 konu, 65 soru tipi;
-  bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 sürpriz), `node --test oyunlar/yazili_zirvesi/` ile denenir.
+  bireyselde 8 soru yazılıdaki dağılımla 1-2-2-2-1, grupta 22 soru + 8 şans kartı), `node --test oyunlar/yazili_zirvesi/` ile denenir.
+  Grup modu (kullanıcı 26 Aralık 2026'da istedi, yeni grup oyunları da böyle olacak): kart kuralları `ortak/grup_sans.js` (yer değiştirme, öne geçme, puan kapma, çığ, riskli yol...), oyun yalnız kartın adını/yazısını verir (`OLAYLAR`).
+  Orta soru 20, zor soru 40 puan; son 6 bayrak ve Son Tur'da 2 kat ve kart çıkmaz; ilk 3 bayrak da hep soru (`GrupSans.diz`).
   Puan `scores_yazili_zirvesi`; jeton (puan/10, tavan yok) 4 İşlem 1 Kelime kumbarasına `oyun: 'zirve'` ile girer. Dikdörtgenin çevresi konusu 30 Aralık 2026 Çarşamba günü bireysel ve grupta açılır (`CEVRE_ACILIS`), o güne kadar yerine önceki konulardan soru gelir. Çemberden Üçgene konusunda üçgenin çevresi sorulmaz (kullanıcı istedi): çeşit, neden ve yarıçap/çaptan çıkarım sorulur. Tema kış dağcılığı;
   yılbaşı/Noel ögesi yok (MEB). Denemek için `?yerel=1` (puan ve jeton yazılmaz).
   6. sınıf aynı sayfadır, adrese `?sinif=6` eklenir: soru motoru `soru6.js` (`soru.js`'in yardımcılarını kullanır; 5 konu, 75 soru tipi; veri konusunda yalnız veri türü ve araştırma sorusu, ortalama/ortanca/grafik yok (kullanıcı istedi); bireyselde 7 soru
