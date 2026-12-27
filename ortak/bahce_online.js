@@ -39,12 +39,12 @@ function onBaglan(sube){
   const d = onDb(); if (!d) return;
   d.ref('.info/serverTimeOffset').once('value', s => { ON.fark = s.val() || 0; });
   ON.ref = d.ref('bahce_online/' + onAnahtar(sube));
-  ON.ben = ON.ref.child(ON.kim); ON.ben.onDisconnect().remove();
+  ON.ben = ON.ref.child(ON.kim); ON.ben.onDisconnect().remove().catch(() => {});   // kural yoksa (yüklenmemişse) sessizce çalışmaz
   ON.ref.on('child_added', onGeldi); ON.ref.on('child_changed', onGeldi); ON.ref.on('child_removed', s => onGitti(s.key));
 }
 function onBirak(){
   if (!ON.sube) return;
-  if (ON.ben) { ON.ben.onDisconnect().cancel(); ON.ben.remove().catch(() => {}); }
+  if (ON.ben) { ON.ben.onDisconnect().cancel().catch(() => {}); ON.ben.remove().catch(() => {}); }
   if (ON.ref) ON.ref.off();
   [...ON.uzak.keys()].forEach(onGitti);
   ON.ref = ON.ben = null; ON.sube = ''; ON.balon = null;
