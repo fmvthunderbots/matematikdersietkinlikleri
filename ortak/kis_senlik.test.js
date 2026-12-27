@@ -55,8 +55,8 @@ test('haftalık yapılar: haftalar sıralı (boşluk yalnız yarıyıl tatili), 
   assert.ok(kb >= Y[Y.length - 1].bitis + 5 * g);   // son haftanın ödülü şenlikten sonraki okul haftasında alınabilsin
   assert.strictEqual(new Set(Y.map(y => y.id)).size, Y.length); assert.strictEqual(Y[0].id, 'kale');   // 'kale' ödül kayıtlarında var, değişmez
   assert.strictEqual(new Date(Y[1].bas).getDay(), 1); assert.ok(aktif(Y[0], Y[1].bas - 1) && !aktif(Y[0], Y[1].bas) && aktif(Y[1], Y[1].bas));
-  assert.strictEqual(simdi(Y[1].bas - 1).id, 'kale'); assert.strictEqual(simdi(Y[1].bas).id, 'kule'); assert.strictEqual(simdi(Y[Y.length - 1].bitis + 5 * g).id, 'roket');
-  assert.deepStrictEqual(Array.from(Y, y => y.id), ['kale', 'kule', 'gozlemevi', 'degirmen', 'balon', 'saat', 'dolap', 'roket']); assert.strictEqual(Y[Y.length - 1].bitis, vm.runInContext('SENLIK_BITIS', ctx));   // 28 Şubat'a kadar
+  assert.strictEqual(simdi(Y[1].bas - 1).id, 'kale'); assert.strictEqual(simdi(Y[1].bas).id, 'iglo'); assert.strictEqual(simdi(Y[Y.length - 1].bitis + 5 * g).id, 'roket');
+  assert.deepStrictEqual(Array.from(Y, y => y.id), ['kale', 'iglo', 'gozlemevi', 'degirmen', 'balon', 'saat', 'dolap', 'roket']); assert.strictEqual(Y[Y.length - 1].bitis, vm.runInContext('SENLIK_BITIS', ctx));   // 28 Şubat'a kadar
   Y.forEach((y, i) => { assert.ok(!Object.keys(Y[0]).some(k => y[k] === undefined), y.id + ': eksik alan'); if (i) assert.strictEqual(new Date(y.bas).getDay(), 1);
     Y.forEach((z, j) => { if (j > i) assert.ok(Math.hypot((y.yer - z.yer) * 1.4, y.ayak - z.ayak) > .2, y.id + '-' + z.id + ' üst üste'); }); });
   const oyun = [Y[1].bas - 1, Y[1].bas, Y[1].bas + g, Y[1].bitis].map(ts => ({kim: 'A', sube: '5-A', ts})), s = new Map([['5-A', 2], ['5-B', 3]]);
@@ -64,7 +64,19 @@ test('haftalık yapılar: haftalar sıralı (boşluk yalnız yarıyıl tatili), 
   const m = kaleIlerleme(oyun, s, Y[0], new Map([['5-B', 0], ['9-Z', 1]])); assert.strictEqual(m.get('5-B').oran, 1); assert.ok(m.get('5-A').oran < 1 && !m.has('9-Z'));
   ctx.yildizNok = () => '';   // bahce.js'te
   Y.forEach(y => { const c = Array.from({length: 11}, (_, e) => y.ciz(e)); assert.strictEqual(new Set(c).size, 11, y.id + ': her evre farklı'); c.forEach(x => assert.ok(!/undefined|NaN/.test(x))); });
-  assert.ok(Y[1].ciz(10).includes('sn-isin') && !Y[1].ciz(9).includes('sn-isin'));
+  assert.ok(Y[1].ciz(10).includes('#fbbf24') && !Y[1].ciz(9).includes('#fbbf24'));   // iglonun ışığı en son yanar
+});
+
+test('yarım kalan yapı: uzatma aralığında oynananlar da sayılır, kaldığı yerden biter, sırası zamana göre', () => {
+  const [Y] = vm.runInContext('[YAPILAR]', ctx), s = new Map([['A', 1], ['B', 1]]), t = Y[1].bas + 3600e3;
+  // A geçen hafta 6 oyunda kaldı; bu hafta 10 oyunla yeni yapıyı bitirdi, sonra 4 oyun daha oynadı. B geçen hafta bitirdi.
+  const oyun = [...Array(6)].map((_, i) => ({sube: 'A', ts: Y[0].bas + i})).concat([...Array(14)].map((_, i) => ({sube: 'A', ts: t + i})), [...Array(10)].map((_, i) => ({sube: 'B', ts: Y[0].bas + 100 + i})));
+  const yeni = kaleIlerleme(oyun, s, Y[1]); assert.strictEqual(yeni.get('A').oran, 1); assert.strictEqual(yeni.get('A').an, t + 9);
+  assert.strictEqual(kaleIlerleme(oyun, s, Y[0]).get('A').sayi, 6);   // uzatma yoksa yalnız kendi haftası
+  const m = kaleIlerleme(oyun, s, Y[0], new Map(), new Map([['A', [t + 10, Y[1].bitis]]]));
+  assert.strictEqual(m.get('A').sayi, 10); assert.strictEqual(m.get('A').oran, 1); assert.strictEqual(m.get('A').an, t + 13);
+  assert.strictEqual(m.get('B').sira, 1); assert.strictEqual(m.get('A').sira, 2);   // geç biten, zamanında bitirenden sonra gelir
+  assert.strictEqual(kaleIlerleme(oyun, s, Y[0], new Map(), new Map([['A', [Y[1].bitis, Y[1].bitis + 864e5]]])).get('A').sayi, 6);   // aralık dışı sayılmaz
 });
 
 test('yapı ödülü: ilk bitiren 1000, ikinci 500, sonrakiler 200; sıra hedefi dolduran oyunun saatinden, alınmış ödülün sırası değişmez', () => {

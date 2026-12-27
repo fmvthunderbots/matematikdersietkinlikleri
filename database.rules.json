@@ -2,6 +2,46 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "matemon_kartlar": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && root.child('matemon_yoneticiler').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['ad', 'tip', 'can', 's1ad', 's1guc', 'on', 'arka', 'sira'])",
+        "ad": { ".validate": "newData.isString() && newData.val().matches(/^[^<>\"`&]{1,18}$/)" },
+        "tip": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+        "can": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 300" },
+        "acik": { ".validate": "newData.isString() && newData.val().matches(/^[^<>\"`&]{0,200}$/)" },
+        "s1acik": { ".validate": "newData.isString() && newData.val().matches(/^[^<>\"`&]{0,200}$/)" },
+        "s2acik": { ".validate": "newData.isString() && newData.val().matches(/^[^<>\"`&]{0,200}$/)" },
+        "s1ad": { ".validate": "newData.isString() && newData.val().matches(/^[^<>\"`&]{1,24}$/)" },
+        "s2ad": { ".validate": "newData.isString() && newData.val().matches(/^[^<>\"`&]{1,24}$/)" },
+        "s1guc": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200" },
+        "s2guc": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200" },
+        "on": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 400000" },
+        "arka": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 400000" },
+        "sira": { ".validate": "newData.isNumber()" },
+        "$diger": { ".validate": false }
+      }
+    },
+    "matemon_yoneticiler": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "bahce_online": {
+      ".read": true,
+      "$sube": {
+        "$kim": {
+          ".write": "$sube.length <= 12 && $kim.length <= 60",
+          ".validate": "newData.hasChildren(['ad', 'x', 'y', 'ts'])",
+          "ad": { ".validate": "newData.isString() && newData.val().matches(/^[^<>\"`&]{1,60}$/)" },
+          "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+          "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+          "ts": { ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000" },
+          "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 30" },
+          "st": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "$diger": { ".validate": false }
+        }
+      }
+    },
     "$node": {
       ".read": "$node.beginsWith('students_') || $node.beginsWith('scores') || $node.beginsWith('zeka_skor_') || $node === 'meb_perilikosk_top10'",
       "$id": {
