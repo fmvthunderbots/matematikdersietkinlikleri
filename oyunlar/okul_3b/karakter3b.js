@@ -1,15 +1,18 @@
 // Okulu Gez 3B: öğrencinin karakteri üç boyutlu. Yalnız okul_3b.html kullanır.
 // Gövde, baş, kol ve bacaklar basit parçalar; renkler ortak/karakter.js'teki karakterden ve seçilen renkten gelir.
 // Yüz (gözler, ağız, gözlük) 2B çizimden kesilip başa yapıştırılır: gövde rengindeki pikseller saydam yapılır, geriye yüz kalır.
-// Şapka ve eldeki eşya kameraya dönük resim, pelerin sırtta düz levha, kolye göğüste levha (142 eşyanın hepsini 3B çizmemek için).
+// Eldeki eşya 3B model (esya3b.js); modeli olmayan eşya ve şapka kameraya dönük resim, pelerin sırtta düz levha, kolye göğüste levha.
 // ortak/karakter.js'in genel adlarını kullanır: ESYA, KARAKTER_CIZ, VARSAYILAN, govde, gorunumCoz, GOZLUK_YERI, KRAL_PELERIN.
 import * as THREE from './three.min.js';
+import {elEsyasi, KENDI_EL, MODELLI} from './esya3b.js';
 
 const KOYU = '#1b2140';
 const matlar = {};
 const mat = renk => matlar[renk] || (matlar[renk] = new THREE.MeshLambertMaterial({color: renk}));
 const KURE = new THREE.SphereGeometry(1, 20, 14), KONI = new THREE.ConeGeometry(1, 1, 12), SILINDIR = new THREE.CylinderGeometry(1, 1, 1, 10);
-const KOL = new THREE.CapsuleGeometry(1, 1, 4, 10);
+const KOL = new THREE.CapsuleGeometry(1, 1, 4, 10);   // bacak
+const KAPSUL = {}, kapsul = (r, h) => KAPSUL[r + ',' + h] || (KAPSUL[r + ',' + h] = new THREE.CapsuleGeometry(r, h, 4, 12));   // h: düz kısım; boy h + 2r
+const koyu = renk => '#' + new THREE.Color(renk).multiplyScalar(.8).getHexString();
 const GOLGE = new THREE.Mesh(new THREE.CircleGeometry(.38, 24), new THREE.MeshBasicMaterial({color: '#000', transparent: true, opacity: .16, depthWrite: false}));
 GOLGE.rotation.x = -Math.PI / 2; GOLGE.position.y = .015;
 
@@ -47,6 +50,8 @@ function gecisli(geo, c, c2){
   return new THREE.MeshLambertMaterial({vertexColors: true});
 }
 
+console.assert(ESYA_LISTE.filter(e => e.kat === 'el').every(e => MODELLI.includes(e.id)) && Object.values(KENDI_EL).every(a => MODELLI.includes(a)), 'okul_3b: 3B modeli olmayan el eşyası var (esya3b.js)');
+
 export function karakter3B(giy){
   const g = Object.assign({}, VARSAYILAN, giy);
   const k = ESYA[g.karakter] && KARAKTER_CIZ[g.karakter] ? ESYA[g.karakter] : ESYA.kar_damla, id = k.id;
@@ -72,13 +77,31 @@ export function karakter3B(giy){
     const m = ekle(new THREE.Mesh(SILINDIR, mat(renk))); m.position.set(x, y, z); m.scale.set(rr, h, rr); m.rotation.set(rx, 0, rz); return m; };
   const cift = f => [1, -1].forEach(f);
   const pivot = (x, y, z) => { const p = ekle(new THREE.Group()); p.position.set(x, y, z); return p; };
-  // Kol: omuzdan sarkar, s = yan (+1: +x). Elin (ya da kol ucunun) nesnesini döndürür.
+  // Kol: omuzdan sarkar, dirsekten bükülür; s = yan (+1: +x). {p: omuz, dir: dirsek, el, s} döndürür.
+  // el rengi verilirse kol ağzı, el ve başparmak; verilmezse (hayvan) yuvarlak pati.
   const kol = (s, x, y, rr, boy, renk, el, elR) => {
-    const p = pivot(s * x, y, 0), ic = ekle(new THREE.Group(), p); ic.rotation.z = s * .14;
-    const m = ekle(new THREE.Mesh(KOL, mat(renk)), ic); m.scale.set(rr, boy, rr); m.position.y = -boy / 2 - rr * .4;
-    kollar.push({p, s});
-    if (el) return top(el, 0, -boy - rr * 1.3, 0, elR, elR, elR, 0, 0, ic);
-    const u = ekle(new THREE.Object3D(), ic); u.position.y = -boy - rr; return u;
+    const p = pivot(s * x, y, 0), ic = ekle(new THREE.Group(), p), L = boy / 2; ic.rotation.z = s * .14;
+    top(renk, 0, -rr * .15, 0, rr * 1.04, rr * 1.04, rr * 1.04, 0, 0, ic);   // omuz
+    ekle(new THREE.Mesh(kapsul(rr, L), mat(renk)), ic).position.y = -L / 2;
+    const dir = ekle(new THREE.Group(), ic); dir.position.y = -L;
+    ekle(new THREE.Mesh(kapsul(rr * .92, L), mat(renk)), dir).position.y = -L / 2;
+    const k = {p, dir, s}; kollar.push(k);
+    if (el) {
+      const agiz = ekle(new THREE.Mesh(yeni(new THREE.TorusGeometry(rr * .88, rr * .26, 6, 16)), mat(koyu(renk))), dir); agiz.position.y = -L - rr * .35; agiz.rotation.x = Math.PI / 2;
+      k.el = top(el, 0, -L - rr - elR * .55, 0, elR, elR * 1.05, elR * .9, 0, 0, dir);
+      top(el, -s * elR * .55, -L - rr - elR * .4, -elR * .5, elR * .36, elR * .5, elR * .36, 0, 0, dir);   // başparmak: öne ve gövdeye doğru
+    } else k.el = top(renk, 0, -L - rr * .4, 0, rr * 1.15, rr * 1.15, rr * 1.15, 0, 0, dir);
+    return k;
+  };
+  // Eldeki eşya: 3B modeli varsa elin içine konur, kol eşyaya göre duruş alır; yoksa false (2B resim gösterilir).
+  const elAd = L('el') ? g.el : kendi('el') ? KENDI_EL[id] : '';
+  const esya = elAd ? elEsyasi(elAd, yeni, (svg, x0, y0, w, h) => yeni(svgDoku(kirp(svg, x0, y0, w, h), 256, Math.round(256 * h / w)))) : null;
+  let tutan = null;
+  const tut = (k, olcek = 1) => {
+    if (!esya) return false;
+    tutan = ekle(new THREE.Group(), k ? k.dir : grup); tutan.add(esya.g); esya.g.scale.setScalar(olcek);
+    if (k) { tutan.position.copy(k.el.position); k.tutus = esya.tutus; }
+    return true;
   };
   const yerel = o => () => { grup.updateMatrixWorld(); return grup.worldToLocal(o.getWorldPosition(new THREE.Vector3())); };
   // Yüz: 2B çizimin [x0..x0+w] x [y0..y0+h] kısmı, kürenin önüne (phi 3π/2 ± yarim, theta t1..t2) yapıştırılır.
@@ -121,7 +144,8 @@ export function karakter3B(giy){
       if (!L('yaka')) { const atki = ekle(new THREE.Mesh(yeni(new THREE.TorusGeometry(.24, .055, 8, 20)), mat('#dc2626'))); atki.position.y = .6; atki.rotation.x = Math.PI / 2;
         top('#dc2626', .12, .45, -.24, .06, .14, .03); }
       resim(L('sapka') || kendi('sapka'), 30, 0, 140, 130, 100, 62, ol, () => new THREE.Vector3(0, bY + R, 0), R);
-      resim(L('el'), 120, 50, 80, 150, 152, 170, ol, () => new THREE.Vector3(-.62, .82, 0), .08);
+      if (tut(null)) { tutan.position.set(-.66, .78, 0); tutan.quaternion.copy(esya.duru); }   // sol çubuk kolun ucu
+      else resim(L('el'), 120, 50, 80, 150, 152, 170, ol, () => new THREE.Vector3(-.62, .82, 0), .08);
       levha(L('yaka'), 50, 120, 100, 80, 100, 140, ol, ol, 0, .58, -.31, false);
       levha(L('pelerin'), 0, 50, 200, 160, 100, 92, .0075, .0075, 0, .62, .3, true);
     } else {
@@ -134,8 +158,8 @@ export function karakter3B(giy){
         top(kurabiye ? c2 : '#334155', 0, -.45, -.03, .09, .06, .13, 0, 0, p);
         bacaklar.push({p, s});
       });
-      kol(1, .29, .93, .065, .26, kolR, eldiven, .075);
-      const elSol = kol(-1, .29, .93, .065, .26, kolR, eldiven, .075);
+      kol(1, .29, .93, .065, .24, kolR, eldiven, .075);
+      const elSol = kol(-1, .29, .93, .065, .24, kolR, eldiven, .075);
       if (!kurabiye) cift(s => id === 'ins_elf' ? koni(ten, .05, .16, s * .27, 1.2, 0, 0, s * -1.1) : top(ten, s * .245, 1.13, 0, .05, .06, .04));
       // Saç: üst kapak + arka yarım küre; biçime göre ek parçalar. Ninja: saç yerine başlık.
       const sacGizli = /saclarGizli: true/.test(kaynak), h = sacGizli ? kolR : gor.h;
@@ -155,7 +179,7 @@ export function karakter3B(giy){
         top('#cbd5e1', 0, .76, .19, .16, .2, .08);
       }
       resim(kask ? '' : L('sapka') || kendi('sapka'), 30, 0, 140, 130, 100, 62, ol, () => new THREE.Vector3(0, bY + R, 0), R);
-      resim(L('el') || kendi('el'), 120, 50, 80, 150, 152, 172, ol, yerel(elSol), .35);   // pelerinin önünde kalsın
+      if (!tut(elSol)) resim(L('el') || kendi('el'), 120, 50, 80, 150, 152, 172, ol, yerel(elSol.el), .35);   // pelerinin önünde kalsın
       levha(L('yaka') || kendi('yaka'), 60, 130, 80, 70, 100, 150, ol, ol, 0, .84, -.165, false);
       levha(L('pelerin') || (/^ins_kral/.test(id) ? KRAL_PELERIN : ''), 0, 50, 200, 165, 100, 100, .0072, .0116, 0, L('pelerin') ? bY : bY + .25, .19, true);   // kral pelerini 2B'de omuzdan (y 140) başlar
     }
@@ -196,22 +220,30 @@ export function karakter3B(giy){
     if (id === 'kar_kurbaga') levha(gozluk, 40, 50, 120, 70, 100, 84, .0068, .0068, 0, 1.05, -.2, false);   // gözleri 3B, gözlük önlerine
     const ol = .0075;
     resim(L('sapka') || kendi('sapka'), 30, 0, 140, 130, 100, 62, ol, () => new THREE.Vector3(0, y0 + B, 0), .2);
-    resim(L('el') || kendi('el'), 120, 50, 80, 150, 152, 160, ol, yerel(elSol), .35);
+    if (!tut(elSol, .85)) resim(L('el') || kendi('el'), 120, 50, 80, 150, 152, 160, ol, yerel(elSol.el), .35);
     levha(L('yaka') || kendi('yaka'), 50, 125, 100, 80, 100, 150, ol, ol, 0, y0 - 25 / 63 * B, -(C * .92 + .015), false);
     levha(L('pelerin'), 0, 50, 200, 160, 100, 92, ol, ol, 0, y0 + 33 / 63 * B, C + .03, true);
   }
 
-  const kamYerel = new THREE.Vector3(), yon = new THREE.Vector3();
+  const kamYerel = new THREE.Vector3(), yon = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
   return {
     grup,
     // faz: adım evresi, guc: 0 duruyor .. 1 yürüyor; kamera: resimleri başın/elin önüne almak için.
     poz(faz, guc, kamera){
       const sn = Math.sin(faz) * guc;
-      kollar.forEach(({p, s}) => { p.rotation.x = sn * .75 * s; });
+      // Kol öne sallanırken dirsek bükülür; eşya tutan kol eşyanın duruşunda kalır, az sallanır.
+      kollar.forEach(({p, dir, s, tutus: t}) => {
+        p.rotation.x = (t ? t.omuz : 0) + sn * s * (t ? t.salla : .75);
+        dir.rotation.x = t ? t.dirsek : .12 + Math.max(0, sn * s) * .55;
+      });
       bacaklar.forEach(b => {
         if (b.ayak) { b.p.position.z = -.05 + sn * .09 * b.s; b.p.position.y = .07 + Math.max(0, sn * b.s) * .05; }
         else b.p.rotation.x = -sn * .6 * b.s;
       });
+      if (tutan && tutan.parent !== grup) {   // eşya kol ne yapsa da gövdeye göre aynı duruşta
+        tutan.parent.getWorldQuaternion(q1).invert(); grup.getWorldQuaternion(q2); tutan.quaternion.copy(q1).multiply(q2).multiply(esya.duru);
+      }
+      if (esya && esya.anim) esya.anim(performance.now() / 1000);
       grup.updateMatrixWorld();
       kamYerel.copy(kamera.position); grup.worldToLocal(kamYerel);
       resimler.forEach(({s, nerede, yakin}) => { const p = nerede(); s.position.copy(p).add(yon.copy(kamYerel).sub(p).normalize().multiplyScalar(yakin)); });

@@ -562,10 +562,10 @@ addEventListener('keyup', e => tuslar.delete(e.code));
 addEventListener('blur', () => tuslar.clear());
 const bas = (...k) => k.some(c => tuslar.has(c)) ? 1 : 0;
 
-const tuvalEl = $('sahne');   // sürükleyince etrafa bakar
-let surukle = null;
+const tuvalEl = $('sahne');   // sürükleyince kamera karakterin etrafında döner (yüzü de görünür); yürüyünce kameranın baktığı yöne gidilir
+let surukle = null, kamFark = 0;
 tuvalEl.addEventListener('pointerdown', e => { surukle = {id: e.pointerId, x: e.clientX}; tuvalEl.setPointerCapture(e.pointerId); tuvalEl.focus(); });
-tuvalEl.addEventListener('pointermove', e => { if (surukle && e.pointerId === surukle.id && !girisAcik) { oyuncu.yon -= (e.clientX - surukle.x) * .006; surukle.x = e.clientX; } });
+tuvalEl.addEventListener('pointermove', e => { if (surukle && e.pointerId === surukle.id && !girisAcik) { kamFark = aciFark(kamFark - (e.clientX - surukle.x) * .006); surukle.x = e.clientX; } });
 ['pointerup', 'pointercancel'].forEach(t => tuvalEl.addEventListener(t, e => { if (surukle && e.pointerId === surukle.id) surukle = null; }));
 
 const joyEl = $('joy'), dugme = joyEl.firstElementChild, joy = {x: 0, y: 0, id: null};   // dokunmatik teker
@@ -589,7 +589,7 @@ addEventListener('resize', boyut); boyut();
 
 /* =====================  DÖNGÜ  ===================== */
 const kamHedef = new THREE.Vector3();
-let onceki = performance.now(), adimFaz = 0, yuruGuc = 0, kamYon = oyuncu.yon, kamD = KAM_UZAK, sonYer = '', sonKapi = '', ipucuBitis = 0;
+let onceki = performance.now(), adimFaz = 0, yuruGuc = 0, kamYon = oyuncu.yon, gorYon = oyuncu.yon, kamD = KAM_UZAK, sonYer = '', sonKapi = '', ipucuBitis = 0;
 function dongu(t){
   requestAnimationFrame(dongu);
   const dt = Math.min(.1, (t - onceki) / 1000); onceki = t;   // yavaş cihazda da hız doğru; adım (≤ .34 m) duvar + gövdeden (.8 m) kısa, geçip gitmez
@@ -599,6 +599,7 @@ function dongu(t){
     const ileri = sinirla(bas('ArrowUp', 'KeyW') - bas('ArrowDown', 'KeyS') - jy, -1, 1);
     const don = sinirla(bas('ArrowLeft', 'KeyA') - bas('ArrowRight', 'KeyD') - jx, -1, 1);
     oyuncu.yon += don * DONUS * dt;
+    if (ileri && kamFark) { oyuncu.yon += kamFark; kamYon += kamFark; kamFark = 0; }   // kamera yerinde kalır, karakter dönüp ilerler
     if (ileri) {   // eksen eksen dener: duvara çapraz gelince kayarak ilerler
       const s = ileri * HIZ * dt, dx = -Math.sin(oyuncu.yon) * s, dz = -Math.cos(oyuncu.yon) * s;
       if (!carpar(oyuncu.x + dx, oyuncu.z)) oyuncu.x += dx;
@@ -612,7 +613,7 @@ function dongu(t){
 
   // Kamera öğrencinin arkasında; arada duvar varsa öne yaklaşır, duvarın içine girmez.
   kamYon += aciFark(oyuncu.yon - kamYon) * (1 - Math.exp(-dt * 8));
-  const fx = -Math.sin(kamYon), fz = -Math.cos(kamYon);
+  const fx = -Math.sin(kamYon + kamFark), fz = -Math.cos(kamYon + kamFark);
   let d = KAM_UZAK;
   for (let s = .2; s <= KAM_UZAK; s += .1) if (carpar(oyuncu.x - fx * s, oyuncu.z - fz * s, .22, 1.6)) { d = Math.max(.35, s - .3); break; }
   kamD = d < kamD ? d : kamD + (d - kamD) * (1 - Math.exp(-dt * 4));
@@ -620,7 +621,7 @@ function dongu(t){
   kamera.position.copy(kamHedef);
   kamera.lookAt(oyuncu.x + fx * 1.6, 1.05, oyuncu.z + fz * 1.6);
   yuruGuc += ((yuruyor ? 1 : 0) - yuruGuc) * (1 - Math.exp(-dt * 10));
-  karakter.grup.position.set(oyuncu.x, Math.abs(Math.sin(adimFaz)) * .05 * yuruGuc, oyuncu.z); karakter.grup.rotation.y = oyuncu.yon;
+  karakter.grup.position.set(oyuncu.x, Math.abs(Math.sin(adimFaz)) * .05 * yuruGuc, oyuncu.z); gorYon += aciFark(oyuncu.yon - gorYon) * (1 - Math.exp(-dt * 12)); karakter.grup.rotation.y = gorYon;
   karakter.poz(adimFaz, yuruGuc, kamera);
 
   const yer = bolgeAdi(oyuncu.x, oyuncu.z);
@@ -659,7 +660,7 @@ $('ad').addEventListener('input', onizle);
 function okulaGir(giy){
   karakterGiydir(giy);
   $('giris').classList.add('gizli'); girisAcik = false; tuvalEl.focus();
-  $('ipucu').textContent = (dokunmatik ? 'Soldaki tekerle yürü · Ekranı kaydırıp etrafına bak' : '↑ ↓ yürü · ← → dön · Fareyle sürükleyip etrafına bak') + ' · Okula girmek için cam kapıya yürü';
+  $('ipucu').textContent = (dokunmatik ? 'Soldaki tekerle yürü · Ekranı kaydırıp karakterinin etrafında dön' : '↑ ↓ yürü · ← → dön · Fareyle sürükleyip karakterinin etrafında dön') + ' · Okula girmek için cam kapıya yürü';
   $('ipucu').classList.add('acik'); ipucuBitis = performance.now() + 12000;
 }
 $('gir').onclick = () => okulaGir(simdikiGiy());
