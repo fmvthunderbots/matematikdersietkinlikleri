@@ -50,7 +50,8 @@
     const bu = ++istek;
     const secim = oku();
     if (olmadi || secim === '2b' || (!secim && dokunmatik)) { if (uc) oyuncuKonum = null; if (uc) ilk = true; kip(false); kur2B(ilk); dugmeKoy();
-      if (coktu) { bildir('Üç boyutlu bahçe bu cihazda ' + (ADIM[coktu] || '') + ' kapandı, bahçeyi tepeden gösteriyoruz. Yeniden denemek için 🧊 3B gez.', 'iyi'); coktu = null; }
+      if (coktu) { let a = ''; try { a = localStorage.getItem('bahce_3b_ayrinti') || ''; localStorage.removeItem('bahce_3b_ayrinti'); } catch (_) {}
+        const [k, p] = a.split('/'); bildir('Üç boyutlu bahçe bu cihazda ' + (ADIM[coktu] || '') + (coktu === 'ciz' && p ? ` (${k}. kare, ${p} kişi)` : '') + ' kapandı, bahçeyi tepeden gösteriyoruz. Yeniden denemek için 🧊 3B gez.', 'iyi'); coktu = null; }
       return; }
     if (!gor) {
       bahceDur(); saha.innerHTML = '<div class="uc-bekle" role="status"><b>❄️</b>Bahçe hazırlanıyor…</div>';

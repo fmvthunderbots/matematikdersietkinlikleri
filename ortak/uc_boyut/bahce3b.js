@@ -76,11 +76,14 @@ export function ac(saha, {vazgec}){
   const kopBekle = () => { clearTimeout(kopT); kopT = setTimeout(() => document.hidden ? kopBekle() : vazgec('Üç boyutlu görünüm kapandı.'), 8000); };
   tuvalEl.addEventListener('webglcontextlost', e => { e.preventDefault(); if (++kopma > 3) vazgec('Üç boyutlu görünüm kapandı.'); else kopBekle(); });
   tuvalEl.addEventListener('webglcontextrestored', () => { clearTimeout(kopT); gok.gunes.shadow.needsUpdate = true; hiz.yeni(); });
-  const ren = new THREE.WebGLRenderer({canvas: tuvalEl, antialias: true, powerPreference: 'high-performance'});
-  ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping;
-  const piksel = new Uint8Array(4), hiz = hizAyari(Math.min(devicePixelRatio || 1, dokunmatik ? 1.5 : 1.75), () => { const g = ren.getContext(), t = performance.now(); ren.render(sahne, kam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, piksel); return performance.now() - t; });   // piksel okumak kartın bitirmesini bekletir
+  // Telefon ve tablette (HAFIF) kenar yumuşatma ve gölge haritası yok, çözünürlük düşük: Samsung S25'te bahçe ilk kareleri çizerken sekme çöktü (2026-12-28)
+  const ren = new THREE.WebGLRenderer({canvas: tuvalEl, antialias: !HAFIF, powerPreference: 'high-performance'});
+  ren.shadowMap.enabled = !HAFIF; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping;
+  const piksel = new Uint8Array(4), hiz = hizAyari(Math.min(devicePixelRatio || 1, HAFIF ? 1.25 : dokunmatik ? 1.5 : 1.75), () => { const g = ren.getContext(), t = performance.now(); ren.render(sahne, kam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, piksel); return performance.now() - t; });   // piksel okumak kartın bitirmesini bekletir
   const sahne = new THREE.Scene(), kam = new THREE.PerspectiveCamera(55, 1, .15, 620), gok = gokKur(sahne, true), okul = okulKur(sahne); if (HAFIF) gok.gunes.shadow.mapSize.set(1024, 1024);   // 4096'lık gölge haritası tek başına 64 MB
   const yigin = new Yigin(sahne);
+  // Çökme izi: ilk 900 karede her kare çizilmeden önce 'kare/kurulan kişi' yazılır; sayfa çökerse ortak/bahce_3b.js bir dahaki açılışta mesajda gösterir
+  const AYRINTI = 'bahce_3b_ayrinti'; let kareNo = 0, kurulan = 0; try { localStorage.removeItem(AYRINTI); } catch (_) {}
   let acik = false, B = null, kisiler = new Map(), hayvanlar = new Map(), uzaklar = new Map(), kizaklar = new Map(), adamlar = [], yapilar = [], sandiklar = new Map(), cemberler = [], noel = null, olcu = '';
 
   // Park aletlerinin hareketli parçaları
@@ -111,7 +114,7 @@ export function ac(saha, {vazgec}){
 
   /* Kişiler */
   function kisiYap(o, giy, ad, {boy = 1, ...ek} = {}){ const v = {o, giy, x: mx(o.x), z: mz(o.y), yon: ras(-PI, PI), faz: ras(0, 6), guc: 0, k: null, boy, hiz: 0, ad: ad ? etiket(ad, ek) : null, balon: null}; if (v.ad) sahne.add(v.ad); return v; }
-  function kisiKur(v){ const k = v.k = karakter3B(v.giy); k.grup.remove(k.golge); sadelestir(k.grup, k.oynar); v.parca = yigin.ekle(k); if (typeof KRALIYET !== 'undefined' && KRALIYET.has(v.giy.karakter)) { v.isik = [0, 1, 2, 3, 4].map(i => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: LEKE, color: i ? '#fff2a8' : '#ffd23f', transparent: true, opacity: i ? 1 : .5, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.setScalar(i ? .22 : 2.3); s.position.y = .8; k.grup.add(s); return s; }); } sahne.add(k.grup); }
+  function kisiKur(v){ kurulan++; const k = v.k = karakter3B(v.giy); k.grup.remove(k.golge); sadelestir(k.grup, k.oynar); v.parca = yigin.ekle(k); if (typeof KRALIYET !== 'undefined' && KRALIYET.has(v.giy.karakter)) { v.isik = [0, 1, 2, 3, 4].map(i => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: LEKE, color: i ? '#fff2a8' : '#ffd23f', transparent: true, opacity: i ? 1 : .5, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.setScalar(i ? .22 : 2.3); s.position.y = .8; k.grup.add(s); return s; }); } sahne.add(k.grup); }
   function kisiSil(v){ etiketSil(v.ad); etiketSil(v.balon); if (v.k) { yigin.sil(v.parca); sahne.remove(v.k.grup); v.k.grup.traverse(m => { if (m.userData.toplu) m.geometry.dispose(); }); v.k.sil(); } }
   function kisiCiz(v, d, dt, t){   // d: {x, y, z, yon, rx, rz, otur, egil, at, sevinc, gor}
     v.gor = d.gor !== false; const uz = Math.hypot(v.x - kam.position.x, v.z - kam.position.z); v.uzak = uz;
@@ -265,6 +268,7 @@ export function ac(saha, {vazgec}){
     [camEt, ...yapilar.map(y => y.et), ...adamlar.map(a => a.et)].forEach(e => { if (e) e.visible = kam.position.distanceTo(e.position) > 2.6; });   // burnunun dibindeki etiket ekranı kaplamasın
     if ((harT -= dt) <= 0) { harT = .1; haritaCiz(); } const w = saha.clientWidth, h = saha.clientHeight, a = w + 'x' + h + 'x' + hiz.oran; if (a !== olcu && w && h) { olcu = a; ren.setPixelRatio(hiz.oran); ren.setSize(w, h, false); kam.aspect = w / h; kam.fov = w < h ? 66 : 55; kam.updateProjectionMatrix(); }
     [noel, ...uzaklar.values(), ...kisiler.values()].forEach(v => { if (v && v.k) yigin.guncelle(v.k.grup, v.parca); });
+    if (kareNo < 900) try { localStorage.setItem(AYRINTI, ++kareNo + '/' + kurulan); } catch (_) {}
     ren.render(sahne, kam); hizOlc(now);
   }
   function kamera(dt, v, d){
