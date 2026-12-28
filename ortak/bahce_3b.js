@@ -1,12 +1,12 @@
 // Üç boyutlu okul bahçesi: 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) bahce.js, kis_senlik.js ve bahce_online.js'ten SONRA yükler.
-// Cihaz uygunsa (WebGL2) bahçe üç boyutlu açılır (ortak/uc_boyut/bahce3b.js ilk girişte indirilir); uygun değilse, yüklenemezse ya da yavaş çalışırsa eski 2B bahçe aynen açılır.
+// Cihaz uygunsa (WebGL2 ve ekran kartı) bahçe üç boyutlu açılır (ortak/uc_boyut/bahce3b.js ilk girişte indirilir); uygun değilse, yüklenemezse ya da yavaş çalışırsa eski 2B bahçe aynen açılır.
 // Oyunun kuralları ve kayıtları iki görünümde ortaktır. Köşedeki düğme görünümü değiştirir, seçim cihazda durur (localStorage bahce_gorunum: '2b' | '3b').
 // Yaz bahçesinde (bahce_yaz.js, 8 Mart'tan sonra) 3B görünüm henüz yok: kisAdim tanımsızdır, bu dosya hiçbir şey yapmaz.
 (() => {
   if (typeof kisAdim !== 'function') return;
   const ANAHTAR = 'bahce_gorunum', saha = $('saha'), kendi = document.currentScript.src, kur2B = window.bahceKur;
   const oku = () => { try { return localStorage.getItem(ANAHTAR); } catch (_) { return null; } }, yaz = v => { try { localStorage.setItem(ANAHTAR, v); } catch (_) {} };
-  const webgl = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return false; const k = g.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); return true; } catch (_) { return false; } })();
+  const webgl = (() => { try { const g = document.createElement('canvas').getContext('webgl2', {failIfMajorPerformanceCaveat: true}); if (!g) return false; const k = g.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); return true; } catch (_) { return false; } })();
   if (!webgl) return;
   document.head.insertAdjacentHTML('beforeend', `<style>
 .saha.uc{min-height:220px;background:#bcd9f0;cursor:grab}.saha.uc>*{display:none!important}

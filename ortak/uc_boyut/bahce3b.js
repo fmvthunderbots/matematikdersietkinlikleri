@@ -8,6 +8,8 @@ import {okulKur, kaydirakY, KAR_KUME} from './okul3b.js';
 import {gokKur} from './gok3b.js';
 import {yapi3B, cam3B, sandik3B, evcil3B} from './yapilar3b.js';
 import * as Y from './yerlesim3b.js';
+import {hizAyari} from './hiz3b.js';
+import {Yigin} from './yigin3b.js';
 import {Toplu, tuval, sadelestir, aciFark, LEKE, KUTU, KURE, KONI, RENKLI, YAZI} from './arac3b.js';
 
 const {PX, X0, GEN, DER} = Y, PI = Math.PI, W = Math.round(GEN * PX), H = Math.round(DER * PX);
@@ -69,11 +71,16 @@ const TOP_CIZ = {
 
 /* ----- Sahne ----- */
 export function ac(saha, {vazgec}){
-  const tuvalEl = document.createElement('canvas'); tuvalEl.className = 'uc3b uc-tuval'; tuvalEl.setAttribute('aria-label', 'Üç boyutlu okul bahçesi'); tuvalEl.addEventListener('webglcontextlost', e => { e.preventDefault(); vazgec('Üç boyutlu görünüm kapandı.'); });
+  const tuvalEl = document.createElement('canvas'); tuvalEl.className = 'uc3b uc-tuval'; tuvalEl.setAttribute('aria-label', 'Üç boyutlu okul bahçesi'); let kopma = 0, kopT = 0;
+  // Ekran kartı bağlantısı uykudan dönünce ya da sürücü yenilenince kopabilir: tarayıcı geri verirse kaldığı yerden sürer, 8 saniyede gelmezse ya da sık sık koparsa 2B açılır
+  const kopBekle = () => { clearTimeout(kopT); kopT = setTimeout(() => document.hidden ? kopBekle() : vazgec('Üç boyutlu görünüm kapandı.'), 8000); };
+  tuvalEl.addEventListener('webglcontextlost', e => { e.preventDefault(); if (++kopma > 3) vazgec('Üç boyutlu görünüm kapandı.'); else kopBekle(); });
+  tuvalEl.addEventListener('webglcontextrestored', () => { clearTimeout(kopT); gok.gunes.shadow.needsUpdate = true; hiz.yeni(); });
   const ren = new THREE.WebGLRenderer({canvas: tuvalEl, antialias: true, powerPreference: 'high-performance'});
   ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping;
-  let oranEn = Math.min(devicePixelRatio || 1, dokunmatik ? 1.5 : 1.75), oran = oranEn;
+  const piksel = new Uint8Array(4), hiz = hizAyari(Math.min(devicePixelRatio || 1, dokunmatik ? 1.5 : 1.75), () => { const g = ren.getContext(), t = performance.now(); ren.render(sahne, kam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, piksel); return performance.now() - t; });   // piksel okumak kartın bitirmesini bekletir
   const sahne = new THREE.Scene(), kam = new THREE.PerspectiveCamera(55, 1, .15, 620), gok = gokKur(sahne, true), okul = okulKur(sahne); if (dokunmatik) gok.gunes.shadow.mapSize.set(2048, 2048);
+  const yigin = new Yigin(sahne);
   let acik = false, B = null, kisiler = new Map(), hayvanlar = new Map(), uzaklar = new Map(), kizaklar = new Map(), adamlar = [], yapilar = [], sandiklar = new Map(), cemberler = [], noel = null, olcu = '';
 
   // Park aletlerinin hareketli parçaları
@@ -104,8 +111,8 @@ export function ac(saha, {vazgec}){
 
   /* Kişiler */
   function kisiYap(o, giy, ad, {boy = 1, ...ek} = {}){ const v = {o, giy, x: mx(o.x), z: mz(o.y), yon: ras(-PI, PI), faz: ras(0, 6), guc: 0, k: null, boy, hiz: 0, ad: ad ? etiket(ad, ek) : null, balon: null}; if (v.ad) sahne.add(v.ad); return v; }
-  function kisiKur(v){ const k = v.k = karakter3B(v.giy); k.grup.remove(k.golge); sadelestir(k.grup, k.oynar); if (typeof KRALIYET !== 'undefined' && KRALIYET.has(v.giy.karakter)) { v.isik = [0, 1, 2, 3, 4].map(i => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: LEKE, color: i ? '#fff2a8' : '#ffd23f', transparent: true, opacity: i ? 1 : .5, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.setScalar(i ? .22 : 2.3); s.position.y = .8; k.grup.add(s); return s; }); } sahne.add(k.grup); }
-  function kisiSil(v){ etiketSil(v.ad); etiketSil(v.balon); if (v.k) { sahne.remove(v.k.grup); v.k.grup.traverse(m => { if (m.userData.toplu) m.geometry.dispose(); }); v.k.sil(); } }
+  function kisiKur(v){ const k = v.k = karakter3B(v.giy); k.grup.remove(k.golge); sadelestir(k.grup, k.oynar); v.parca = yigin.ekle(k); if (typeof KRALIYET !== 'undefined' && KRALIYET.has(v.giy.karakter)) { v.isik = [0, 1, 2, 3, 4].map(i => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: LEKE, color: i ? '#fff2a8' : '#ffd23f', transparent: true, opacity: i ? 1 : .5, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.setScalar(i ? .22 : 2.3); s.position.y = .8; k.grup.add(s); return s; }); } sahne.add(k.grup); }
+  function kisiSil(v){ etiketSil(v.ad); etiketSil(v.balon); if (v.k) { yigin.sil(v.parca); sahne.remove(v.k.grup); v.k.grup.traverse(m => { if (m.userData.toplu) m.geometry.dispose(); }); v.k.sil(); } }
   function kisiCiz(v, d, dt, t){   // d: {x, y, z, yon, rx, rz, otur, egil, at, sevinc, gor}
     v.gor = d.gor !== false; const uz = Math.hypot(v.x - kam.position.x, v.z - kam.position.z); v.uzak = uz;
     if (d.yon !== undefined) v.yon += aciFark(d.yon - v.yon) * Math.min(1, dt * (d.ani ? 60 : 9));
@@ -222,7 +229,7 @@ export function ac(saha, {vazgec}){
     g.top.forEach((m, k) => { const s = k < a.evre ? 1 : k === a.evre && a.p > 0 ? .25 + .75 * a.p : 0; m.visible = s > 0; if (s) { m.scale.setScalar(m.userData.r * s); m.position.y = m.userData.y - m.userData.r * (1 - s); m.rotation.y = a.p * 5; } }); if (g.k) g.k.poz(0, 0, kam); }
 
   /* Her kare: 2B adımın sonunda çağrılır */
-  let olcum = {t: 0, n: 0, kotu: 0}, sonKare = 0;
+  let sonKare = 0, uyardi = false;
   function kare(b, now, dt){
     if (b !== B) bagla(b); golge.count = 0; const t = now / 1000, P = b.P, sevinc = saha.classList.contains('sn-kutla'); saha.parentElement.classList.toggle('uc-oyunda', !!P.katildi);
     // Engellerin içinden geçilmez; takılan birkaç saniye serbest geçer (ör. kar duvarının arkasına giden)
@@ -255,7 +262,8 @@ export function ac(saha, {vazgec}){
     if (b.sen) { b.sen.sandik.forEach(z => { if (!sandiklar.has(z)) { const s = sandik3B(); s.grup.position.set(mx(z.x), 0, mz(z.y)); s.grup.rotation.y = ras(-.4, .4); sahne.add(s.grup); sandiklar.set(z, s); } }); sandiklar.forEach((s, z) => { if (!b.sen.sandik.includes(z)) { sahne.remove(s.grup); sandiklar.delete(z); } else s.guncelle(t); }); }
     golge.instanceMatrix.needsUpdate = true; cam.guncelle(t); yapilar.forEach(y => y.yapi.guncelle(t)); okul.guncelle(t); roketAdim(dt); kamera(dt, vp, dp); karAdim(dt, t);
     [camEt, ...yapilar.map(y => y.et), ...adamlar.map(a => a.et)].forEach(e => { if (e) e.visible = kam.position.distanceTo(e.position) > 2.6; });   // burnunun dibindeki etiket ekranı kaplamasın
-    if ((harT -= dt) <= 0) { harT = .1; haritaCiz(); } const w = saha.clientWidth, h = saha.clientHeight, a = w + 'x' + h + 'x' + oran; if (a !== olcu && w && h) { olcu = a; ren.setPixelRatio(oran); ren.setSize(w, h, false); kam.aspect = w / h; kam.fov = w < h ? 66 : 55; kam.updateProjectionMatrix(); }
+    if ((harT -= dt) <= 0) { harT = .1; haritaCiz(); } const w = saha.clientWidth, h = saha.clientHeight, a = w + 'x' + h + 'x' + hiz.oran; if (a !== olcu && w && h) { olcu = a; ren.setPixelRatio(hiz.oran); ren.setSize(w, h, false); kam.aspect = w / h; kam.fov = w < h ? 66 : 55; kam.updateProjectionMatrix(); }
+    [noel, ...uzaklar.values(), ...kisiler.values()].forEach(v => { if (v && v.k) yigin.guncelle(v.k.grup, v.parca); });
     ren.render(sahne, kam); hizOlc(now);
   }
   function kamera(dt, v, d){
@@ -265,13 +273,13 @@ export function ac(saha, {vazgec}){
     kamD += (en - kamD) * Math.min(1, dt * (en < kamD - .05 && kamD < 14 ? 14 : 2.2)); const s = kamD; kam.position.set(bx - fx * s, by - fy * s, bz - fz * s); kam.position.z = Math.max(.6, kam.position.z); V3.set(bx - Math.sin(kamYon) * 1.2, by + .1 + bakis * 2.6, bz - Math.cos(kamYon) * 1.2); kam.lookAt(V3); if (v.k) v.k.grup.visible = v.k.grup.visible && s > .9;
     gok.kubbe.position.set(kam.position.x, 0, kam.position.z);
   }
-  // Yavaş cihaz: önce çözünürlük düşer, yetmezse 2B bahçe açılır
-  function hizOlc(now){ const f = now - sonKare; sonKare = now; if (document.hidden || f > 1000 || f <= 0) return; olcum.t += f; if (++olcum.n < 60) return; const o = olcum.t / olcum.n; olcum.t = olcum.n = 0; if (++olcum.kare < 2) return; if (o > 30 && oran > .62) { oran = Math.max(.6, oran * .8); } else if (o > 85 && oran <= .62) { if (++olcum.kotu >= 3) vazgec('Bu cihazda üç boyutlu bahçe yavaş çalıştı.'); } else olcum.kotu = 0; }
+  // Yavaş cihaz: önce çözünürlük düşer (hiz3b.js), sonra 2B düğmesi hatırlatılır; 2B kendiliğinden yalnız oynanamayacak kadar yavaşsa açılır
+  function hizOlc(now){ const f = now - sonKare; sonKare = now; if (document.hidden || f > 1000 || f <= 0) return; const s = hiz.kare(f); if (s === 'birak') vazgec('Bu cihazda üç boyutlu bahçe yavaş çalıştı.'); else if (s && !uyardi) { uyardi = true; bildir('Bahçe takılıyorsa sağ alttaki “Tepeden gör” düğmesine basabilirsin.', 'iyi'); } }
 
   function temizle(){ kisiler.forEach(kisiSil); uzaklar.forEach(kisiSil); if (noel) kisiSil(noel); hayvanlar.forEach(e => sahne.remove(e.h.grup)); kizaklar.forEach(m => sahne.remove(m)); sandiklar.forEach(s => sahne.remove(s.grup)); adamlar.forEach(a => { sahne.remove(a.g); etiketSil(a.et); if (a.k) a.k.sil(); }); yapilar.forEach(y => { sahne.remove(y.yapi.grup); y.yapi.sil(); etiketSil(y.et); }); kisiler = new Map(); uzaklar = new Map(); hayvanlar = new Map(); kizaklar = new Map(); sandiklar = new Map(); adamlar = []; yapilar = []; noel = null; roketler = []; if (gol) etiketSil(gol.s); gol = null; }
   // Yeni kurulan bahçe nesnesine bağlan (bahceKur sonrası)
   function bagla(b, ilk){
-    temizle(); B = b; saha.append(tuvalEl, har); if (dokunmatik) saha.append(joyEl); if (ilk) { yon = kamYon = 0; kamEg = .3; kamD = sakin ? kamHedef : 17; suruklendi = false; } olcum = {t: 0, n: 0, kotu: 0, kare: 0};
+    temizle(); B = b; saha.append(tuvalEl, har); if (dokunmatik) saha.append(joyEl); if (ilk) { yon = kamYon = 0; kamEg = .3; kamD = sakin ? kamHedef : 17; suruklendi = false; } hiz.yeni();
     const senlik = !!b.sn, kemer = !!b.yb || senlik; okul.susle(!!b.yb, kemer, typeof TATIL_BAS !== 'undefined' && Date.now() >= TATIL_BAS ? 'KIŞ ŞENLİĞİ' : 'MUTLU YILLAR'); if (YAPI_VAR) { (b.yapi || []).forEach(o => { const d = yapiDurum(o.y); o.evre3 = d.ben ? kaleEvre(d.ben.oran) : 3; }); yapilariKur(); } else cemberler = [[...Y.CAM, 1.75, 4]]; camYenile(b); gok.gunes.shadow.needsUpdate = true;
   }
   return {
