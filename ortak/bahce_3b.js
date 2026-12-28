@@ -7,6 +7,7 @@
   const ANAHTAR = 'bahce_gorunum', saha = $('saha'), kendi = document.currentScript.src, kur2B = window.bahceKur;
   const oku = () => { try { return localStorage.getItem(ANAHTAR); } catch (_) { return null; } }, yaz = v => { try { localStorage.setItem(ANAHTAR, v); } catch (_) {} };
   const webgl = (() => { try { const g = document.createElement('canvas').getContext('webgl2', {failIfMajorPerformanceCaveat: true}); if (!g) return false; const k = g.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); return true; } catch (_) { return false; } })();
+  if (/[?&]tani=1/.test(location.search)) import(new URL('uc_boyut/tani3b.js', kendi).href);   // telefonda çökme tanısı (?yerel=1&tani=1), uc_boyut/tani3b.js
   if (!webgl) return;
   // Telefonda sekme çökünce sayfa kapanıp yeniden açılır (hata yakalanamaz). 3B indirilmeye başlarken işaret bırakılır (hangi adımda olduğu yazılır),
   // sayfa düzgün kapanınca ya da arkaya geçince silinir. Açılışta işaret duruyorsa önceki açılış 3B'de çökmüştür: bu sefer 2B açılır, öğrenci düğmeyle yeniden deneyebilir.
