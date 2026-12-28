@@ -81,7 +81,8 @@ export function ac(saha, {vazgec}){
   ren.shadowMap.enabled = !HAFIF; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping;
   const piksel = new Uint8Array(4), hiz = hizAyari(Math.min(devicePixelRatio || 1, HAFIF ? 1.25 : dokunmatik ? 1.5 : 1.75), () => { const g = ren.getContext(), t = performance.now(); ren.render(sahne, kam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, piksel); return performance.now() - t; });   // piksel okumak kartın bitirmesini bekletir
   const sahne = new THREE.Scene(), kam = new THREE.PerspectiveCamera(55, 1, .15, 620), gok = gokKur(sahne, true), okul = okulKur(sahne); if (HAFIF) gok.gunes.shadow.mapSize.set(1024, 1024);   // 4096'lık gölge haritası tek başına 64 MB
-  const yigin = new Yigin(sahne);
+  // Telefonda karakterler toplanmaz (BatchedMesh çoklu çizim Adreno ekran kartlarında çökme yapabiliyor; S25 karakterler kurulurken çöktü): her parça kendi çizimi
+  const yigin = HAFIF ? {ekle: () => [], guncelle(){}, sil(){}} : new Yigin(sahne);
   // Çökme izi: ilk 900 karede her kare çizilmeden önce 'kare/kurulan kişi' yazılır; sayfa çökerse ortak/bahce_3b.js bir dahaki açılışta mesajda gösterir
   const AYRINTI = 'bahce_3b_ayrinti'; let kareNo = 0, kurulan = 0; try { localStorage.removeItem(AYRINTI); } catch (_) {}
   let acik = false, B = null, kisiler = new Map(), hayvanlar = new Map(), uzaklar = new Map(), kizaklar = new Map(), adamlar = [], yapilar = [], sandiklar = new Map(), cemberler = [], noel = null, olcu = '';
