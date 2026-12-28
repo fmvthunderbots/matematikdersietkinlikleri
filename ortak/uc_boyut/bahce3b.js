@@ -10,7 +10,7 @@ import {yapi3B, cam3B, sandik3B, evcil3B} from './yapilar3b.js';
 import * as Y from './yerlesim3b.js';
 import {hizAyari} from './hiz3b.js';
 import {Yigin} from './yigin3b.js';
-import {Toplu, tuval, sadelestir, aciFark, LEKE, KUTU, KURE, KONI, RENKLI, YAZI} from './arac3b.js';
+import {Toplu, tuval, sadelestir, aciFark, LEKE, KUTU, KURE, KONI, RENKLI, YAZI, HAFIF} from './arac3b.js';
 
 const {PX, X0, GEN, DER} = Y, PI = Math.PI, W = Math.round(GEN * PX), H = Math.round(DER * PX);
 const mx = x => X0 + x / PX, mz = y => y / PX, px = x => (x - X0) * PX, py = z => z * PX, ox = x => (x - X0) / GEN, oy = z => z / DER;
@@ -79,7 +79,7 @@ export function ac(saha, {vazgec}){
   const ren = new THREE.WebGLRenderer({canvas: tuvalEl, antialias: true, powerPreference: 'high-performance'});
   ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping;
   const piksel = new Uint8Array(4), hiz = hizAyari(Math.min(devicePixelRatio || 1, dokunmatik ? 1.5 : 1.75), () => { const g = ren.getContext(), t = performance.now(); ren.render(sahne, kam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, piksel); return performance.now() - t; });   // piksel okumak kartın bitirmesini bekletir
-  const sahne = new THREE.Scene(), kam = new THREE.PerspectiveCamera(55, 1, .15, 620), gok = gokKur(sahne, true), okul = okulKur(sahne); if (dokunmatik) gok.gunes.shadow.mapSize.set(2048, 2048);
+  const sahne = new THREE.Scene(), kam = new THREE.PerspectiveCamera(55, 1, .15, 620), gok = gokKur(sahne, true), okul = okulKur(sahne); if (HAFIF) gok.gunes.shadow.mapSize.set(1024, 1024);   // 4096'lık gölge haritası tek başına 64 MB
   const yigin = new Yigin(sahne);
   let acik = false, B = null, kisiler = new Map(), hayvanlar = new Map(), uzaklar = new Map(), kizaklar = new Map(), adamlar = [], yapilar = [], sandiklar = new Map(), cemberler = [], noel = null, olcu = '';
 

@@ -4,6 +4,7 @@
 // Eldeki eşya (esya3b.js), şapka, atkı-kolye ve pelerin (giysi3b.js) 3B model; modeli olmayan eşya ve şapka kameraya dönük resim, pelerin sırtta düz levha, kolye göğüste levha.
 // ortak/karakter.js'in genel adlarını kullanır: ESYA, KARAKTER_CIZ, VARSAYILAN, govde, gorunumCoz, GOZLUK_YERI, KRAL_PELERIN.
 import * as THREE from './three.min.js';
+import {KUCUK} from './arac3b.js';
 import {elEsyasi, KENDI_EL, MODELLI} from './esya3b.js';
 import {giysi, giysiVar, KENDI_SAPKA, KENDI_YAKA, ACIK_SAPKA} from './giysi3b.js';
 
@@ -22,6 +23,7 @@ const karis = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max
 
 // SVG'yi tuvale çizer; bitti(g, w, h) çizimden sonra tuvali değiştirebilir.
 function svgDoku(svg, w, h, bitti){
+  w = Math.max(1, Math.round(w * KUCUK)); h = Math.max(1, Math.round(h * KUCUK));   // telefonda yarı boyut (arac3b.js HAFIF)
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const img = new Image();

@@ -6,9 +6,13 @@ export function tohumlu(n = 7){ let a = n >>> 0; return (x = 0, y = 1) => { a = 
 export const yumusak = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const YAZI = '"Baloo 2","Segoe UI",Arial,sans-serif';
+// Telefon ve tablet (ya da az bellekli cihaz): tuval dokuları yarı boyutta çizilir, ekran kartı belleği dörtte bire iner. Tam boyutta telefonda sekme bellek yetmeyip kapanıyordu.
+export const HAFIF = matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory || 8) <= 4;
+export const KUCUK = HAFIF ? .5 : 1;
 
 export function tuval(w, h, ciz, {tekrar, renk = true} = {}){
-  const c = document.createElement('canvas'); c.width = w; c.height = h; ciz(c.getContext('2d'), w, h);
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * KUCUK)); c.height = Math.max(1, Math.round(h * KUCUK));
+  const g = c.getContext('2d'); g.scale(c.width / w, c.height / h); ciz(g, w, h);   // çizim kodu tam boyut ölçüsüyle çalışır
   const t = new THREE.CanvasTexture(c); if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   if (tekrar) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(tekrar[0], tekrar[1]); }
   return t;
@@ -65,7 +69,7 @@ export function sadelestir(g, oynar = new Set()){
 // Yumuşak ışık lekesi: ampul halesi, kar tanesi, fişek kıvılcımı
 export const LEKE = tuval(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.75)'); r.addColorStop(.6, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
 export function svgDokusu(svg, w, h){
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0, w, h); t.needsUpdate = true; };
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * KUCUK)); c.height = Math.max(1, Math.round(h * KUCUK)); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.needsUpdate = true; };
   im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return t;
 }
