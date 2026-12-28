@@ -25,7 +25,7 @@ const kare4 = ([a, b, c, d]) => [ox(a), oy(b), ox(c), oy(d)], nokta = ([a, b]) =
 const UC = {
   ALAN: her(Y.ALAN, kare4), BOLGE: her(Y.BOLGE, kare4), GEZI_YOL: Y.GEZI_YOL.map(kare4), KANTIN: kare4(Y.KANTIN), KANTIN_KAPI: nokta(Y.KANTIN_KAPI), OYUNCU_SINIR: kare4(Y.SINIR), KARDAN_YER: Y.KARDAN_YER.map(nokta),
   KIZAK: {...her(Y.KIZAK, nokta), cikSure: 4.4, kaySure: 2.6}, HAZINE_YER: Y.HAZINE.map(nokta),
-  YER: {cam: nokta(Y.CAM), dogus: nokta(Y.DOGUS), okulKapi: nokta(Y.OKUL_KAPI), kardanAdam: nokta([-7.6, 13]), aydin: nokta([14.3, 6.7]), guvenlik: nokta([-32.8, 42]), ust: .025, pay: .02, payKendi: .01, soruPay: .004, kapiR: 1, kardanR: 1.7, camR: 2.5, yapiR: 2.9, yassi: 1, yapiAlt: .1, sandikR: .9, serbest: kare4([-31.3, .8, 31.2, 39.2])}
+  YER: {cam: nokta(Y.CAM), dogus: nokta(Y.DOGUS), okulKapi: nokta(Y.OKUL_KAPI), kardanAdam: nokta([-7.6, 13]), aydin: nokta([13.29, 5.15]), guvenlik: nokta([-32.8, 42]), ust: .025, pay: .02, payKendi: .01, soruPay: .004, kapiR: 1, kardanR: 1.7, camR: 2.5, yapiR: 2.9, yassi: 1, yapiAlt: .1, sandikR: .9, serbest: kare4([-31.3, .8, 31.2, 39.2])}
 };
 const doldur = (h, k) => { if (Array.isArray(h)) { h.length = 0; k.forEach(v => h.push(Array.isArray(v) ? v.slice() : v)); } else for (const a in k) if (Array.isArray(h[a])) doldur(h[a], k[a]); else h[a] = k[a]; };
 function yerlesim(uc){
@@ -95,7 +95,7 @@ export function ac(saha, {vazgec}){
   const golge = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({map: LEKE, color: '#0b1a33', transparent: true, opacity: .62, depthWrite: false}), 140), gM = new THREE.Matrix4(); golge.frustumCulled = false; golge.count = 0; sahne.add(golge);
   const golgele = (x, z, r) => { if (golge.count < 140) golge.setMatrixAt(golge.count++, gM.makeScale(r, 1, r).setPosition(x, Y.tepeY(x, z) + .045, z)); };
   const karTopu = Array.from({length: 8}, () => { const m = new THREE.Mesh(KURE, new THREE.MeshLambertMaterial({color: '#fff'})); m.scale.setScalar(.1); m.visible = false; sahne.add(m); return m; });
-  { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .95), new THREE.MeshLambertMaterial({map: tuval(256, 128, (g, w, h) => { g.fillStyle = '#b91c1c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fde68a'; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#fff'; g.font = `800 46px ${YAZI}`; g.textAlign = 'center'; g.fillText('BUYURUN', w / 2, 80); })})); m.rotation.x = -PI / 2; m.position.set(Y.KANTIN_KAPI[0], .03, Y.KANTIN_KAPI[1]); sahne.add(m); }   // kantin paspası
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .95), new THREE.MeshLambertMaterial({map: tuval(256, 128, (g, w, h) => { g.fillStyle = '#b91c1c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fde68a'; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20); })})); m.rotation.x = -PI / 2; m.position.set(Y.KANTIN_KAPI[0], .03, Y.KANTIN_KAPI[1]); sahne.add(m); }   // kantin paspası
   const halka = new THREE.Mesh(new THREE.RingGeometry(.4, .54, 40), new THREE.MeshBasicMaterial({color: '#ffd23f', transparent: true, opacity: .9, depthWrite: false})); halka.rotation.x = -PI / 2; sahne.add(halka);
   const varis = new THREE.Mesh(new THREE.RingGeometry(.2, .3, 28), new THREE.MeshBasicMaterial({color: '#fff', transparent: true, opacity: .9, depthWrite: false})); varis.rotation.x = -PI / 2; varis.visible = false; sahne.add(varis);
   bolum('kur çam'); const cam = cam3B(); cam.grup.position.set(Y.CAM[0], 0, Y.CAM[1]); sahne.add(cam.grup); let camEt = null;
@@ -243,7 +243,7 @@ export function ac(saha, {vazgec}){
     b.ogr.forEach(o => { if (!kisiler.has(o)) { const ad = o.el.querySelector('.ad'), v = kisiYap(o, bahceGiy(o.ad), ad ? ad.textContent.trim() : '', {boy: o.ben ? (ogretmen(oyuncu) ? 1.22 : 1.1) : 1, ...(o.ben ? {zemin: '#ffd166', renk: '#422006'} : {})}); v.faz0 = ras(0, 3); kisiler.set(o, v); } });
     kisiler.forEach((v, o) => { if (!b.ogr.includes(o)) { kisiSil(v); kisiler.delete(o); } });
     if (typeof ON !== 'undefined') { ON.uzak.forEach((u, k) => { if (u.px === undefined) return; if (!uzaklar.has(k)) { const o = {x: u.px, y: u.py}, ad = u.el && u.el.querySelector('.ad'); uzaklar.set(k, kisiYap(o, bahceGiy(u.ad), ad ? ad.textContent.trim() : onKisa(u.ad), {zemin: 'rgba(20,83,45,.92)', nokta: '#22c55e'})); } }); uzaklar.forEach((v, k) => { if (!ON.uzak.has(k)) { kisiSil(v); uzaklar.delete(k); } }); }
-    if (b.gorevli && !gorevli.length) gorevli = b.gorevli.map(o => Object.assign(kisiYap(o, o.giy, o.ad, {zemin: '#334155'}), {yon: o.yon, faz0: 0}));
+    if (b.gorevli && !gorevli.length) gorevli = b.gorevli.map(o => Object.assign(kisiYap(o, o.giy, o.ad, {zemin: '#334155', boy: 1.3}), {yon: o.yon, faz0: 0}));
     if (b.noel && !noel) { noel = kisiYap(b.noel, {karakter: 'kar_kardanadam'}, '⛄ Kardan Adam', {boy: 1.2, zemin: '#0369a1'}); noel.faz0 = 0; }
     const bas = performance.now(); [kisiler.get(P), ...[noel, ...gorevli, ...uzaklar.values(), ...kisiler.values()].filter(Boolean).sort((a, c) => Math.hypot(a.x - mx(P.x), a.z - mz(P.y)) - Math.hypot(c.x - mx(P.x), c.z - mz(P.y)))].forEach(v => { if (v && !v.k && performance.now() - bas < 7) kisiKur(v); });
     // Oyuncu
@@ -269,7 +269,7 @@ export function ac(saha, {vazgec}){
     golge.instanceMatrix.needsUpdate = true; cam.guncelle(t); yapilar.forEach(y => y.yapi.guncelle(t)); okul.guncelle(t); roketAdim(dt); kamera(dt, vp, dp); karAdim(dt, t);
     [camEt, ...yapilar.map(y => y.et), ...adamlar.map(a => a.et)].forEach(e => { if (e) e.visible = kam.position.distanceTo(e.position) > 2.6; });   // burnunun dibindeki etiket ekranı kaplamasın
     if ((harT -= dt) <= 0) { harT = .1; haritaCiz(); } const w = saha.clientWidth, h = saha.clientHeight, a = w + 'x' + h + 'x' + hiz.oran; if (a !== olcu && w && h) { olcu = a; ren.setPixelRatio(hiz.oran); ren.setSize(w, h, false); kam.aspect = w / h; kam.fov = w < h ? 66 : 55; kam.updateProjectionMatrix(); }
-    gorevli.forEach(v => kisiCiz(v, {sevinc}, dt, t));
+    gorevli.forEach(v => kisiCiz(v, {sevinc, y: v.o.ic ? .45 : 0}, dt, t));   // kantinci kulübenin yüksek tabanında: tezgâhın üstünden belden yukarısı görünür
     [noel, ...gorevli, ...uzaklar.values(), ...kisiler.values()].forEach(v => { if (v && v.k) yigin.guncelle(v.k.grup, v.parca); });
     if (kareNo < 900) try { localStorage.setItem(AYRINTI, ++kareNo + '/' + kurulan); } catch (_) {}
     ren.render(sahne, kam); hizOlc(now);

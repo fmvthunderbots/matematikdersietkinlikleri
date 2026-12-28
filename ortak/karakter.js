@@ -493,10 +493,12 @@ Object.assign(KARAKTER_CIZ, {
   // Nihan Öğretmen: toplu, kıvırcık siyah saç, mavi hırka, beyaz bluz, elinde kırmızı kitap
   ogr_nihan: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 0, bicim: 'bukleli'}, {alt: '#334155',
     govde: '<path d="M91 140 L100 154 L109 140 Z" fill="#fff"/><path d="M92 141 V190 M108 141 V190" stroke="#bfdbfe" stroke-width="2.2"/><circle cx="92" cy="162" r="1.8" fill="#bfdbfe"/><circle cx="92" cy="174" r="1.8" fill="#bfdbfe"/>' + ELDE('<rect x="143" y="157" width="20" height="27" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.4"/><path d="M148 164 h10 M148 169 h7" stroke="#fff" stroke-width="2"/>')}),
-  // Aydın Abi (kantinci): esmer, kısa gri-beyaz saç, kirli sakal, lacivert şişme mont
-  ogr_aydin: c2 => INSAN(c2, {cins: 'erkek', ten: 4, sac: '#c9c7c1', bicim: 0}, {alt: '#3f3f46',
-    govde: '<path d="M100 137 V190" stroke="#94a3b8" stroke-width="2.5"/><path d="M68 154 Q100 160 132 154 M67 168 Q100 174 133 168" stroke="#0b1a30" stroke-width="2" fill="none" opacity=".6"/><path d="M84 136 Q100 146 116 136 L114 143 Q100 152 86 143Z" fill="#0b1a30"/>',
-    bas: '<path d="M70 108 Q72 140 100 142 Q128 140 130 108 Q126 130 100 132 Q74 130 70 108Z" fill="#3a3330" opacity=".2"/><path d="M86 116 Q100 111 114 116 Q100 120 86 116Z" fill="#3a3330" opacity=".26"/><path d="M72 70 Q86 60 100 62 M104 60 Q120 60 130 72" stroke="#f1f0ec" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'}),
+  // Aydın Abi (kantinci): esmer, kısa gri-beyaz saç, kirli sakal, lacivert şişme (dolgulu) mont; kantinin içinde durur
+  ogr_aydin: c2 => INSAN(c2, {cins: 'erkek', ten: 3, sac: '#c9c7c1', bicim: 0}, {alt: '#3f3f46', kol: '#1e3a5f',
+    govde: '<ellipse cx="52" cy="160" rx="15" ry="22" fill="#1e3a5f" stroke="#0b1a30" stroke-width="1.5" transform="rotate(20 52 160)"/><ellipse cx="148" cy="160" rx="15" ry="22" fill="#1e3a5f" stroke="#0b1a30" stroke-width="1.5" transform="rotate(-20 148 160)"/>' +
+      [[138, 157], [154, 173], [170, 191]].map(([a, b]) => `<rect x="59" y="${a}" width="82" height="${b - a}" rx="9" fill="#22426b" stroke="#0b1a30" stroke-width="1.5"/>`).join('') +
+      '<path d="M100 138 V191" stroke="#94a3b8" stroke-width="2.5"/><path d="M80 134 Q100 150 120 134 L122 142 Q100 158 78 142Z" fill="#22426b" stroke="#0b1a30" stroke-width="1.5"/>',
+    bas: '<path d="M70 108 Q72 140 100 142 Q128 140 130 108 Q126 130 100 132 Q74 130 70 108Z" fill="#3a3330" opacity=".18"/><path d="M86 116 Q100 111 114 116 Q100 120 86 116Z" fill="#3a3330" opacity=".24"/><path d="M72 70 Q86 60 100 62 M104 60 Q120 60 130 72" stroke="#f1f0ec" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'}),
   // Güvenlik görevlisi: koyu özel güvenlik üniforması, göğüste GÜVENLİK yazısı, omuz apoletleri
   ogr_guvenlik: c2 => INSAN(c2, {cins: 'erkek', ten: 2, sac: 0, bicim: 0}, {kol: '#111827', alt: '#0b1220',
     govde: '<path d="M88 137 L100 149 L112 137" stroke="#e5e7eb" stroke-width="2.5" fill="none"/><path d="M70 142 h12 M118 142 h12" stroke="#94a3b8" stroke-width="3"/>' +

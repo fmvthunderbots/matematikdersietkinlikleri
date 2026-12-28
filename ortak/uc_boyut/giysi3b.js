@@ -151,11 +151,12 @@ const YAKA = (() => {
     kalp: (t, B) => { const [y, z] = zincir(t, B, .15, .006, '#fbbf24'), s = new THREE.Shape(); s.moveTo(0, -.05); s.bezierCurveTo(-.075, .005, -.05, .062, 0, .028); s.bezierCurveTo(.05, .062, .075, .005, 0, -.05); t.kabart(s, .018, '#ef4444', 0, y - .035, z - .014, null, .009); },
     rozet: (t, B) => { const x = -.085, y = B.boyun - (B.omuz ? -.02 : .14), z = on(B, x, y), k = t.grupla(x, y, z - .008); k.rotation.y = .42; t.don(t.silindir(.052, .018, '#d97706', 0, 0, 0, k, .052, 24), PI / 2); t.don(t.silindir(.043, .012, '#facc15', 0, 0, -.006, k, .043, 24), PI / 2); t.kabart(t.yildiz(.032, .014), .008, '#ffffff', 0, 0, -.015, k, .002); },
     madalya: (t, B) => { const [y, z] = zincir(t, B, .17, .013, '#e63946'), k = madalyon(t, B, y + .01, z, .068, '#d4a017', '#ffd166'); t.kutu(.013, .06, .008, '#8a5a00', 0, 0, 0, k); t.kutu(.034, .011, .008, '#8a5a00', 0, -.027, 0, k); t.don(t.kutu(.022, .01, .008, '#8a5a00', .009, .024, 0, k), 0, 0, .7); },
+    mont: (t, B) => { [.52, .61, .7, .79, .87].forEach((y, i) => { const [rx, rz] = B.yuzey(y); t.halka(1, .32, i % 2 ? '#1e3a5f' : '#22426b', y).scale.set(rx + .012, rz + .012, .17); }); const [rx, rz] = B.yuzey(B.boyun); t.halka(1, .4, '#22426b', B.boyun - .01).scale.set(rx + .02, rz + .02, .14); },   // şişme mont (Aydın Abi)
     cingirak: (t, B) => { const [y, z] = zincir(t, B, .12, .012, '#dc2626'); [-1, 0, 1].forEach(s => { const x = s * .062, Y = y - .028 + Math.abs(s) * .014, Z = z - .012 + Math.abs(s) * .012; t.kure(.029, '#facc15', x, Y, Z); t.don(t.parca(new THREE.TorusGeometry(.0295, .003, 5, 18), '#ca8a04', x, Y, Z), PI / 2); t.kutu(.005, .02, .008, '#78350f', x, Y - .016, Z - .024); });
       [1, -1].forEach(s => { const m = t.parca(new THREE.SphereGeometry(1, 10, 7), '#16a34a', s * .03, y + .018, z - .016); m.scale.set(.032, .017, .012); m.rotation.z = s * .35; }); }
   };
 })();
-export const KENDI_YAKA = {ins_kral: 'kral', ins_kralice: 'kral'};
+export const KENDI_YAKA = {ins_kral: 'kral', ins_kralice: 'kral', ogr_aydin: 'mont'};
 
 const PELERIN = (() => {
   // Kumaş pelerin: omuzlardan iner, aşağıda açılır ve kıvrılır; dışı ve astarı ayrı renk. sus(nokta): süsleri yüzeye koyar
