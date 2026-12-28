@@ -457,6 +457,7 @@ function bahceKur(ilk){
   }
   const toplar = {}, s = b * .28;
   bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0, noel, yb, sn: senlikMi(), saat: 60, dekor};
+  if (typeof havaIsigi === 'function') { bahce.hava = document.createElement('div'); bahce.hava.style.cssText = 'position:absolute;inset:0;z-index:4900;pointer-events:none;background:#101a4a;mix-blend-mode:multiply'; saha.appendChild(bahce.hava); havaYenile(bahce); }
   oyuncuAvatarYenile();
   ['futbol', 'basket', 'voleybol'].forEach(k => { if (say[k]) topEkle(bahce, k); });
   saha.appendChild(cv);
@@ -473,7 +474,7 @@ function oyuncuAvatarYenile(){
   bahce.P.el.innerHTML = `<span class="ad">${og ? esc(og.etiket) : 'Sen'}</span><i class="halka"></i>` + arkasi + avatar(Object.assign({}, giy, {arka: '', evcil: ''})) + onu;
   bahce.P.el.dataset.evcil = evcilVar(giy.evcil) ? giy.evcil : '';
 }
-function bahceDur(){ if (bahce) cancelAnimationFrame(bahce.raf); bahce = null; }
+function bahceDur(){ if (bahce) { cancelAnimationFrame(bahce.raf); noelSorKapat(bahce); } bahce = null; }
 // Kantinden dönünce bahçe kaldığı yerden sürer; ekran boyutu değiştiyse yeniden kurulur.
 function bahceSurdur(){
   const [W, H] = bahceOlcu();
@@ -684,7 +685,9 @@ function oyuncuYer(B, o){
 }
 function soruAc(k){ $('bhSoruIkon').textContent = SORU[k][0]; $('bhSoruYazi').textContent = SORU[k][1]; $('bhSoru').classList.remove('gizli'); sesTik(); }
 function soruKapat(){ $('bhSoru').classList.add('gizli'); }
-// Kardan adam: yollarda yürür, durur; oyuncu yanına gelince bir kez konuşur (uzaklaşıp gelince yine).
+// Hava günün saatine göre kararır (gunes.js). 3B görünüm kendi göğünü boyar, bu örtü onda gizlidir.
+function havaYenile(B){ B.havaT = 30; B.hava.style.opacity = (havaIsigi(bahceSaati()).gece * .62).toFixed(2); }
+// Kardan adam: yollarda yürür, durur; oyuncu yanına gelince durup yanında ✓ ✕ gösterir (noelSor). Uzaklaşınca kapanır, yeniden gelince yine çıkar.
 function noelAdim(B, dt){
   const N = B.noel; if (!N) return;
   const dx = N.tx - N.x, dy = N.ty - N.y, d = Math.hypot(dx, dy), yuru = N.dur <= 0 && d > 4;
@@ -694,19 +697,34 @@ function noelAdim(B, dt){
   N.el.classList.toggle('yuru', yuru); N.el.classList.toggle('sola', !!N.sola);
   N.el.style.transform = `translate(${N.x - N.bb / 2}px, ${N.y - N.bb * 1.1}px)`; N.el.style.zIndex = Math.round(N.y);
   const P = B.P, yakin = !P.katildi && Math.hypot(P.x - N.x, (P.y - N.y) * YER.yassi) < B.b * YER.kardanR;
-  if (yakin && !N.yakin && !document.querySelector('.pen-arka')) noelKonus(B);
+  if (yakin && !N.yakin && !document.querySelector('.pen-arka')) noelSor(B);
   N.yakin = yakin;
+  if (N.sor) { if (P.katildi || Math.hypot(P.x - N.x, (P.y - N.y) * YER.yassi) > B.b * YER.kardanR * 1.5) noelSorKapat(B); else { N.dur = Math.max(N.dur, .6); noelSorYer(B); } }
+}
+// Kardan adamın yanındaki küçük kutu: ✓ soruyu açar, ✕ kapatır; öğrenci bu sırada yürüyebilir.
+function noelSor(B){
+  if (noelSorulduMu()) { bildir('⛄ Bugünkü sorumu sordum. Yarın yeni bir soruyla gelirim!', 'iyi'); return; }
+  const k = B.noel.sor = document.createElement('div'); k.className = 'bh-soru bh-noel'; k.setAttribute('role', 'group'); k.setAttribute('aria-label', 'Kardan Adam soru sormak istiyor');
+  k.innerHTML = '<b>Sorumu çözer misin?</b><button type="button" class="evet" aria-label="Soruyu çöz">✓</button><button type="button" class="hayir" aria-label="Şimdi değil">✕</button>';
+  const [evet, hayir] = k.querySelectorAll('button'); evet.onclick = () => { noelSorKapat(B); noelKonus(B); }; hayir.onclick = () => noelSorKapat(B);
+  $('saha').parentElement.appendChild(k); noelSorYer(B); sesTik();
+}
+function noelSorKapat(B){ const N = B.noel; if (N && N.sor) { N.sor.remove(); N.sor = null; } }
+// Kutu kardan adamın sağında durur, sahanın dışına ve sağ üst köşeye (portalın kapatma düğmesi) taşmaz. B.ekran: 3B görünümün verdiği ekran yeri.
+function noelSorYer(B){
+  const N = B.noel, k = N.sor, s = $('saha'), en = k.offsetWidth, boy = k.offsetHeight, [x, y] = B.ekran ? B.ekran(N.x, N.y) : [N.x + N.bb * .55, N.y - N.bb * .75];
+  const sol = Math.min(s.clientWidth - en - 8, Math.max(8, x)), yuk = sol < x ? boy * 1.5 : 0;   // yana sığmıyorsa (telefon) başların üstüne çıkar
+  const ust = Math.min(s.clientHeight - boy - 8, Math.max(sol + en > s.clientWidth - 96 ? 96 : 8, y - boy / 2 - yuk));
+  k.style.left = s.offsetLeft + sol + 'px'; k.style.top = s.offsetTop + ust + 'px';
 }
 // Günde bir soru (bu cihazda); doğru cevaba NOEL_JETON jeton ve öğrencide olmayan bir yılbaşı süsü (günde bir, dolapta 'hediye' kaydı). Öğretmene yalnız tebrik.
 // shortcut: soru hakkı cihazda tutulur, hediye sınırı tarayıcıda denetlenir; sınıf içi kullanım için yeterli.
+const noelSorulduMu = () => !!localStorage.getItem(noelHakki()) || dolap.some(r => r && r.name === oyuncu && r.islem === 'hediye' && new Date(r.ts).toDateString() === new Date().toDateString());
 const noelHakki = () => 'noel_' + oyuncu + '_' + new Date().toDateString();
 async function noelKonus(B){
-  const N = B.noel, P = B.P, og = ogretmen(oyuncu), bugun = new Date().toDateString();
+  const N = B.noel, P = B.P, og = ogretmen(oyuncu);
   N.dur = 1e9; tuslar.clear(); B.hedef = null; P.vx = P.vy = 0; P.tx = P.x; P.ty = P.y;
   try {
-    if (localStorage.getItem(noelHakki()) || dolap.some(r => r && r.name === oyuncu && r.islem === 'hediye' && new Date(r.ts).toDateString() === bugun)) {
-      bildir('⛄ Bugünkü sorumu sordum. Yarın yeni bir soruyla gelirim!', 'iyi'); return;
-    }
     const q = noelSoru();
     const c = await pencere({ikon: '⛄', baslik: 'Kardan Adam soruyor', metin: q.metin + '<br><small>Doğru bilirsen sana bir hediyem var. Her gün bir soru!</small>',
       dugmeler: [{yazi: 'Sonra', deger: null}].concat(q.secenek.map(v => ({yazi: String(v), deger: v})))});
@@ -891,6 +909,7 @@ function bahceAdim(now){
     tp.golge.style.transform = `scale(${1 - Math.min(.5, h / (b * 3))})`; tp.golge.style.opacity = 1 - Math.min(.6, h / (b * 3));
   });
   noelAdim(B, dt);
+  if (B.hava && (B.havaT -= dt) <= 0) havaYenile(B);
   karYag(B, now, dt);
   B.raf = requestAnimationFrame(bahceAdim);
 }

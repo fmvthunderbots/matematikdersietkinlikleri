@@ -248,14 +248,11 @@ const MODEL = {
 };
 export const MODELLI = Object.keys(MODEL);
 
-// ad: ESYA id'si ya da KENDI_EL değeri. yeni(x): atılacaklara ekler. doku(svg, x0, y0, w, h): svg'nin bir kısmından doku.
-// {g, tutus, duru (gövdeye göre dönüş), anim(t)} döndürür.
-export function elEsyasi(ad, yeni, doku){
-  const kur = MODEL[ad]; if (!kur) return null;
-  const g = new THREE.Group();
+// g grubuna parça ekleyen araçlar (giysi3b.js de kullanır). yeni(x): atılacaklara ekler. doku(svg, x0, y0, w, h): svg'nin bir kısmından doku.
+export function araclar(g, yeni, doku){
   const ekle = (m, ust) => { (ust || g).add(m); return m; };
   const parca = (geo, renk, x = 0, y = 0, z = 0, ust) => { const m = ekle(new THREE.Mesh(yeni(geo), typeof renk === 'string' ? mat(renk) : renk), ust); m.position.set(x, y, z); return m; };
-  const a = {ekle, parca, yeni, doku,
+  return {ekle, parca, yeni, doku,
     don: (m, rx = 0, ry = 0, rz = 0) => { m.rotation.set(rx, ry, rz); return m; },
     kutu: (w, h, d, renk, x, y, z, ust) => parca(new THREE.BoxGeometry(w, h, d), renk, x, y, z, ust),
     silindir: (r, h, renk, x, y, z, ust, r2 = r, n = 16) => parca(new THREE.CylinderGeometry(r, r2, h, n), renk, x, y, z, ust),
@@ -276,6 +273,10 @@ export function elEsyasi(ad, yeni, doku){
     dokulu: (map, parlak = 0) => yeni(parlak ? new THREE.MeshPhongMaterial({map, shininess: parlak, specular: '#555555'}) : new THREE.MeshLambertMaterial({map})),
     saydam: (renk, opak, parlak = 100) => yeni(new THREE.MeshPhongMaterial({color: renk, transparent: true, opacity: opak, shininess: parlak, specular: '#ffffff', depthWrite: false, side: THREE.DoubleSide}))
   };
-  const s = kur(a);
+}
+// ad: ESYA id'si ya da KENDI_EL değeri. {g, tutus, duru (gövdeye göre dönüş), anim(t)} döndürür.
+export function elEsyasi(ad, yeni, doku){
+  const kur = MODEL[ad]; if (!kur) return null;
+  const g = new THREE.Group(), s = kur(araclar(g, yeni, doku));
   return {g, tutus: s.tutus, duru: new THREE.Quaternion().setFromEuler(new THREE.Euler(...s.duru)), anim: s.anim};
 }

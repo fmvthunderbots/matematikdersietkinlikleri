@@ -1,10 +1,11 @@
 // Öğrencinin karakteri üç boyutlu: 3B okul bahçesi (bahce3b.js) ve okul_3b denemesi kullanır.
 // Gövde, baş, kol ve bacaklar basit parçalar; renkler ortak/karakter.js'teki karakterden ve seçilen renkten gelir.
 // Yüz (gözler, ağız, gözlük) 2B çizimden kesilip başa yapıştırılır: gövde rengindeki pikseller saydam yapılır, geriye yüz kalır.
-// Eldeki eşya 3B model (esya3b.js); modeli olmayan eşya ve şapka kameraya dönük resim, pelerin sırtta düz levha, kolye göğüste levha.
+// Eldeki eşya (esya3b.js), şapka, atkı-kolye ve pelerin (giysi3b.js) 3B model; modeli olmayan eşya ve şapka kameraya dönük resim, pelerin sırtta düz levha, kolye göğüste levha.
 // ortak/karakter.js'in genel adlarını kullanır: ESYA, KARAKTER_CIZ, VARSAYILAN, govde, gorunumCoz, GOZLUK_YERI, KRAL_PELERIN.
 import * as THREE from './three.min.js';
 import {elEsyasi, KENDI_EL, MODELLI} from './esya3b.js';
+import {giysi, giysiVar, KENDI_SAPKA, KENDI_YAKA, ACIK_SAPKA} from './giysi3b.js';
 
 const KOYU = '#1b2140';
 const matlar = {};
@@ -52,6 +53,8 @@ function gecisli(geo, c, c2){
 
 console.assert(ESYA_LISTE.filter(e => e.kat === 'el').every(e => MODELLI.includes(e.id)) && Object.values(KENDI_EL).every(a => MODELLI.includes(a)), 'okul_3b: 3B modeli olmayan el eşyası var (esya3b.js)');
 
+console.assert(ESYA_LISTE.filter(e => /^(sapka|yaka|pelerin)$/.test(e.kat)).every(e => giysiVar(e.kat, e.id)), 'okul_3b: 3B modeli olmayan giysi var (giysi3b.js)');
+
 export function karakter3B(giy){
   const g = Object.assign({}, VARSAYILAN, giy);
   const k = ESYA[g.karakter] && KARAKTER_CIZ[g.karakter] ? ESYA[g.karakter] : ESYA.kar_damla, id = k.id;
@@ -60,7 +63,7 @@ export function karakter3B(giy){
   const L = kat => g[kat] && ESYA[g[kat]] && ESYA[g[kat]].svg || '';
   const ciz = govde(id, g.renk, g.gorunum), defs = (ciz.match(/<defs>[\s\S]*?<\/defs>/) || [''])[0];
   const kendi = kat => (ciz.match(new RegExp(`<!--${kat}-->([\\s\\S]*?)<!--/${kat}-->`)) || ['', ''])[1];
-  const yuzCiz = ciz.replace(/<!--(sapka|el|yaka)-->[\s\S]*?<!--\/\1-->/g, '');
+  const yuzCiz = ciz.replace(/<!--(sapka|el|yaka)-->[\s\S]*?<!--\/\1-->/g, '').replace('<circle cx="134" cy="80" r="6" fill="#ef476f"/>', '');   // at kuyruğunun tokası 3B'de arkada, yüzde leke yapmasın
   const gy = GOZLUK_YERI[id], gozluk = gy && L('gozluk') ? `<g transform="${gy}">${L('gozluk')}</g>` : L('gozluk');
   const kaynak = KARAKTER_CIZ[id].toString();   // insan karakterlerinin kostüm renkleri çizimdeki INSAN(...) çağrısından okunur
   const kost = a => (kaynak.match(new RegExp(a + ": '(#[0-9a-fA-F]{3,6})'")) || [])[1];
@@ -127,6 +130,9 @@ export function karakter3B(giy){
     if (!arka) m.rotation.y = Math.PI;
   };
 
+  // Giysi: 3B modeli varsa gövdeye oturur ve true döner; yoksa çağıran 2B resmi gösterir.
+  const giysiler = [], giydir = (kat, tur, kendiAd = '') => { const ad = L(kat) ? g[kat] : kendiAd, s = ad && giysi(kat, ad, tur, yeni, id); if (!s) return false; ekle(s.g); giysiler.push(s); return true; };
+
   const insan = /^(ins|ogr)_/.test(id) || id === 'kar_kurabiye', kardan = id === 'kar_kardanadam', kurabiye = id === 'kar_kurabiye';
   if (insan || kardan) {
     // İnsan, kurabiye adam ve kardan adam: baş 2B çizimde (100, 100) merkezli 38 yarıçaplı daire.
@@ -143,11 +149,11 @@ export function karakter3B(giy){
       cift(s => { cubuk('#6b4226', .025, .5, s * .48, .62, 0, 0, s * -.9); bacaklar.push({p: top(c2, s * .13, .05, -.06, .13, .07, .15), s, ayak: true}); });
       if (!L('yaka')) { const atki = ekle(new THREE.Mesh(yeni(new THREE.TorusGeometry(.24, .055, 8, 20)), mat('#dc2626'))); atki.position.y = .6; atki.rotation.x = Math.PI / 2;
         top('#dc2626', .12, .45, -.24, .06, .14, .03); }
-      resim(L('sapka') || kendi('sapka'), 30, 0, 140, 130, 100, 62, ol, () => new THREE.Vector3(0, bY + R, 0), R);
+      if (!giydir('sapka', 'kardan')) resim(L('sapka') || kendi('sapka'), 30, 0, 140, 130, 100, 62, ol, () => new THREE.Vector3(0, bY + R, 0), R);
       if (tut(null)) { tutan.position.set(-.66, .78, 0); tutan.quaternion.copy(esya.duru); }   // sol çubuk kolun ucu
       else resim(L('el'), 120, 50, 80, 150, 152, 170, ol, () => new THREE.Vector3(-.62, .82, 0), .08);
-      levha(L('yaka'), 50, 120, 100, 80, 100, 140, ol, ol, 0, .58, -.31, false);
-      levha(L('pelerin'), 0, 50, 200, 160, 100, 92, .0075, .0075, 0, .62, .3, true);
+      if (!giydir('yaka', 'kardan')) levha(L('yaka'), 50, 120, 100, 80, 100, 140, ol, ol, 0, .58, -.31, false);
+      if (!giydir('pelerin', 'kardan')) levha(L('pelerin'), 0, 50, 200, 160, 100, 92, .0075, .0075, 0, .62, .3, true);
     } else {
       const kolR = kost('kol') || (kurabiye ? c : c2), alt = kost('alt') || (kurabiye ? c : '#1e3a8a'), eldiven = kost('eldiven') || ten;
       const govdeGeo = yeni(new THREE.CapsuleGeometry(.19, .14, 6, 16));
@@ -163,11 +169,12 @@ export function karakter3B(giy){
       if (!kurabiye) cift(s => id === 'ins_elf' ? koni(ten, .05, .16, s * .27, 1.2, 0, 0, s * -1.1) : top(ten, s * .245, 1.13, 0, .05, .06, .04));
       // Saç: üst kapak + arka yarım küre; biçime göre ek parçalar. Ninja: saç yerine başlık.
       const sacGizli = /saclarGizli: true/.test(kaynak), h = sacGizli ? kolR : gor.h;
-      const kapak = (t, phiL = Math.PI * 2, rr = 1.06) => { ekle(new THREE.Mesh(yeni(new THREE.SphereGeometry(R * rr, 28, 14, 0, phiL, 0, t)), mat(h))).position.y = bY; };
+      const kapak = (t, phiL = Math.PI * 2, rr = 1.06) => { ekle(new THREE.Mesh(yeni(new THREE.SphereGeometry(R * rr, 28, 14, ...(phiL < 4 ? [-.45, phiL + .9] : [0, phiL]), 0, t)), mat(h))).position.y = bY; };
+      const kask = id === 'ins_astronot' && !L('sapka'), sapkaAd = kask ? '' : (L('sapka') ? g.sapka : KENDI_SAPKA[id] || '').replace('sapka_', ''), ortulu = sapkaAd && !ACIK_SAPKA.has(sapkaAd);   // örten şapkanın altından saç fırlamaz
       if (!kurabiye) {
-        kapak(.95); kapak(sacGizli ? 1.9 : /uzun|bukleli/.test(gor.sac) ? 1.75 : 1.55, Math.PI, 1.05);
-        if (gor.sac === 'dikenli') for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; koni(h, .05, .15, Math.cos(a) * .12, bY + R * .98, Math.sin(a) * .12 - .02, Math.sin(a) * .6, -Math.cos(a) * .6); }
-        if (gor.sac === 'kivircik') for (let i = 0; i < 14; i++) { const a = i * 2.4, t = .25 + (i % 3) * .3; top(h, -Math.cos(a) * Math.sin(t) * R * 1.03, bY + Math.cos(t) * R * 1.03, Math.sin(a) * Math.sin(t) * R * 1.03, .075, .075, .075); }
+        kapak(1.03); kapak(sacGizli ? 1.9 : /uzun|bukleli/.test(gor.sac) ? 1.75 : 1.55, Math.PI, 1.05);
+        if (gor.sac === 'dikenli' && !ortulu) for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; koni(h, .05, .15, Math.cos(a) * .12, bY + R * .98, Math.sin(a) * .12 - .02, Math.sin(a) * .6, -Math.cos(a) * .6); }
+        if (gor.sac === 'kivircik') for (let i = 0; i < 14; i++) { const a = i * 2.4, t = .25 + (i % 3) * .3; if (!ortulu) top(h, -Math.cos(a) * Math.sin(t) * R * 1.03, bY + Math.cos(t) * R * 1.03, Math.sin(a) * Math.sin(t) * R * 1.03, .075, .075, .075); }
         if (gor.sac === 'atkuyrugu') { top(h, 0, bY + .08, .3, .07, .2, .07, .5); top('#ef476f', 0, bY + .2, .26, .045, .045, .045); }
         if (gor.sac === 'orgu') cift(s => { for (let i = 0; i < 5; i++) top(h, s * .19, bY - .08 - i * .08, .12, .055, .05, .055); top('#ffd166', s * .19, bY - .5, .12, .035, .035, .035); });
         if (gor.sac === 'uzun') top(h, 0, bY - .22, .17, .24, .3, .08);
@@ -178,16 +185,15 @@ export function karakter3B(giy){
           for (let i = 0; i < 10; i++) { const a = i * 2.4, y = i / 9; top(h, Math.cos(a) * .06, bY + .05 - y * .3, .33 + Math.sin(a) * .05, .055, .065, .055); }
         }
       }
-      const kask = id === 'ins_astronot' && !L('sapka');
       if (kask) {
         top(yeni(new THREE.MeshLambertMaterial({color: '#bae6fd', transparent: true, opacity: .22, depthWrite: false})), 0, bY, 0, .33, .33, .33).renderOrder = 2;
         const yaka = ekle(new THREE.Mesh(yeni(new THREE.TorusGeometry(.2, .04, 8, 20)), mat('#e2e8f0'))); yaka.position.y = .93; yaka.rotation.x = Math.PI / 2;
         top('#cbd5e1', 0, .76, .19, .16, .2, .08);
       }
-      resim(kask ? '' : L('sapka') || kendi('sapka'), 30, 0, 140, 130, 100, 62, ol, () => new THREE.Vector3(0, bY + R, 0), R);
+      if (!kask && !giydir('sapka', 'insan', KENDI_SAPKA[id])) resim(L('sapka') || kendi('sapka'), 30, 0, 140, 130, 100, 62, ol, () => new THREE.Vector3(0, bY + R, 0), R);
       if (!tut(elSol)) resim(L('el') || kendi('el'), 120, 50, 80, 150, 152, 172, ol, yerel(elSol.el), .35);   // pelerinin önünde kalsın
-      levha(L('yaka') || kendi('yaka'), 60, 130, 80, 70, 100, 150, ol, ol, 0, .84, -.165, false);
-      levha(L('pelerin') || (/^ins_kral/.test(id) ? KRAL_PELERIN : ''), 0, 50, 200, 165, 100, 100, .0072, .0116, 0, L('pelerin') ? bY : bY + .25, .19, true);   // kral pelerini 2B'de omuzdan (y 140) başlar
+      if (!giydir('yaka', 'insan', KENDI_YAKA[id])) levha(L('yaka') || kendi('yaka'), 60, 130, 80, 70, 100, 150, ol, ol, 0, .84, -.165, false);
+      if (!giydir('pelerin', 'insan', /^ins_kral/.test(id) ? 'kral' : '')) levha(L('pelerin') || (/^ins_kral/.test(id) ? KRAL_PELERIN : ''), 0, 50, 200, 165, 100, 100, .0072, .0116, 0, L('pelerin') ? bY : bY + .25, .19, true);   // kral pelerini 2B'de omuzdan (y 140) başlar
     }
   } else {
     // Hayvanlar ve diğerleri: yumurta gövde; 2B çizimde gövde (100, 125) merkezli 48 x 63.
@@ -225,17 +231,17 @@ export function karakter3B(giy){
     if (ek) ek();
     if (id === 'kar_kurbaga') levha(gozluk, 40, 50, 120, 70, 100, 84, .0068, .0068, 0, 1.05, -.2, false);   // gözleri 3B, gözlük önlerine
     const ol = .0075;
-    resim(L('sapka') || kendi('sapka'), 30, 0, 140, 130, 100, 62, ol, () => new THREE.Vector3(0, y0 + B, 0), .2);
+    if (!giydir('sapka', 'hayvan')) resim(L('sapka') || kendi('sapka'), 30, 0, 140, 130, 100, 62, ol, () => new THREE.Vector3(0, y0 + B, 0), .2);
     if (!tut(elSol, .85)) resim(L('el') || kendi('el'), 120, 50, 80, 150, 152, 160, ol, yerel(elSol.el), .35);
-    levha(L('yaka') || kendi('yaka'), 50, 125, 100, 80, 100, 150, ol, ol, 0, y0 - 25 / 63 * B, -(C * .92 + .015), false);
-    levha(L('pelerin'), 0, 50, 200, 160, 100, 92, ol, ol, 0, y0 + 33 / 63 * B, C + .03, true);
+    if (!giydir('yaka', 'hayvan')) levha(L('yaka') || kendi('yaka'), 50, 125, 100, 80, 100, 150, ol, ol, 0, y0 - 25 / 63 * B, -(C * .92 + .015), false);
+    if (!giydir('pelerin', 'hayvan')) levha(L('pelerin'), 0, 50, 200, 160, 100, 92, ol, ol, 0, y0 + 33 / 63 * B, C + .03, true);
   }
 
   const kamYerel = new THREE.Vector3(), yon = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
   return {
     grup,
     golge,
-    oynar: new Set([...bacaklar.filter(b => b.ayak).map(b => b.p), tutan]),   // tek ağda birleştirilmeyecek parçalar
+    oynar: new Set([...bacaklar.filter(b => b.ayak).map(b => b.p), tutan, ...giysiler.map(s => s.oynar)].filter(Boolean)),   // tek ağda birleştirilmeyecek parçalar
     oturY: insan ? .47 : .12,   // otururken yere değil oturağa gelen yer
     // faz: adım evresi, guc: 0 duruyor .. 1 yürüyor; kamera: resimleri başın/elin önüne almak için. otur: salıncak, kızak; at: kar topu atışı 0..1; sevinc: kollar havada
     poz(faz, guc, kamera, {otur = false, at = null, sevinc = false} = {}){
@@ -257,6 +263,7 @@ export function karakter3B(giy){
         tutan.parent.getWorldQuaternion(q1).invert(); grup.getWorldQuaternion(q2); tutan.quaternion.copy(q1).multiply(q2).multiply(esya.duru);
       }
       if (esya && esya.anim) esya.anim(performance.now() / 1000);
+      giysiler.forEach(s => s.anim && s.anim(performance.now() / 1000));
       grup.updateMatrixWorld();
       kamYerel.copy(kamera.position); grup.worldToLocal(kamYerel);
       resimler.forEach(({s, nerede, yakin}) => { const p = nerede(); s.position.copy(p).add(yon.copy(kamYerel).sub(p).normalize().multiplyScalar(yakin)); });
