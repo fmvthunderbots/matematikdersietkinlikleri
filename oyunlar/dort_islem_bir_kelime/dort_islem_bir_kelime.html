@@ -762,7 +762,8 @@ const OGRETMEN = {
   'BATIKAN ÖZTUNALI': {siniflar: ['5-D', '5-E'], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'},
   'YEŞİM İNCE KARADAN': {siniflar: ['5-A'], etiket: 'Yeşim Öğretmen', kar: 'ogr_yesim'},
   'DERYA ATICI': {siniflar: ['5-B', '5-C'], etiket: 'Derya Öğretmen', kar: 'ogr_derya'},
-  'DİLARA GÜZELBAŞI': {siniflar: ['5-A', '5-B', '5-C', '5-D', '5-E'], etiket: 'Dilara Öğretmen', kar: 'ogr_dilara'}
+  'DİLARA GÜZELBAŞI': {siniflar: ['5-A', '5-B', '5-C', '5-D', '5-E'], etiket: 'Dilara Öğretmen', kar: 'ogr_dilara'},
+  'NİHAN KARACA': {siniflar: ['5-A', '5-B', '5-C', '5-D', '5-E'], etiket: 'Nihan Öğretmen', kar: 'ogr_nihan'}
 };
 const ogretmen = ad => OGRETMEN[String(ad || '').toLocaleUpperCase('tr-TR')];
 
@@ -817,6 +818,7 @@ try {
   db.ref(OGR_NODE).once('value', s => {
     const v = s.val();
     ogrenciler = typeof v === 'string' ? v.split('\n').map(x => x.trim()).filter(Boolean) : [];
+    if (ogrenciler.length) ogrenciler.push(...Object.keys(OGRETMEN).filter(o => !ogrenciler.some(n => ogretmen(n) === OGRETMEN[o])));   // veritabanı listesinde olmayan öğretmen de girebilsin
     $('ogrListe').innerHTML = ogrenciler.map(x => `<option value="${esc(x)}">`).join('');
     girisAvatarCiz();
   });

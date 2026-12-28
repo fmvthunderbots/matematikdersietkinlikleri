@@ -73,7 +73,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   (`{sifirlayan: öğretmen}` kaydı öncekileri geçer). Ayarlar ayrıca herkesin kazandığı/harcadığı/kalan jetonunu gösterir.
   Bahçede yalnız öğrencinin şubesi görünür: `students_grade_6_siniflar` düğümü ({ad: şube}) yoksa jetonu olanlar
   görünür. Öğretmen adları ve girdikleri şubeler sayfadaki `OGRETMEN` listesinde (6. sınıf: Batıkan, Meryem DAĞLI,
-  Derya ATICI). Öğretmenler de ilk girişte kendi şifresini koyar; jetonu sınırsız, dükkândaki her şeyi alabilir.
+  Derya ATICI, Nihan KARACA). Öğretmen eklemek için `OGRETMEN` yeter; ad veritabanı listesinde yoksa sayfa kendisi ekler. Öğretmenler de ilk girişte kendi şifresini koyar; jetonu sınırsız, dükkândaki her şeyi alabilir.
   Karakterin kendi elindeki eşya `ELDE()` ile yazılır; el eşyası giyilince kalkar (üst üste binmesin).
   Denemek için `?yerel=1`: Firebase'e hiçbir şey yazmaz.
   `ortak/jeton_bilgi.js`: 6. sınıf oyunları puanı kaydedince üstte "+N jeton kazandın" yazar (Firebase push/transaction'ı

@@ -130,8 +130,8 @@ export function karakter3B(giy){
   const insan = /^(ins|ogr)_/.test(id) || id === 'kar_kurabiye', kardan = id === 'kar_kardanadam', kurabiye = id === 'kar_kurabiye';
   if (insan || kardan) {
     // İnsan, kurabiye adam ve kardan adam: baş 2B çizimde (100, 100) merkezli 38 yarıçaplı daire.
-    const ogr = kaynak.match(/cins: '(\w+)', ten: (\d), sac: (\d), bicim: (\d)/);
-    const gor = gorunumCoz(id.startsWith('ogr_') && ogr ? {cins: ogr[1], ten: +ogr[2], sac: +ogr[3], bicim: +ogr[4]} : g.gorunum || k.gor);
+    const ogr = kaynak.match(/cins: '(\w+)', ten: (\d), sac: (\d), bicim: '?(\w+)/);
+    const gor = gorunumCoz(id.startsWith('ogr_') && ogr ? {cins: ogr[1], ten: +ogr[2], sac: +ogr[3], bicim: ogr[4]} : g.gorunum || k.gor);
     const R = kardan ? .3 : .25, bY = kardan ? .84 : 1.16, ol = R / 38, ten = insan && !kurabiye ? gor.ten : c;
     let bas;
     if (kurabiye || kardan) { const bg = yeni(new THREE.SphereGeometry(1, 24, 16)); bas = top(yeni(gecisli(bg, c, c2)), 0, bY, 0, R, R, R); bas.geometry = bg; }
@@ -165,12 +165,18 @@ export function karakter3B(giy){
       const sacGizli = /saclarGizli: true/.test(kaynak), h = sacGizli ? kolR : gor.h;
       const kapak = (t, phiL = Math.PI * 2, rr = 1.06) => { ekle(new THREE.Mesh(yeni(new THREE.SphereGeometry(R * rr, 28, 14, 0, phiL, 0, t)), mat(h))).position.y = bY; };
       if (!kurabiye) {
-        kapak(.95); kapak(sacGizli ? 1.9 : gor.sac === 'uzun' ? 1.75 : 1.55, Math.PI, 1.05);
+        kapak(.95); kapak(sacGizli ? 1.9 : /uzun|bukleli/.test(gor.sac) ? 1.75 : 1.55, Math.PI, 1.05);
         if (gor.sac === 'dikenli') for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; koni(h, .05, .15, Math.cos(a) * .12, bY + R * .98, Math.sin(a) * .12 - .02, Math.sin(a) * .6, -Math.cos(a) * .6); }
         if (gor.sac === 'kivircik') for (let i = 0; i < 14; i++) { const a = i * 2.4, t = .25 + (i % 3) * .3; top(h, -Math.cos(a) * Math.sin(t) * R * 1.03, bY + Math.cos(t) * R * 1.03, Math.sin(a) * Math.sin(t) * R * 1.03, .075, .075, .075); }
         if (gor.sac === 'atkuyrugu') { top(h, 0, bY + .08, .3, .07, .2, .07, .5); top('#ef476f', 0, bY + .2, .26, .045, .045, .045); }
         if (gor.sac === 'orgu') cift(s => { for (let i = 0; i < 5; i++) top(h, s * .19, bY - .08 - i * .08, .12, .055, .05, .055); top('#ffd166', s * .19, bY - .5, .12, .035, .035, .035); });
         if (gor.sac === 'uzun') top(h, 0, bY - .22, .17, .24, .3, .08);
+        if (gor.sac === 'bukleli') {   // toplu saç: alında hafif bukleler, arkada tokalı kıvırcık kuyruk
+          for (let i = 0; i < 5; i++) { const a = (i + 1) / 6 * Math.PI; top(h, Math.cos(a) * .2, bY + .145 + Math.sin(a) * .03, -Math.sin(a) * .155, .06, .045, .05); }
+          cift(s => top(h, s * .212, bY + .09, -.03, .045, .09, .1));
+          top('#60a5fa', 0, bY + .1, .27, .05, .05, .05); top(h, 0, bY - .1, .33, .085, .2, .075, .12);
+          for (let i = 0; i < 10; i++) { const a = i * 2.4, y = i / 9; top(h, Math.cos(a) * .06, bY + .05 - y * .3, .33 + Math.sin(a) * .05, .055, .065, .055); }
+        }
       }
       const kask = id === 'ins_astronot' && !L('sapka');
       if (kask) {
