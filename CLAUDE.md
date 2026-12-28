@@ -99,6 +99,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   hacim birimleri (7.4.5), yüzey alanı/hacim problemleri (7.4.6), veri ve karar (7.6.1: veri türü, ortalama, ortanca, tepe değer, açıklık, ortalama mutlak sapma);
   rasyonel sayılar, görünüm ve birim küp sayma yok (kullanıcı Senaryo 3 dedi). 57 soru tipi; bireyselde 7 soru 2-1-1-1-2, grupta 22 soru; virgüllü cevap.
   Puan `scores_yazili_zirvesi_7`, öğrenciler `students_grade_7`; jeton yok.
+- `oyunlar/okul_3b/`: portalda kartı olmayan 3B deneme (okulun içi, ortaokul katı); kullanıcı iç mekân fotoğraflarını atınca kullanılacak. `bahce_gercek.svg`/`bahce_taslak.svg` bahçenin ölçülü taslağı.
 - `arsiv/`: hiçbir sayfanın kullanmadığı dosyalar (`app.js`, `test*.vbs`, `bol.jpg`). Silinmedi.
 - Kökte kalanlar: `index.html`, `oyunlar.js`, portal arka planları (`arkaplan5-7.jpg`), `simge.*` (kurulum
   dosyası bunları kökten indirir), `Portal_Kurulumu.bat`.
