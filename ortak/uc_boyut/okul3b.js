@@ -1,7 +1,7 @@
 // Okulun dışı: ortaokul cephesi, yemekhane kanadı, saat kulesi, yol, çit, adalar; hepsi kış hâliyle. Fotoğraflar yalnız yerleşim, ölçü ve renk için kullanıldı.
 // Durağan parçalar malzemesine göre birkaç ağda toplanır (Toplu). okulKur(sahne) -> {engel, daire, guncelle(t), susle(yb, kemer), gece(k)}.
 import * as THREE from './three.min.js';
-import {Toplu, tohumlu, tuval, sigdir, yumusak, YAZI, LEKE, KUTU} from './arac3b.js';
+import {Toplu, tohumlu, tuval, sigdir, yumusak, YAZI, LEKE, KUTU, bolum} from './arac3b.js';
 import * as Y from './yerlesim3b.js';
 import {bustKur} from './bust3b.js';
 
@@ -102,7 +102,7 @@ export function okulKur(sahne, {golge = true} = {}){
   const duzlem = (doku, w, h, x, y, z, ry = 0, rx = 0, ek = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ek.mat || new THREE.MeshLambertMaterial(Object.assign({map: doku}, ek))); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); m.receiveShadow = golge && !ek.transparent; G.add(m); return m; };
   const yer = (doku, [x0, z0, x1, z1], y, ek) => duzlem(doku, x1 - x0, z1 - z0, (x0 + x1) / 2, y, (z0 + z1) / 2, 0, -Math.PI / 2, ek);
 
-  /* Zemin: kar örtüsü, küreklenmiş yeşil zemin, sahalar */
+  bolum('okul Zemin'); /* Zemin: kar örtüsü, küreklenmiş yeşil zemin, sahalar */
   const karG = new THREE.PlaneGeometry(260, 200); karG.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (i % 2 ? 40 : 52); });
   const karY = new THREE.Mesh(karG, KARM); karY.rotation.x = -Math.PI / 2; karY.position.set(0, 0, 20); karY.receiveShadow = golge; G.add(karY);
   const maske = tuval(2048, 1408, (g, w, h) => {   // 32 birim = 1 m, z -2'den başlar
@@ -148,7 +148,7 @@ export function okulKur(sahne, {golge = true} = {}){
   for (let i = 0; i < 13; i++) { const z = 25.2 + i * .68, y = Y.tepeY(-27, z); T.kutu(-27.5, y - .12, z - .12, -26.5, y + .05, z + .12, '#a77b50', KAR); }   // yamaçta ahşap basamaklar
   [-27.7, -26.3].forEach(x => { for (let i = 0; i < 5; i++) { const z = 25 + i * 2.1; T.silindir(x, Y.tepeY(x, z) - .1, z, .035, .95, '#8a6240'); } for (let i = 0; i < 4; i++) { const a = 25 + i * 2.1, b = a + 2.1; T.cubuk([x, Y.tepeY(x, a) + .8, a], [x, Y.tepeY(x, b) + .8, b], .025, '#c8553d'); } });
 
-  /* Ortaokul cephesi (z = 0) */
+  bolum('okul Ortaokul'); /* Ortaokul cephesi (z = 0) */
   const pencereler = {p: [], u: [], i: []};   // camlar tek ağda; doku: solda ışıklı sınıf, sağda gökyüzü yansıması
   const camLevha = (nok, isik) => { const b = pencereler.p.length / 3; nok.forEach(q => pencereler.p.push(...q)); const u0 = isik ? 0 : .5; pencereler.u.push(u0, 0, u0 + .5, 0, u0 + .5, 1, u0, 1); pencereler.i.push(b, b + 1, b + 2, b, b + 2, b + 3); };
   // Güneye bakan pencere: koyu çerçeve, dikey ve yatay kayıtlar
@@ -184,7 +184,7 @@ export function okulKur(sahne, {golge = true} = {}){
   canli.push(() => { const d = new Date(), k = d.getHours() * 60 + d.getMinutes(); if (k === saatD) return; saatD = k; const g = saatC.getContext('2d'); g.fillStyle = '#160a0a'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#ff4433'; g.font = '700 74px "Courier New",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), 128, 52); saatT.needsUpdate = true; });
   P.kutu(4.4, 3.05, .06, 5.6, 3.55, .2, '#1f1414'); duzlem(saatT, 1.1, .41, 5, 3.3, .215, 0, 0, {mat: new THREE.MeshBasicMaterial({map: saatT})});
 
-  /* Saksılı teras, üst kat, çatı ve tabela */
+  bolum('okul Saksılı'); /* Saksılı teras, üst kat, çatı ve tabela */
   const teras = (x0, x1, z0, z1, kenarlar) => { T.kutu(x0, 7, z0, x1, 8.35, z1, GRI); T.kutu(x0 + .05, 6.96, z0 + .05, x1 - .05, 7, z1 - .05, GRI2);
     kenarlar.forEach(([a, b]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), yx = (b[0] - a[0]) / L, yz = (b[1] - a[1]) / L, n = Math.round(L / .82), dik = Math.abs(yz) > .5;
       [8.45, 9.32].forEach(y => P.cubuk([a[0], y, a[1]], [b[0], y, b[1]], .03, CERCEVE)); for (let i = 0; i <= L / .22; i++) P.cubuk([a[0] + yx * i * .22, 8.35, a[1] + yz * i * .22], [a[0] + yx * i * .22, 9.32, a[1] + yz * i * .22], .011, CERCEVE);
@@ -204,7 +204,7 @@ export function okulKur(sahne, {golge = true} = {}){
   logoIm.onload = tabCiz; logoIm.src = new URL('../../oyunlar/dort_islem_bir_kelime/okul_logo.jpg', import.meta.url).href; tabCiz(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(tabCiz);
   duzlem(tabT, 25, 3.1, -1.5, 14.65, 1.6, 0, 0, {transparent: true, alphaTest: .3, side: THREE.DoubleSide}); for (let x = -13; x < 11; x += 4) P.cubuk([x, 12.8, -.4], [x, 16, 1.45], .06, '#7b8794'); T.kutu(-14, 16.2, 1.45, 11, 16.38, 1.72, KAR);
   
-  /* Yemekhane kanadı (doğu, batıya bakar) ve saat kulesi */
+  bolum('okul Yemekhane'); /* Yemekhane kanadı (doğu, batıya bakar) ve saat kulesi */
   T.kutu(32, 0, -2, 46, 3.9, 20, BEJ); T.kutu(32.6, 3.9, -2, 46, 7, 20, '#8d7560'); [1.3, 2.6].forEach(y => T.kutu(31.96, y, 0, 32, y + .05, 20, '#a88660')); T.kutu(31.9, 3.75, -2, 32.7, 4.02, 20.1, BEJ2);
   pencereB(.6, .1, 2.4, 2.7, 32, [.5], [.6], true); pencereB(3.8, .15, 9.6, 2.7, 32, [.166, .333, .5, .666, .833], [.42], true); pencereB(11, .15, 17.4, 2.7, 32, [.166, .333, .5, .666, .833], [.42], true);
   [-.2, 4.9, 10.2, 15.4, 19.7].forEach(z => T.kutu(31.95, 3.9, z - .22, 32.6, 7, z + .22, BEJ)); [4.12, 4.95].forEach(y => P.cubuk([32.1, y, 0], [32.1, y, 19.7], .03, CERCEVE)); for (let z = .3; z < 19.6; z += .24) P.cubuk([32.1, 4.02, z], [32.1, 4.95, z], .011, CERCEVE); for (let z = .8; z < 19.4; z += .8) T.kutu(31.98, 4.98, z - .25, 32.22, 5.16, z + .25, '#6f675f', KAR);
@@ -220,36 +220,36 @@ export function okulKur(sahne, {golge = true} = {}){
   const kad = tuval(256, 256, (g, w) => { g.fillStyle = '#fffdf6'; g.beginPath(); g.arc(128, 128, 122, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = '#2a3a5c'; g.stroke(); for (let i = 0; i < 12; i++) { g.save(); g.translate(128, 128); g.rotate(i * Math.PI / 6); g.fillStyle = '#2a3a5c'; g.fillRect(-4, -110, 8, i % 3 ? 14 : 26); g.restore(); } [[-52, 11, 300 / 57.3], [-86, 7, 60 / 57.3]].forEach(([L, k, a]) => { g.save(); g.translate(128, 128); g.rotate(a); g.fillStyle = '#1f2937'; g.fillRect(-k / 2, L, k, -L + 12); g.restore(); }); });
   duzlem(kad, 3.6, 3.6, 34, 18, -4.84, 0, 0, {transparent: true, alphaTest: .5}); duzlem(tuval(256, 96, (g, w, h) => { g.fillStyle = '#2a4f9e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `800 74px ${YAZI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FMV', w / 2, h / 2 + 5); }), 3, 1.12, 34, 14.9, -4.84);
 
-  /* Batıdaki dış merdiven */
+  bolum('okul Batıdaki'); /* Batıdaki dış merdiven */
   T.kutu(-31.8, 0, -3, -30.4, 7, 1.2, BEJ2); T.kutu(-23.4, 0, -3, -22, 7, 1, BEJ2); T.kutu(-31, 3.3, -3, -20.5, 4.4, 1.6, GRI);
   for (let i = 0; i < 11; i++) { T.kutu(-30.4, i * .3, 4.6 - i * .42, -26, (i + 1) * .3, 5.02 - i * .42, '#b8b2aa'); T.kutu(-30.4, (i + 1) * .3, 4.62 - i * .42, -26, (i + 1) * .3 + .05, 4.95 - i * .42, KAR); }
   [-30.5, -25.9].forEach(x => { const s = profil([[0, 0], [.5, 0], [5.1, 3.3], [5.1, 4.1], [0, .75]]), g = new THREE.ExtrudeGeometry(s, {depth: .16, bevelEnabled: false}); T.ekle(g, GRI, x - .08, 0, 5.1, 1, 1, 1, 0, Math.PI / 2); for (let i = 0; i < 16; i++) { const z = 5 - i * .3, y = .75 + i * .215; P.cubuk([x, y, z], [x, y + .75, z], .014, CERCEVE); } P.cubuk([x, 1.5, 5], [x, 4.75, .4], .03, CERCEVE); });
   engelKutu(-31.8, 0, -25.6, 5.3, 4);
 
-  /* Potalar: beyaz tekerlekli, gövdesi mavi ve siyah minderli */
+  bolum('okul Potalar'); /* Potalar: beyaz tekerlekli, gövdesi mavi ve siyah minderli */
   const pota = (x, z, minder) => { T.kutu(x - .1, .12, z - .75, x + 1.2, .5, z + .75, '#f3f5f6', KAR); T.kutu(x - .12, .4, z - .76, x - .08, .5, z + .76, '#f6c21c'); T.kutu(x - .22, .5, z - .55, x - .02, 1.9, z + .55, minder); [-.6, .6].forEach(d => { P.cubuk([x + 1.1, .4, z + d], [x + .2, 3.1, z + d * .7], .05, '#f3f5f6'); P.cubuk([x, .4, z + d], [x + .1, 3, z + d * .7], .05, '#f3f5f6'); P.cubuk([x + .15, 3.05, z + d * .7], [x - 1.05, 3.35, z + d * .5], .05, '#f3f5f6'); P.cubuk([x + .15, 2.4, z + d * .7], [x - 1.05, 2.85, z + d * .5], .04, '#f3f5f6'); [.1, 1.05].forEach(t => T.ekle(SIL, '#1f2937', x + t, .1, z + d, .1, .08, .1, Math.PI / 2)); });
     P.kutu(x - 1.12, 2.7, z - .92, x - 1.08, 2.76, z + .92, '#fff'); P.kutu(x - 1.12, 3.74, z - .92, x - 1.08, 3.8, z + .92, '#fff'); [-.92, .86].forEach(d => P.kutu(x - 1.12, 2.7, z + d, x - 1.08, 3.8, z + d + .06, '#fff')); T.kutu(x - 1.16, 3.8, z - .94, x - 1.02, 3.9, z + .94, KAR);
     const c = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.05), new THREE.MeshLambertMaterial({map: tuval(256, 150, (g, w, h) => { g.fillStyle = 'rgba(225,240,250,.45)'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 9; g.strokeRect(86, 60, 84, 66); }), transparent: true, side: THREE.DoubleSide, depthWrite: false})); c.position.set(x - 1.1, 3.24, z); c.rotation.y = -Math.PI / 2; G.add(c);
     P.ekle(new THREE.TorusGeometry(.24, .022, 8, 24), '#f05a28', x - 1.4, 3.02, z, 1, 1, 1, Math.PI / 2); const file = new THREE.Mesh(new THREE.CylinderGeometry(.24, .15, .42, 14, 3, true), new THREE.MeshBasicMaterial({color: '#fff', wireframe: true, transparent: true, opacity: .8})); file.position.set(x - 1.4, 2.8, z); G.add(file); engelKutu(x - .2, z - .75, x + 1.2, z + .75, 3); };
   const potaZ = bz0 + .45 * (bz1 - bz0); pota(bx1 - .9, potaZ, '#2449a8'); pota(bx1 - .9, bz1 - 1.6, '#23272e');
-  /* Voleybol filesi */
+  bolum('okul Voleybol'); /* Voleybol filesi */
   const vx = (vx0 + vx1) / 2; [vz0 + .2, vz1 - .2].forEach(z => { P.silindir(vx, 0, z, .06, 2.2, '#e2e8f0'); T.silindir(vx, 0, z, .16, .7, '#2449a8'); }); P.kutu(vx - .02, 1.98, vz0 + .2, vx + .02, 2.06, vz1 - .2, '#ffffff'); T.kutu(vx - .05, 2.06, vz0 + .3, vx + .05, 2.12, vz1 - .3, KAR);
   const agT = (rx, ry) => tuval(64, 64, (g, w) => { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.strokeRect(0, 0, w, w); }, {tekrar: [rx, ry]});
   duzlem(agT(46, 6), vz1 - vz0 - .4, .95, vx, 1.52, (vz0 + vz1) / 2, Math.PI / 2, 0, {transparent: true, side: THREE.DoubleSide, depthWrite: false}); engelKutu(vx - .08, vz0, vx + .08, vz1, 1);
-  /* Kaleler */
+  bolum('okul Kaleler'); /* Kaleler */
   const kh = (fz1 - fz0) * .1625, fmz = (fz0 + fz1) / 2; [[fx0, -1], [fx1, 1]].forEach(([x, s]) => { const d = x + s * .95; [-kh, kh].forEach(k => { P.silindir(x, 0, fmz + k, .055, 1.75, '#fff'); P.cubuk([x, 1.72, fmz + k], [d, .05, fmz + k], .03, '#e2e8f0'); }); P.cubuk([x, 1.75, fmz - kh], [x, 1.75, fmz + kh], .055, '#fff'); T.cubuk([x, 1.81, fmz - kh], [x, 1.81, fmz + kh], .05, KAR); P.cubuk([d, .04, fmz - kh], [d, .04, fmz + kh], .03, '#e2e8f0');
     const n = duzlem(agT(16, 9), kh * 2, 1.95, x + s * .47, .88, fmz, 0, 0, {transparent: true, side: THREE.DoubleSide, depthWrite: false}); n.rotation.set(0, s * Math.PI / 2, 0); n.rotateX(-.5 * 1); engelKutu(Math.min(x, d), fmz - kh, Math.max(x, d), fmz + kh, 1); });
-  /* Park: salıncak iskeleti, kaydırak (hareketli parçalar bahce3b.js'te) */
+  bolum('okul Park'); /* Park: salıncak iskeleti, kaydırak (hareketli parçalar bahce3b.js'te) */
   const S = Y.PARK.sal, sx0 = S.x[0] - 1.05, sx1 = S.x[1] + 1.05; [sx0, sx1].forEach(x => { [-1, 1].forEach(d => { T.cubuk([x, S.ust + .05, S.z], [x, 0, S.z + d * 1.05], .06, '#d63b3b'); engelDaire(x, S.z + d * 1.05, .15, 1); }); }); T.cubuk([sx0 - .1, S.ust + .06, S.z], [sx1 + .1, S.ust + .06, S.z], .07, '#2563eb'); T.cubuk([sx0, S.ust + .14, S.z], [sx1, S.ust + .14, S.z], .055, KAR);
   const K = Y.PARK.kay, kz = K.dip[1]; T.kutu(K.tepe[0] - .1, K.yuk - .1, kz - .5, K.tepe[0] + .85, K.yuk, kz + .5, '#2563eb'); [[-.05, -.45], [-.05, .45], [.8, -.45], [.8, .45]].forEach(([a, b]) => T.silindir(K.tepe[0] + a, 0, kz + b, .05, 2.75, '#facc15')); T.ekle(new THREE.ConeGeometry(.95, .7, 4), '#d63b3b', K.tepe[0] + .37, 3.05, kz, 1, 1, 1, 0, Math.PI / 4, 0, KAR);
   [-.36, .36].forEach(d => P.cubuk([K.dip[0] - .1, 0, kz + d], [K.tepe[0] - .05, K.yuk + .1, kz + d], .035, '#e2e8f0')); for (let i = 1; i < 7; i++) { const t = i / 7; P.cubuk([K.dip[0] - .1 + t * (K.tepe[0] - K.dip[0] + .05), t * K.yuk, kz - .36], [K.dip[0] - .1 + t * (K.tepe[0] - K.dip[0] + .05), t * K.yuk, kz + .36], .028, '#94a3b8'); }
   { const sh = [], n = 14; for (let i = 0; i <= n; i++) { const t = i / n; sh.push([K.tepe[0] + .8 + t * (K.son[0] - K.tepe[0] - .8), kaydirakY(t)]); } for (let i = 0; i < n; i++) { const [a, ya] = sh[i], [b, yb] = sh[i + 1], L = Math.hypot(b - a, yb - ya), e = Math.atan2(yb - ya, b - a); P.ekle(KUTU, '#f59e0b', (a + b) / 2, (ya + yb) / 2 - .03, kz, L + .03, .05, .78, 0, 0, e); [-.4, .4].forEach(d => P.ekle(KUTU, '#ea7a0b', (a + b) / 2, (ya + yb) / 2 + .1, kz + d, L + .03, .26, .05, 0, 0, e)); } }
   engelKutu(K.dip[0] + .1, kz - .5, K.son[0] - .3, kz + .5, 2); T.ekle(new THREE.ConeGeometry(.3, .62, 4), '#475569', Y.PARK.tah.x, .3, Y.PARK.tah.z, 1, 1, 1, 0, Math.PI / 4); engelKutu(Y.PARK.tah.x - 1.9, Y.PARK.tah.z - .22, Y.PARK.tah.x + 1.9, Y.PARK.tah.z + .22, 1);
-  /* Kar topu duvarları */
+  bolum('okul Kar'); /* Kar topu duvarları */
   const [kx0, kz0, kx1, kz1] = Y.ALAN.kartopu; [[.35, .16], [.75, -.16]].forEach(([k, d]) => { const z = kz0 + k * (kz1 - kz0) + d; for (let x = kx0 + 1; x < kx1 - .9; x += .62) for (let s = 0; s < 2; s++) T.ekle(KUTU, s ? '#f4f9ff' : '#e4eef9', x + s * .3 + r(-.02, .02), .2 + s * .36, z, .58, .34, .38, 0, r(-.06, .06)); for (let x = kx0 + .8; x < kx1 - .8; x += .7) karKume(T, x, z, r(.28, .4), r(.1, .18), .72); engelKutu(kx0 + .7, z - .2, kx1 - .7, z + .2, .8); });
   [[kx0 + .9, kz0 + 1.2], [kx1 - .9, kz0 + 1.2], [kx0 + .9, kz1 - .9], [kx1 - .9, kz1 - .9], [Y.ALAN.kardan[2] - .9, Y.ALAN.kardan[1] + 1]].forEach(([x, z]) => { [[0, 0], [.27, .05], [-.25, .08], [.05, .27], [0, -.26]].forEach(([a, b]) => T.ekle(KUMELER[0], '#fff', x + a, .13, z + b, .14, .14, .14)); [[.1, .1], [-.1, .02], [.05, -.12]].forEach(([a, b]) => T.ekle(KUMELER[1], '#fff', x + a, .34, z + b, .14, .14, .14)); });
 
-  /* Kantin kulübesi: ahşap, çizgili tente, karlı çatı */
+  bolum('okul Kantin'); /* Kantin kulübesi: ahşap, çizgili tente, karlı çatı */
   const [cx0, cz0, cx1, cz1] = Y.KANTIN, ccx = (cx0 + cx1) / 2; for (let i = 0; i < 7; i++) { const y = i * .36; T.kutu(cx0, y, cz0, cx1, y + .34, cz0 + .12, i % 2 ? '#b57b47' : '#c08650'); [cx0, cx1 - .12].forEach(x => T.kutu(x, y, cz0, x + .12, y + .34, cz1, i % 2 ? '#b57b47' : '#c08650')); if (y < 1) T.kutu(cx0, y, cz1 - .12, cx1, y + .34, cz1, i % 2 ? '#b57b47' : '#c08650'); }
   [cx0, cx1 - .16].forEach(x => T.kutu(x, 0, cz1 - .16, x + .16, 2.55, cz1 + .02, '#8a5a30')); T.kutu(cx0 - .1, 1.06, cz1 - .35, cx1 + .1, 1.16, cz1 + .28, '#f0dcb8'); T.kutu(cx0 + .1, .05, cz0 + .14, cx1 - .1, 2.5, cz0 + .2, '#5b3d22'); [1.5, 1.95].forEach(y => T.kutu(cx0 + .3, y, cz0 + .2, cx1 - .3, y + .05, cz0 + .55, '#d8a86c'));
   const URUN = ['#f472b6', '#facc15', '#60a5fa', '#34d399', '#fb923c', '#a78bfa', '#ef4444']; for (let i = 0; i < 13; i++) [1.55, 2].forEach((y, k) => T.kutu(cx0 + .4 + i * .27, y, cz0 + .26, cx0 + .58 + i * .27, y + .2 + ((i * 7 + k) % 3) * .05, cz0 + .42, URUN[(i + k * 3) % 7])); for (let i = 0; i < 7; i++) { T.ekle(SIL, URUN[i], cx0 + .5 + i * .53, 1.25, cz1 - .02, .09, .18, .09); T.ekle(KUMELER[0], '#fff8ec', cx0 + .5 + i * .53, 1.37, cz1 - .02, .09, .06, .09); }
@@ -257,7 +257,7 @@ export function okulKur(sahne, {golge = true} = {}){
   const kT = tuval(512, 128, (g, w, h) => { g.fillStyle = '#1e3a8a'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 26); g.fill(); g.strokeStyle = '#fde68a'; g.lineWidth = 7; g.stroke(); g.fillStyle = '#ffe9a8'; g.shadowColor = '#fbbf24'; g.shadowBlur = 18; g.font = `800 84px ${YAZI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KANTİN', w / 2, h / 2 + 6); }); T.kutu(ccx - 1.5, 2.75, cz1 - .1, ccx + 1.5, 3.5, cz1 + .02, '#1e3a8a'); const kanMat = duzlem(kT, 3, .75, ccx, 3.12, cz1 + .04, 0, 0, {emissive: '#ffffff', emissiveMap: kT, emissiveIntensity: .45}).material; for (let x = ccx - 1.4; x < ccx + 1.5; x += .4) karKume(T, x, cz1 - .04, .3, .12, 3.5);
   engelKutu(cx0 - .1, cz0 - .1, cx1 + .1, cz1 + .3, 3);
 
-  /* Çevre: banklar, adalar, lambalar, yol, çit, bayrak direkleri, güvenlik, araçlar */
+  bolum('okul Çevre'); /* Çevre: banklar, adalar, lambalar, yol, çit, bayrak direkleri, güvenlik, araçlar */
   const bank = (x, z, ry = 0, kar = true) => { const B = new Toplu(); [-.85, .85].forEach(a => { B.kutu(a - .03, 0, -.25, a + .03, .42, -.19, '#22282f'); B.kutu(a - .03, 0, .19, a + .03, .62, .25, '#22282f'); B.kutu(a - .03, .38, -.27, a + .03, .44, .28, '#22282f'); B.kutu(a - .03, .4, -.3, a + .03, .95, -.24, '#22282f'); B.kutu(a - .03, .6, -.28, a + .03, .65, .26, '#22282f'); }); for (let i = 0; i < 4; i++) B.kutu(-.95, .44, -.2 + i * .12, .95, .47, -.11 + i * .12, '#4a5259'); for (let i = 0; i < 3; i++) B.kutu(-.95, .58 + i * .13, -.3, .95, .67 + i * .13, -.27, '#4a5259'); if (kar) { B.ekle(KUMELER[0], KAR, .1, .48, .02, .8, .07, .2); B.ekle(KUMELER[1], KAR, -.3, .97, -.28, .6, .05, .06); }
     T.matris(B.geometri(), '#ffffff', new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1, 1, 1))); if (Math.abs(Math.sin(ry)) < .5) engelKutu(x - .95, z - .32, x + .95, z + .3, 1); else engelKutu(x - .32, z - .95, x + .32, z + .95, 1); };
   bank(1.9, .75, 0, false); bank(7.9, .75, 0, false); bank(16.6, .75, 0, false); bank(31.2, 3, -Math.PI / 2, false);
@@ -300,7 +300,7 @@ export function okulKur(sahne, {golge = true} = {}){
     [0, Math.PI].forEach(a => duzlem(d, 1.35, .45, x + Math.sin(ry + a) * .075, 1.62, z + Math.cos(ry + a) * .075, ry + a)); const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 1.62, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1.36, .46, .11)); T.matris(KUTU, '#9a6737', m); karKume(T, x, z, .5, .1, 1.86); engelDaire(x, z, .12, 1); };
   tabela(-12.4, 18.1, '❄️', 'KAR TOPU'); tabela(-6.2, 20.2, '⚽', 'FUTBOL'); tabela(5.6, 18, '⛄', 'KARDAN ADAM'); tabela(4.2, 21.4, '⛸️', 'BUZ PATENİ'); tabela(17.9, 18.2, '🏀', 'BASKETBOL'); tabela(18.9, 21.6, '🏐', 'VOLEYBOL'); tabela(18.4, 33.4, '🛝', 'PARK', -Math.PI / 2); tabela(-24.7, 35.4, '🛷', 'KIZAK', Math.PI / 2 * .4);
 
-  /* Işıklar: çatı ve teras zincirleri, pist direkleri, kantin, kemer */
+  bolum('okul Işıklar'); /* Işıklar: çatı ve teras zincirleri, pist direkleri, kantin, kemer */
   const isik = [], RENK = ['#ff5a4d', '#ffd23f', '#4ade80', '#5aa9ff', '#ff8ad1'];
   const zincir = (a, b, sark, grup, ara = .55, tek) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(3, Math.round(L / ara)); let o = a; for (let i = 0; i <= n; i++) { const t = i / n, p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sark * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; if (i) grup.tel.cubuk(o, p, .009, '#27303a'); o = p; grup.isik.push([p[0], p[1] - .05, p[2], tek || RENK[isik.length++ % 5], i % 4]); } };
   const hep = {tel: new Toplu(), isik: []}, ybG = {tel: new Toplu(), isik: []}, kemG = {tel: new Toplu(), isik: []};

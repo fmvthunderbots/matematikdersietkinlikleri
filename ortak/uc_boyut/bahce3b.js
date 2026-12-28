@@ -10,7 +10,7 @@ import {yapi3B, cam3B, sandik3B, evcil3B} from './yapilar3b.js';
 import * as Y from './yerlesim3b.js';
 import {hizAyari} from './hiz3b.js';
 import {Yigin} from './yigin3b.js';
-import {Toplu, tuval, sadelestir, aciFark, LEKE, KUTU, KURE, KONI, RENKLI, YAZI, HAFIF} from './arac3b.js';
+import {Toplu, tuval, sadelestir, aciFark, LEKE, KUTU, KURE, KONI, RENKLI, YAZI, HAFIF, bolum} from './arac3b.js';
 
 const {PX, X0, GEN, DER} = Y, PI = Math.PI, W = Math.round(GEN * PX), H = Math.round(DER * PX);
 const mx = x => X0 + x / PX, mz = y => y / PX, px = x => (x - X0) * PX, py = z => z * PX, ox = x => (x - X0) / GEN, oy = z => z / DER;
@@ -77,14 +77,14 @@ export function ac(saha, {vazgec}){
   tuvalEl.addEventListener('webglcontextlost', e => { e.preventDefault(); if (++kopma > 3) vazgec('Üç boyutlu görünüm kapandı.'); else kopBekle(); });
   tuvalEl.addEventListener('webglcontextrestored', () => { clearTimeout(kopT); gok.gunes.shadow.needsUpdate = true; hiz.yeni(); });
   // Telefon ve tablette (HAFIF) kenar yumuşatma ve gölge haritası yok, çözünürlük düşük: Samsung S25'te bahçe ilk kareleri çizerken sekme çöktü (2026-12-28)
-  const ren = new THREE.WebGLRenderer({canvas: tuvalEl, antialias: !HAFIF, powerPreference: 'high-performance'});
+  bolum('kur ekran kartı'); const ren = new THREE.WebGLRenderer({canvas: tuvalEl, antialias: !HAFIF, powerPreference: 'high-performance'});
   ren.shadowMap.enabled = !HAFIF; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping;
   const piksel = new Uint8Array(4), hiz = hizAyari(Math.min(devicePixelRatio || 1, HAFIF ? 1.25 : dokunmatik ? 1.5 : 1.75), () => { const g = ren.getContext(), t = performance.now(); ren.render(sahne, kam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, piksel); return performance.now() - t; });   // piksel okumak kartın bitirmesini bekletir
-  const sahne = new THREE.Scene(), kam = new THREE.PerspectiveCamera(55, 1, .15, 620), gok = gokKur(sahne, true), okul = okulKur(sahne); if (HAFIF) gok.gunes.shadow.mapSize.set(1024, 1024);   // 4096'lık gölge haritası tek başına 64 MB
+  bolum('kur gök'); const sahne = new THREE.Scene(), kam = new THREE.PerspectiveCamera(55, 1, .15, 620), gok = gokKur(sahne, true), okul = okulKur(sahne); if (HAFIF) gok.gunes.shadow.mapSize.set(1024, 1024);   // 4096'lık gölge haritası tek başına 64 MB
   // Telefonda karakterler toplanmaz (BatchedMesh çoklu çizim Adreno ekran kartlarında çökme yapabiliyor; S25 karakterler kurulurken çöktü): her parça kendi çizimi
   const yigin = HAFIF ? {ekle: () => [], guncelle(){}, sil(){}} : new Yigin(sahne);
   // Çökme izi: ilk 900 karede her kare çizilmeden önce 'kare/kurulan kişi' yazılır; sayfa çökerse ortak/bahce_3b.js bir dahaki açılışta mesajda gösterir
-  const AYRINTI = 'bahce_3b_ayrinti'; let kareNo = 0, kurulan = 0; try { localStorage.removeItem(AYRINTI); } catch (_) {}
+  const AYRINTI = 'bahce_3b_ayrinti'; let kareNo = 0, kurulan = 0; bolum('kur sahne');
   let acik = false, B = null, kisiler = new Map(), hayvanlar = new Map(), uzaklar = new Map(), kizaklar = new Map(), adamlar = [], yapilar = [], sandiklar = new Map(), cemberler = [], noel = null, olcu = '';
 
   // Park aletlerinin hareketli parçaları
@@ -98,8 +98,8 @@ export function ac(saha, {vazgec}){
   { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .95), new THREE.MeshLambertMaterial({map: tuval(256, 128, (g, w, h) => { g.fillStyle = '#b91c1c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fde68a'; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#fff'; g.font = `800 46px ${YAZI}`; g.textAlign = 'center'; g.fillText('BUYURUN', w / 2, 80); })})); m.rotation.x = -PI / 2; m.position.set(Y.KANTIN_KAPI[0], .03, Y.KANTIN_KAPI[1]); sahne.add(m); }   // kantin paspası
   const halka = new THREE.Mesh(new THREE.RingGeometry(.4, .54, 40), new THREE.MeshBasicMaterial({color: '#ffd23f', transparent: true, opacity: .9, depthWrite: false})); halka.rotation.x = -PI / 2; sahne.add(halka);
   const varis = new THREE.Mesh(new THREE.RingGeometry(.2, .3, 28), new THREE.MeshBasicMaterial({color: '#fff', transparent: true, opacity: .9, depthWrite: false})); varis.rotation.x = -PI / 2; varis.visible = false; sahne.add(varis);
-  const cam = cam3B(); cam.grup.position.set(Y.CAM[0], 0, Y.CAM[1]); sahne.add(cam.grup); let camEt = null;
-  const kivilcim = new Parcaciklar(sahne, 4200, {size: 1.05, map: LEKE, blending: THREE.AdditiveBlending}, 2.6, .32), konfeti = new Parcaciklar(sahne, 900, {size: .13}, 1.1, .35), toz = new Parcaciklar(sahne, 260, {size: .42, map: LEKE, opacity: .85}, 2, .25);
+  bolum('kur çam'); const cam = cam3B(); cam.grup.position.set(Y.CAM[0], 0, Y.CAM[1]); sahne.add(cam.grup); let camEt = null;
+  bolum('kur parçacık'); const kivilcim = new Parcaciklar(sahne, 4200, {size: 1.05, map: LEKE, blending: THREE.AdditiveBlending}, 2.6, .32), konfeti = new Parcaciklar(sahne, 900, {size: .13}, 1.1, .35), toz = new Parcaciklar(sahne, 260, {size: .42, map: LEKE, opacity: .85}, 2, .25);
   let roketler = [], bakis = 0, hava = {gece: 0, kizil: 0}, havaT = 0;   // hava: günün saati (gunes.js), dakikada bir yenilenir
   // Kar yağışı kamerayla gezen bir kutuda; taneler kutudan çıkınca karşı yüzden girer
   const KN = Math.round((dokunmatik ? 650 : 1300) * (sakin ? .25 : 1)), KK = [30, 15, 30], karP = new Float32Array(KN * 3).map((_, i) => Math.random() * KK[i % 3]), karV = new Float32Array(KN).map(() => ras(.7, 1.6) * (sakin ? .4 : 1)), karG = new THREE.BufferGeometry(); karG.setAttribute('position', new THREE.BufferAttribute(karP, 3)); const karA = new THREE.Points(karG, new THREE.PointsMaterial({size: .085, map: LEKE, color: '#fff', transparent: true, depthWrite: false, fog: false})); karA.frustumCulled = false; sahne.add(karA);
@@ -289,6 +289,7 @@ export function ac(saha, {vazgec}){
     saha.append(tuvalEl, har); if (dokunmatik) saha.append(joyEl); if (ilk) { yon = kamYon = 0; kamEg = .3; kamD = sakin ? kamHedef : 17; suruklendi = false; } hiz.yeni();
     const senlik = !!b.sn, kemer = !!b.yb || senlik; okul.susle(!!b.yb, kemer, typeof TATIL_BAS !== 'undefined' && Date.now() >= TATIL_BAS ? 'KIŞ ŞENLİĞİ' : 'MUTLU YILLAR'); if (YAPI_VAR) { (b.yapi || []).forEach(o => { const d = yapiDurum(o.y); o.evre3 = d.ben ? kaleEvre(d.ben.oran) : 3; }); yapilariKur(); } else cemberler = [[...Y.CAM, 1.75, 4]]; camYenile(b); gok.gunes.shadow.needsUpdate = true;
   }
+  bolum('kur bitti');
   return {
     gorunum(uc){ if (uc === acik) return; acik = uc; yerlesim(uc); if (!uc) { temizle(); [tuvalEl, har, joyEl].forEach(e => e.remove()); } },
     bagla, deney: {sahne, kam, ren, git(x, z, y = 0){ B.P.x = px(x); B.P.y = py(z); yon = kamYon = y; }, kamera: (y, e, d) => { kamYon = y; kamEg = e; kamHedef = kamD = d; }, get B(){ return B; }}

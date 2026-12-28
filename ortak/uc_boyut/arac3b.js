@@ -9,9 +9,13 @@ export const YAZI = '"Baloo 2","Segoe UI",Arial,sans-serif';
 // Telefon ve tablet (ya da az bellekli cihaz): tuval dokuları yarı boyutta çizilir, ekran kartı belleği dörtte bire iner. Tam boyutta telefonda sekme bellek yetmeyip kapanıyordu.
 export const HAFIF = matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory || 8) <= 4;
 export const KUCUK = HAFIF ? .5 : 1;
+// Telefonda çökme izi: kurulan son bölüm, tuval ve ağ localStorage bahce_3b_ayrinti'ye yazılır; sayfa çökerse ortak/bahce_3b.js scores_tani3b'ye yollar
+let izNo = 0, izBolum = '';
+const izle = s => { if (HAFIF) try { localStorage.setItem('bahce_3b_ayrinti', s.slice(0, 90)); } catch (_) {} };
+export const bolum = b => { izBolum = b; izle(b); };
 
 export function tuval(w, h, ciz, {tekrar, renk = true} = {}){
-  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * KUCUK)); c.height = Math.max(1, Math.round(h * KUCUK));
+  izle(`${izBolum} tuval${++izNo} ${w}x${h}`); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * KUCUK)); c.height = Math.max(1, Math.round(h * KUCUK));
   const g = c.getContext('2d'); g.scale(c.width / w, c.height / h); ciz(g, w, h);   // çizim kodu tam boyut ölçüsüyle çalışır
   const t = new THREE.CanvasTexture(c); if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   if (tekrar) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(tekrar[0], tekrar[1]); }
@@ -47,7 +51,7 @@ export class Toplu {
   cubuk(a, b, r, renk){ const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), L = d.length();
     M.compose(A.addScaledVector(d, .5), Q.setFromUnitVectors(V.set(0, 1, 0), d.normalize()), S.set(r, L, r)); return this.matris(SILINDIR, renk, M); }
   geometri(){
-    const g = new THREE.BufferGeometry();
+    izle(`${izBolum} ag${++izNo} ${this.p.length / 3}`); const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i);
     return g;

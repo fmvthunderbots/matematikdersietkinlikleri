@@ -23,7 +23,7 @@
   // Telefon/tablette 3B çökünce ya da açılınca kısa cihaz bilgisi scores_tani3b'ye gider (ad yok): çökme kimsenin anlatmasına gerek kalmadan görülsün
   const ayrintiOku = () => { try { return localStorage.getItem('bahce_3b_ayrinti') || ''; } catch (_) { return ''; } };
   const rapor = (olay, ek) => { try { if (!dokunmatik || /[?&](yerel|test)=1/.test(location.search) || !(window.firebase && firebase.apps.length)) return; const t = s => String(s).replace(/[<>"`&]/g, '').slice(0, 100);
-    firebase.database().ref('scores_tani3b').push({olay, gpu: t(gpu), tarayici: t((navigator.userAgent.match(/Android [^;)]*|Chrome\/[\d.]+|SamsungBrowser\/[\d.]+/g) || []).join(' ')), ekran: t(`${innerWidth}x${innerHeight}x${devicePixelRatio}`), bellek: navigator.deviceMemory || 0, sayfa: t(location.pathname.split('/').slice(-2, -1)[0] || ''), uygulama: matchMedia('(display-mode: standalone)').matches, ts: Date.now(), ...ek}); } catch (_) {} };
+    firebase.database().ref('scores_tani3b').push({olay, gpu: t(gpu), tarayici: t((navigator.userAgent.match(/Android [^;)]*|Chrome\/[\d.]+|SamsungBrowser\/[\d.]+/g) || []).join(' ')), ekran: t(`${innerWidth}x${innerHeight}x${devicePixelRatio}`), bellek: navigator.deviceMemory || 0, sayfa: t(location.pathname.split('/').slice(-2, -1)[0] || ''), uygulama: matchMedia('(display-mode: standalone)').matches, ts: Date.now(), ...Object.fromEntries(Object.entries(ek).map(([k, v]) => [k, typeof v === 'string' ? t(v) : v]))}); } catch (_) {} };
   document.head.insertAdjacentHTML('beforeend', `<style>
 .saha.uc{min-height:220px;background:#bcd9f0;cursor:grab}.saha.uc>*{display:none!important}
 .saha.uc>.uc3b,.saha.uc>.sn-mesaj,.saha.uc>.bh-ipucu{display:block!important}
