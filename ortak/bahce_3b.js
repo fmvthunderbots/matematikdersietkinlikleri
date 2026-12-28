@@ -1,0 +1,53 @@
+// Üç boyutlu okul bahçesi: 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) bahce.js, kis_senlik.js ve bahce_online.js'ten SONRA yükler.
+// Cihaz uygunsa (WebGL2) bahçe üç boyutlu açılır (ortak/uc_boyut/bahce3b.js ilk girişte indirilir); uygun değilse, yüklenemezse ya da yavaş çalışırsa eski 2B bahçe aynen açılır.
+// Oyunun kuralları ve kayıtları iki görünümde ortaktır. Köşedeki düğme görünümü değiştirir, seçim cihazda durur (localStorage bahce_gorunum: '2b' | '3b').
+// Yaz bahçesinde (bahce_yaz.js, 8 Mart'tan sonra) 3B görünüm henüz yok: kisAdim tanımsızdır, bu dosya hiçbir şey yapmaz.
+(() => {
+  if (typeof kisAdim !== 'function') return;
+  const ANAHTAR = 'bahce_gorunum', saha = $('saha'), kendi = document.currentScript.src, kur2B = window.bahceKur;
+  const oku = () => { try { return localStorage.getItem(ANAHTAR); } catch (_) { return null; } }, yaz = v => { try { localStorage.setItem(ANAHTAR, v); } catch (_) {} };
+  const webgl = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return false; const k = g.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); return true; } catch (_) { return false; } })();
+  if (!webgl) return;
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.saha.uc{min-height:220px;background:#bcd9f0;cursor:grab}.saha.uc>*{display:none!important}
+.saha.uc>.uc3b,.saha.uc>.sn-mesaj,.saha.uc>.bh-ipucu{display:block!important}
+.saha.uc>.uc-tuval{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.saha.uc>.sn-mesaj,.saha.uc>.bh-ipucu{z-index:5003}
+.uc-harita{position:absolute;left:12px;top:12px;width:176px;height:110px;border-radius:14px;border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(15,23,42,.3);z-index:5002;pointer-events:none}
+.uc-joy{position:absolute;left:14px;bottom:14px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.75);z-index:5002;touch-action:none}
+.uc-joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.uc-dugme{position:absolute;right:12px;bottom:12px;z-index:5003;padding:8px 14px;border-radius:999px;border:3px solid #fff;background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;font:800 14px/1 system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
+.uc-bekle{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;background:linear-gradient(180deg,#8fc1ea,#eaf3fb);color:#1e3a5f;font:800 20px/1.3 system-ui,sans-serif;text-align:center;z-index:5004}
+.uc-bekle b{font-size:46px;animation:ucDon 2.4s linear infinite}@keyframes ucDon{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.uc-bekle b{animation:none}}
+/* Sahada oynarken yürünmez: teker gizlenir, 💬 yerine döner */
+.uc-oyunda .saha.uc>.uc-joy{display:none!important}
+@media (pointer:coarse){.uc-acik:not(.uc-oyunda) .bo-kutu{left:140px}}
+@media (max-width:767px),(max-height:560px){.uc-harita{width:120px;height:75px;left:8px;top:8px;border-width:2px}.uc-joy{width:96px;height:96px}.uc-dugme{right:8px;bottom:8px;padding:7px 11px;font-size:12px;border-width:2px}.uc-acik #btnAyril{bottom:58px}}
+@media (pointer:coarse) and (max-width:767px),(pointer:coarse) and (max-height:560px){.uc-acik:not(.uc-oyunda) .bo-kutu{left:118px}}
+</style>`);
+  let gor = null, uc = false, yukleniyor = null, istek = 0, olmadi = false;
+  const dugme = document.createElement('button'); dugme.type = 'button'; dugme.className = 'uc-dugme';
+  dugme.addEventListener('pointerdown', e => e.stopPropagation());
+  dugme.onclick = () => { dugme.blur(); if (bahce && bahce.P.katildi) ayril(); yaz(uc ? '2b' : '3b'); bahceKur(true); };
+  const dugmeKoy = () => { if (olmadi) { dugme.remove(); return; } dugme.textContent = uc ? '🗺️ Tepeden gör' : '🧊 3B gez'; dugme.title = uc ? 'Eski bahçe görünümüne geç' : 'Üç boyutlu bahçeye geç'; saha.parentElement.appendChild(dugme); };
+  const kip = v => { uc = v; saha.classList.toggle('uc', v); saha.parentElement.classList.toggle('uc-acik', v); if (!v) saha.parentElement.classList.remove('uc-oyunda'); if (gor) gor.gorunum(v); };
+  // Çizim durursa ya da yavaş kalırsa 2B'ye döner; seçim yazılmaz ama bu ziyarette yeniden denenmez
+
+  const vazgec = neden => { if (olmadi) return; olmadi = true; bildir(neden + ' Bahçeyi tepeden gösteriyoruz.', 'iyi'); setTimeout(() => { if (aktifEkran === 'ekBahce') bahceKur(false); else kip(false); }, 0); };
+  window.bahceKur = async function(ilk){
+    const bu = ++istek;
+    if (olmadi || oku() === '2b') { if (uc) oyuncuKonum = null; if (uc) ilk = true; kip(false); kur2B(ilk); dugmeKoy(); return; }
+    if (!gor) {
+      bahceDur(); saha.innerHTML = '<div class="uc-bekle" role="status"><b>❄️</b>Bahçe hazırlanıyor…</div>';
+      yukleniyor = yukleniyor || import(new URL('uc_boyut/bahce3b.js', kendi).href);
+      try { const m = await yukleniyor; await new Promise(t => setTimeout(t, 30)); gor = gor || m.ac(saha, {vazgec}); }
+      catch (h) { console.error('3B bahçe açılamadı:', h); yukleniyor = null; olmadi = true; }
+      if (bu !== istek || aktifEkran !== 'ekBahce') return;   // beklerken bahçeden çıktı ya da yeniden istendi
+      if (olmadi) return window.bahceKur(ilk);
+    }
+    if (!uc) ilk = true;
+    kip(true); kur2B(ilk); if (bahce) gor.bagla(bahce, ilk); dugmeKoy();
+  };
+  window.bahce3B = () => gor;   // deneme için
+})();

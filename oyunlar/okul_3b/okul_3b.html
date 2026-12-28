@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Okulu Gez 3B</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="../../ortak/karakter.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2a3a;font-family:"Segoe UI",system-ui,sans-serif;color:#14213d}
+#sahne{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#yer{position:fixed;left:14px;top:12px;padding:8px 14px;border-radius:12px;background:rgba(15,30,50,.75);color:#fff;font-weight:700;font-size:16px;pointer-events:none}
+/* Sağ üst köşe portalın kapatma düğmesine ayrıldı: ortadaki yazı sağdan ~90 px uzak durur. */
+#kapiAd{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:10px 22px;border-radius:14px;background:#fff;border:4px solid #1d4ed8;font-size:26px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .2s;max-width:calc(100% - 200px);text-align:center}
+#kapiAd.acik{opacity:1}
+#ipucu{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 16px;border-radius:12px;background:rgba(15,30,50,.75);color:#fff;font-size:15px;pointer-events:none;transition:opacity .8s;text-align:center;max-width:calc(100% - 320px);opacity:0}
+#ipucu.acik{opacity:1}
+#joy{position:fixed;left:22px;bottom:22px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.22);border:3px solid rgba(255,255,255,.65);display:none;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+body.dokun #joy{display:block}
+#giris{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,25,45,.5);padding:16px}
+#giris.gizli{display:none}
+.kutu{background:#fff;border-radius:22px;padding:22px 26px;width:min(420px,100%);box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center;max-height:100%;overflow:auto}
+.kutu h1{margin:0 0 4px;font-size:28px;color:#1d4ed8}
+.kutu p{margin:0 0 14px;color:#475569}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px}
+.siniflar{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.siniflar button{padding:10px 18px;font-weight:700;background:#e2e8f0;color:#1e293b}
+.siniflar button.secili{background:#1d4ed8;color:#fff}
+#ad{width:100%;padding:11px 12px;font:inherit;font-size:17px;border:2px solid #cbd5e1;border-radius:12px}
+#onizle{width:120px;height:132px;margin:12px auto 4px}
+#onizle svg{width:100%;height:100%}
+#durum{display:block;min-height:20px;color:#b45309;margin-bottom:8px;font-size:14px}
+#gir{width:100%;padding:13px;font-size:19px;font-weight:800;background:#f08a24;color:#fff;box-shadow:0 4px 0 #b9600f}
+#gir:disabled{opacity:.55;cursor:wait}
+#misafir{margin-top:10px;background:none;color:#475569;text-decoration:underline}
+@media (max-width:767px), (max-height:500px){
+  #yer{font-size:13px;top:8px;left:8px;padding:6px 10px}
+  #kapiAd{font-size:18px;top:8px;max-width:calc(100% - 130px);padding:6px 14px}
+  #ipucu{font-size:12px;bottom:8px;max-width:calc(100% - 190px)}
+  #joy{width:110px;height:110px;left:14px;bottom:14px}
+  .kutu{padding:14px 18px} .kutu h1{font-size:22px} .kutu p{margin-bottom:8px}
+  #onizle{width:84px;height:92px;margin:6px auto 2px}
+}
+@media (max-height:500px){   /* yatay telefon: kart kaydırmasız sığsın */
+  #giris{padding:8px} .kutu p{display:none} .kutu h1{margin-bottom:8px}
+  .siniflar{margin-bottom:8px} .siniflar button{padding:7px 16px} #ad{padding:8px 12px}
+  #onizle{width:60px;height:66px;margin:4px auto 0} #durum{min-height:16px;margin-bottom:4px}
+  #gir{padding:9px;font-size:17px} #misafir{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<canvas id="sahne" tabindex="0" aria-label="Ortaokul katının 3 boyutlu görünümü"></canvas>
+<div id="yer">Ortaokul Bahçesi</div>
+<div id="kapiAd" aria-live="polite"></div>
+<div id="ipucu"></div>
+<div id="joy" aria-hidden="true"><i></i></div>
+<div id="giris">
+  <div class="kutu">
+    <h1>Okulu Gez</h1>
+    <p>Ortaokul katında kendi karakterinle dolaş.</p>
+    <div class="siniflar"><button data-s="5">5. Sınıf</button><button data-s="6">6. Sınıf</button></div>
+    <input id="ad" list="adlar" placeholder="Önce sınıfını seç" autocomplete="off" aria-label="Adın">
+    <datalist id="adlar"></datalist>
+    <div id="onizle"></div>
+    <span id="durum"></span>
+    <button id="gir">Okula Gir</button>
+    <button id="misafir">Misafir karakterle gir</button>
+  </div>
+</div>
+<script type="module">
+import * as THREE from '../../ortak/uc_boyut/three.min.js';
+import {karakter3B} from '../../ortak/uc_boyut/karakter3b.js';
+
+/* =====================  AYARLAR  ===================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB_JfoXOVQHGeMpjFpvHe5idG6-_t03-nQ",
+  authDomain: "zihindencarpma.firebaseapp.com",
+  databaseURL: "https://zihindencarpma-default-rtdb.firebaseio.com",
+  projectId: "zihindencarpma",
+  storageBucket: "zihindencarpma.firebasestorage.app"
+};
+// Karakter, öğrencinin 5. sınıfta 4 İşlem 1 Kelime, 6. sınıfta Matematik Dünyası dolabından okunur. Bu sayfa hiçbir şey yazmaz.
+const DOLAP = {5: 'scores_4islem1kelime_dolap', 6: 'scores_matdunya_dolap'};
+const AD_ANAHTAR = {5: 'dibk_ad', 6: 'matdunya_ad'};   // oyunların son girilen adı sakladığı yer
+const YIL_BAS = {5: 0, 6: Date.parse('2026-09-01T00:00:00+03:00')};   // 6. sınıf dolabı okul yılı başında sıfırlanır (matematik_dunyasi/jeton.js)
+const OGRETMEN_KAR = {'BATIKAN ÖZTUNALI': 'ogr_batikan', 'DERYA ATICI': 'ogr_derya', 'MERYEM DAĞLI': 'ogr_meryem',
+  'YEŞİM İNCE KARADAN': 'ogr_yesim', 'DİLARA GÜZELBAŞI': 'ogr_dilara'};
+const HIZ = 3.4, DONUS = 2.3, YARICAP = .3, KAM_UZAK = 3.4;   // m/sn, radyan/sn, m
+
+/* =====================  YARDIMCILAR  ===================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+const sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
+const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
+const adNormal = s => String(s || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr-TR');
+
+// Dolap kayıtlarından şu an giyileni bulur: oyunlardaki dolapDurum ile aynı kurallar; jeton sayılmaz, yalnız görünüş.
+function giyBul(kayitlar, ad, bas = 0){
+  const n = adNormal(ad), og = OGRETMEN_KAR[n], giy = Object.assign({}, VARSAYILAN);
+  const sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || og).map(e => e.id));
+  if (og) { sahip.add(og); giy.karakter = og; }
+  kayitlar.filter(r => r && adNormal(r.name) === n && (+r.ts || 0) >= bas).sort((a, b) => a.ts - b.ts).forEach(r => {
+    if ((r.islem === 'al' || r.islem === 'hediye' || r.islem === 'kazan') && ESYA[r.esya]) sahip.add(r.esya);
+    else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
+    else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
+    else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};
+  });
+  return giy;
+}
+const gorunus = giy => avatar(Object.assign({}, giy, {arka: '', evcil: ''}));   // bahçedeki gibi: arka plan ve evcil hayvan yok
+
+/* =====================  SAHNE  ===================== */
+const renderer = new THREE.WebGLRenderer({canvas: $('sahne'), antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+const ANISO = renderer.capabilities.getMaxAnisotropy();
+const sahne = new THREE.Scene();
+sahne.background = new THREE.Color('#a9d8f3');
+sahne.fog = new THREE.Fog('#dfe8ef', 35, 95);
+const kamera = new THREE.PerspectiveCamera(65, 1, .1, 220);
+sahne.add(new THREE.HemisphereLight('#ffffff', '#cbbd9f', 2.5));
+const gunes = new THREE.DirectionalLight('#fff4dc', .9);
+gunes.position.set(20, 40, 30);
+sahne.add(gunes);
+
+function tuval(w, h, ciz){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  ciz(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+  return t;
+}
+const tekrarli = (t, rx, ry) => { const k = t.clone(); k.wrapS = k.wrapT = THREE.RepeatWrapping; k.repeat.set(rx, ry); k.needsUpdate = true; return k; };
+const yuvarlak = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+const YAZI = '"Segoe UI", Arial, sans-serif';
+function sigdir(g, metin, enCok, boy){   // yazıyı genişliğe sığana dek küçültür
+  do { g.font = `bold ${boy}px ${YAZI}`; boy -= 2; } while (g.measureText(metin).width > enCok && boy > 10);
+}
+
+const KARO = tuval(128, 128, (g, w) => {
+  g.fillStyle = '#d2c8b4'; g.fillRect(0, 0, w, w); g.fillStyle = '#ece5d7'; g.fillRect(2, 2, w - 4, w - 4);
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(140,120,90,${Math.random() * .07})`; g.fillRect(Math.random() * w, Math.random() * w, 3, 3); }
+});
+const TAVAN = tuval(128, 128, (g, w) => {
+  g.fillStyle = '#cdcdc8'; g.fillRect(0, 0, w, w); g.fillStyle = '#f6f6f3'; g.fillRect(2, 2, w - 4, w - 4);
+  g.fillStyle = '#dadad5'; for (let i = 0; i < 220; i++) g.fillRect(4 + Math.random() * (w - 8), 4 + Math.random() * (w - 8), 1.6, 1.6);
+});
+// Koridor duvarlarının altındaki renkli mozaik (sanal turdaki gibi sarı, turuncu, mavi karolar)
+const MOZAIK = tuval(256, 256, (g, w) => {
+  const R = ['#f2b632', '#ef7d32', '#2f6db5', '#7cc3e8', '#f6d365', '#3f8fd2', '#fdf0d5', '#1f8f8a'], n = 8, s = w / n;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, w);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = R[(Math.random() * R.length) | 0]; g.fillRect(i * s + 2, j * s + 2, s - 4, s - 4); }
+});
+const KALDIRIM = tuval(128, 128, (g, w) => {
+  g.fillStyle = '#96958f'; g.fillRect(0, 0, w, w); g.fillStyle = '#bebdb6';
+  [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => g.fillRect(i * w / 2 + 3, j * w / 2 + 3, w / 2 - 6, w / 2 - 6));
+});
+const PENCERE = tuval(256, 256, (g, w) => {
+  g.fillStyle = '#eadfca'; g.fillRect(0, 0, w, w); g.fillStyle = '#59626e'; g.fillRect(34, 34, 188, 168);
+  const gr = g.createLinearGradient(0, 40, 0, 200); gr.addColorStop(0, '#a5cde2'); gr.addColorStop(1, '#4f6f86');
+  g.fillStyle = gr; g.fillRect(40, 40, 84, 156); g.fillRect(132, 40, 84, 156);
+});
+
+const ASFALT = tuval(128, 128, (g, w) => {
+  g.fillStyle = '#5d6166'; g.fillRect(0, 0, w, w);
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},${Math.random() * .12})`; g.fillRect(Math.random() * w, Math.random() * w, 2, 2); }
+});
+const KORT = tuval(1024, 366, (g, w, h) => {   // bahçedeki kırmızı basketbol sahası
+  g.fillStyle = '#c4553f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffffff'; g.lineWidth = 8;
+  g.strokeRect(14, 14, w - 28, h - 28); g.beginPath(); g.moveTo(w / 2, 14); g.lineTo(w / 2, h - 14); g.stroke();
+  g.beginPath(); g.arc(w / 2, h / 2, 64, 0, 7); g.stroke();
+  g.strokeRect(14, h / 2 - 70, 210, 140); g.strokeRect(w - 224, h / 2 - 70, 210, 140);
+  g.beginPath(); g.arc(14, h / 2, 150, -Math.PI / 2, Math.PI / 2); g.stroke();
+  g.beginPath(); g.arc(w - 14, h / 2, 150, Math.PI / 2, Math.PI * 1.5); g.stroke();
+});
+
+const renkMat = {}, mat = r => renkMat[r] ||= new THREE.MeshLambertMaterial({color: r});
+const CAM = new THREE.MeshLambertMaterial({color: '#bfe6f5', transparent: true, opacity: .28, depthWrite: false});
+const LAMBA = new THREE.MeshBasicMaterial({color: '#ffffff'});
+const BIRIM = new THREE.BoxGeometry(1, 1, 1), LEVHA = new THREE.PlaneGeometry(1, 1);
+const engeller = [];   // [x0, z0, x1, z1, üst]: yukarıdan bakınca geçilmez dikdörtgenler
+
+function kutu(x0, y0, z0, x1, y1, z1, m, engel = true){
+  const me = new THREE.Mesh(BIRIM, typeof m === 'string' ? mat(m) : m);
+  me.scale.set(x1 - x0, y1 - y0, z1 - z0); me.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  sahne.add(me);
+  if (engel) engeller.push([x0, z0, x1, z1, y1]);
+  return me;
+}
+function parca(grup, w, h, d, x, y, z, m){
+  const me = new THREE.Mesh(BIRIM, typeof m === 'string' ? mat(m) : m);
+  me.scale.set(w, h, d); me.position.set(x, y, z); grup.add(me);
+  return me;
+}
+const seritMat = {};
+function duvar(x0, z0, x1, z1, h, renk, mozaik = true){
+  kutu(x0, 0, z0, x1, h, z1, renk);
+  if (!mozaik) return;
+  const u = Math.max(x1 - x0, z1 - z0), k = u.toFixed(1);
+  kutu(x0 - .012, 0, z0 - .012, x1 + .012, 1.1, z1 + .012, seritMat[k] ||= new THREE.MeshLambertMaterial({map: tekrarli(MOZAIK, u / 1.1, 1)}), false);
+}
+function zemin(x0, z0, x1, z1, doku, olcu, y = 0){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshLambertMaterial({map: tekrarli(doku, (x1 - x0) / olcu, (z1 - z0) / olcu)}));
+  m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); sahne.add(m);
+  return m;
+}
+function tavan(x0, z0, x1, z1, h){ zemin(x0, z0, x1, z1, TAVAN, .6, h).rotation.x = Math.PI / 2; }
+function lamba(x, z, h){ const m = new THREE.Mesh(LEVHA, LAMBA); m.scale.set(1.2, .6, 1); m.rotation.x = Math.PI / 2; m.position.set(x, h - .02, z); sahne.add(m); }
+function duzlem(tex, w, h, x, y, z, ry, isikli = true){   // isikli: ışıktan etkilenmez, tabela gibi hep okunur
+  const m = new THREE.Mesh(LEVHA, isikli ? new THREE.MeshBasicMaterial({map: tex}) : new THREE.MeshLambertMaterial({map: tex}));
+  m.scale.set(w, h, 1); m.position.set(x, y, z); m.rotation.y = ry; sahne.add(m);
+  return m;
+}
+
+/* ---------- Tabelalar ---------- */
+function tabelaDoku(ust, alt, renk){
+  return tuval(512, 256, (g, w, h) => {
+    g.fillStyle = renk; yuvarlak(g, 0, 0, w, h, 34); g.fill();
+    g.fillStyle = '#fff'; yuvarlak(g, 14, 14, w - 28, h - 28, 24); g.fill();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#14213d';
+    sigdir(g, ust, w - 70, alt ? 116 : 140); g.fillText(ust, w / 2, alt ? h * .42 : h / 2 + 4);
+    if (alt) { g.fillStyle = renk; sigdir(g, alt, w - 80, 52); g.fillText(alt, w / 2, h * .77); }
+  });
+}
+function seritDoku(metin, zemin = '#1d4ed8'){
+  return tuval(1024, 160, (g, w, h) => {
+    g.fillStyle = zemin; yuvarlak(g, 0, 0, w, h, 26); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; sigdir(g, metin, w - 60, 92); g.fillText(metin, w / 2, h / 2 + 4);
+  });
+}
+// Asılı yön tabelası: iki yüzü ayrı yazı (öndeki ok arkada ters yönü göstermesin diye)
+function asili(x, y, z, ry, on, arka, w = 3.6){
+  const h = w * 160 / 1024;
+  duzlem(seritDoku(on), w, h, x + Math.sin(ry) * .01, y, z + Math.cos(ry) * .01, ry);
+  duzlem(seritDoku(arka), w, h, x - Math.sin(ry) * .01, y, z - Math.cos(ry) * .01, ry + Math.PI);
+}
+const KAPILAR = [];   // {x, z, ad}: kapının önündeki nokta; öğrenci yanına gelince adı büyük yazılır
+function kapi(x, z, nx, nz, ust, alt, renk){   // (x, z): duvar yüzünde kapının ortası, (nx, nz): koridora bakan yön
+  const g = new THREE.Group();
+  g.position.set(x, 0, z); g.rotation.y = Math.atan2(nx, nz);
+  parca(g, 1.3, 2.4, .06, 0, 1.2, .03, '#d5d9de');   // kasa
+  parca(g, 1.08, 2.24, .05, 0, 1.12, .07, '#8e1b2a');   // kapı (turdaki koyu kırmızı)
+  parca(g, .34, .72, .02, .2, 1.55, .1, '#b8d3e0');   // kapı camı
+  parca(g, .16, .04, .06, -.38, 1.05, .12, '#e5e7eb');   // kol
+  const tm = new THREE.MeshBasicMaterial({map: tabelaDoku(ust, alt, renk)});
+  const lv = new THREE.Mesh(LEVHA, tm); lv.scale.set(.62, .31, 1); lv.position.set(1.02, 1.62, .015); g.add(lv);   // duvardaki levha
+  parca(g, .05, .05, .7, 0, 3.02, .35, '#9aa3ad');   // bayrak tabelanın kolu
+  [1, -1].forEach(s => { const b = new THREE.Mesh(LEVHA, tm); b.scale.set(1.1, .55, 1); b.position.set(s * .012, 2.72, .62); b.rotation.y = s * Math.PI / 2; g.add(b); });   // koridor boyunca iki yönden okunur
+  sahne.add(g);
+  KAPILAR.push({x: x + nx * 1.2, z: z + nz * 1.2, ad: (ust + ' ' + alt).trim()});
+}
+
+/* ---------- Afişler ve duvar resmi ---------- */
+const AFISLER = [
+  tuval(256, 192, (g, w, h) => { g.fillStyle = '#fff4dc'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ef7d32'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = '#1d4ed8'; g.font = `bold 110px ${YAZI}`; g.textAlign = 'center'; g.fillText('π', 70, 130); g.fillStyle = '#14213d'; g.font = `bold 30px ${YAZI}`; g.fillText('3,14159…', 170, 105); }),
+  tuval(256, 192, (g, w, h) => { g.fillStyle = '#e8f4ff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ef4444'; g.beginPath(); g.moveTo(40, 150); g.lineTo(90, 50); g.lineTo(140, 150); g.fill();
+    g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(185, 75, 40, 0, 7); g.fill(); g.fillStyle = '#22c55e'; g.fillRect(155, 120, 60, 50); }),
+  tuval(256, 192, (g, w, h) => { g.fillStyle = '#eefbea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#15803d'; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(40, 140); g.lineTo(200, 140); g.lineTo(40, 40); g.closePath(); g.stroke(); g.strokeRect(40, 122, 18, 18);
+    g.fillStyle = '#14213d'; g.font = `bold 30px ${YAZI}`; g.textAlign = 'center'; g.fillText('a² + b² = c²', w / 2, 180); }),
+  tuval(256, 192, (g, w, h) => { g.fillStyle = '#fffdf7'; g.fillRect(0, 0, w, h);
+    ['#ef4444', '#3b82f6', '#f59e0b', '#8b5cf6', '#10b981', '#ec4899'].forEach((c, i) => { g.fillStyle = c; g.globalAlpha = .8; g.beginPath(); g.arc(40 + i * 36, 60 + (i % 3) * 40, 16 + (i % 2) * 18, 0, 7); g.fill(); });
+    g.globalAlpha = 1; g.strokeStyle = '#14213d'; g.lineWidth = 4; g.beginPath(); g.moveTo(20, 170); g.bezierCurveTo(80, 120, 160, 200, 236, 150); g.stroke(); })
+].map(t => new THREE.MeshLambertMaterial({map: t}));
+let afisNo = 0;
+function afis(x, z, nx, nz){
+  const ry = Math.atan2(nx, nz), m = new THREE.Mesh(LEVHA, AFISLER[afisNo++ % AFISLER.length]);
+  m.scale.set(1.2, .9, 1); m.position.set(x + nx * .03, 1.75, z + nz * .03); m.rotation.y = ry; sahne.add(m);
+  const c = new THREE.Mesh(LEVHA, mat('#3d4550')); c.scale.set(1.3, 1, 1); c.position.set(x + nx * .02, 1.75, z + nz * .02); c.rotation.y = ry; sahne.add(c);   // çerçeve
+}
+const DUVAR_RESMI = tuval(2048, 190, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#bfe6f0'); gr.addColorStop(1, '#e6f6d8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) {   // yapraklar
+    g.save(); g.translate(Math.random() * w, h * .3 + Math.random() * h * .8); g.rotate(Math.random() * 6.3);
+    g.fillStyle = ['#2f7d32', '#4caf50', '#1b5e20', '#7cb342'][i % 4]; g.beginPath(); g.ellipse(0, 0, 46, 14, 0, 0, 7); g.fill(); g.restore();
+  }
+  g.font = `bold 64px ${YAZI}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  ['+', '−', '×', '÷', 'π', '√', '%', '∞', '=', '△', '○'].forEach((s, i) => { g.fillStyle = ['#ef7d32', '#2f6db5', '#f2b632', '#d43d4f'][i % 4]; g.fillText(s, 90 + i * 180, 50 + (i % 2) * 60); });
+});
+const SAYI_DOGRUSU = tuval(2048, 96, (g, w, h) => {
+  const n = 21, s = w / n;
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = ['#ef7d32', '#2f6db5', '#f2b632', '#1f8f8a'][i % 4]; g.fillRect(i * s + 3, 3, s - 6, h - 6);
+    g.fillStyle = '#fff'; g.font = `bold 58px ${YAZI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i, i * s + s / 2, h / 2 + 3);
+  }
+});
+
+/* =====================  KAT PLANI  ===================== */
+// Kullanıcının 2B taslağından (2026-12-27); ölçüler tahmini. Kuzey -z, giriş z = 0'da, okul önü z > 0.
+// Dört koridor bir halka çizer: batıda 5. ve 6. sınıflar, güneyde 7. ve 8. sınıflar, kuzeyde atölyeler,
+// doğuda salonlar. Halkanın içi Etkinlik Holü, kuzeydoğu köşesi kantin; güneydoğudan kısa koridor yemekhaneye iner.
+const BOLGELER = [   // [ad, x0, z0, x1, z1]: ilk tutan ad yazılır
+  ['Giriş Lobisi', -10, -8, 12, 0],
+  ['Yemekhane Koridoru', 64, -8, 68, 0],
+  ['Yemekhane', 56, 0, 82, 16],
+  ['5. ve 6. Sınıflar Koridoru', -10, -50, -6, -8],
+  ['7. Sınıflar Koridoru', -6, -12, 74, -8],
+  ['Atölyeler Koridoru', -6, -50, 74, -46],
+  ['Salonlar Koridoru', 70, -46, 74, -12],
+  ['Kantin', 36, -46, 70, -33],
+  ['Etkinlik Holü', 2, -46, 70, -12]
+];
+const bolgeAdi = (x, z) => (BOLGELER.find(([, a, b, c, d]) => x >= a && x <= c && z >= b && z <= d) || ['Ortaokul Bahçesi'])[0];
+const KREM = '#f1ebdf', BEYAZ = '#f4f1ea', TURKUAZ = '#24807f', MAVI = '#2f5fa8', HOL = 6.5;
+const GOVDE = new THREE.CylinderGeometry(.15, .22, 2.2, 8), TAC = new THREE.IcosahedronGeometry(1.5, 1);
+const TAC_MAT = new THREE.MeshLambertMaterial({color: '#3f8f3a', flatShading: true});
+
+zemin(-18, -58, 82, -8, KARO, .6); zemin(-10, -8, 12, 0, KARO, .6); zemin(64, -8, 82, 0, KARO, .6); zemin(56, 0, 82, 16, KARO, .6);   // kat, lobi, yemekhane koridoru, yemekhane
+[[-10, -50, -6, -12], [-6, -50, 74, -46], [70, -46, 74, -12], [-10, -12, 74, -8], [36, -46, 70, -33], [64, -8, 68, 0],
+ [-10, -5.6, 12, 0], [-10, -8, 12, -7.6], [-10, -7.6, -8.6, -5.6], [-2.6, -7.6, 12, -5.6]].forEach(([a, b, c, d]) => tavan(a, b, c, d, 3.4));   // son dördü lobi: merdiven boşluğu açık
+[[2, -46, 36, -33], [2, -33, 70, -19], [2, -19, 20, -12], [60, -19, 70, -12]].forEach(([a, b, c, d]) => tavan(a, b, c, d, HOL));
+tavan(56, 0, 82, 16, 4.5);
+// Tavan lambaları
+for (let z = -14; z >= -48; z -= 4) lamba(-8, z, 3.4);
+for (let x = -4; x <= 72; x += 4) { lamba(x, -10, 3.4); lamba(x, -48, 3.4); }
+for (let z = -44; z <= -14; z += 4) lamba(72, z, 3.4);
+[[-6, -2], [0, -2], [6, -2], [0, -6], [6, -6], [10, -3]].forEach(([x, z]) => lamba(x, z, 3.4));
+for (let x = 40; x <= 66; x += 6.5) { lamba(x, -43, 3.4); lamba(x, -36, 3.4); }
+for (let x = 60; x <= 78; x += 6) for (let z = 3; z <= 13; z += 5) lamba(x, z, 4.5);
+for (let x = 10; x <= 66; x += 8) for (let z = -42; z <= -15; z += 7) if (bolgeAdi(x, z) === 'Etkinlik Holü') lamba(x, z, HOL);
+
+// --- Giriş lobisi (sol altta; kuzeyinde 7. ve 8. sınıflar koridoru başlar) ---
+duvar(-10.2, -8, -10, 0, 3.4, BEYAZ, false);
+duvar(12, -8, 12.2, 0, 3.4, BEYAZ, false);
+duvar(-6, -12.2, 2, -12, 3.4, MAVI, false);   // kapıdan girince karşıdaki mavi duvar
+duzlem(tuval(1024, 300, (g, w, h) => {   // mavi duvardaki renkli harfler
+  g.fillStyle = MAVI; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const R = ['#f2b632', '#ef7d32', '#7cc3e8', '#ffffff', '#ef4f7a', '#8ee08e'];
+  [['ORTAOKULA', 100, 120], ['MERHABA', 220, 104]].forEach(([s, y, b]) => {
+    g.font = `900 ${b}px ${YAZI}`; let x = w / 2 - g.measureText(s).width / 2;
+    [...s].forEach((c, i) => { const cw = g.measureText(c).width; g.fillStyle = R[i % R.length]; g.fillText(c, x + cw / 2, y); x += cw; });
+  });
+}), 6, 1.76, -2, 2.15, -11.98, 0);
+// Merdiven (üst kat bu sürümde yok): basamaklar batıya doğru yükselir, tavanda boşluk
+for (let i = 0; i < 12; i++) kutu(-3.1 - i * .5, 0, -7.6, -2.6 - i * .5, (i + 1) * .283, -5.6, i % 2 ? '#f0b429' : '#f4c246', false);
+engeller.push([-8.6, -7.7, -2.6, -5.5, 3.4]);
+[-7.62, -5.58].forEach(z => {
+  for (let i = 0; i < 12; i++) kutu(-2.88 - i * .5, (i + 1) * .283, z - .02, -2.82 - i * .5, (i + 1) * .283 + 1, z + .02, '#e0a91f', false);
+  const L = Math.hypot(6, 3.4), r = new THREE.Mesh(BIRIM, mat('#e0a91f'));   // eğik tırabzan
+  r.scale.set(L, .06, .06); r.position.set(-5.6, 1.283 + 1.7, z); r.rotation.z = -Math.atan2(3.4, 6); sahne.add(r);
+});
+kutu(-8.6, 3.4, -7.8, -2.6, 5.9, -7.6, BEYAZ, false); kutu(-8.6, 3.4, -5.6, -2.6, 5.9, -5.4, BEYAZ, false);
+kutu(-8.8, 3.4, -7.6, -8.6, 5.9, -5.6, BEYAZ, false); kutu(-2.6, 3.4, -7.6, -2.4, 5.9, -5.6, BEYAZ, false);
+kutu(-8.6, 5.88, -7.6, -2.6, 5.9, -5.6, '#e8e3d8', false);
+kutu(-2.35, 0, -6.75, -2.25, 1.05, -6.45, '#6b7280');
+duzlem(tabelaDoku('ÜST KAT', 'YAKINDA', '#64748b'), .8, .4, -2.2, 1.25, -6.6, Math.PI / 2);
+// Dolaplar (turdaki sarı, mavi, beyaz dolaplar)
+for (let i = 0; i < 12; i++) kutu(11.5, 0, -7.5 + i * .5, 12, 1.9, -7.02 + i * .5, ['#f6e27a', '#9cc8ec', '#f4f4f2'][i % 3], false);
+engeller.push([11.5, -7.5, 12, -1.5, 1.9]);
+kapi(-10, -2.5, 1, 0, 'İDARE', '', '#2f62b8');
+kutu(5, 0, -3.5, 8, 1.05, -2.5, '#f4f4f2'); kutu(4.95, 1.05, -3.55, 8.05, 1.1, -2.45, '#c9a27a', false);   // danışma
+duzlem(seritDoku('DANIŞMA', '#1f8f8a'), 1.6, .25, 6.5, 1.6, -2.48, 0);
+asili(0, 3.0, -7.7, 0, '← 5. ve 6. Sınıflar          7. Sınıflar · Yemekhane →', '↓ Bahçeye Çıkış', 5);
+
+// --- Halkanın koridorları ---
+duvar(-10.2, -50, -10, -8, 3.4, TURKUAZ);   // batı koridoru, dış yan: 5. sınıflar
+duvar(-6, -46, -5.8, -12, 3.4, TURKUAZ);   // batı koridoru, iç yan: 6. sınıflar
+duvar(2, -12.2, 6, -12, HOL, KREM); duvar(16, -12.2, 20, -12, HOL, KREM); kutu(6, 3.4, -12.2, 16, HOL, -12, KREM, false);   // hole güneyden giriş
+duvar(20, -12.2, 60, -12, 3.4, TURKUAZ);   // güney koridoru, iç yan: 7. sınıflar
+duvar(60, -12.2, 70, -12, HOL, KREM);
+kutu(12, 0, -8, 64, .9, -7.8, KREM); kutu(12, .9, -8, 64, 2.8, -7.8, CAM); kutu(12, 2.8, -8, 64, 3.4, -7.8, KREM, false);   // güney koridoru, dış yan: bahçeye bakan camlar
+for (let x = 12; x <= 64; x += 2) kutu(x - .05, .9, -8.03, x + .05, 2.8, -7.77, '#4a535e', false);
+duvar(68, -8, 74, -7.8, 3.4, TURKUAZ);   // yemekhane koridorunun doğusundaki oda
+duvar(-10.2, -50.2, 74.2, -50, 3.4, KREM);   // kuzey koridoru, dış yan: atölyeler
+duvar(-6, -46, 2, -45.8, 3.4, KREM);
+duvar(2, -46, 12, -45.8, HOL, KREM); duvar(24, -46, 36, -45.8, HOL, KREM); kutu(12, 3.4, -46, 24, HOL, -45.8, KREM, false);   // hole kuzeyden giriş
+duvar(36, -46, 46, -45.8, 3.4, KREM); duvar(54, -46, 70, -45.8, 3.4, KREM);   // kantinin önü, 46-54 arası kapısız giriş
+duvar(74, -50, 74.2, -8, 3.4, KREM);   // doğu koridoru, dış yan: salonlar
+duvar(69.8, -46, 70, -33, 3.4, KREM);
+duvar(69.8, -33, 70, -28, HOL, KREM); duvar(69.8, -20, 70, -12, HOL, KREM); kutu(69.8, 3.4, -28, 70, HOL, -20, KREM, false);   // hole doğudan giriş
+const GOK = tuval(64, 64, (g, w) => { const gr = g.createLinearGradient(0, 0, 0, w); gr.addColorStop(0, '#e8f6ff'); gr.addColorStop(1, '#9fd0ee'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+[[-10, -10, 1, 0], [74, -10, -1, 0], [-8, -50, 0, 1]].forEach(([x, z, nx, nz]) => {   // uzun koridorların ucundaki pencereler
+  const ry = Math.atan2(nx, nz), c = new THREE.Mesh(LEVHA, mat('#59626e'));
+  c.scale.set(2.6, 1.9, 1); c.position.set(x + nx * .02, 1.85, z + nz * .02); c.rotation.y = ry; sahne.add(c);
+  duzlem(GOK, 2.4, 1.7, x + nx * .04, 1.85, z + nz * .04, ry);
+});
+
+// --- Etkinlik Holü (halkanın içi; iki kat yüksek, batıda sarı korkuluklu galeri) ---
+duvar(1.8, -46, 2, -12, HOL, KREM, false);   // 6. sınıfların arka duvarı: duvar resmi
+duvar(36, -46, 36.2, -33, HOL, KREM); duvar(36, -33.2, 70, -33, HOL, KREM);   // kantinin holden yana duvarları (taslaktaki L)
+duvar(20, -19.2, 60, -19, HOL, KREM); duvar(19.8, -19, 20, -12, HOL, KREM); duvar(60, -19, 60.2, -12, HOL, KREM);   // 7. sınıflar bloğu
+kutu(2, 3.4, -46, 6, 3.75, -12, KREM, false);   // galeri
+kutu(5.96, 4.68, -46, 6.04, 4.74, -12, '#f2c230', false);
+for (let z = -45.4; z <= -12.6; z += 1.2) kutu(5.97, 3.75, z - .03, 6.03, 4.7, z + .03, '#f2c230', false);
+duzlem(DUVAR_RESMI, 30, 2.78, 2.02, 1.95, -29, Math.PI / 2, false);
+[-40, -29, -18].forEach(z => kutu(5.6, 0, z - .4, 6.4, 3.4, z + .4, '#1d4fa3'));   // galerinin mavi sütunları
+[28, 48].forEach(x => kutu(x - .4, 0, -29.4, x + .4, HOL, -28.6, '#1d4fa3'));
+[14, 26].forEach(x => {   // masa tenisi
+  const z = -38;
+  kutu(x - 1.37, .68, z - .76, x + 1.37, .76, z + .76, '#1f3f8a', false);
+  kutu(x - 1.37, .761, z - .01, x + 1.37, .765, z + .01, '#ffffff', false);
+  kutu(x - .01, .76, z - .86, x + .01, .92, z + .86, '#e5e7eb', false);
+  [[-1.2, -.6], [1.2, -.6], [-1.2, .6], [1.2, .6]].forEach(([a, b]) => kutu(x + a - .04, 0, z + b - .04, x + a + .04, .68, z + b + .04, '#374151', false));
+  engeller.push([x - 1.37, z - .76, x + 1.37, z + .76, .76]);
+});
+duzlem(SAYI_DOGRUSU, 21, .96, 38, .012, -24, 0, false).rotation.set(-Math.PI / 2, 0, 0);
+[26, 36, 46, 54].forEach(x => kutu(x - 1, 0, -19.65, x + 1, .45, -19.2, '#6d4fa0'));   // banklar
+[42, 52, 62].forEach(x => kutu(x - 1, 0, -33, x + 1, .45, -32.55, '#6d4fa0'));
+[[12, -22], [64, -15.5], [32, -43]].forEach(([x, z]) => {   // saksıda ağaç
+  kutu(x - .5, 0, z - .5, x + .5, .7, z + .5, '#c77b3a');
+  const t = new THREE.Mesh(TAC, TAC_MAT); t.position.set(x, 1.6, z); t.scale.set(.6, .7, .6); sahne.add(t);
+});
+const SAAT = tuval(256, 256, (g, w) => {   // saat (sayfa açıldığı andaki saat)
+  g.fillStyle = '#e8dcc6'; g.fillRect(0, 0, w, w);   // köşeler saydam kalınca siyah görünüyordu
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = '#14213d'; g.stroke();
+  g.fillStyle = '#14213d'; g.font = `bold 34px ${YAZI}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  [12, 3, 6, 9].forEach((s, i) => g.fillText(s, w / 2 + Math.sin(i * Math.PI / 2) * 92, w / 2 - Math.cos(i * Math.PI / 2) * 92));
+  const d = new Date(), el = (a, L, k) => { g.lineWidth = k; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + Math.sin(a) * L, w / 2 - Math.cos(a) * L); g.stroke(); };
+  el((d.getHours() % 12 + d.getMinutes() / 60) * Math.PI / 6, 60, 10); el(d.getMinutes() * Math.PI / 30, 90, 6);
+});
+duzlem(SAAT, 1.4, 1.4, 35.98, 4.8, -39.5, -Math.PI / 2);
+asili(11, 3.05, -12.1, 0, 'ETKİNLİK HOLÜ', 'Bahçe · 7. Sınıflar');
+asili(18, 3.05, -45.9, Math.PI, 'ETKİNLİK HOLÜ', 'Atölyeler · Kütüphane');
+asili(69.9, 3.05, -24, Math.PI / 2, 'ETKİNLİK HOLÜ', 'Salonlar · Yemekhane');
+
+// --- Kantin (halkanın kuzeydoğu köşesi, kuzey koridorundan girilir) ---
+function masa(x, z){
+  kutu(x - .7, .72, z - .45, x + .7, .78, z + .45, '#ffffff', false);
+  kutu(x - .06, 0, z - .06, x + .06, .72, z + .06, '#6b7280', false);
+  engeller.push([x - .7, z - .45, x + .7, z + .45, .78]);
+  kutu(x - .6, 0, z - .85, x + .6, .45, z - .6, '#ef7d32'); kutu(x - .6, 0, z + .6, x + .6, .45, z + .85, '#2f6db5');
+}
+[40, 46, 52, 58].forEach(x => [-42, -37].forEach(z => masa(x, z)));
+kutu(64, 0, -44.5, 68.5, 1.05, -35.5, '#f4f4f2'); kutu(63.95, 1.05, -44.55, 68.55, 1.1, -35.45, '#c9a27a', false);   // tezgâh
+duzlem(seritDoku('KANTİN', '#ef7d32'), 5, .78, 69.78, 2.4, -40, -Math.PI / 2);
+asili(50, 3.05, -45.9, Math.PI, 'KANTİN', 'Atölyeler Koridoru');
+
+// --- Yemekhane (güneydoğuda, kısa koridorun sonunda) ---
+duvar(63.8, -8, 64, 0, 6, KREM);   // batı yanı bahçe
+ duvar(68, -8, 68.2, 0, 3.4, KREM);
+duvar(55.8, 0, 56, 16.2, 4.5, KREM, false); duvar(82, 0, 82.2, 16.2, 4.5, KREM, false); duvar(55.8, 16, 82.2, 16.2, 4.5, KREM, false);
+kutu(56, 0, -.3, 64, 6, 0, KREM); kutu(68, 0, -.3, 82, 6, 0, KREM); kutu(64, 3.4, -.3, 68, 6, 0, KREM, false);
+kutu(60, 0, 13.4, 78, 1, 14.2, '#d1d5db'); kutu(59.95, 1, 13.35, 78.05, 1.05, 14.25, '#9ca3af', false);   // yemek dağıtım tezgâhı
+duzlem(seritDoku('YEMEKHANE', '#c2410c'), 6, .94, 69, 2.6, 15.98, Math.PI);
+[59.5, 73.5, 78.5].forEach(x => {   // uzun masalar, iki yanında bank
+  kutu(x - .5, .72, 3, x + .5, .78, 11, '#f4f4f2', false); kutu(x - .06, 0, 3.4, x + .06, .72, 10.6, '#6b7280', false);
+  engeller.push([x - .5, 3, x + .5, 11, .78]);
+  kutu(x - 1.05, 0, 3, x - .75, .45, 11, '#2f6db5'); kutu(x + .75, 0, 3, x + 1.05, .45, 11, '#2f6db5');
+});
+asili(66, 3.05, -7.9, Math.PI, 'YEMEKHANE', '7. Sınıflar · Bahçe');
+
+// --- Kapılar ---
+'ABCDE'.split('').forEach((h, i) => {
+  const z = -15.4 - i * 6.8, x = 24 + i * 8;   // batıda sınıflar 6,8 m, güneyde 8 m genişlikte
+  kapi(-10, z, 1, 0, `5-${h}`, 'SINIFI', '#d9730d');
+  kapi(-6, z, -1, 0, `6-${h}`, 'SINIFI', '#0f7c7a');
+  kapi(x, -12, 0, 1, `7-${h}`, 'SINIFI', '#6d3fc0');
+  if (i) { afis(-10, z + 3.4, 1, 0); afis(-6, z + 3.4, -1, 0); afis(x - 4, -12, 0, 1); }
+});
+[['FEN BİLİMLERİ', 'LABORATUVARI'], ['BİLGİSAYAR', 'DERSLİĞİ'], ['ROBOTİK', 'DERSLİĞİ'], ['MÜZİK', 'DERSLİĞİ'], ['GÖRSEL SANATLAR', 'ATÖLYESİ'], ['KÜTÜPHANE', '']]
+  .forEach(([u, a], i) => { kapi(-2 + i * 12, -50, 0, 1, u, a, i < 5 ? '#23864a' : '#2f62b8'); if (i) afis(-8 + i * 12, -50, 0, 1); });
+kapi(72, -50, 0, 1, 'BASKETBOL', 'SAHALARI', '#15803d');
+kapi(74, -40, -1, 0, 'SPOR SALONU', '', '#d9730d');
+kapi(74, -28, -1, 0, 'KONFERANS', 'SALONU', '#6d3fc0');
+kapi(74, -17, -1, 0, 'SAĞLIK', 'ODASI', '#c62f42');
+kapi(68, -5.5, -1, 0, 'WC', 'KIZ', '#2f62b8'); kapi(68, -2.5, -1, 0, 'WC', 'ERKEK', '#2f62b8');
+kapi(74, -46, -1, 0, 'ÖĞRETMENLER', 'ODASI', '#2f62b8'); kapi(74, -22.5, -1, 0, 'REHBERLİK', 'SERVİSİ', '#2f62b8');
+kapi(37, 8, 0, -1, '8. SINIFLAR', '', '#c62f42');   // bahçenin güneyindeki kanat
+KAPILAR.push({x: 50, z: -47, ad: 'KANTİN'}, {x: 66, z: -9, ad: 'YEMEKHANE'});
+
+// --- Dış cephe ve ortaokul bahçesi (taslağın alt kısmı: lobinin önü ve güney koridorunun güneyi) ---
+const CAM_CERCEVE = '#4a535e', BEJ = '#e8dcc6';
+kutu(-10, 0, -.2, -2, 3.4, 0, CAM); kutu(2, 0, -.2, 12, 3.4, 0, CAM);   // lobinin cam önü
+kutu(-2, 2.7, -.2, 2, 3.4, 0, CAM, false);
+[-10, -8, -6, -4, -2, 2, 4, 6, 8, 10, 12].forEach(x => kutu(x - .05, 0, -.24, x + .05, 3.4, .04, CAM_CERCEVE, false));
+kutu(-10, 3.32, -.24, 12, 3.42, .04, CAM_CERCEVE, false); kutu(-10, 2.66, -.24, 12, 2.74, .04, CAM_CERCEVE, false); kutu(-10, 0, -.24, 12, .08, .04, CAM_CERCEVE, false);
+kutu(-10, 3.4, -.3, 12, 6, 0, BEJ, false); kutu(12, 3.4, -8, 12.2, 6, 0, BEJ, false);
+const cephe = (x0, z0, x1, z1, h = 6, y0 = 0) => kutu(x0, y0, z0, x1, h, z1, new THREE.MeshLambertMaterial({map: tekrarli(PENCERE, Math.max(x1 - x0, z1 - z0) / 3, (h - y0) / 3)}), y0 === 0);
+cephe(-18, -.3, -10, 0);
+cephe(12, -8, 64, -7.8, 6, 3.4);   // güney koridorunun üstü
+cephe(-18.2, -58, -18, 0); cephe(-18.2, -58.2, 82.2, -58); cephe(82, -58, 82.2, 0);   // binanın batı, kuzey, doğu duvarı
+kutu(12.2, 0, -8, 12.5, 6, 0, '#c77b3a', false); kutu(-12.5, 0, -.32, -10, 6, .02, '#c77b3a', false);   // ahşap kaplama
+const UST_KAT = new THREE.MeshLambertMaterial({map: tekrarli(PENCERE, 27, 1.2)});
+kutu(-18, 6, -12, 64, 9.5, -8, UST_KAT, false); kutu(-18, 6, -8, 12, 9.5, 0, UST_KAT, false);   // üst kat (yalnız dışarıdan görünür)
+kutu(55.8, 4.55, 0, 82.2, 4.75, 16.2, '#a7b0b8', false);   // yemekhanenin çatısı (tavanın üstünde, çakışmasın)
+duzlem(seritDoku('FMV IŞIK OKULLARI'), 12, 1.875, 0, 4.7, .02, 0);
+duzlem(seritDoku('ORTAOKUL GİRİŞİ', '#0f7c7a'), 3.4, .53, 0, 3.05, .03, 0);
+duzlem(seritDoku('ÇIKIŞ', '#15803d'), 1.6, .25, 0, 3.05, -.23, Math.PI);
+kutu(-4.5, 3.45, -.3, 4.5, 3.7, 3.4, '#a7b0b8', false);   // saçak
+kutu(-4.3, 0, 3, -4.1, 3.45, 3.2, '#7b858f'); kutu(4.1, 0, 3, 4.3, 3.45, 3.2, '#7b858f');
+// Otomatik kayar cam kapı: öğrenci yaklaşınca iki kanat yana açılır
+const kanatlar = [-1, 1].map(x0 => {
+  const g = new THREE.Group();
+  parca(g, 2, 2.7, .05, 0, 1.35, 0, CAM);
+  parca(g, 2, .08, .07, 0, .04, 0, CAM_CERCEVE); parca(g, 2, .08, .07, 0, 2.66, 0, CAM_CERCEVE);
+  parca(g, .08, 2.7, .07, -.96, 1.35, 0, CAM_CERCEVE); parca(g, .08, 2.7, .07, .96, 1.35, 0, CAM_CERCEVE);
+  g.position.set(x0, 0, .08); sahne.add(g);
+  return {g, x0};
+});
+let kapiAcik = 0;
+const GIRIS_KAPI = [-2, -.25, 2, .2];
+KAPILAR.push({x: 0, z: 2, ad: 'ORTAOKUL GİRİŞİ'});
+
+const CIM = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), mat('#86b257'));
+CIM.rotation.x = -Math.PI / 2; CIM.position.y = -.05; sahne.add(CIM);
+zemin(-16, 0, 12, 16, KALDIRIM, 1.2); zemin(12, -8, 64, 0, ASFALT, 2); zemin(12, 0, 56, 16, ASFALT, 2);
+duzlem(KORT, 28, 10, 36, .01, 0, 0, false).rotation.set(-Math.PI / 2, 0, 0);
+kutu(-16.6, 0, 0, -16, 1, 16.6, '#3f7d3a'); kutu(-16.6, 0, 16, 18, 1, 16.6, '#3f7d3a');   // çitler
+// Bahçenin güneyindeki sınıf kanadı (taslaktaki alttaki yeşil çizgi; içi yok) ve köşedeki saat kulesi
+cephe(18, 8, 56, 16, 6.5);
+kutu(18, 3.3, 6.6, 56, 3.5, 8, '#e5e7eb', false); kutu(18, 3.5, 6.62, 56, 4.4, 6.66, CAM, false); kutu(18, 4.36, 6.58, 56, 4.44, 6.7, '#9aa3ad', false);   // teras ve korkuluğu
+kutu(51.5, 0, 3.5, 55.8, 13, 8, BEJ);
+duzlem(SAAT, 2.6, 2.6, 51.48, 10.6, 5.75, -Math.PI / 2); duzlem(SAAT, 2.6, 2.6, 53.65, 10.6, 3.48, Math.PI);
+duzlem(seritDoku('FMV'), 2.6, .41, 51.48, 8.6, 5.75, -Math.PI / 2);
+function pota(x, s){   // s: potanın baktığı yön (+1 doğu, -1 batı)
+  kutu(x - .55, 0, -.6, x + .55, .35, .6, '#e5e7eb');
+  kutu(x - .08, .35, -.08, x + .08, 3.15, .08, '#d1d5db', false);
+  kutu(Math.min(x, x + s * 1.1), 2.98, -.05, Math.max(x, x + s * 1.1), 3.08, .05, '#d1d5db', false);
+  kutu(x + s * 1.1 - .03, 2.75, -.9, x + s * 1.1 + .03, 3.8, .9, '#ffffff', false);
+  const c = new THREE.Mesh(new THREE.TorusGeometry(.23, .02, 6, 16), mat('#ef7d32'));
+  c.rotation.x = Math.PI / 2; c.position.set(x + s * 1.36, 3.05, 0); sahne.add(c);
+}
+pota(22.6, 1); pota(49.4, -1);
+[-7, 7].forEach(x => { kutu(x - 2, 0, .4, x + 2, .4, 2, '#d8d2c4'); kutu(x - 1.9, .4, .5, x + 1.9, .45, 1.9, '#6b4f35', false); });   // çiçeklik
+[[-7, 1.2], [7, 1.2]].forEach(([x, z]) => { const t = new THREE.Mesh(TAC, TAC_MAT); t.position.set(x, .75, z); t.scale.set(.5, .35, .4); sahne.add(t); });
+[16, 28, 44, 58].forEach(x => kutu(x - 1, 0, -7.6, x + 1, .45, -7.15, '#8b5e3c'));   // banklar
+[24, 48].forEach(x => kutu(x - 1, 0, 7.15, x + 1, .45, 7.6, '#8b5e3c'));
+[[-12, 5], [-12, 12], [-4, 13.5], [8, 13.5], [15, 4], [15, 12]].forEach(([x, z]) => {
+  const g = new THREE.Mesh(GOVDE, mat('#7a5230')); g.position.set(x, 1.1, z); sahne.add(g);
+  const t = new THREE.Mesh(TAC, TAC_MAT); t.position.set(x, 3, z); t.scale.y = 1.15; sahne.add(t);
+});
+[[-13, 9], [13, 9], [54, -5]].forEach(([x, z]) => { kutu(x - .07, 0, z - .07, x + .07, 4.2, z + .07, '#3d4550'); kutu(x - .25, 4.2, z - .2, x + .25, 4.35, z + .2, '#f8fafc', false); });   // direkler
+
+/* =====================  ÇARPIŞMA  ===================== */
+// enAz: bu yüksekliği aşmayan engeller sayılmaz (kamera masa tenisinin üstünden bakabilsin)
+function carpar(x, z, r = YARICAP, enAz = 0){
+  for (const [a, b, c, d, h] of engeller) if (h > enAz && x + r > a && x - r < c && z + r > b && z - r < d) return true;
+  const [a, b, c, d] = GIRIS_KAPI;
+  return kapiAcik < .85 && x + r > a && x - r < c && z + r > b && z - r < d;
+}
+console.assert(!carpar(0, 11) && !carpar(0, -4) && !carpar(-8, -30) && !carpar(30, -10) && !carpar(30, -48) && !carpar(72, -30)
+  && !carpar(12, -30) && !carpar(11, -12.1) && !carpar(18, -45.9) && !carpar(69.9, -24) && !carpar(50, -45.9) && !carpar(50, -40)
+  && !carpar(66, -4) && !carpar(66, 6) && !carpar(36, 0)
+  && carpar(-10.1, -30) && carpar(-5.9, -30) && carpar(30, -12.1) && carpar(30, -50.1) && carpar(74.1, -30) && carpar(8, -45.9)
+  && carpar(69.9, -16) && carpar(28, -29) && carpar(30, -7.9) && carpar(30, 7.9) && carpar(-16.1, 8) && carpar(0, 0), 'okul_3b: yürüme alanı ya da duvarlar bozuk');
+console.assert(giyBul([{name: 'Ali Can', ts: 2, islem: 'giy', esya: 'kar_robot'}, {name: 'ALİ CAN', ts: 1, islem: 'al', esya: 'kar_robot'}], 'ali can').karakter === 'kar_robot'
+  && giyBul([{name: 'Ali', ts: 1, islem: 'giy', esya: 'kar_robot'}], 'Ali').karakter === VARSAYILAN.karakter, 'okul_3b: giyBul');
+
+/* =====================  ÖĞRENCİ  ===================== */
+const oyuncu = {x: 0, z: 11, yon: 0};   // yon 0: kuzeye (okula) bakar
+let karakter = null;   // 3B karakter (karakter3b.js)
+function karakterGiydir(giy){
+  if (karakter) { sahne.remove(karakter.grup); karakter.sil(); }
+  karakter = karakter3B(giy); sahne.add(karakter.grup);
+}
+karakterGiydir(VARSAYILAN);
+console.assert((b => b.max.y > 1 && b.max.y < 1.8 && b.max.x - b.min.x < 1.2)(new THREE.Box3().setFromObject(karakter.grup)), 'okul_3b: 3B karakterin boyu bozuk');
+
+/* =====================  KONTROLLER  ===================== */
+let girisAcik = true;
+const tuslar = new Set();
+addEventListener('keydown', e => {
+  if (girisAcik) return;
+  tuslar.add(e.code);
+  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+});
+addEventListener('keyup', e => tuslar.delete(e.code));
+addEventListener('blur', () => tuslar.clear());
+const bas = (...k) => k.some(c => tuslar.has(c)) ? 1 : 0;
+
+const tuvalEl = $('sahne');   // sürükleyince kamera karakterin etrafında döner (yüzü de görünür); yürüyünce kameranın baktığı yöne gidilir
+let surukle = null, kamFark = 0;
+tuvalEl.addEventListener('pointerdown', e => { surukle = {id: e.pointerId, x: e.clientX}; tuvalEl.setPointerCapture(e.pointerId); tuvalEl.focus(); });
+tuvalEl.addEventListener('pointermove', e => { if (surukle && e.pointerId === surukle.id && !girisAcik) { kamFark = aciFark(kamFark - (e.clientX - surukle.x) * .006); surukle.x = e.clientX; } });
+['pointerup', 'pointercancel'].forEach(t => tuvalEl.addEventListener(t, e => { if (surukle && e.pointerId === surukle.id) surukle = null; }));
+
+const joyEl = $('joy'), dugme = joyEl.firstElementChild, joy = {x: 0, y: 0, id: null};   // dokunmatik teker
+function joyGuncelle(e){
+  const r = joyEl.getBoundingClientRect(), R = r.width / 2;
+  let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R;
+  const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
+  joy.x = x; joy.y = y; dugme.style.transform = `translate(${x * R * .6}px, ${y * R * .6}px)`;
+}
+joyEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; try { joyEl.setPointerCapture(e.pointerId); } catch (_) {} joyGuncelle(e); });
+joyEl.addEventListener('pointermove', e => { if (e.pointerId === joy.id) joyGuncelle(e); });
+['pointerup', 'pointercancel'].forEach(t => joyEl.addEventListener(t, e => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; dugme.style.transform = ''; } }));
+const dokunmatik = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+document.body.classList.toggle('dokun', dokunmatik);
+
+function boyut(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.fov = w < h ? 80 : 65; kamera.updateProjectionMatrix();
+}
+addEventListener('resize', boyut); boyut();
+
+/* =====================  DÖNGÜ  ===================== */
+const kamHedef = new THREE.Vector3();
+let onceki = performance.now(), adimFaz = 0, yuruGuc = 0, kamYon = oyuncu.yon, gorYon = oyuncu.yon, kamD = KAM_UZAK, sonYer = '', sonKapi = '', ipucuBitis = 0;
+function dongu(t){
+  requestAnimationFrame(dongu);
+  const dt = Math.min(.1, (t - onceki) / 1000); onceki = t;   // yavaş cihazda da hız doğru; adım (≤ .34 m) duvar + gövdeden (.8 m) kısa, geçip gitmez
+  let yuruyor = false;
+  if (!girisAcik) {
+    const jx = Math.abs(joy.x) > .15 ? joy.x : 0, jy = Math.abs(joy.y) > .15 ? joy.y : 0;
+    const ileri = sinirla(bas('ArrowUp', 'KeyW') - bas('ArrowDown', 'KeyS') - jy, -1, 1);
+    const don = sinirla(bas('ArrowLeft', 'KeyA') - bas('ArrowRight', 'KeyD') - jx, -1, 1);
+    oyuncu.yon += don * DONUS * dt;
+    if (ileri && kamFark) { oyuncu.yon += kamFark; kamYon += kamFark; kamFark = 0; }   // kamera yerinde kalır, karakter dönüp ilerler
+    if (ileri) {   // eksen eksen dener: duvara çapraz gelince kayarak ilerler
+      const s = ileri * HIZ * dt, dx = -Math.sin(oyuncu.yon) * s, dz = -Math.cos(oyuncu.yon) * s;
+      if (!carpar(oyuncu.x + dx, oyuncu.z)) oyuncu.x += dx;
+      if (!carpar(oyuncu.x, oyuncu.z + dz)) oyuncu.z += dz;
+      adimFaz += dt * 11 * Math.abs(ileri); yuruyor = true;
+    }
+    if (t > ipucuBitis) $('ipucu').classList.remove('acik');
+  }
+  kapiAcik = sinirla(kapiAcik + (Math.hypot(oyuncu.x, oyuncu.z) < 4.2 ? 1 : -1) * dt * 2.2, 0, 1);
+  kanatlar.forEach(k => { k.g.position.x = k.x0 + Math.sign(k.x0) * kapiAcik * 1.9; });
+
+  // Kamera öğrencinin arkasında; arada duvar varsa öne yaklaşır, duvarın içine girmez.
+  kamYon += aciFark(oyuncu.yon - kamYon) * (1 - Math.exp(-dt * 8));
+  const fx = -Math.sin(kamYon + kamFark), fz = -Math.cos(kamYon + kamFark);
+  let d = KAM_UZAK;
+  for (let s = .2; s <= KAM_UZAK; s += .1) if (carpar(oyuncu.x - fx * s, oyuncu.z - fz * s, .22, 1.6)) { d = Math.max(.35, s - .3); break; }
+  kamD = d < kamD ? d : kamD + (d - kamD) * (1 - Math.exp(-dt * 4));
+  kamHedef.set(oyuncu.x - fx * kamD, 1.25 + kamD * .3, oyuncu.z - fz * kamD);
+  kamera.position.copy(kamHedef);
+  kamera.lookAt(oyuncu.x + fx * 1.6, 1.05, oyuncu.z + fz * 1.6);
+  yuruGuc += ((yuruyor ? 1 : 0) - yuruGuc) * (1 - Math.exp(-dt * 10));
+  karakter.grup.position.set(oyuncu.x, Math.abs(Math.sin(adimFaz)) * .05 * yuruGuc, oyuncu.z); gorYon += aciFark(oyuncu.yon - gorYon) * (1 - Math.exp(-dt * 12)); karakter.grup.rotation.y = gorYon;
+  karakter.poz(adimFaz, yuruGuc, kamera);
+
+  const yer = bolgeAdi(oyuncu.x, oyuncu.z);
+  if (yer !== sonYer) { sonYer = yer; $('yer').textContent = yer; }
+  let yakin = null, en = 1.9;
+  for (const k of KAPILAR) { const u = Math.hypot(k.x - oyuncu.x, k.z - oyuncu.z); if (u < en) { en = u; yakin = k; } }
+  const ad = yakin ? yakin.ad : '';
+  if (ad !== sonKapi) { sonKapi = ad; if (ad) $('kapiAd').textContent = ad; $('kapiAd').classList.toggle('acik', !!ad); }
+  renderer.render(sahne, kamera);
+}
+requestAnimationFrame(dongu);
+
+/* =====================  GİRİŞ EKRANI  ===================== */
+let db = null, sinif = 0, dolap = [];
+try { firebase.initializeApp(FIREBASE_CONFIG); db = firebase.database(); } catch (e) { db = null; }
+const simdikiGiy = () => sinif && $('ad').value.trim() ? giyBul(dolap, $('ad').value, YIL_BAS[sinif]) : Object.assign({}, VARSAYILAN);
+const onizle = () => { $('onizle').innerHTML = gorunus(simdikiGiy()); };
+function sinifSec(s){
+  sinif = s; dolap = [];
+  document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('secili', +b.dataset.s === s));
+  $('ad').placeholder = 'Adını seç'; $('ad').value = localStorage.getItem(AD_ANAHTAR[s]) || '';
+  onizle();
+  if (!db) { $('durum').textContent = 'Bağlantı yok; misafir karakterle girebilirsin.'; return; }
+  $('durum').textContent = 'Dolabın açılıyor…'; $('gir').disabled = true;
+  db.ref('students_grade_' + s).once('value').then(v => {
+    const t = v.val();
+    if (sinif === s) $('adlar').innerHTML = (typeof t === 'string' ? t.split('\n') : []).map(x => x.trim()).filter(Boolean).map(x => `<option value="${esc(x)}">`).join('');
+  }).catch(() => {});
+  db.ref(DOLAP[s]).once('value').then(v => {
+    if (sinif !== s) return;
+    dolap = Object.values(v.val() || {}); $('durum').textContent = ''; $('gir').disabled = false; onizle();
+  }).catch(() => { if (sinif === s) { $('durum').textContent = 'Dolap açılamadı; ilk karakterle gireceksin.'; $('gir').disabled = false; } });
+}
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => sinifSec(+b.dataset.s));
+$('ad').addEventListener('input', onizle);
+function okulaGir(giy){
+  karakterGiydir(giy);
+  $('giris').classList.add('gizli'); girisAcik = false; tuvalEl.focus();
+  $('ipucu').textContent = (dokunmatik ? 'Soldaki tekerle yürü · Ekranı kaydırıp karakterinin etrafında dön' : '↑ ↓ yürü · ← → dön · Fareyle sürükleyip karakterinin etrafında dön') + ' · Okula girmek için cam kapıya yürü';
+  $('ipucu').classList.add('acik'); ipucuBitis = performance.now() + 12000;
+}
+$('gir').onclick = () => okulaGir(simdikiGiy());
+$('misafir').onclick = () => okulaGir(Object.assign({}, VARSAYILAN));
+const adresSinif = +new URLSearchParams(location.search).get('sinif');   // portal kartı ?sinif=5 / ?sinif=6 ile açar
+const sonSinif = DOLAP[adresSinif] ? adresSinif : localStorage.getItem(AD_ANAHTAR[6]) ? 6 : localStorage.getItem(AD_ANAHTAR[5]) ? 5 : 0;
+if (sonSinif) sinifSec(sonSinif); else onizle();
+</script>
+</body>
+</html>

@@ -60,7 +60,7 @@ function onGeldi(s){
     u = {ad: v.ad, el: null, st: v.st || 0}; ON.uzak.set(s.key, u);
     if (Date.now() - ON.basla > 3000 && !ON.duyurulan.has(s.key)) { ON.duyurulan.add(s.key); bildir(`🟢 ${onKisa(v.ad)} bahçeye geldi!`, 'iyi'); }
   }
-  u.x = Math.min(1, Math.max(0, +v.x || 0)); u.y = Math.min(1, Math.max(0, +v.y || 0)); u.ts = v.ts || 0;
+  [u.x, u.y] = onOku(Math.min(1, Math.max(0, +v.x || 0)), Math.min(1, Math.max(0, +v.y || 0))); u.ts = v.ts || 0;
   if (v.st && v.st !== u.st) { u.st = v.st; if (onSaat() - v.st < 8000 && SOZLER[v.s]) u.balon = {yazi: SOZLER[v.s], bitis: performance.now() + ON_BALON}; }
 }
 function onGitti(k){
@@ -68,10 +68,13 @@ function onGitti(k){
   if (u.el) u.el.remove();
   ON.uzak.delete(k);
 }
+// Yerin kayda yazılışı ve okunuşu; 3B bahçe (ortak/uc_boyut) kendi yerleşimini 2B'deki yere çevirir, iki görünüm birbirini doğru alanda görür.
+function onYer(x, y){ return [+x.toFixed(3), +y.toFixed(3)]; }
+function onOku(x, y){ return [x, y]; }
 // Kendi yerini yaz: yürürken saniyede bir, dururken ara ara (bağlı olduğunu göstersin).
 function onYaz(B){
   if (!ON.ben) return;
-  const x = +(B.P.x / B.W).toFixed(3), y = +(B.P.y / B.H).toFixed(3), t = Date.now(), oynadi = x !== ON.sx || y !== ON.sy;
+  const [x, y] = onYer(B.P.x / B.W, B.P.y / B.H), t = Date.now(), oynadi = x !== ON.sx || y !== ON.sy;
   if (t - ON.son < (oynadi ? ON_YURU : ON_DUR)) return;
   const ilk = ON.sx < 0, ts = firebase.database.ServerValue.TIMESTAMP;
   ON.sx = x; ON.sy = y; ON.son = t;
