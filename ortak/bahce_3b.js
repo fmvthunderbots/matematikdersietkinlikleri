@@ -8,12 +8,16 @@
   const oku = () => { try { return localStorage.getItem(ANAHTAR); } catch (_) { return null; } }, yaz = v => { try { localStorage.setItem(ANAHTAR, v); } catch (_) {} };
   const webgl = (() => { try { const g = document.createElement('canvas').getContext('webgl2', {failIfMajorPerformanceCaveat: true}); if (!g) return false; const k = g.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); return true; } catch (_) { return false; } })();
   if (!webgl) return;
-  // Telefonda bellek yetmezse sekme kapanıp yeniden açılır (hata yakalanamaz). 3B açıkken işaret bırakılır, sayfa düzgün kapanınca ya da arkaya geçince silinir;
-  // açılışta işaret duruyorsa önceki açılış 3B'de çökmüştür: bu sefer 2B açılır, öğrenci düğmeyle yeniden deneyebilir.
-  const IZ = 'bahce_3b_iz', iz = v => { try { if (v) localStorage.setItem(IZ, '1'); else localStorage.removeItem(IZ); } catch (_) {} };
-  let coktu = false; try { coktu = localStorage.getItem(IZ) === '1'; } catch (_) {}
-  if (coktu) { iz(false); yaz('2b'); }
-  addEventListener('pagehide', () => iz(false)); document.addEventListener('visibilitychange', () => iz(uc && !document.hidden));
+  // Telefonda sekme çökünce sayfa kapanıp yeniden açılır (hata yakalanamaz). 3B indirilmeye başlarken işaret bırakılır (hangi adımda olduğu yazılır),
+  // sayfa düzgün kapanınca ya da arkaya geçince silinir. Açılışta işaret duruyorsa önceki açılış 3B'de çökmüştür: bu sefer 2B açılır, öğrenci düğmeyle yeniden deneyebilir.
+  const IZ = 'bahce_3b_iz', ADIM = {yukle: 'yüklenirken', kur: 'kurulurken', ciz: 'açılırken', gez: 'gezerken'};
+  const iz = v => { try { if (v) localStorage.setItem(IZ, v); else localStorage.removeItem(IZ); } catch (_) {} };
+  let coktu = null, asama = ''; try { coktu = localStorage.getItem(IZ); } catch (_) {}
+  if (coktu) { iz(''); yaz('2b'); }
+  const isaret = a => { asama = a; iz(document.hidden ? '' : a); };
+  addEventListener('pagehide', () => iz('')); document.addEventListener('visibilitychange', () => iz(document.hidden ? '' : asama));
+  // Telefon ve tablette 3B şimdilik öğrenci isterse açılır (S25'te bile çöktü, nedeni bulunana kadar); seçim cihazda durur
+  const dokunmatik = matchMedia('(pointer: coarse)').matches;
   document.head.insertAdjacentHTML('beforeend', `<style>
 .saha.uc{min-height:220px;background:#bcd9f0;cursor:grab}.saha.uc>*{display:none!important}
 .saha.uc>.uc3b,.saha.uc>.sn-mesaj,.saha.uc>.bh-ipucu{display:block!important}
@@ -38,21 +42,22 @@
   dugme.addEventListener('pointerdown', e => e.stopPropagation());
   dugme.onclick = () => { dugme.blur(); if (bahce && bahce.P.katildi) ayril(); yaz(uc ? '2b' : '3b'); bahceKur(true); };
   const dugmeKoy = () => { if (olmadi) { dugme.remove(); return; } dugme.textContent = uc ? '🗺️ Tepeden gör' : '🧊 3B gez'; dugme.title = uc ? 'Eski bahçe görünümüne geç' : 'Üç boyutlu bahçeye geç'; saha.parentElement.appendChild(dugme); };
-  const kip = v => { uc = v; iz(v && !document.hidden); saha.classList.toggle('uc', v); saha.parentElement.classList.toggle('uc-acik', v); if (!v) saha.parentElement.classList.remove('uc-oyunda'); if (gor) gor.gorunum(v); };
+  const kip = v => { uc = v; isaret(v ? 'ciz' : ''); if (v) setTimeout(() => { if (asama === 'ciz') isaret('gez'); }, 10000); saha.classList.toggle('uc', v); saha.parentElement.classList.toggle('uc-acik', v); if (!v) saha.parentElement.classList.remove('uc-oyunda'); if (gor) gor.gorunum(v); };
   // Çizim durursa ya da yavaş kalırsa 2B'ye döner; seçim yazılmaz ama bu ziyarette yeniden denenmez
 
   const vazgec = neden => { if (olmadi) return; olmadi = true; bildir(neden + ' Bahçeyi tepeden gösteriyoruz.', 'iyi'); setTimeout(() => { if (aktifEkran === 'ekBahce') bahceKur(false); else kip(false); }, 0); };
   window.bahceKur = async function(ilk){
     const bu = ++istek;
-    if (olmadi || oku() === '2b') { if (uc) oyuncuKonum = null; if (uc) ilk = true; kip(false); kur2B(ilk); dugmeKoy();
-      if (coktu) { coktu = false; bildir('Üç boyutlu bahçe bu cihazda kapandı, bahçeyi tepeden gösteriyoruz. Yeniden denemek için 🧊 3B gez.', 'iyi'); }
+    const secim = oku();
+    if (olmadi || secim === '2b' || (!secim && dokunmatik)) { if (uc) oyuncuKonum = null; if (uc) ilk = true; kip(false); kur2B(ilk); dugmeKoy();
+      if (coktu) { bildir('Üç boyutlu bahçe bu cihazda ' + (ADIM[coktu] || '') + ' kapandı, bahçeyi tepeden gösteriyoruz. Yeniden denemek için 🧊 3B gez.', 'iyi'); coktu = null; }
       return; }
     if (!gor) {
       bahceDur(); saha.innerHTML = '<div class="uc-bekle" role="status"><b>❄️</b>Bahçe hazırlanıyor…</div>';
-      yukleniyor = yukleniyor || import(new URL('uc_boyut/bahce3b.js', kendi).href);
-      try { const m = await yukleniyor; await new Promise(t => setTimeout(t, 30)); gor = gor || m.ac(saha, {vazgec}); }
-      catch (h) { console.error('3B bahçe açılamadı:', h); yukleniyor = null; olmadi = true; }
-      if (bu !== istek || aktifEkran !== 'ekBahce') return;   // beklerken bahçeden çıktı ya da yeniden istendi
+      isaret('yukle'); yukleniyor = yukleniyor || import(new URL('uc_boyut/bahce3b.js', kendi).href);
+      try { const m = await yukleniyor; await new Promise(t => setTimeout(t, 30)); isaret('kur'); gor = gor || m.ac(saha, {vazgec}); }
+      catch (h) { console.error('3B bahçe açılamadı:', h); yukleniyor = null; olmadi = true; isaret(''); }
+      if (bu !== istek || aktifEkran !== 'ekBahce') { if (!uc) isaret(''); return; }   // beklerken bahçeden çıktı ya da yeniden istendi
       if (olmadi) return window.bahceKur(ilk);
     }
     if (!uc) ilk = true;
