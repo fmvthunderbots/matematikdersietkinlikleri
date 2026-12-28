@@ -48,6 +48,21 @@ ve bizim okulun bahçesine benzemeli; şimdiki 3B bahçe benzemedi. Okulun korid
 6. Eski bilgisayarlarda ve telefonlarda ağır gelirse ya da WebGL yoksa 2B bahçe açılsın; 2B bahçeyi silme.
 7. Ayrı oyun olmayacağı için `oyunlar.js`'teki "Okulu Gez 3B" kartlarını (`oyun-36`, `oyun-37`) kaldır.
 
+## Sanal turdan ölçüler (28 Aralık 2026, onay bekliyor)
+
+Turda "Ortaokul Girişi" dışında açık alan sahneleri de var: Basketbol, Voleybol, Açık Tenis, Açık Futbol, Orta Bahçe (binanın içindeki
+avlu), İlkokul Girişi. İlk deneme yalnız Ortaokul Girişi'ni kullanmıştı. Panoramalar yere izdüşürülüp ölçüldü (kamera yüksekliği 1,5 m
+sayıldı; basketbolun orta yuvarlağı 3,6 m çıkınca tutuyor). Ön taslak: `bahce_taslak.svg` (kesik mavi çizgiler öneri, ölçü değil).
+
+- Ortaokul önü: asfalt meydan 41 × 20 m, yol 6,5 m, sarı-beyaz bordür, arkasında çit. Cam giriş 6 m, cephenin batı ucunda, iki kat boyu.
+- Doğuda kırmızı zemin 12 × 17 m, iki beyaz tekerlekli pota. Köşede bej saat kulesi, doğu kanadı iki katlı, teraslarından sarmaşık sarkıyor.
+- Cephe bej, pencere araları beyaz dikmeli; çatıda beyaz ızgara üstünde mavi "FMV IŞIK OKULLARI" ve logo. Cephe boyunca ahşap banklar.
+- Yol kenarında beyaz bordürlü iki çalı adası (kızıl çalı, manolya, siyah direk lamba, bank). Batıda bayrak direkleri ve dış merdiven.
+- Spor sahaları binanın kuzeydoğusunda art arda: basketbol 28 × 15, voleybol (28 × 14 zemin içinde), tenis 24 × 11, futbol 42 × 26 m ve
+  çevresinde kırmızı koşu pisti. Zeminler yeşil, kenarları kırmızı, çevresi siyah tel örgü, doğuda mavi tribün.
+
+Fotoğraf ve videolar deponun dışında durur (`../bahce-fotograf/`), GitHub'a gitmez.
+
 ## Kurallar
 
 - Denemelerde veritabanına yazma: `?yerel=1` (Matematik Dünyası) ve `?test=1` (4 İşlem 1 Kelime) kullan.

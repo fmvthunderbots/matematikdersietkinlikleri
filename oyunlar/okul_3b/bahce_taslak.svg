@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -5 122 73" font-family="Segoe UI, Arial, sans-serif" font-size="1.8" fill="#14213d">
+<!-- 1 birim = 1 metre. Kuzey yukarıda (gölgelerden tahmin). Düz çizgi: sanal turdan ölçüldü (kamera yüksekliği 1,5 m sayıldı; bina derinliği tahmin). Kesik çizgi: oyun için öneri. -->
+<defs>
+  <pattern id="kare" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#94a3b8" stroke-width=".08"/></pattern>
+  <g id="agac"><circle r="1.7" fill="#3f8f3a" stroke="#1f5f2a" stroke-width=".15"/><circle r=".3" fill="#6b4226"/></g>
+  <g id="bank"><rect x="-.9" y="-.3" width="1.8" height=".6" fill="#8b5e3c"/></g>
+  <g id="direk"><circle r=".4" fill="#111827"/></g>
+  <g id="yapi"><path d="M0-1.3L1.3 0L0 1.3L-1.3 0Z" fill="#f59e0b" stroke="#92400e" stroke-width=".15"/></g>
+</defs>
+<rect x="-8" y="-5" width="122" height="73" fill="#fff"/>
+<text x="-7" y="-2.3" font-size="2.6" font-weight="700">Okul bahçesi, yukarıdan ön taslak</text>
+<rect x="-6" y="0" width="118" height="58" fill="#e8efe2"/>
+
+<!-- yol ve çit -->
+<rect x="-6" y="46" width="68" height="6.5" fill="#9ca3af"/>
+<path d="M-6 53H62" stroke="#facc15" stroke-width=".7" stroke-dasharray="1.2 1.2"/>
+<rect x="-6" y="54" width="68" height="1.6" fill="#2f6b34"/>
+<text x="4" y="50" fill="#fff">Araç yolu, 6,5 m</text>
+<text x="38" y="57.6" font-size="1.6">Çit</text>
+<rect x="-5" y="43" width="2.6" height="2.6" fill="#fff" stroke="#334155" stroke-width=".2"/><text x="-5.6" y="42.2" font-size="1.6">Güvenlik</text>
+
+<!-- meydan -->
+<rect x="7" y="24" width="41" height="22" fill="#6b7280"/>
+<rect x="4.6" y="24" width="2.4" height="16" fill="#2f6b34"/>
+<!-- binalar -->
+<path d="M14 6H46V24H14Z" fill="#dcc09a" stroke="#7c5a33" stroke-width=".25"/>
+<text x="30" y="13" text-anchor="middle" font-size="2.4" font-weight="700">ORTAOKUL</text>
+<text x="30" y="16" text-anchor="middle" font-size="1.6">Çatıda okulun adı, üstte teras</text>
+<rect x="9.5" y="20" width="4.5" height="4" fill="#b8a58a" stroke="#7c5a33" stroke-width=".2"/><path d="M10.4 20V24M11.3 20V24M12.2 20V24M13.1 20V24" stroke="#7c5a33" stroke-width=".12"/>
+<text x="8.8" y="19" text-anchor="middle" font-size="1.6">Dış merdiven</text>
+<path d="M46 25L50 42H61V12H46Z" fill="#dcc09a" stroke="#7c5a33" stroke-width=".25"/>
+<text x="55" y="29" text-anchor="middle" font-weight="700">Doğu kanadı</text><text x="55" y="31.4" text-anchor="middle" font-size="1.6">iki katlı, teraslı</text>
+<rect x="46" y="17.5" width="5.5" height="5.5" fill="#c08a4e" stroke="#7c5a33" stroke-width=".3"/><text x="52.2" y="20" font-weight="700" font-size="1.7">Saat</text><text x="52.2" y="22" font-weight="700" font-size="1.7">Kulesi</text>
+<!-- giriş -->
+<rect x="19.5" y="23.4" width="6" height="1.2" fill="#38bdf8" stroke="#075985" stroke-width=".2"/>
+<text x="22.5" y="22.4" text-anchor="middle" font-weight="700">Cam giriş, 6 m</text>
+<!-- kırmızı saha -->
+<path d="M36.3 24.6L38.4 41.7H49.8L46 25.4Z" fill="#c65b52" stroke="#fff" stroke-width=".25"/>
+<text x="42.6" y="33" text-anchor="middle" fill="#fff" font-weight="700">Basket</text><text x="42.8" y="35.4" text-anchor="middle" fill="#fff" font-size="1.6">12 × 17 m</text>
+<rect x="41" y="25.2" width="2" height="1" fill="#fff" stroke="#111827" stroke-width=".15"/><rect x="43.4" y="40.2" width="2" height="1" fill="#fff" stroke="#111827" stroke-width=".15"/>
+<!-- adalar -->
+<rect x="25.2" y="39.1" width="7.8" height="6.4" rx="1" fill="#b4583f" stroke="#fff" stroke-width=".4"/><use href="#agac" x="29.3" y="42.7"/>
+<rect x="9" y="39.7" width="10.7" height="5" rx="1" fill="#b4583f" stroke="#fff" stroke-width=".4"/><use href="#agac" x="15.5" y="42"/>
+<use href="#bank" x="28" y="38.4"/><use href="#bank" x="17.5" y="39"/>
+<use href="#direk" x="32.2" y="41"/><use href="#direk" x="19" y="41"/>
+<!-- cephe bankları -->
+<use href="#bank" x="28.6" y="25.2"/><use href="#bank" x="31.4" y="25.2"/><use href="#bank" x="34" y="25.2"/>
+<use href="#bank" x="0" y="0" transform="translate(47.2 33) rotate(77)"/><use href="#bank" x="0" y="0" transform="translate(48.4 38) rotate(77)"/>
+<!-- bayrak direkleri -->
+<g fill="#e30a17"><path d="M5.8 29.2h2.2v1.3h-2.2zM5.8 31.4h2.2v1.3h-2.2zM5.8 33.6h2.2v1.3h-2.2z"/></g><text x="-5.6" y="32.4" font-size="1.6">Bayraklar</text>
+
+<!-- meydandaki öneriler -->
+<g fill="none" stroke="#1d4ed8" stroke-width=".3" stroke-dasharray="1 .7">
+  <circle cx="28" cy="32" r="3" fill="#dcfce7"/>
+  <rect x="9" y="25.2" width="3.6" height="3" fill="#fde68a"/>
+  <rect x="9.4" y="30.4" width="10" height="7.4" fill="#eff6ff"/>
+</g>
+<text x="28" y="31.8" text-anchor="middle" font-size="1.6" font-weight="700">Çam</text><text x="28" y="33.6" text-anchor="middle" font-size="1.6" font-weight="700">Ağacı</text>
+<text x="13" y="27.4" fill="#fff" font-weight="700">Kantin</text>
+<text x="14.4" y="33.6" text-anchor="middle" font-weight="700">Kardan</text><text x="14.4" y="35.8" text-anchor="middle" font-weight="700">adamlar</text>
+<!-- meydan ölçüsü -->
+<path d="M7 45.4H48" stroke="#fde047" stroke-width=".25"/><text x="34" y="44.8" fill="#fde047" font-weight="700" font-size="1.7">41 × 20 m</text>
+
+<!-- spor alanı -->
+<g stroke-width=".3" stroke="#1d4ed8" stroke-dasharray="1 .7">
+  <rect x="64" y="5" width="19" height="13" fill="#a8473f"/>
+  <rect x="86" y="3" width="25" height="15" fill="#a8473f"/>
+  <rect x="75" y="24" width="36" height="22" rx="5" fill="#c65b52"/>
+  <rect x="63.5" y="24" width="9.5" height="22" fill="#fef3c7"/>
+  <rect x="64" y="48.5" width="17" height="8.5" fill="#f8fafc"/>
+  <path d="M97 57L104 48.5L111 57Z" fill="#f8fafc"/>
+</g>
+<rect x="65.5" y="7" width="16" height="9" fill="#5f9e5c" stroke="#fff" stroke-width=".25"/><path d="M73.5 6.4V16.6" stroke="#fff" stroke-width=".4"/>
+<text x="73.5" y="4.2" text-anchor="middle" font-weight="700">Voleybol, 18 × 9 m</text>
+<rect x="88.5" y="5" width="20" height="11" fill="#bfe3f5" stroke="#fff" stroke-width=".25"/>
+<text x="98.5" y="10.2" text-anchor="middle" font-weight="700">Buz pisti</text><text x="98.5" y="12.6" text-anchor="middle" font-size="1.6">yazın tenis kortu</text>
+<text x="98.5" y="2" text-anchor="middle" font-weight="700">Tenis kortu, 24 × 11 m</text>
+<rect x="78" y="27" width="30" height="16" fill="#3b7f3f" stroke="#fff" stroke-width=".25"/><path d="M93 27V43" stroke="#fff" stroke-width=".25"/><circle cx="93" cy="35" r="3" fill="none" stroke="#fff" stroke-width=".25"/>
+<text x="85" y="35.6" text-anchor="middle" fill="#fff" font-weight="700">Futbol</text><text x="102" y="34.6" text-anchor="middle" fill="#fff" font-size="1.5">gerçek 42 × 26</text><text x="102" y="36.8" text-anchor="middle" fill="#fff" font-size="1.5">oyun 30 × 16</text>
+<text x="93" y="45.4" text-anchor="middle" fill="#fff" font-size="1.6">Koşu pisti (tartan)</text>
+<rect x="86" y="19.3" width="25" height="2.4" fill="#2563eb"/><text x="98.5" y="21.2" text-anchor="middle" fill="#fff" font-size="1.6">Mavi tribün</text>
+<text x="68.2" y="33" text-anchor="middle" font-weight="700">Park</text><text x="68.2" y="35.2" text-anchor="middle" font-size="1.5">salıncak</text><text x="68.2" y="37.2" text-anchor="middle" font-size="1.5">kaydırak</text><text x="68.2" y="39.2" text-anchor="middle" font-size="1.5">tahterevalli</text>
+<text x="72.5" y="53.4" text-anchor="middle" font-weight="700">Kar topu</text><text x="104" y="55.6" text-anchor="middle" font-weight="700" font-size="1.7">Kızak</text>
+<!-- haftalık yapılar -->
+<use href="#yapi" x="0" y="8"/><use href="#yapi" x="0" y="15"/><use href="#yapi" x="0" y="22"/><use href="#yapi" x="0" y="38"/>
+<use href="#yapi" x="84.5" y="10"/><use href="#yapi" x="84.5" y="52.5"/><use href="#yapi" x="89" y="52.5"/><use href="#yapi" x="93.5" y="52.5"/>
+<rect x="-6" y="0" width="118" height="58" fill="url(#kare)" opacity=".55"/>
+
+<!-- açıklama -->
+<g font-size="1.8">
+  <path d="M-6 62h4" stroke="#7c5a33" stroke-width=".4"/><text x="-1" y="62.6">Ortaokul önü: sanal turdan, yaklaşık</text>
+  <path d="M42 62h4" stroke="#1d4ed8" stroke-width=".4" stroke-dasharray="1 .7"/><text x="47" y="62.6">Mavi kesik çizgi: oyun için benim yerleştirmem</text>
+  <use href="#yapi" x="96" y="62"/><text x="98" y="62.6">Haftalık yapı</text>
+  <text x="-6" y="66">Bir kare 10 m. Spor sahaları gerçekte binanın kuzeydoğusunda art arda durur; burada yaklaştırıldı, futbol küçültüldü.</text>
+</g>
+</svg>
