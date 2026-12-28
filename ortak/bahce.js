@@ -22,10 +22,16 @@ const GEZI_YOL = [[.03, .235, .97, .25], [.48, .27, .52, .97], [.03, .515, .97, 
 const KANTIN = [.803, .34, .887, .44], KANTIN_KAPI = [.845, .48];   // kulübe gövdesi (geçilmez) ve önündeki giriş
 const OYUNCU_SINIR = [.02, .235, .98, .99];
 // Park eskiden [.05,.29,.43,.485] kutusuna göre ölçülmüştü; o ölçüler yeni park kutusuna (ALAN.gezi) oranla taşınır.
-const PK_S = [.579, .923], PKX = x => .03 + (x - .05) * PK_S[0], PKY = y => .29 + (y - .29) * PK_S[1];
+const PK_S = [.579, .923], PKX = x => ALAN.gezi[0] + (x - .05) * PK_S[0], PKY = y => ALAN.gezi[1] + (y - .29) * PK_S[1];
 const KARDAN_YER = [[.36, .72], [.41, .8], [.36, .885]];   // kardan adamların yeri (ayak hizası); ilki oyuncunun, diğer ikisi arkadaşlarının süslediği
 // Kızak tepesi (sahanın oranı): yamaç dibi, tırmanılan tepe yanı, kayışın başı ve sonu
-const KIZAK = {dip: [.905, .468], yan: [.93, .318], tepe: [.945, .305], alt: [.95, .468]};
+const KIZAK = {dip: [.905, .468], yan: [.93, .318], tepe: [.945, .305], alt: [.95, .468], cikSure: 2.6, kaySure: 1.1};
+// Tek noktalar (sahanın oranı), alan içi üst paylar ve yaklaşma uzaklıkları (*R: karakter eni b cinsinden).
+// Bu tabloları ve ALAN, KANTIN, GEZI_YOL... tablolarını 3B görünüm (ortak/uc_boyut/bahce3b.js) kendi yerleşimiyle değiştirir; oyunların kuralları aynı kalır.
+const YER = {cam: [.5, .56], dogus: [.42, .53], okulKapi: [.5, .21], kardanAdam: [.5, .76], ust: .07, pay: .05, payKendi: .02, soruPay: .02,
+  kapiR: .55, kardanR: .9, camR: 1.3, yapiR: 1.4, yapiAlt: .035, sandikR: .7, yassi: 1.4, serbest: [.02, .16, .98, .99]};
+function bahceOlcu(){ const saha = $('saha'); return [saha.clientWidth, saha.clientHeight]; }
+function ayrilYer(o, W, H){ o.y = .53 * H; o.x = sinirla(o.x, .03 * W, .97 * W); }   // alanın kenarındaki yola çıkar
 // Matematik Kralı ve Kraliçesi: aksesuarla benzeyenlerden ayrılsın diye arkada nabız gibi altın ışık, önde yükselen yıldızcıklar
 const KRALIYET = new Set(['ins_kral', 'ins_kralice']);
 const kraliyet = giy => KRALIYET.has(giy.karakter) ? ['<i class="kr-isik"></i>', '<i class="kr-yildiz">' + '<b>✦</b>'.repeat(5) + '</i>'] : ['', ''];
@@ -77,7 +83,7 @@ const SORU = {basket: ['🏀', 'Basket oynamak ister misin?'], voleybol: ['🏐'
   salincak: ['🛝', 'Salıncakta sallanmak ister misin?'], kaydirak: ['🛝', 'Kaydıraktan kaymak ister misin?'], tahterevalli: ['⚖️', 'Tahterevalliye binmek ister misin?']};
 let bahce = null;
 function bolgeBul(fx, fy){
-  for (const k of ['basket', 'voleybol', 'futbol', 'kartopu', 'kardan', 'paten', 'kizak']) { const [x0, y0, x1, y1] = ALAN[k]; if (fx > x0 && fx < x1 && fy > y0 + .02 && fy < y1) return k; }
+  for (const k of ['basket', 'voleybol', 'futbol', 'kartopu', 'kardan', 'paten', 'kizak']) { const [x0, y0, x1, y1] = ALAN[k]; if (fx > x0 && fx < x1 && fy > y0 + YER.soruPay && fy < y1) return k; }
   for (const [k, [x0, y0, x1, y1]] of Object.entries(BOLGE)) if (fx > x0 && fx < x1 && fy > y0 && fy < y1) return k;
   return null;
 }
@@ -362,7 +368,7 @@ function bahceKur(ilk){
   if (bahce && bahce.P) oyuncuKonum = [bahce.P.x / bahce.W, bahce.P.y / bahce.H];
   if (ilk) oyuncuKonum = null;
   bahceDur(); soruKapat(); $('btnAyril').classList.add('gizli');
-  const saha = $('saha'), W = saha.clientWidth, H = saha.clientHeight, adlar = bahceAdlari();
+  const saha = $('saha'), [W, H] = bahceOlcu(), adlar = bahceAdlari();
   // Karakterler küçük: bahçeye daha çok etkinlik ve boş alan sığsın
   const yb = yilbasiMi();
   const b = Math.max(24, Math.min(38, W / 31, H / 15.5)), say = {futbol: 0, voleybol: 0, basket: 0, gezi: 0, kartopu: 0, kardan: 0, paten: 0, kizak: 0};
@@ -378,8 +384,8 @@ function bahceKur(ilk){
   [[.75, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].filter(([x, y]) => camYeri(x, y)).forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
   [[.445, .5], [.555, .5], [.2, .585], [.8, .585]].forEach(([x, y]) => dekor('', x * W, y * H, b * .42, b * 1.26, FENER_SVG));
   [[.1, .6], [.9, .6], [.72, .6]].forEach(([x, y]) => dekor('', x * W, y * H, b * 1.1, b * .57, BANK_SVG));
-  const [kx0, , kx1] = ALAN.kartopu, kw = (kx1 - kx0 - .03) * W, kcx = (kx0 + kx1) / 2 * W;
-  const kis = {pist: pistYeri(W, H), kt: {duvar: [.35 * H, .43 * H]}, toplar: [], adam: []};
+  const [kx0, ky0, kx1, ky1] = ALAN.kartopu, kw = (kx1 - kx0 - .03) * W, kcx = (kx0 + kx1) / 2 * W;
+  const kis = {pist: pistYeri(W, H), kt: {duvar: [.35, .75].map(k => (ky0 + k * (ky1 - ky0)) * H)}, toplar: [], adam: []};
   dekor('', kcx, kis.kt.duvar[0], kw, b * .75, DUVAR_SVG); dekor('', kcx, kis.kt.duvar[1], kw, b * .6, DUVAR_SVG);
   kis.kt.x0 = (kx0 + .03) * W; kis.kt.x1 = (kx1 - .03) * W;
   const t0 = performance.now() / 1000;
@@ -409,7 +415,7 @@ function bahceKur(ilk){
     // Futbol ve voleybolda her takım kendi yarısında durur (takım 0 solda, sağ kaleye hücum eder).
     let ex0 = x0 + .015, ex1 = x1 - .015;
     if (akt === 'futbol' || akt === 'voleybol') { const m = (x0 + x1) / 2; if (takim) ex0 = m + .03; else ex1 = m - .03; }
-    const ev = akt === 'kartopu' ? kartopuSira(B0, takim) : [ex0, y0 + .07, ex1, y1 - .01];
+    const ev = akt === 'kartopu' ? kartopuSira(B0, takim) : [ex0, y0 + YER.ust, ex1, y1 - .01];
     let x = rasgele(ev[0], ev[2]) * W, y = rasgele(ev[1], ev[3]) * H;
     if (akt === 'paten') [x, y] = pistNokta(B0, rasgele(0, 6.3), rasgele(.4, .82));
     return {ad, el, akt, takim, ev, evX: x, evY: y, x, y, vx: 0, vy: 0, tx: x, ty: y, bekle: rasgele(0, 3), hiz: rasgele(2, 2.75) * b, kos: 1, kesik: 0, gel: Math.random()};
@@ -437,7 +443,7 @@ function bahceKur(ilk){
   const og = ogretmen(oyuncu), bb = b * (og ? 1.25 : 1.12), el = document.createElement('div');
   el.className = 'ogr oyuncu'; el.style.width = bb + 'px'; el.style.transformOrigin = '50% 100%';
   saha.appendChild(el);
-  const [px0, py0] = oyuncuKonum || [.42, .53];   // ilk giriş: meydanın yanı
+  const [px0, py0] = oyuncuKonum || YER.dogus;   // ilk giriş: meydanın yanı
   const P = {ad: oyuncu, el, ben: true, akt: 'oyuncu', bb, x: px0 * W, y: py0 * H, vx: 0, vy: 0, tx: px0 * W, ty: py0 * H, hiz: b * 3.6, kos: 1, kesik: 0, bekle: 0, katildi: null, bolge: null, reddedilen: null};
   ogr.push(P);
   // Yılbaşında kardan adam yollarda dolaşır; yanına gelen öğrenciye soru sorar (noelKonus).
@@ -447,7 +453,7 @@ function bahceKur(ilk){
     el.className = 'ogr noel'; el.style.width = nb + 'px'; el.style.transformOrigin = '50% 100%';
     el.innerHTML = '<span class="ad">⛄ Kardan Adam</span>' + avatar({karakter: 'kar_kardanadam', arka: ''});
     saha.appendChild(el);
-    noel = {el, bb: nb, x: .5 * W, y: .76 * H, tx: .5 * W, ty: .76 * H, hiz: b * 1.3, dur: 1, yakin: false};
+    noel = {el, bb: nb, x: YER.kardanAdam[0] * W, y: YER.kardanAdam[1] * H, tx: YER.kardanAdam[0] * W, ty: YER.kardanAdam[1] * H, hiz: b * 1.3, dur: 1, yakin: false};
   }
   const toplar = {}, s = b * .28;
   bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0, noel, yb, sn: senlikMi(), saat: 60, dekor};
@@ -470,8 +476,8 @@ function oyuncuAvatarYenile(){
 function bahceDur(){ if (bahce) cancelAnimationFrame(bahce.raf); bahce = null; }
 // Kantinden dönünce bahçe kaldığı yerden sürer; ekran boyutu değiştiyse yeniden kurulur.
 function bahceSurdur(){
-  const saha = $('saha');
-  if (!bahce || saha.clientWidth !== bahce.W || saha.clientHeight !== bahce.H) return requestAnimationFrame(() => bahceKur(false));
+  const [W, H] = bahceOlcu();
+  if (!bahce || W !== bahce.W || H !== bahce.H) return requestAnimationFrame(() => bahceKur(false));
   oyuncuAvatarYenile(); kardanSuslerYenile(bahce);
   bahce.son = performance.now(); bahce.raf = requestAnimationFrame(bahceAdim);
 }
@@ -579,10 +585,10 @@ function kisAdim(B, now, dt){
     if (!o.kz) o.kz = {d: 'git', k: 0};
     const z = o.kz, [dx, dy] = N(KIZAK.dip), [yx, yy] = N(KIZAK.yan), [px, py] = N(KIZAK.tepe), [ax, ay] = N(KIZAK.alt);
     if (z.d === 'git') { o.tx = dx; o.ty = dy; o.kos = 1; if (Math.hypot(o.x - dx, o.y - dy) < 8) { z.d = 'cik'; z.k = 0; } }
-    else if (z.d === 'cik') { z.k += dt / 2.6; const u = Math.min(1, z.k); o.sabit = true; o.sola = false; o.don = -8;
+    else if (z.d === 'cik') { z.k += dt / KIZAK.cikSure; const u = Math.min(1, z.k); o.sabit = true; o.sola = false; o.don = -8;
       o.x = dx + (yx - dx) * u; o.y = dy + (yy - dy) * u + Math.sin(z.k * 30) * 1.2; if (u >= 1) { z.d = 'sira'; o.don = 0; } }
     else if (z.d === 'sira') { o.sabit = true; o.x = yx; o.y = yy; o.don = 0; if (!Z.kayan) { Z.kayan = o; z.d = 'kay'; z.k = 0; } }
-    else if (z.d === 'kay') { z.k += dt / 1.1; const u = Math.min(1, z.k * z.k); o.sabit = true; o.sola = false; o.don = 0;   // giderek hızlanır
+    else if (z.d === 'kay') { z.k += dt / KIZAK.kaySure; const u = Math.min(1, z.k * z.k); o.sabit = true; o.sola = false; o.don = 0;   // giderek hızlanır
       o.x = px + (ax - px) * u + Math.sin(z.k * 9) * b * .05; o.y = py + (ay - py) * u;
       if (u >= 1) { Z.kayan = null; z.d = 'git'; puf(B, o.x, o.y); } }
     o.el.classList.toggle('egil', z.d === 'kay' || z.d === 'sira');
@@ -663,8 +669,13 @@ function oyuncuYuru(B, o, dt){
   if (Math.abs(o.vx) > b * .15) o.sola = o.vx < 0;
   o.el.classList.toggle('yuru', v > b * .2); o.el.classList.toggle('sola', !!o.sola);
   o.el.style.setProperty('--adim', '.36s');
+  return oyuncuYer(B, o);
+}
+// Oyuncunun durduğu yer: kantin kapısı (true: içeri girdi) ve katılma sorusu.
+function oyuncuYer(B, o){
+  const {W, H, b} = B;
   // Kantin girişi: paspasa gelince içeri girer; bir kez çıkmadan tekrar açılmaz.
-  const kapi = Math.hypot(o.x - KANTIN_KAPI[0] * W, (o.y - KANTIN_KAPI[1] * H) * 1.4) < b * .55;
+  const kapi = Math.hypot(o.x - KANTIN_KAPI[0] * W, (o.y - KANTIN_KAPI[1] * H) * 1.4) < b * YER.kapiR;
   if (kapi && !B.kapidaydi && !document.querySelector('.pen-arka')) { B.kapidaydi = true; tuslar.clear(); B.hedef = null; o.vx = o.vy = 0; cancelAnimationFrame(B.raf); B.raf = 0; kantinAc(); return true; }
   if (!kapi) B.kapidaydi = false;
   // Katılınabilir yere girince soru; "hayır" denen yer, oradan çıkılana kadar yeniden sorulmaz.
@@ -682,7 +693,7 @@ function noelAdim(B, dt){
   else { const y = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)]; N.tx = rasgele(y[0], y[2]) * B.W; N.ty = rasgele(y[1], y[3]) * B.H; N.dur = rasgele(2, 5); }
   N.el.classList.toggle('yuru', yuru); N.el.classList.toggle('sola', !!N.sola);
   N.el.style.transform = `translate(${N.x - N.bb / 2}px, ${N.y - N.bb * 1.1}px)`; N.el.style.zIndex = Math.round(N.y);
-  const P = B.P, yakin = !P.katildi && Math.hypot(P.x - N.x, (P.y - N.y) * 1.4) < B.b * .9;
+  const P = B.P, yakin = !P.katildi && Math.hypot(P.x - N.x, (P.y - N.y) * YER.yassi) < B.b * YER.kardanR;
   if (yakin && !N.yakin && !document.querySelector('.pen-arka')) noelKonus(B);
   N.yakin = yakin;
 }
@@ -742,12 +753,12 @@ function katil(k){
     Object.assign(o, {akt: k, rol: undefined, ev: [x0 + .01, y0 + .05, x1 - .01, y1 - .005], tx: o.x, ty: o.y, kz: null, bekle: 0, kos: 1, hiz: B.b * 2.4});
   } else if (k === 'kardan' || k === 'paten') {
     const [x0, y0, x1, y1] = ALAN[k];
-    Object.assign(o, {akt: k, rol: undefined, ev: [x0 + .015, y0 + .07, x1 - .015, y1 - .01], tx: o.x, ty: o.y, ksp: null, pa: null, bekle: 0, kos: 1, hiz: B.b * 2.4});
+    Object.assign(o, {akt: k, rol: undefined, ev: [x0 + .015, y0 + YER.ust, x1 - .015, y1 - .01], tx: o.x, ty: o.y, ksp: null, pa: null, bekle: 0, kos: 1, hiz: B.b * 2.4});
   } else {
     const [x0, y0, x1, y1] = ALAN[k], m = (x0 + x1) / 2;
     let ex0 = x0 + .015, ex1 = x1 - .015, takim = 0;
     if (k === 'futbol' || k === 'voleybol') { takim = takimSec(); if (takim) ex0 = m + .03; else ex1 = m - .03; }
-    const ev = [ex0, y0 + .07, ex1, y1 - .01], x = sinirla(o.x, ev[0] * W, ev[2] * W), y = sinirla(o.y, ev[1] * H, ev[3] * H);
+    const ev = [ex0, y0 + YER.ust, ex1, y1 - .01], x = sinirla(o.x, ev[0] * W, ev[2] * W), y = sinirla(o.y, ev[1] * H, ev[3] * H);
     Object.assign(o, {akt: k, rol: undefined, takim, ev, evX: x, evY: y, tx: x, ty: y, bekle: .5, kos: 1, hiz: B.b * 2.4});
     topEkle(B, k);
   }
@@ -766,7 +777,7 @@ function ayril(){
   if (B.kis.kizak.kayan === o) B.kis.kizak.kayan = null;
   Object.assign(o, {akt: 'oyuncu', rol: undefined, kd: undefined, kt: null, ksp: null, pa: null, kz: null, vur: 0, spin: 0, katildi: null, sabit: false, don: 0, vx: 0, vy: 0, hiz: B.b * 3.6, kos: 1});
   o.el.classList.remove('egil');
-  o.y = .53 * H; o.x = sinirla(o.x, .03 * W, .97 * W);   // alanın kenarındaki yola çıkar
+  ayrilYer(o, W, H, eski);
   o.bolge = null; o.reddedilen = null; B.kapidaydi = true;   // yola inince kantin kapısındaysa hemen içeri girmesin
   $('btnAyril').classList.add('gizli');
   if (eski) sesTik();
@@ -780,7 +791,7 @@ function bahceAdim(now){
   if ((B.saat -= dt) <= 0) { B.saat = 60; if (yilbasiMi() !== B.yb || senlikMi() !== B.sn) return bahceKur(false); }   // yılbaşı ya da şenlik bitti: süsler kalksın
   // Sıra bekleyen varsa arada bir, en uzun süredir bahçede olan (salıncak/kaydırak/tahterevallide olmayan) öğrenci okula girer,
   // içeriden sıradaki çıkıp onun yerini alır. Böylece herkes bir süre bahçede görünür.
-  const kapi = [.5 * W, .21 * H];
+  const kapi = [YER.okulKapi[0] * W, YER.okulKapi[1] * H];
   if (B.icerde.length && (B.degis -= dt) <= 0) {
     B.degis = rasgele(10, 16);
     const aday = B.ogr.filter(o => !o.ben && !o.cikis && !o.giris && (!o.rol || o.rol === 'gez')).sort((a, c) => a.gel - c.gel)[0];
@@ -862,7 +873,7 @@ function bahceAdim(now){
     });
     o.vx += (ix - o.vx) * yum; o.vy += (iy - o.vy) * yum;
     if (o.giris && d <= 6) o.giris = false;
-    const gez = o.rol === 'gez', serbest = gez || o.cikis || o.giris, [x0, y0, x1, y1] = serbest ? [.02, .16, .98, .99] : ALAN[o.akt], pay = KENDI.has(o.akt) && o.akt !== 'futbol' ? .02 : .05;
+    const gez = o.rol === 'gez', serbest = gez || o.cikis || o.giris, [x0, y0, x1, y1] = serbest ? YER.serbest : ALAN[o.akt], pay = KENDI.has(o.akt) && o.akt !== 'futbol' ? YER.payKendi : YER.pay;
     o.x = sinirla(o.x + o.vx * dt, x0 * W + 8, x1 * W - 8); o.y = sinirla(o.y + o.vy * dt, (y0 + pay) * H, y1 * H - 2);
     if (o.cikis || o.giris) {}
     else if (gez && d <= 6 && (o.bekle -= dt) <= 0) { o.ev = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)]; o.tx = rasgele(o.ev[0], o.ev[2]) * W; o.ty = rasgele(o.ev[1], o.ev[3]) * H; o.bekle = rasgele(1, 4); o.kos = rasgele(.6, .9); }
@@ -883,4 +894,4 @@ function bahceAdim(now){
   karYag(B, now, dt);
   B.raf = requestAnimationFrame(bahceAdim);
 }
-addEventListener('resize', () => { if (aktifEkran === 'ekBahce' && bahce) bahceKur(false); });
+addEventListener('resize', () => { if (aktifEkran !== 'ekBahce' || !bahce) return; const [W, H] = bahceOlcu(); if (W !== bahce.W || H !== bahce.H) bahceKur(false); });

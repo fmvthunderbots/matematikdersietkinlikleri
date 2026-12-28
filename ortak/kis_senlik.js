@@ -340,7 +340,7 @@ async function camAc(B){
   if (!og && bahceBakiye() < fiyat) { bildir(`${SUS_AD[sec]} ${fiyat} jeton; jetonun yetmiyor. Oyun oynayıp jeton topla!`, 'kotu'); return; }
   if (sec === TEPE && camKayit().some(r => r.sus === TEPE)) { bildir('Tepe yıldızı az önce takıldı!', 'kotu'); return; }
   bahceHarca(og ? 0 : fiyat, og ? {islem: 'susle', sus: sec, sube: benimSube()} : {islem: 'susle', sus: sec});
-  camCiz(B); sesJeton(); puf(B, .5 * B.W, .44 * B.H);
+  camCiz(B); sesJeton(); puf(B, YER.cam[0] * B.W, (YER.cam[1] - .12) * B.H);
   const daha = await pencere({ikon: '🌲', baslik: 'Süs takıldı!', metin: `<span class="bh-ks-on sn-cam-on">${camSvg(camKayit())}</span>${SUS_AD[sec]} şubenin çamında. Teşekkürler!`,
     dugmeler: [{yazi: 'Tamam', deger: false}, {yazi: 'Bir süs daha', tur: 'ana', deger: true}]});
   if (daha && bahce === B) camAc(B);
@@ -443,7 +443,7 @@ function senlikKur(B, ilk){
     if (ilk) setTimeout(async () => { if (bahce !== B || penAcik()) return; for (const o of B.yapi.filter(odulVar)) await yapiOdulAl(B, o.y); }, 1200);
     return;
   }
-  const cam = B.dekor('bh-cam', .5 * W, .56 * H, b * 2.6, b * 4.06, '');
+  const cam = B.dekor('bh-cam', YER.cam[0] * W, YER.cam[1] * H, b * 2.6, b * 4.06, '');
   B.sen = {cam, camYakin: true, camSay: 0, sandik: [], sandikYakin: -1, fisekCv: null, parca: [], roket: [], fisekSure: 0, kontrol: 0, adlar: new Set(bahceAdlari())};
   camCiz(B);
   // Kar hazinesi: bugünün sandıkları; açılmış olanlar görünmez
@@ -466,7 +466,7 @@ function senlikKur(B, ilk){
   const baslik = saha.closest('.bahce-ic') && saha.closest('.bahce-ic').querySelector('h2');
   if (baslik) baslik.after(d); else saha.appendChild(d);
   B.sen.dug = d;
-  if (saha.clientWidth !== W || saha.clientHeight !== H) requestAnimationFrame(() => { if (bahce === B) bahceKur(false); });   // düğmeler başlığı uzattıysa bahçe yeni boyuta göre kurulsun
+  if (bahceOlcu()[0] !== W || bahceOlcu()[1] !== H) requestAnimationFrame(() => { if (bahce === B) bahceKur(false); });   // düğmeler başlığı uzattıysa bahçe yeni boyuta göre kurulsun
   isaretYenile(B);
   const cv = document.createElement('canvas'); cv.className = 'sn-fisek'; cv.width = W; cv.height = H; saha.appendChild(cv); B.sen.fisekCv = cv;
   if (ilk) setTimeout(() => { const G = bahce; if (!G || !G.sen || penAcik()) return;   // bahçe bu arada yeniden kurulmuş olabilir
@@ -654,14 +654,14 @@ function senlikAdim(B, now, dt){
   const P = B.P; if (P.katildi || penAcik()) return;
   // Yapıya yaklaşınca şubelerin durumu (uzaklaşıp gelince yine); sandığa yaklaşınca soru
   B.yapi.forEach(o => {
-    const yakin = P.y < (o.y.ayak + .035) * B.H && Math.hypot(P.x - o.y.yer * B.W, (P.y - o.y.ayak * B.H) * 1.4) < B.b * 1.4;
+    const yakin = P.y < (o.y.ayak + YER.yapiAlt) * B.H && Math.hypot(P.x - o.y.yer * B.W, (P.y - o.y.ayak * B.H) * YER.yassi) < B.b * YER.yapiR;
     if (yakin && !o.yakin) { yapiCiz(B); if (odulVar(o)) yapiOdulAl(B, o.y); else yapilarAc(B, o.y); }
     o.yakin = yakin;
   });
-  const camY = Math.hypot(P.x - .5 * B.W, (P.y - .56 * B.H) * 1.4) < B.b * 1.3;
+  const camY = Math.hypot(P.x - YER.cam[0] * B.W, (P.y - YER.cam[1] * B.H) * YER.yassi) < B.b * YER.camR;
   if (camY && !S.camYakin) camAc(B);
   S.camYakin = camY;
-  const s = S.sandik.find(z => Math.hypot(P.x - z.x, (P.y - z.y) * 1.4) < B.b * .7);
+  const s = S.sandik.find(z => Math.hypot(P.x - z.x, (P.y - z.y) * YER.yassi) < B.b * YER.sandikR);
   if (s && S.sandikYakin !== s.n) sandikAc(B, s);
   S.sandikYakin = s ? s.n : -1;
 }

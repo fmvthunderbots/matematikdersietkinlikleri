@@ -29,26 +29,21 @@ Bu ayrı bir "Okulu Gez 3B" oyunu olmayacak. 3B iş, öğrencilerin zaten gitti�
 (`ortak/bahce.js`, kıştan sonra `ortak/bahce_yaz.js`; üstüne `ortak/kis_senlik.js` ve `ortak/bahce_online.js`). Bahçe gerçekçi olmalı
 ve bizim okulun bahçesine benzemeli; şimdiki 3B bahçe benzemedi. Okulun koridorları bu işin parçası değil.
 
-## Yapacakların
+## Durum (28 Aralık 2026)
 
-1. Önce `git fetch` yap, `okul-3b` dalına geç ve `main`'in son hâlini bu dala al. Başka bir oturum `ortak/bahce.js` ve
-   `ortak/kis_senlik.js` üzerinde çalışıyordu; o dosyaların son commit'lerine bak, onların değişikliklerini ezme.
-2. Ben bahçenin fotoğraflarını ve videosunu atacağım. Videoları `ffmpeg` ile karelere ayırıp bak. Fotoğrafları yalnız yerleşim, ölçü
-   ve renk için kullan; sayfaya koyma. Öğrenci yüzü ya da adı sahneye girmez.
-3. Kod yazmadan önce bahçenin yukarıdan görünen bir taslağını çıkar ve bana göster: sahalar, binalar, kapılar, kantin, ağaçlar ve banklar
-   nerede, yaklaşık kaç metre. Ben onaylayınca devam et.
-4. 3B bahçe şimdiki 2B bahçenin her özelliğini taşımalı (hepsi `CLAUDE.md`'de yazıyor):
-   - karakterler ve öğrencinin kendi karakteri,
-   - sahalar ve kantin,
-   - Kış Şenliği: yapılar, takvim, Kar Hazinesi, havai fişek, Kış Çamı, kızak, kardan adamın soruları,
-   - çevrimiçi arkadaşlar ve hazır sözler.
-   Sayfaların verdiği `bahceAdlari`, `bahceGiy`, `bahceSahip` gibi bağlantılar aynı kalsın. İşi parça parça yap; önce sahne,
-   yürüme ve karakterler, sonra özellikler tek tek.
-5. Bu klasördeki karakter, eşya ve kamera kodunu yeniden kullan.
-6. Eski bilgisayarlarda ve telefonlarda ağır gelirse ya da WebGL yoksa 2B bahçe açılsın; 2B bahçeyi silme.
-7. Ayrı oyun olmayacağı için `oyunlar.js`'teki "Okulu Gez 3B" kartlarını (`oyun-36`, `oyun-37`) kaldır.
+Fotoğraf ve videolar geldi, kış temalı 3B bahçe bu dalda bitti: `ortak/bahce_3b.js` + `ortak/uc_boyut/` (yapısı `CLAUDE.md`'de "Üç boyutlu bahçe").
+2B bahçedeki her şey 3B'de de var: sahalar, park, kızak, kantin, Kış Şenliği, haftalık yapıların sekizi, çevrimiçi arkadaşlar.
+WebGL2 yoksa ya da çok yavaşsa 2B bahçe açılır; sağ alttaki düğme görünümü değiştirir. "Okulu Gez 3B" kartları kaldırıldı.
+`karakter3b.js`, `esya3b.js` ve `three.min.js` `ortak/uc_boyut/` klasörüne taşındı; `okul_3b.html` oradan okur.
 
-## Sanal turdan ve uydudan ölçüler (28 Aralık 2026, onay bekliyor)
+## Kalanlar
+
+1. Ben iki oyunda bahçeyi gezip beğenirsem `main`'e birleştirilecek (önce bu dosya silinir).
+2. Okulun içi: fotoğraflarını sonra atacağım. `okul_3b.html` o iş için duruyor.
+3. Yaz bahçesinin (`bahce_yaz.js`, 8 Mart 2027'den sonra) 3B'si yok; o tarihte bahçe 2B'ye döner.
+4. Eski bir okul bilgisayarında ve gerçek bir telefonda denenmedi.
+
+## Sanal turdan ve uydudan ölçüler (28 Aralık 2026)
 
 Turda "Ortaokul Girişi" dışında açık alan sahneleri de var: Basketbol, Voleybol, Açık Tenis, Açık Futbol, Orta Bahçe (binanın içindeki
 avlu), İlkokul Girişi. İlk deneme yalnız Ortaokul Girişi'ni kullanmıştı. Panoramalar yere izdüşürülüp ölçüldü (kamera yüksekliği 1,5 m

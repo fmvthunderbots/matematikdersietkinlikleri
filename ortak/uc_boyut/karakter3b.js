@@ -1,4 +1,4 @@
-// Okulu Gez 3B: öğrencinin karakteri üç boyutlu. Yalnız okul_3b.html kullanır.
+// Öğrencinin karakteri üç boyutlu: 3B okul bahçesi (bahce3b.js) ve okul_3b denemesi kullanır.
 // Gövde, baş, kol ve bacaklar basit parçalar; renkler ortak/karakter.js'teki karakterden ve seçilen renkten gelir.
 // Yüz (gözler, ağız, gözlük) 2B çizimden kesilip başa yapıştırılır: gövde rengindeki pikseller saydam yapılır, geriye yüz kalır.
 // Eldeki eşya 3B model (esya3b.js); modeli olmayan eşya ve şapka kameraya dönük resim, pelerin sırtta düz levha, kolye göğüste levha.
@@ -66,7 +66,7 @@ export function karakter3B(giy){
   const kost = a => (kaynak.match(new RegExp(a + ": '(#[0-9a-fA-F]{3,6})'")) || [])[1];
 
   const grup = new THREE.Group(), atilacak = [], kollar = [], bacaklar = [], resimler = [];
-  grup.add(GOLGE.clone());
+  const golge = GOLGE.clone(); grup.add(golge);
   const ekle = (m, ust = grup) => { ust.add(m); return m; };
   const yeni = x => { atilacak.push(x); return x; };
   const top = (renk, x, y, z, sx, sy, sz, rx = 0, rz = 0, ust = grup) => {
@@ -103,7 +103,7 @@ export function karakter3B(giy){
     if (k) { tutan.position.copy(k.el.position); k.tutus = esya.tutus; }
     return true;
   };
-  const yerel = o => () => { grup.updateMatrixWorld(); return grup.worldToLocal(o.getWorldPosition(new THREE.Vector3())); };
+  const yerel = o => { const ust = o.parent, yer = o.position.clone(); return () => { grup.updateMatrixWorld(); return grup.worldToLocal(ust.localToWorld(yer.clone())); }; };   // el parçası birleştirilse de (sadelestir) yeri bilinir
   // Yüz: 2B çizimin [x0..x0+w] x [y0..y0+h] kısmı, kürenin önüne (phi 3π/2 ± yarim, theta t1..t2) yapıştırılır.
   const yuz = (x0, y0, w, h, yarim, t1, t2, renkY, yer) => {
     const doku = yeni(svgDoku(kirp(yuzCiz + (id === 'kar_kurbaga' ? '' : gozluk), x0, y0, w, h), 256, Math.round(256 * h / w), (gg, ww, hh) => anahtarla(gg, ww, hh, renkY)));
@@ -228,16 +228,23 @@ export function karakter3B(giy){
   const kamYerel = new THREE.Vector3(), yon = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
   return {
     grup,
-    // faz: adım evresi, guc: 0 duruyor .. 1 yürüyor; kamera: resimleri başın/elin önüne almak için.
-    poz(faz, guc, kamera){
+    golge,
+    oynar: new Set([...bacaklar.filter(b => b.ayak).map(b => b.p), tutan]),   // tek ağda birleştirilmeyecek parçalar
+    oturY: insan ? .47 : .12,   // otururken yere değil oturağa gelen yer
+    // faz: adım evresi, guc: 0 duruyor .. 1 yürüyor; kamera: resimleri başın/elin önüne almak için. otur: salıncak, kızak; at: kar topu atışı 0..1; sevinc: kollar havada
+    poz(faz, guc, kamera, {otur = false, at = null, sevinc = false} = {}){
       const sn = Math.sin(faz) * guc;
       // Kol öne sallanırken dirsek bükülür; eşya tutan kol eşyanın duruşunda kalır, az sallanır.
       kollar.forEach(({p, dir, s, tutus: t}) => {
         p.rotation.x = (t ? t.omuz : 0) + sn * s * (t ? t.salla : .75);
         dir.rotation.x = t ? t.dirsek : .12 + Math.max(0, sn * s) * .55;
+        if (otur && !t) { p.rotation.x = 1; dir.rotation.x = .4; }
+        if (sevinc && !t) { p.rotation.x = 2.7 + Math.sin(faz * 1.5) * .25; dir.rotation.x = .2; }
+        if (at !== null && s === 1) { p.rotation.x = at < .5 ? at * 5.4 : 2.7 - (at - .5) * 4.4; dir.rotation.x = .35; }
       });
       bacaklar.forEach(b => {
-        if (b.ayak) { b.p.position.z = -.05 + sn * .09 * b.s; b.p.position.y = .07 + Math.max(0, sn * b.s) * .05; }
+        if (otur) { if (b.ayak) b.p.position.set(b.p.position.x, .13, -.2); else b.p.rotation.x = 1.35; }
+        else if (b.ayak) { b.p.position.z = -.05 + sn * .09 * b.s; b.p.position.y = .07 + Math.max(0, sn * b.s) * .05; }
         else b.p.rotation.x = -sn * .6 * b.s;
       });
       if (tutan && tutan.parent !== grup) {   // eşya kol ne yapsa da gövdeye göre aynı duruşta

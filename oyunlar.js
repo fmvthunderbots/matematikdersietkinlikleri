@@ -254,20 +254,6 @@ const SISTEM_OYUNLARI = [
         image: "./oyunlar/yazili_zirvesi/yazili_zirvesi.jpg",
         url: "./oyunlar/yazili_zirvesi/yazili_zirvesi.html?sinif=7"
     },
-    {
-        id: "oyun-36",
-        title: "Okulu Gez 3B",
-        grade: "5",
-        image: "./oyunlar/okul_3b/okul_3b.jpg",
-        url: "./oyunlar/okul_3b/okul_3b.html?sinif=5"
-    },
-    {
-        id: "oyun-37",
-        title: "Okulu Gez 3B",
-        grade: "6",
-        image: "./oyunlar/okul_3b/okul_3b.jpg",
-        url: "./oyunlar/okul_3b/okul_3b.html?sinif=6"
-    },
     // YENİ OYUN EKLEMEK İÇİN ALT TARAFA ŞU ŞABLONU KOPYALAYABİLİRSİNİZ:
     /*
     ,
