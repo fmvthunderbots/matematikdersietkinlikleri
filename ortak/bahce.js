@@ -28,7 +28,7 @@ const KARDAN_YER = [[.36, .72], [.41, .8], [.36, .885]];   // kardan adamların 
 const KIZAK = {dip: [.905, .468], yan: [.93, .318], tepe: [.945, .305], alt: [.95, .468], cikSure: 2.6, kaySure: 1.1};
 // Tek noktalar (sahanın oranı), alan içi üst paylar ve yaklaşma uzaklıkları (*R: karakter eni b cinsinden).
 // Bu tabloları ve ALAN, KANTIN, GEZI_YOL... tablolarını 3B görünüm (ortak/uc_boyut/bahce3b.js) kendi yerleşimiyle değiştirir; oyunların kuralları aynı kalır.
-const YER = {cam: [.5, .56], dogus: [.42, .53], okulKapi: [.5, .21], kardanAdam: [.5, .76], ust: .07, pay: .05, payKendi: .02, soruPay: .02,
+const YER = {cam: [.5, .56], dogus: [.42, .53], okulKapi: [.5, .21], kardanAdam: [.5, .76], aydin: [.8, .47], guvenlik: [.57, .255], ust: .07, pay: .05, payKendi: .02, soruPay: .02,
   kapiR: .55, kardanR: .9, camR: 1.3, yapiR: 1.4, yapiAlt: .035, sandikR: .7, yassi: 1.4, serbest: [.02, .16, .98, .99]};
 function bahceOlcu(){ const saha = $('saha'); return [saha.clientWidth, saha.clientHeight]; }
 function ayrilYer(o, W, H){ o.y = .53 * H; o.x = sinirla(o.x, .03 * W, .97 * W); }   // alanın kenarındaki yola çıkar
@@ -49,6 +49,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .saha .ogr .ad{font-size:9px;padding:0 5px;border-radius:6px}
 .saha .ogr.oyuncu .ad{font-size:11px;padding:1px 8px}
 .saha .ogr.noel .ad{background:#0369a1}
+.saha .ogr.gorevli .ad{background:#334155}
 .ogr.egil svg{transform:scaleY(.72)}
 .ogr.sola.egil svg{transform:scaleX(-1) scaleY(.72)}
 .saha>canvas.bh-kar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4999}
@@ -455,8 +456,13 @@ function bahceKur(ilk){
     saha.appendChild(el);
     noel = {el, bb: nb, x: YER.kardanAdam[0] * W, y: YER.kardanAdam[1] * H, tx: YER.kardanAdam[0] * W, ty: YER.kardanAdam[1] * H, hiz: b * 1.3, dur: 1, yakin: false};
   }
+  // Kantinci Aydın Abi ve kapıdaki güvenlik görevlisi yerinde durur (3B'de de çizilir; yon: 3B'de baktığı yön)
+  const gorevli = [['aydin', 'Aydın Abi', 'ogr_aydin', Math.PI], ['guvenlik', 'Güvenlik', 'ogr_guvenlik', -Math.PI / 2]].map(([yer, ad, karakter, yon]) => {
+    const el = document.createElement('div'), o = {el, ad, giy: {karakter}, yon, x: YER[yer][0] * W, y: YER[yer][1] * H};
+    el.className = 'ogr gorevli'; el.style.width = b + 'px'; el.innerHTML = `<span class="ad">${ad}</span>` + avatar({karakter, arka: ''});
+    el.style.transform = `translate(${o.x - b / 2}px, ${o.y - b * 1.1}px)`; el.style.zIndex = Math.round(o.y); saha.appendChild(el); return o; });
   const toplar = {}, s = b * .28;
-  bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0, noel, yb, sn: senlikMi(), saat: 60, dekor};
+  bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0, noel, gorevli, yb, sn: senlikMi(), saat: 60, dekor};
   if (typeof havaIsigi === 'function') { bahce.hava = document.createElement('div'); bahce.hava.style.cssText = 'position:absolute;inset:0;z-index:4900;pointer-events:none;background:#101a4a;mix-blend-mode:multiply'; saha.appendChild(bahce.hava); havaYenile(bahce); }
   oyuncuAvatarYenile();
   ['futbol', 'basket', 'voleybol'].forEach(k => { if (say[k]) topEkle(bahce, k); });

@@ -138,8 +138,8 @@ export function karakter3B(giy){
   const insan = /^(ins|ogr)_/.test(id) || id === 'kar_kurabiye', kardan = id === 'kar_kardanadam', kurabiye = id === 'kar_kurabiye';
   if (insan || kardan) {
     // İnsan, kurabiye adam ve kardan adam: baş 2B çizimde (100, 100) merkezli 38 yarıçaplı daire.
-    const ogr = kaynak.match(/cins: '(\w+)', ten: (\d), sac: (\d), bicim: '?(\w+)/);
-    const gor = gorunumCoz(id.startsWith('ogr_') && ogr ? {cins: ogr[1], ten: +ogr[2], sac: +ogr[3], bicim: ogr[4]} : g.gorunum || k.gor);
+    const ogr = kaynak.match(/cins: '(\w+)', ten: (\d), sac: '?(#?\w+)'?, bicim: '?(\w+)/);   // sac: sıra ya da '#renk' (görevlinin gri saçı)
+    const gor = gorunumCoz(id.startsWith('ogr_') && ogr ? {cins: ogr[1], ten: +ogr[2], sac: isNaN(ogr[3]) ? ogr[3] : +ogr[3], bicim: ogr[4]} : g.gorunum || k.gor);
     const R = kardan ? .3 : .25, bY = kardan ? .84 : 1.16, ol = R / 38, ten = insan && !kurabiye ? gor.ten : c;
     let bas;
     if (kurabiye || kardan) { const bg = yeni(new THREE.SphereGeometry(1, 24, 16)); bas = top(yeni(gecisli(bg, c, c2)), 0, bY, 0, R, R, R); bas.geometry = bg; }

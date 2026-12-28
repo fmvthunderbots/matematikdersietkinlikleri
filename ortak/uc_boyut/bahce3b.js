@@ -25,7 +25,7 @@ const kare4 = ([a, b, c, d]) => [ox(a), oy(b), ox(c), oy(d)], nokta = ([a, b]) =
 const UC = {
   ALAN: her(Y.ALAN, kare4), BOLGE: her(Y.BOLGE, kare4), GEZI_YOL: Y.GEZI_YOL.map(kare4), KANTIN: kare4(Y.KANTIN), KANTIN_KAPI: nokta(Y.KANTIN_KAPI), OYUNCU_SINIR: kare4(Y.SINIR), KARDAN_YER: Y.KARDAN_YER.map(nokta),
   KIZAK: {...her(Y.KIZAK, nokta), cikSure: 4.4, kaySure: 2.6}, HAZINE_YER: Y.HAZINE.map(nokta),
-  YER: {cam: nokta(Y.CAM), dogus: nokta(Y.DOGUS), okulKapi: nokta(Y.OKUL_KAPI), kardanAdam: nokta([-7.6, 13]), ust: .025, pay: .02, payKendi: .01, soruPay: .004, kapiR: 1, kardanR: 1.7, camR: 2.5, yapiR: 2.9, yassi: 1, yapiAlt: .1, sandikR: .9, serbest: kare4([-31.3, .8, 31.2, 39.2])}
+  YER: {cam: nokta(Y.CAM), dogus: nokta(Y.DOGUS), okulKapi: nokta(Y.OKUL_KAPI), kardanAdam: nokta([-7.6, 13]), aydin: nokta([14.3, 6.7]), guvenlik: nokta([-32.8, 42]), ust: .025, pay: .02, payKendi: .01, soruPay: .004, kapiR: 1, kardanR: 1.7, camR: 2.5, yapiR: 2.9, yassi: 1, yapiAlt: .1, sandikR: .9, serbest: kare4([-31.3, .8, 31.2, 39.2])}
 };
 const doldur = (h, k) => { if (Array.isArray(h)) { h.length = 0; k.forEach(v => h.push(Array.isArray(v) ? v.slice() : v)); } else for (const a in k) if (Array.isArray(h[a])) doldur(h[a], k[a]); else h[a] = k[a]; };
 function yerlesim(uc){
@@ -85,7 +85,7 @@ export function ac(saha, {vazgec}){
   const yigin = HAFIF ? {ekle: () => [], guncelle(){}, sil(){}} : new Yigin(sahne);
   // Çökme izi: ilk 900 karede her kare çizilmeden önce 'kare/kurulan kişi' yazılır; sayfa çökerse ortak/bahce_3b.js bir dahaki açılışta mesajda gösterir
   const AYRINTI = 'bahce_3b_ayrinti'; let kareNo = 0, kurulan = 0; bolum('kur sahne');
-  let acik = false, B = null, kisiler = new Map(), hayvanlar = new Map(), uzaklar = new Map(), kizaklar = new Map(), adamlar = [], yapilar = [], sandiklar = new Map(), cemberler = [], noel = null, olcu = '';
+  let acik = false, B = null, kisiler = new Map(), hayvanlar = new Map(), uzaklar = new Map(), kizaklar = new Map(), adamlar = [], yapilar = [], sandiklar = new Map(), cemberler = [], noel = null, gorevli = [], olcu = '';
 
   // Park aletlerinin hareketli parçaları
   const SAL = Y.PARK.sal, salincak = SAL.x.map(x => { const g = new THREE.Group(), T = new Toplu(); [-.24, .24].forEach(d => T.cubuk([d, 0, 0], [d, -SAL.ip, 0], .014, '#475569')); T.kutu(-.3, -SAL.ip - .05, -.15, .3, -SAL.ip, .15, '#facc15'); g.add(T.ag(RENKLI, false)); g.position.set(x, SAL.ust, SAL.z); sahne.add(g); return g; });
@@ -243,8 +243,9 @@ export function ac(saha, {vazgec}){
     b.ogr.forEach(o => { if (!kisiler.has(o)) { const ad = o.el.querySelector('.ad'), v = kisiYap(o, bahceGiy(o.ad), ad ? ad.textContent.trim() : '', {boy: o.ben ? (ogretmen(oyuncu) ? 1.22 : 1.1) : 1, ...(o.ben ? {zemin: '#ffd166', renk: '#422006'} : {})}); v.faz0 = ras(0, 3); kisiler.set(o, v); } });
     kisiler.forEach((v, o) => { if (!b.ogr.includes(o)) { kisiSil(v); kisiler.delete(o); } });
     if (typeof ON !== 'undefined') { ON.uzak.forEach((u, k) => { if (u.px === undefined) return; if (!uzaklar.has(k)) { const o = {x: u.px, y: u.py}, ad = u.el && u.el.querySelector('.ad'); uzaklar.set(k, kisiYap(o, bahceGiy(u.ad), ad ? ad.textContent.trim() : onKisa(u.ad), {zemin: 'rgba(20,83,45,.92)', nokta: '#22c55e'})); } }); uzaklar.forEach((v, k) => { if (!ON.uzak.has(k)) { kisiSil(v); uzaklar.delete(k); } }); }
+    if (b.gorevli && !gorevli.length) gorevli = b.gorevli.map(o => Object.assign(kisiYap(o, o.giy, o.ad, {zemin: '#334155'}), {yon: o.yon, faz0: 0}));
     if (b.noel && !noel) { noel = kisiYap(b.noel, {karakter: 'kar_kardanadam'}, '⛄ Kardan Adam', {boy: 1.2, zemin: '#0369a1'}); noel.faz0 = 0; }
-    const bas = performance.now(); [kisiler.get(P), ...[noel, ...uzaklar.values(), ...kisiler.values()].filter(Boolean).sort((a, c) => Math.hypot(a.x - mx(P.x), a.z - mz(P.y)) - Math.hypot(c.x - mx(P.x), c.z - mz(P.y)))].forEach(v => { if (v && !v.k && performance.now() - bas < 7) kisiKur(v); });
+    const bas = performance.now(); [kisiler.get(P), ...[noel, ...gorevli, ...uzaklar.values(), ...kisiler.values()].filter(Boolean).sort((a, c) => Math.hypot(a.x - mx(P.x), a.z - mz(P.y)) - Math.hypot(c.x - mx(P.x), c.z - mz(P.y)))].forEach(v => { if (v && !v.k && performance.now() - bas < 7) kisiKur(v); });
     // Oyuncu
     const vp = kisiler.get(P), dp = ogrenciDurum(P, vp, dt, t, sevinc); if (!P.katildi) { dp.yon = yon; dp.ani = true; } else if (dp.yon !== undefined) yon = dp.yon; kisiCiz(vp, dp, dt, t); if (typeof ON !== 'undefined') balonla(vp, ON.balon, now);
     halka.position.set(vp.x, (dp.otur ? Y.tepeY(vp.x, vp.z) : dp.y || 0) + .05, vp.z); halka.scale.setScalar(1 + Math.sin(t * 4) * .06); varis.visible = varis.visible && !!b.hedef; varis.scale.setScalar(1 + Math.sin(t * 8) * .15);
@@ -268,7 +269,8 @@ export function ac(saha, {vazgec}){
     golge.instanceMatrix.needsUpdate = true; cam.guncelle(t); yapilar.forEach(y => y.yapi.guncelle(t)); okul.guncelle(t); roketAdim(dt); kamera(dt, vp, dp); karAdim(dt, t);
     [camEt, ...yapilar.map(y => y.et), ...adamlar.map(a => a.et)].forEach(e => { if (e) e.visible = kam.position.distanceTo(e.position) > 2.6; });   // burnunun dibindeki etiket ekranı kaplamasın
     if ((harT -= dt) <= 0) { harT = .1; haritaCiz(); } const w = saha.clientWidth, h = saha.clientHeight, a = w + 'x' + h + 'x' + hiz.oran; if (a !== olcu && w && h) { olcu = a; ren.setPixelRatio(hiz.oran); ren.setSize(w, h, false); kam.aspect = w / h; kam.fov = w < h ? 66 : 55; kam.updateProjectionMatrix(); }
-    [noel, ...uzaklar.values(), ...kisiler.values()].forEach(v => { if (v && v.k) yigin.guncelle(v.k.grup, v.parca); });
+    gorevli.forEach(v => kisiCiz(v, {sevinc}, dt, t));
+    [noel, ...gorevli, ...uzaklar.values(), ...kisiler.values()].forEach(v => { if (v && v.k) yigin.guncelle(v.k.grup, v.parca); });
     if (kareNo < 900) try { localStorage.setItem(AYRINTI, ++kareNo + '/' + kurulan); } catch (_) {}
     ren.render(sahne, kam); hizOlc(now);
   }
@@ -282,7 +284,7 @@ export function ac(saha, {vazgec}){
   // Yavaş cihaz: önce çözünürlük düşer (hiz3b.js), sonra 2B düğmesi hatırlatılır; 2B kendiliğinden yalnız oynanamayacak kadar yavaşsa açılır
   function hizOlc(now){ const f = now - sonKare; sonKare = now; if (document.hidden || f > 1000 || f <= 0) return; const s = hiz.kare(f); if (s === 'birak') vazgec('Bu cihazda üç boyutlu bahçe yavaş çalıştı.'); else if (s && !uyardi) { uyardi = true; bildir('Bahçe takılıyorsa sağ alttaki “Tepeden gör” düğmesine basabilirsin.', 'iyi'); } }
 
-  function temizle(){ kisiler.forEach(kisiSil); uzaklar.forEach(kisiSil); if (noel) kisiSil(noel); hayvanlar.forEach(e => sahne.remove(e.h.grup)); kizaklar.forEach(m => sahne.remove(m)); sandiklar.forEach(s => sahne.remove(s.grup)); adamlar.forEach(a => { sahne.remove(a.g); etiketSil(a.et); if (a.k) a.k.sil(); }); yapilar.forEach(y => { sahne.remove(y.yapi.grup); y.yapi.sil(); etiketSil(y.et); }); kisiler = new Map(); uzaklar = new Map(); hayvanlar = new Map(); kizaklar = new Map(); sandiklar = new Map(); adamlar = []; yapilar = []; noel = null; roketler = []; if (gol) etiketSil(gol.s); gol = null; }
+  function temizle(){ kisiler.forEach(kisiSil); uzaklar.forEach(kisiSil); if (noel) kisiSil(noel); gorevli.forEach(kisiSil); gorevli = []; hayvanlar.forEach(e => sahne.remove(e.h.grup)); kizaklar.forEach(m => sahne.remove(m)); sandiklar.forEach(s => sahne.remove(s.grup)); adamlar.forEach(a => { sahne.remove(a.g); etiketSil(a.et); if (a.k) a.k.sil(); }); yapilar.forEach(y => { sahne.remove(y.yapi.grup); y.yapi.sil(); etiketSil(y.et); }); kisiler = new Map(); uzaklar = new Map(); hayvanlar = new Map(); kizaklar = new Map(); sandiklar = new Map(); adamlar = []; yapilar = []; noel = null; roketler = []; if (gol) etiketSil(gol.s); gol = null; }
   // Yeni kurulan bahçe nesnesine bağlan (bahceKur sonrası)
   function bagla(b, ilk){
     temizle(); B = b; b.ekran = (x, y) => { V3.set(mx(x), 1.35, mz(y)).applyMatrix4(kam.matrixWorldInverse); if (V3.z > -.3) return [saha.clientWidth / 2, saha.clientHeight * .7]; const u = -V3.z; V3.applyMatrix4(kam.projectionMatrix); return [(V3.x + 1) / 2 * saha.clientWidth + saha.clientHeight * .5 / u, (1 - V3.y) / 2 * saha.clientHeight]; };   // kardan adamın yanındaki kutu (noelSorYer)

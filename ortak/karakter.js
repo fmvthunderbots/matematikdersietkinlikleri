@@ -275,7 +275,10 @@ Object.assign(ESYA, {
   ogr_derya: {id:'ogr_derya', kat:'karakter', c:'#0d9488', c2:'#115e59'},
   ogr_meryem: {id:'ogr_meryem', kat:'karakter', c:'#c2410c', c2:'#9a3412'},
   ogr_dilara: {id:'ogr_dilara', kat:'karakter', c:'#7c3aed', c2:'#5b21b6'},
-  ogr_nihan: {id:'ogr_nihan', kat:'karakter', c:'#2563eb', c2:'#1e40af'}
+  ogr_nihan: {id:'ogr_nihan', kat:'karakter', c:'#2563eb', c2:'#1e40af'},
+  // Bahçe görevlileri (satılmaz, bahçede yerinde durur: bahce.js gorevli)
+  ogr_aydin: {id:'ogr_aydin', kat:'karakter', c:'#1e3a5f', c2:'#13284a'},
+  ogr_guvenlik: {id:'ogr_guvenlik', kat:'karakter', c:'#1f2937', c2:'#111827'}
 });
 // Yılbaşı dönemi 3 Ocak 2027 akşamı biter: dükkânın Yılbaşı sekmesi, bahçedeki ağaç, kemer, çatı ışıkları ve dolaşan kardan adam kalkar.
 // Kar (kış bahçesi) şenlikten bir hafta sonra, 8 Mart 2027'de kalkar (son hafta biten yapının ödülü o hafta girişte alınabilsin); sonra sayfa kış öncesi bahçeyi (ortak/bahce_yaz.js) yükler.
@@ -394,7 +397,7 @@ const SAC_RENK = ['#1f1410', '#4a2c17', '#8a5a2b', '#c48a3a', '#e9c46a', '#b5462
 const SAC_BICIM = {erkek: [['kisa', 'Kısa'], ['kivircik', 'Kıvırcık'], ['dikenli', 'Dikenli']], kiz: [['atkuyrugu', 'At Kuyruğu'], ['orgu', 'Örgülü'], ['uzun', 'Uzun']]};
 const VARS_GORUNUM = {cins: 'erkek', ten: 1, sac: 1, bicim: 0};
 const gorunumCoz = g => { g = Object.assign({}, VARS_GORUNUM, g || {}); const bl = SAC_BICIM[g.cins] || SAC_BICIM.erkek;
-  return {cins: g.cins, ten: TENLER[g.ten] || TENLER[1], h: SAC_RENK[g.sac] || SAC_RENK[1], sac: g.bicim === 'bukleli' ? g.bicim : (bl[g.bicim] || bl[0])[0]}; };
+  return {cins: g.cins, ten: TENLER[g.ten] || TENLER[1], h: SAC_RENK[g.sac] || (/^#/.test(g.sac) ? g.sac : SAC_RENK[1]), sac: g.bicim === 'bukleli' ? g.bicim : (bl[g.bicim] || bl[0])[0]}; };
 // govdeRenk: tişört/kostüm ana rengi url(#gk); c2 kol rengi. kost: kostüm katmanı (gövde üstüne, saçtan önce ya da sonra).
 const INSAN = (c2, gor, kost = {}) => { const g = gorunumCoz(gor), s = SAC[g.sac](g.h), ten = g.ten;
   return AYAK('#334155') + (kost.saclarGizli ? '' : (s.arka || '')) +
@@ -489,7 +492,16 @@ Object.assign(KARAKTER_CIZ, {
     govde: '<path d="M90 140 L100 155 L110 140 Z" fill="#fff"/><path d="M92 140 V190 M108 140 V190" stroke="#ddd6fe" stroke-width="2.2"/><circle cx="92" cy="162" r="1.8" fill="#ddd6fe"/><circle cx="92" cy="174" r="1.8" fill="#ddd6fe"/>' + ELDE('<rect x="141" y="156" width="21" height="27" rx="3" fill="#10b981" stroke="#065f46" stroke-width="1.4"/><path d="M145 163 h13 M145 169 h13 M145 175 h9" stroke="#fff" stroke-width="2"/>')}),
   // Nihan Öğretmen: toplu, kıvırcık siyah saç, mavi hırka, beyaz bluz, elinde kırmızı kitap
   ogr_nihan: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 0, bicim: 'bukleli'}, {alt: '#334155',
-    govde: '<path d="M91 140 L100 154 L109 140 Z" fill="#fff"/><path d="M92 141 V190 M108 141 V190" stroke="#bfdbfe" stroke-width="2.2"/><circle cx="92" cy="162" r="1.8" fill="#bfdbfe"/><circle cx="92" cy="174" r="1.8" fill="#bfdbfe"/>' + ELDE('<rect x="143" y="157" width="20" height="27" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.4"/><path d="M148 164 h10 M148 169 h7" stroke="#fff" stroke-width="2"/>')})
+    govde: '<path d="M91 140 L100 154 L109 140 Z" fill="#fff"/><path d="M92 141 V190 M108 141 V190" stroke="#bfdbfe" stroke-width="2.2"/><circle cx="92" cy="162" r="1.8" fill="#bfdbfe"/><circle cx="92" cy="174" r="1.8" fill="#bfdbfe"/>' + ELDE('<rect x="143" y="157" width="20" height="27" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.4"/><path d="M148 164 h10 M148 169 h7" stroke="#fff" stroke-width="2"/>')}),
+  // Aydın Abi (kantinci): esmer, kısa gri-beyaz saç, kirli sakal, lacivert şişme mont
+  ogr_aydin: c2 => INSAN(c2, {cins: 'erkek', ten: 4, sac: '#c9c7c1', bicim: 0}, {alt: '#3f3f46',
+    govde: '<path d="M100 137 V190" stroke="#94a3b8" stroke-width="2.5"/><path d="M68 154 Q100 160 132 154 M67 168 Q100 174 133 168" stroke="#0b1a30" stroke-width="2" fill="none" opacity=".6"/><path d="M84 136 Q100 146 116 136 L114 143 Q100 152 86 143Z" fill="#0b1a30"/>',
+    bas: '<path d="M70 108 Q72 140 100 142 Q128 140 130 108 Q126 130 100 132 Q74 130 70 108Z" fill="#3a3330" opacity=".2"/><path d="M86 116 Q100 111 114 116 Q100 120 86 116Z" fill="#3a3330" opacity=".26"/><path d="M72 70 Q86 60 100 62 M104 60 Q120 60 130 72" stroke="#f1f0ec" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'}),
+  // Güvenlik görevlisi: koyu özel güvenlik üniforması, göğüste GÜVENLİK yazısı, omuz apoletleri
+  ogr_guvenlik: c2 => INSAN(c2, {cins: 'erkek', ten: 2, sac: 0, bicim: 0}, {kol: '#111827', alt: '#0b1220',
+    govde: '<path d="M88 137 L100 149 L112 137" stroke="#e5e7eb" stroke-width="2.5" fill="none"/><path d="M70 142 h12 M118 142 h12" stroke="#94a3b8" stroke-width="3"/>' +
+      KENDI_ESYA('yaka', '<rect x="69" y="156" width="62" height="11" rx="2" fill="#0b1220"/><text x="100" y="164.5" font-size="8.5" font-weight="800" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif">GÜVENLİK</text>'),   // 3B'de göğüste levha
+    bas: KENDI_ESYA('sapka', '<path d="M60 84 Q62 54 100 54 Q138 54 140 84 Z" fill="#1f2937"/><rect x="56" y="80" width="88" height="9" rx="4" fill="#030712"/><circle cx="100" cy="68" r="6" fill="#cbd5e1"/>')})
 });
 // Yılbaşı karakterleri: Kardan Adam (iki kar topu, kömür gözler, havuç burun, atkı), Ren Geyiği (boynuzlar, kırmızı parlak burun), Elf, Zencefilli Kurabiye
 Object.assign(KARAKTER_CIZ, {
