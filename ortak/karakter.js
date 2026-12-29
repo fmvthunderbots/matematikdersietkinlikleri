@@ -290,10 +290,10 @@ const SENLIK_BAS = new Date(2026, 11, 20).getTime(), SENLIK_BITIS = new Date(202
 const TATIL_BAS = new Date(2027, 0, 25).getTime(), TATIL_BITIS = new Date(2027, 1, 8).getTime();
 const SENLIK_DENE = typeof location !== 'undefined' && /[?&]senlik=1\b/.test(location.search);   // deneme: tarih dışında da açık
 const senlikMi = (t = Date.now()) => SENLIK_DENE || (t >= SENLIK_BAS && t < SENLIK_BITIS);
-// Şenlik ödülü kaydı {islem: 'odul', tur, anahtar, miktar}: aynı (tur, anahtar) bir kez sayılır, miktar ODUL_TAVAN'ı geçemez.
+// Ödül kaydı (şenlik ve kantin_soru.js) {islem: 'odul', tur, anahtar, miktar}: aynı (tur, anahtar) bir kez sayılır, miktar ODUL_TAVAN'ı geçemez.
 // 6. sınıfta jetonu dolapDurumu sayar, 5. sınıfta kumbaraya girer. {islem: 'kazan', esya}: ödül olarak gelen eşya (jeton harcatmaz).
 // {islem: 'fisek', mesaj}: havai fişek, FISEK_FIYAT jeton.
-const ODUL_TAVAN = {takvim: 130, hazine: 20, kale: 1000}, FISEK_FIYAT = 50;
+const ODUL_TAVAN = {takvim: 130, hazine: 20, kale: 1000, kantin: 50}, FISEK_FIYAT = 50;
 // Kış Çamı süsleri: {islem:'susle', sus}; fiyat buradan okunur (kayıttaki sayıya güvenilmez)
 // ışıklar en ucuz, düz toplar orta, özel süsler biraz pahalı, ışık zinciri ve tepe yıldızı (şubede bir kez) en pahalı
 const SUS_FIYAT = {isik: 10, isikr: 15, kozalak: 15, top: 20, topm: 20, kar: 20, sarkit: 20, kalp: 20, ykucuk: 20, gumus: 25, kurdele: 25, topa: 30, fener: 30, bayrak: 30, zincir: 40, yildiz: 100};
@@ -320,9 +320,14 @@ function noelSoru(r = Math.random){
     () => { const y = s(3, 9); return [`Bir yılda 12 ay var. ${y} yılda kaç ay vardır?`, 12 * y]; },
     () => { const u = 5 * s(3, 9), p = s(3, 8); return [`Her atkıya ${u} cm yün gerekiyor. ${p} atkı için kaç cm yün gerekir?`, u * p]; }
   ];
-  const [metin, cevap] = SABLON[Math.floor(r() * SABLON.length)](), sec = new Set([cevap]);
-  while (sec.size < 4) { const d = cevap + (r() < .5 ? -1 : 1) * s(1, Math.max(3, Math.round(cevap * .2))); if (d > 0) sec.add(d); }
-  return {metin, cevap, secenek: [...sec].sort(() => r() - .5)};
+  const [metin, cevap] = SABLON[Math.floor(r() * SABLON.length)]();
+  return {metin, cevap, secenek: soruSecenek(cevap, r)};
+}
+// Doğru cevap ve ona yakın 3 yanlış, karışık sırada
+function soruSecenek(cevap, r = Math.random){
+  const sec = new Set([cevap]);
+  while (sec.size < 4) { const d = cevap + (r() < .5 ? -1 : 1) * (1 + Math.floor(r() * Math.max(3, Math.round(cevap * .2)))); if (d > 0) sec.add(d); }
+  return [...sec].sort(() => r() - .5);
 }
 const AKSESUAR = [['sapka','Şapkalar'],['gozluk','Gözlükler'],['yaka','Kolye ve Rozetler'],['pelerin','Pelerin ve Kanatlar'],['el','Ekipmanlar']];   // her biri ayrı katman, birlikte giyilir
 const VARSAYILAN = {karakter:'kar_damla', renk:'renk_mavi', arka:'arka_sabah'};

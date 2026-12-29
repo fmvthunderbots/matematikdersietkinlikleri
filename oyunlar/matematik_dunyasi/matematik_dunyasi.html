@@ -11,6 +11,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../../ortak/karakter.js"></script>
 <script src="../../ortak/pencere.js"></script>
+<script src="../../ortak/kantin_soru.js"></script>
 <script src="../../ortak/gunes.js"></script>
 <script src="jeton.js"></script>
 <style>
@@ -439,7 +440,7 @@ async function sifreKapisi(){
 
 /* =====================  KANTİN  ===================== */
 let kanKat = 'karakter';
-function kantinAc(){ ekran('ekKantin'); kantinCiz(); sesAc(); }
+async function kantinAc(){ await kantinciSor(6); ekran('ekKantin'); kantinCiz(); sesAc(); }
 function kantinCiz(){
   const {sahip, giy} = giyim(oyuncu), og = ogretmen(oyuncu), para = cuzdan();
   $('kanAvatar').innerHTML = avatar(giy);

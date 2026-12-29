@@ -23,6 +23,8 @@
 .pen-hata{min-height:1.3em;color:#ff9db0;font-weight:900}
 .pen-dug{display:flex;gap:12px;width:100%;margin-top:6px}
 .pen-dug .btn{flex:1}
+.pen-dug:has(.genis){flex-wrap:wrap}.pen-dug .genis{flex:1 0 100%;order:1}   /* dugmeler {genis: true}: altta tam satır */
+.pen-ikon>svg{width:100%;height:100%}
 .pin-goster{font-family:'Baloo 2';font-size:1.6em;letter-spacing:6px}
 .bildir{position:fixed;left:50%;top:22px;z-index:210;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:18px;font-weight:900;font-size:1.15rem;
   box-shadow:0 14px 36px rgba(0,0,0,.45);animation:bildirGel .35s cubic-bezier(.2,1.3,.4,1);pointer-events:none;max-width:calc(100% - 140px)}
@@ -30,7 +32,7 @@
 .bildir.kotu{background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff}
 .bildir i{font-style:normal;font-size:1.5rem}
 @keyframes bildirGel{from{opacity:0;transform:translate(-50%,-14px)}}
-@media (max-width:767px){.pin input{width:52px;height:62px}.bildir{top:12px;font-size:1rem}}
+@media (max-width:767px){.pen-dug:has(.genis) .btn:not(.genis){flex-basis:40%}.pin input{width:52px;height:62px}.bildir{top:12px;font-size:1rem}}
 @media (max-height:500px){.pen{padding:16px;gap:8px}.pen-ikon{width:54px;height:54px;font-size:1.7rem}.pen h3{font-size:1.3rem}.pen p{font-size:.95rem}}`;
   document.head.appendChild(stil);
 
@@ -42,7 +44,7 @@
     arka.innerHTML = `<div class="pen${hata ? ' sallan' : ''}" role="dialog" aria-modal="true" aria-label="${esc(baslik)}">
       <div class="pen-ikon">${ikon}</div><h3>${esc(baslik)}</h3>${metin ? `<p>${metin}</p>` : ''}
       ${sifre ? `<div class="pin">${'<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Rakam">'.repeat(4)}</div><div class="pen-hata">${esc(hata)}</div>` : ''}
-      <div class="pen-dug">${dugmeler.map((d, i) => `<button class="btn ${d.tur === 'ana' ? 'ana' : ''}" data-i="${i}">${esc(d.yazi)}</button>`).join('')}</div></div>`;
+      <div class="pen-dug">${dugmeler.map((d, i) => `<button class="btn ${d.tur === 'ana' ? 'ana' : ''}${d.genis ? ' genis' : ''}" data-i="${i}">${esc(d.yazi)}</button>`).join('')}</div></div>`;
     document.body.appendChild(arka);
     const kutular = [...arka.querySelectorAll('.pin input')], pen = arka.firstElementChild, hataEl = arka.querySelector('.pen-hata');
     const bitir = v => { arka.remove(); removeEventListener('keydown', tus, true); coz(v); };

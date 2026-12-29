@@ -11,6 +11,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../../ortak/karakter.js"></script>
 <script src="../../ortak/pencere.js"></script>
+<script src="../../ortak/kantin_soru.js"></script>
 <script src="../../ortak/gunes.js"></script>
 <style>
 :root{
@@ -1278,7 +1279,7 @@ const bahceOyunlar = bas => skorlar.filter(r => r && r.ts >= bas && sinifOf[r.na
 const bahceBakiye = cuzdan, bahceOyunIpucu = 'bir yarışma oyna';
 const bahceHarca = (miktar, kayit) => { if (!ogretmen(oyuncu)) kumbaraYaz({islem: 'cek', miktar, oyun: kayit.islem}); dolapYaz(kayit); };
 let bahcedenDukkan = false;
-async function kantinAc(){ sesTik(); if (!(await sifreKapisi(ILK_SIFRE))) { bahceSurdur(); return; } bahcedenDukkan = true; dukkanAc(); }   // vazgeçerse bahçe sürer
+async function kantinAc(){ sesTik(); if (!(await sifreKapisi(ILK_SIFRE))) { bahceSurdur(); return; } await kantinciSor(5); bahcedenDukkan = true; dukkanAc(); }   // vazgeçerse bahçe sürer
 function bahceAc(){
   const og = ogretmen(oyuncu);
   $('bahceSinif').textContent = og ? og.siniflar.join(', ') + ' sınıfları' : sinifOf[oyuncu] ? sinifOf[oyuncu] + ' sınıfı' : 'Tüm okul';
