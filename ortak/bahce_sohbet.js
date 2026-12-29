@@ -8,7 +8,7 @@
 const SOHBET_LISTE = [
   ['selam', 'merhaba|selam|günaydın|hoş geldin|hoş geldiniz|hoş bulduk|hadi|haydi|evet|hayır|olur|tamam|tabii|aferin|bravo|tebrikler|tebrik ederim|teşekkürler|teşekkür ederim|rica ederim|özür dilerim|pardon|lütfen|yaşasın|görüşürüz|hoşça kal|iyi geceler|kolay gelsin|başarılar|geçmiş olsun|afiyet olsun|sorun yok|önemli değil|şimdi olmaz|bir dakika|mutlu yıllar|bence de|elbette|belki|olmaz|iyi dersler',
     'arkadaşlar|nasılsın|geliyorum|hemen|ben|sen|birlikte|oynayalım|gel|çok|bugün|sonra'],
-  ['kisi', 'ben|sen|biz|siz|o|onlar|bana|sana|bize|size|ona|onlara|beni|seni|bizi|sizi|onu|benim|senin|bizim|sizin|onun|bende|sende|benimle|seninle|bizimle|sizinle|onunla|herkes|hepimiz|hepiniz|arkadaşım|arkadaşlar|arkadaşımla|arkadaşlarım|takım|takımım|takımımız|öğretmenim|öğretmen|sınıf|sınıfım|sınıfımız|Aydın Abi|arkadaşlarımla|arkadaşına',
+  ['kisi', 'ben|sen|biz|siz|o|onlar|bana|sana|bize|size|ona|onlara|beni|seni|bizi|sizi|onu|benim|senin|bizim|sizin|onun|bende|sende|benimle|seninle|bizimle|sizinle|onunla|herkes|hepimiz|hepiniz|arkadaşım|arkadaşlar|arkadaşımla|arkadaşlarım|takım|takımım|takımımız|öğretmenim|öğretmen|sınıf|sınıfım|sınıfımız|Aydın Abi|arkadaşlarımla|arkadaşına|kral|kraliçe|dost|kanka|gençler',
     'de|çok|bugün|birlikte|şimdi|geliyorum|oynuyorum|hazırım|oynar|gelir|yardım eder|kar topu'],
   ['zaman', 'şimdi|bugün|yarın|birazdan|sonra|önce|teneffüste|öğlen|sabah|akşam|hafta sonu|pazartesi|salı|çarşamba|perşembe|cuma|her gün|bu hafta|hemen|biraz sonra|az önce|dün|artık|bu akşam|bir daha|tekrar|yine|hâlâ|her zaman|sonunda|önce ben|önce sen',
     'kar|hava|futbol|kar topu|birlikte|oynayalım|gelirim|geliyorum|buluşalım|görüşürüz|çok|ben'],
@@ -18,7 +18,7 @@ const SOHBET_LISTE = [
     'buluşalım|bekliyorum|oynayalım|bekle|bekler|oynuyoruz|çok|ne|kim|bekliyoruz|birlikte|güzel'],
   ['oyun', 'futbol|basketbol|voleybol|kar topu|saklambaç|yakalamaca|kovalamaca|oyun|maç|takım oyunu',
     'oynayalım|oynamak|oynuyorum|oynuyoruz|oynar|oynadık|çok|oynarım|oynuyor|oynamayı|oynamaya|oynamıştık'],
-  ['yapilan', 'kardan adam|buz pateni|resim|yarış|yarışma|sürpriz|dans|ödev|plan|takım arkadaşı|şaka|alıştırma',
+  ['yapilan', 'kardan adam|buz pateni|resim|yarış|yarışma|sürpriz|dans|ödev|plan|takım arkadaşı|şaka|alıştırma|Kore kalbi',
     'yapalım|yapmak|yapıyorum|yapıyoruz|yapar|yaptık|çok|yaparım|yapıyor|yapmayı|yapmaya|yaptım'],
   ['sey', 'kar|buz|hava|güneş|yağmur|çam ağacı|havai fişek|hazine|soru|matematik|matematik sorusu|bulmaca|problem|puan|jeton|jetonum|ders|sınav|kitap|şarkı|müzik|sıcak çikolata|kurabiye|simit|tost|su|havuç|şapka|atkı|eldiven|mont|kıyafet|kıyafetin|atkın|şapkan|montun|ayakkabın|saçın|evcil hayvanın|evcil hayvanım|kedi|gol|pas|skor|rekor|fikir|fikrin|cevap|cevabım|cevabın|sıra|sıra bende|sıra sende|kızak|salıncak|kaydırak|tahterevalli|kar tanesi|kar yağışı|yardım|gülümseme',
     'çok|güzel|yağıyor|harika|çözelim|ne|nerede|var|eğlenceli|kolay|için|aldım'],
@@ -65,8 +65,10 @@ const SOHBET_SONRA = {
   beni: 'bekle|bekler|de|izle|bul|gördün|çok|yakala', seni: 'bekliyorum|gördüm|bekliyoruz|de|özledim|bekleyeceğim|burada|kantinde|bahçede|çok',
   benimle: 'gel|oynar|gelir|kar topu|futbol|oynamak|birlikte|kantine|koş|yarışır|buz pateni|kardan adam', seninle: 'oynamak|kar topu|futbol|gelirim|çok|yarışalım|arkadaş olmak|birlikte|oynayalım|buz pateni|kardan adam',
   topu: 'bana|gördün|çok|bul|yakala|sana|gördüm', yardıma: 'ihtiyacım|ihtiyacın|gel|gelir|geliyorum|hazırım', ihtiyacım: 'var', ihtiyacın: 'var', nerede: 'buluşalım|oynuyorsun|oynayalım|bekliyorsun|arkadaşlar|oynuyor',
-  nereye: 'gidelim|gidiyorsun|gidiyoruz|gidiyor|geliyorsun|koşuyorsun', kim: 'gelir|oynar|var|kazandı|oynuyor|geliyor|yarışır|katılır|yardım eder|benimle', kiminle: 'oynuyorsun|geliyorsun|oynayalım|yarışalım'
+  nereye: 'gidelim|gidiyorsun|gidiyoruz|gidiyor|geliyorsun|koşuyorsun', kim: 'gelir|oynar|var|kazandı|oynuyor|geliyor|yarışır|katılır|yardım eder|benimle', kiminle: 'oynuyorsun|geliyorsun|oynayalım|yarışalım',
+  gençler: 'hadi|gelin|naber|nasılsınız|oynayalım|kantine|ne yapıyorsunuz|neredesiniz'
 };
+['kral', 'kraliçe', 'dost', 'kanka'].forEach(k => SOHBET_SONRA[k] = 'hadi|gel|naber|nasılsın|oynayalım|kantine|ne yapıyorsun|neredesin');
 const SOHBET_BAS = 'merhaba|hadi|evet|olur|nasılsın|ben|bugün|kar topu|futbol|teşekkürler|gel|bana'.split('|'), SOHBET_KELIME = 10, SOHBET_BOY = 72;
 const SOHBET = new Map(), SOHBET_KOD = new Map();   // sayı -> {k, g, a} ve kelime -> sayı
 const sohbetSade = s => s.toLocaleLowerCase('tr').replace(/[çğıöşüâ]/g, h => 'cgiosua'['çğıöşüâ'.indexOf(h)]);   // Türkçe harfsiz yazan da bulsun
@@ -78,7 +80,7 @@ function sohbetEk(ek, once){
   const u = (once.toLocaleLowerCase('tr').match(/[aeıioöuüâ]/g) || ['e']).pop(), kalin = 'aıouâ'.includes(u);
   return /^d[ae]$/.test(ek) ? (kalin ? 'da' : 'de') : ek.replace(/[ıiuü]/g, 'aâı'.includes(u) ? 'ı' : 'ei'.includes(u) ? 'i' : 'ou'.includes(u) ? 'u' : 'ü');
 }
-const SOHBET_VIRGUL = /^(merhaba|selam|günaydın|evet|hayır|olur|tamam|tabii|elbette|aferin|bravo|tebrikler|tebrik ederim|teşekkürler|teşekkür ederim|rica ederim|özür dilerim|pardon|sorun yok|arkadaşlar|öğretmenim|hoş geldin|hoş bulduk)$/;
+const SOHBET_VIRGUL = /^(merhaba|selam|günaydın|evet|hayır|olur|tamam|tabii|elbette|aferin|bravo|tebrikler|tebrik ederim|teşekkürler|teşekkür ederim|rica ederim|özür dilerim|pardon|sorun yok|arkadaşlar|öğretmenim|kral|kraliçe|kanka|gençler|hoş geldin|hoş bulduk)$/;
 const SOHBET_DUZ = /^(evet|hayır|olur|tamam|tabii|elbette|belki|olmaz|şimdi olmaz|bence de|bir dakika|önemli değil|sorun yok|lütfen)$/;   // sonuna ünlem istemeyen
 // Sayılardan cümle: ilk harf büyür, virgül ve son işaret kendiliğinden konur. bitmis: false ise son işaret konmaz (yazarken).
 function sohbetYaz(l, bitmis = true){

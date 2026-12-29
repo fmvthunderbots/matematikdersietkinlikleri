@@ -28,6 +28,14 @@ test('cümle: büyük harf, virgül ve son işaret kendiliğinden', () => {
   assert.strictEqual(y('ben|de|geliyorum'), 'Ben de geliyorum.');
   assert.strictEqual(sohbetYaz(kod('ben'), false), 'Ben');
 });
+test('kral, kraliçe, dost, kanka, gençler, Kore kalbi: yazınca çıkar, seslenince virgül gelir', () => {
+  [['kral', 'kral'], ['kralic', 'kraliçe'], ['dost', 'dost'], ['kank', 'kanka'], ['gencl', 'gençler'], ['kore', 'Kore kalbi'], ['kalbi', 'Kore kalbi']].forEach(([h, k]) => assert.strictEqual(oneri('', h)[0], k));
+  const y = s => sohbetYaz(kod(s));
+  assert.strictEqual(y('kanka|naber'), 'Kanka, naber?');
+  assert.strictEqual(y('gençler|kantine|gidelim|mi'), 'Gençler, kantine gidelim mi?');
+  assert.strictEqual(y('gençler|de|geliyor'), 'Gençler de geliyor.');
+  assert.strictEqual(y('hadi|Kore kalbi|yapalım'), 'Hadi Kore kalbi yapalım!');
+});
 test('ünlü uyumu', () => {
   [['oynayalım', 'mı', 'mı'], ['gidelim', 'mı', 'mi'], ['oynuyor', 'mısın', 'musun'], ['ister', 'mısın', 'misin'], ['görür', 'mü', 'mü'], ['ben', 'da', 'de'], ['o', 'de', 'da']].forEach(([k, e, b]) => assert.strictEqual(sohbetEk(e, k), b, k));
   assert.ok(oneri('gidelim', '').includes('mi')); assert.deepStrictEqual(oneri('oynuyor', 'mus', 2), ['musun', 'musunuz']); assert.ok(!oneri('', 'm').some(k => /^m[ıiuü]$/.test(k)));
