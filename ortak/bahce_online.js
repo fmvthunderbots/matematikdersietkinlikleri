@@ -36,7 +36,7 @@ const ON_STIL = `
 .bo-satir:focus{outline:2px solid #fde68a}.bo-satir u{color:#1d4ed8;text-decoration-style:dotted}.bo-satir span{color:#64748b;font-weight:600}.bo-satir i{display:inline-block;width:2px;height:1.1em;margin:0 1px;vertical-align:-.2em;background:#1d4ed8;animation:boImlec 1.1s steps(1) infinite}
 @keyframes boImlec{50%{opacity:0}}
 .bo-ipucu{color:#fde68a;font-size:13px}.bo-ipucu:empty{display:none}
-.bo-oneri{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;min-height:74px;max-height:74px;overflow:auto}.bo-pano .bo-oneri button{background:#1e3a8a;border-color:#60a5fa;font-size:14px}
+.bo-oneri{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;min-height:77px;max-height:77px;overflow:auto}.bo-pano .bo-oneri button{background:#1e3a8a;border-color:#60a5fa;font-size:14px}
 .bo-tus{display:grid;gap:4px}.bo-tus div{display:flex;gap:3px;justify-content:center}.bo-pano .bo-tus button{flex:1;max-width:36px;height:38px;padding:0;text-align:center;font-size:16px;border-width:1px;border-radius:8px}
 .bo-pano button{padding:7px 10px;border-radius:12px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font:800 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .bo-pano [data-gonder].hazir{background:#22c55e;border-color:#fff;color:#052e16}
