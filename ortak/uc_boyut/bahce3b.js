@@ -100,7 +100,7 @@ export function ac(saha, {vazgec}){
   const varis = new THREE.Mesh(new THREE.RingGeometry(.2, .3, 28), new THREE.MeshBasicMaterial({color: '#fff', transparent: true, opacity: .9, depthWrite: false})); varis.rotation.x = -PI / 2; varis.visible = false; sahne.add(varis);
   bolum('kur çam'); const cam = cam3B(); cam.grup.position.set(Y.CAM[0], 0, Y.CAM[1]); sahne.add(cam.grup); let camEt = null;
   bolum('kur parçacık'); const kivilcim = new Parcaciklar(sahne, 4200, {size: 1.05, map: LEKE, blending: THREE.AdditiveBlending}, 2.6, .32), konfeti = new Parcaciklar(sahne, 900, {size: .13}, 1.1, .35), toz = new Parcaciklar(sahne, 260, {size: .42, map: LEKE, opacity: .85}, 2, .25);
-  let roketler = [], bakis = 0, hava = {gece: 0, kizil: 0}, havaT = 0;   // hava: günün saati (gunes.js), dakikada bir yenilenir
+  let roketler = [], bakis = 0, gokT = 0, gokK = 0, hava = {gece: 0, kizil: 0}, havaT = 0;   // hava: günün saati (gunes.js), dakikada bir yenilenir
   // Kar yağışı kamerayla gezen bir kutuda; taneler kutudan çıkınca karşı yüzden girer
   const KN = Math.round((dokunmatik ? 650 : 1300) * (sakin ? .25 : 1)), KK = [30, 15, 30], karP = new Float32Array(KN * 3).map((_, i) => Math.random() * KK[i % 3]), karV = new Float32Array(KN).map(() => ras(.7, 1.6) * (sakin ? .4 : 1)), karG = new THREE.BufferGeometry(); karG.setAttribute('position', new THREE.BufferAttribute(karP, 3)); const karA = new THREE.Points(karG, new THREE.PointsMaterial({size: .085, map: LEKE, color: '#fff', transparent: true, depthWrite: false, fog: false})); karA.frustumCulled = false; sahne.add(karA);
   function karAdim(dt, t){ const m = [kam.position.x - KK[0] / 2, Math.max(0, kam.position.y - KK[1] / 2), kam.position.z - KK[2] / 2]; for (let i = 0; i < KN; i++) { const j = i * 3; karP[j + 1] -= karV[i] * dt; karP[j] += Math.sin(t * .8 + i) * .35 * dt; for (let a = 0; a < 3; a++) { const u = (karP[j + a] - m[a]) % KK[a]; karP[j + a] = m[a] + (u < 0 ? u + KK[a] : u); } } karG.attributes.position.needsUpdate = true; }
@@ -223,7 +223,8 @@ export function ac(saha, {vazgec}){
   function roketAdim(dt){
     roketler = roketler.filter(r => { if ((r.gec -= dt) > 0) return true; r.y += r.v * dt; kivilcim.at(r.x + ras(-.08, .08), r.y, r.z + ras(-.08, .08), ras(-.4, .4), -2, ras(-.4, .4), .55, '#ffe9b0'); if (r.y < r.h) return true;
       const c2 = Math.random() < .5 ? '#ffffff' : r.renk, n = dokunmatik ? 130 : 210; for (let i = 0; i < n; i++) { const u = ras(-1, 1), a = ras(0, 2 * PI), q = Math.sqrt(1 - u * u), g = ras(9, 11.5) * (i % 5 ? 1 : .5); kivilcim.at(r.x, r.y, r.z, Math.cos(a) * q * g, u * g + 1, Math.sin(a) * q * g, ras(1.3, 2.2), i % 4 ? r.renk : c2); } return false; });
-    bakis += ((B.sen && B.sen.fisekSure > 0 ? 1 : 0) - bakis) * Math.min(1, dt * 1.6); if ((havaT -= dt) <= 0) { havaT = 60; if (typeof havaIsigi === 'function') hava = havaIsigi(bahceSaati()); } { const g = Math.max(hava.gece, bakis); gok.gece(g, hava.kizil); okul.gece(hava.gece); karA.material.color.setScalar(1 - .4 * g); } kivilcim.adim(dt, true); konfeti.adim(dt); toz.adim(dt);
+    bakis += ((B.sen && B.sen.fisekSure > 0 ? 1 : 0) - bakis) * Math.min(1, dt * 1.6); if ((havaT -= dt) <= 0) { havaT = 60; if (typeof havaIsigi === 'function') hava = havaIsigi(bahceSaati()); } gokT = sinir(gokT + (B.gokBak ? dt : -dt) / 1.6, 0, 1); gokK = gokT * gokT * (3 - 2 * gokT);   // geri sayım (yeni_yil.js): kamera göğe döner, gece olur
+    { const g = Math.max(hava.gece, bakis, gokK); gok.gece(g, hava.kizil * (1 - gokK)); okul.gece(Math.max(hava.gece, gokK)); karA.material.color.setScalar(1 - .4 * g); } kivilcim.adim(dt, true); konfeti.adim(dt); toz.adim(dt);
   }
   let gol = null; function golBak(dt){ const g = saha.querySelector('.golyazi'); if (g) { g.remove(); const [a, b, c, d] = Y.ALAN.futbol, x = (a + c) / 2, z = (b + d) / 2; if (gol) etiketSil(gol.s); gol = {s: etiket('GOL! ⚽', {boy: 1.5, zemin: 'rgba(22,101,52,.9)', kenar: '#fde047', renk: '#fde047'}), t: 1.6}; gol.s.position.set(x, 3, z); sahne.add(gol.s); if (!sakin) for (let i = 0; i < 70; i++) konfeti.at(x + ras(-3, 3), ras(2, 4), z + ras(-2, 2), ras(-2.5, 2.5), ras(1, 5), ras(-2.5, 2.5), ras(1.5, 3), ['#ffd23f', '#ff5a4d', '#5aa9ff', '#4ade80'][i % 4]); } if (gol && (gol.t -= dt) <= 0) { etiketSil(gol.s); gol = null; } }
 
@@ -274,11 +275,13 @@ export function ac(saha, {vazgec}){
     if (kareNo < 900) try { localStorage.setItem(AYRINTI, ++kareNo + '/' + kurulan); } catch (_) {}
     ren.render(sahne, kam); hizOlc(now);
   }
+  const GE = new THREE.Euler();
   function kamera(dt, v, d){
     const P = B.P, kat = !!P.katildi, uz = kat ? Math.max(kamHedef, 6.4) : kamHedef, bx = d.x ?? v.x, bz = d.z ?? v.z, by = Math.max(Y.tepeY(bx, bz), (d.y || 0)) + 1.3;
     const eg = kat ? Math.max(kamEg, .38) : kamEg, fx = -Math.sin(kamYon) * Math.cos(eg), fy = -Math.sin(eg), fz = -Math.cos(kamYon) * Math.cos(eg); let en = uz;
     for (let s = .4; s <= uz; s += .2) { const x = bx - fx * s, y = by - fy * s, z = bz - fz * s; if (z < .7 || x > 31.6 || x < -41 || z > 47 || y < Y.tepeY(x, z) + .25 || carp(x, z, .2, y)) { en = Math.max(.6, s - .3); break; } }
     kamD += (en - kamD) * Math.min(1, dt * (en < kamD - .05 && kamD < 14 ? 14 : 2.2)); const s = kamD; kam.position.set(bx - fx * s, by - fy * s, bz - fz * s); kam.position.z = Math.max(.6, kam.position.z); V3.set(bx - Math.sin(kamYon) * 1.2, by + .1 + bakis * 2.6, bz - Math.cos(kamYon) * 1.2); kam.lookAt(V3); if (v.k) v.k.grup.visible = v.k.grup.visible && s > .9;
+    if (gokK > 0) { kam.position.lerp(V3.set(bx, by + .9, bz + .8), gokK); GE.setFromQuaternion(kam.quaternion, 'YXZ'); GE.y += aciFark(PI - GE.y) * gokK; GE.x += (.54 - GE.x) * gokK; kam.quaternion.setFromEuler(GE); if (v.k && gokK > .4) v.k.grup.visible = false; }   // güneye: okulun binası göğü kapatmaz, ay solda kalır
     gok.kubbe.position.set(kam.position.x, 0, kam.position.z);
   }
   // Yavaş cihaz: önce çözünürlük düşer (hiz3b.js), sonra 2B düğmesi hatırlatılır; 2B kendiliğinden yalnız oynanamayacak kadar yavaşsa açılır

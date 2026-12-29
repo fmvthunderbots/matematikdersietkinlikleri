@@ -461,6 +461,7 @@ function senlikKur(B, ilk){
   d.querySelector('[data-sn="kale"]').onclick = () => yapilarAc(B, yapiSimdi());
   d.querySelector('[data-sn="fisek"]').onclick = () => fisekAl(B);
   if (d.querySelector('[data-sn="sube"]')) d.querySelector('[data-sn="sube"]').onclick = () => subeSec(B);
+  if (typeof yeniYilDugme === 'function') yeniYilDugme(d);   // geri sayım ve müzik (yeni_yil.js)
   // düğmeler bahçenin üstünde, başlığın yanında: sahadaki hiçbir şeyin önünü kapatmasın
   document.querySelectorAll('.sn-dug').forEach(e => e.remove());
   const baslik = saha.closest('.bahce-ic') && saha.closest('.bahce-ic').querySelector('h2');
