@@ -2427,6 +2427,12 @@
           <div class="student-select-box" id="groupSettingsBox" style="display: none; background: rgba(15, 23, 42, 0.7); border: 1.5px solid rgba(251, 191, 36, 0.3); padding: 14px 16px; border-radius: 16px;">
             <p style="font-size: 13px; font-weight: 800; color: #fbbf24; margin-bottom: 4px;">🏛️ LEJYONERLER, GLADYATÖRLER ve SPARTAKÜSLER olarak 3 takım yarışacak!</p>
             <p style="font-size: 12px; color: #cbd5e1; margin: 0;">Her tur sırası gelen takım bir Roma kalkanı seçer; soruları doğru çözen puanı kapar, şans kartlarına dikkat edin!</p>
+            <label style="margin-top: 10px;">🎯 Soruların Seviyesi:</label>
+            <div style="display: flex; gap: 10px; margin-top: 6px;">
+              <button onclick="setGroupLevel('kolay')" id="groupLevelBtn-kolay" class="btn-secondary" aria-pressed="false" style="flex: 1; padding: 10px;">Kolay</button>
+              <button onclick="setGroupLevel('orta')" id="groupLevelBtn-orta" class="btn-secondary" aria-pressed="true" style="flex: 1; padding: 10px; background: #991b1b; border-color: #fbbf24;">Orta</button>
+              <button onclick="setGroupLevel('zor')" id="groupLevelBtn-zor" class="btn-secondary" aria-pressed="false" style="flex: 1; padding: 10px;">Zor</button>
+            </div>
           </div>
 
           <button class="btn-start" onclick="startGame()">
@@ -3817,6 +3823,47 @@ function soundJoker() {
       }
     
       /* ==========================================================
+         SEVİYELER — 1 kolay, 2 orta, 3 zor
+         Grup modunun Zor seviyesi ve düello yukarıdaki havuzun tamamını kullanır.
+         Kolay, Orta ve bireysel mod soruyu seviyesine göre seçer; genSeviye'deki
+         sorular yalnız onlara gelir. İki listede de olmayan soru tipi ortadır.
+         ========================================================== */
+      const KOLAY = /Pergelin Sivri Ucu|Çap Kavramı|Çap – Yarıçap İlişkisi|Çember Çizim Aracı|Çemberin Elemanları|Çember ve Çap|Yarıçaptan Çap \(Pergel\)|Paralellik Sembolü|Diklik Sembolü|Sembolik Gösterim|Paralel Doğru Modeli$|Günlük Hayat Modeli|Paralel Doğru Tanımı|Dik Doğru Tanımı|Paralel Doğrular$|Gönye Kullanımı|Geometrik Dik Çizim|Açı Çeşidi \(Şekil\)|Dik Açı$|Doğru Açı$|Ölçüden Açı Seçme|Açı Ölçme Aleti|Açı Çeşitleri|Ters Açı Özelliği|Komşu Bütünler Özelliği|Şekilden|Kenar Sayısından Ad|Çokgen Olmayan|Temel Elemanlar$|Temel Eleman Olmayan|Dört Doğrunun|Beş Doğrunun|Çokgenin Elemanları|Çokgen Oluşturma/;
+      const ZOR = /İki Çemberin Çapları|Doğruların Durumu|Paralel Doğrularda Mesafe|Açıları Sayma|Ters Açıların Toplamı|Paralel Doğruları Kesen Doğru|Komşu Bütünler Çeşit|Ters Açı Sayısı|Köşegen Bulma|Bir Köşeden Köşegen/;
+      const seviyesi = q => q.sev || (KOLAY.test(q.badge) ? 1 : ZOR.test(q.badge + ' ' + q.text) ? 3 : 2);
+      const DAGILIM = { kolay: [1, 0], orta: [0.5, 0], bireysel: [0.6, 0.07] };   // [kolay payı, zor payı], kalanı orta
+
+      function genSeviye(out) {
+        const ekle = (tpl, text, visual, correct, cands) => out.push(Object.assign(mq(`MAT.${tpl}`, text, visual, correct, cands), { sev: 1 }));
+
+        // Çember
+        const parca = '5.3.1 · Çemberin Parçaları (Şekil)';
+        ekle(parca, 'Şekilde O noktası çemberin merkezidir. [OA] doğru parçasının adı nedir?', circleSvg('', 'yaricap'), 'Yarıçap', ['Çap', 'Kenar', 'Köşegen']);
+        ekle(parca, 'Şekilde O noktası çemberin merkezidir. [AB] doğru parçasının adı nedir?', circleSvg('', 'cap'), 'Çap', ['Yarıçap', 'Kenar', 'Köşegen']);
+        ekle(parca, 'Şekildeki çemberin tam ortasında bulunan O noktasının adı nedir?', circleSvg('', 'yaricap'), 'Merkez', ['Köşe', 'Kenar', 'Çap']);
+        for (let i = 0; i < 3; i++) {
+          const r = rnd(1, 10);
+          ekle('5.3.1 · Çapın Yarısı', `Çapı ${2 * r} cm olan çemberin yarıçapı kaç cm'dir?`, circleSvg(`Çap = ${2 * r} cm`, 'cap'), `${r} cm`, [2 * r, r + 1, r + 2, 4 * r].map(v => `${v} cm`));
+        }
+
+        // İki doğrunun durumu
+        const kesisenSvg = (a, b, dik) => `<svg width="240" height="110" viewBox="0 0 240 110"><line x1="20" y1="60" x2="200" y2="60" stroke="#38bdf8" stroke-width="3"/><line x1="${dik ? 110 : 70}" y1="104" x2="${dik ? 110 : 160}" y2="8" stroke="#38bdf8" stroke-width="3"/>${dik ? '<rect x="110" y="46" width="14" height="14" fill="none" stroke="#fbbf24" stroke-width="2"/>' : ''}<text x="212" y="65" fill="#38bdf8" font-size="14" font-weight="bold">${a}</text><text x="${dik ? 120 : 170}" y="18" fill="#38bdf8" font-size="14" font-weight="bold">${b}</text></svg>`;
+        const DURUM = ['Birbirine paraleldir', 'Birbirine diktir', 'Kesişir ama dik değildir', 'Üst üste çakışıktır'];
+        shuffleArr([['d', 'e'], ['k', 'l'], ['m', 'n'], ['a', 'b']]).slice(0, 3).forEach(([a, b], i) => {
+          ekle('5.3.2 · İki Doğrunun Durumu (Şekil)', `Şekildeki ${a} ve ${b} doğruları için aşağıdakilerden hangisi doğrudur?`, i === 0 ? parallelSvg(a, b) : kesisenSvg(a, b, i === 1), DURUM[i], DURUM);
+        });
+
+        // Ters açı ve doğru üzerindeki açılar
+        const YUVARLAK = [30, 40, 50, 60, 70];
+        shuffleArr(YUVARLAK).slice(0, 2).forEach(x => ekle('5.3.4 · Ters Açı (Şekil)', `Şekilde iki doğru kesişiyor. ${x}° olan açının tam karşısındaki ters açı kaç derecedir?`, crossSvg(x, 'ters'), `${x}°`, [180 - x, 90, x + 10, 2 * x].map(v => `${v}°`)));
+        shuffleArr(YUVARLAK.concat(80)).slice(0, 2).forEach(x => ekle('5.3.4 · Doğru Üzerinde İki Açı', `Bir doğru üzerinde yan yana duran iki açının toplamı 180°'dir. Açılardan biri ${x}° ise diğeri kaç derecedir?`, lineRaySvg(x), `${180 - x}°`, [x, 90, 190 - x, 170 - x].map(v => `${v}°`)));
+        const numara = (x1, y1, x2, y2) => `<text x="${x1}" y="${y1}" fill="#fbbf24" font-size="14" font-weight="bold">1</text><text x="${x2}" y="${y2}" fill="#fbbf24" font-size="14" font-weight="bold">2</text>`;
+        ekle('5.3.4 · Açı Çiftinin Adı', 'Kesişen iki doğruda karşılıklı duran 1 ve 2 numaralı açılara ne ad verilir?', `<svg width="200" height="110" viewBox="0 0 200 110"><line x1="20" y1="20" x2="180" y2="90" stroke="#94a3b8" stroke-width="3"/><line x1="20" y1="90" x2="180" y2="20" stroke="#94a3b8" stroke-width="3"/>${numara(55, 60, 137, 60)}</svg>`, 'Ters açılar', ['Komşu bütünler açılar', 'Dik açılar', 'Doğru açılar']);
+        ekle('5.3.4 · Açı Çiftinin Adı', 'Bir doğru üzerinde yan yana duran 1 ve 2 numaralı açılara ne ad verilir?', `<svg width="220" height="90" viewBox="0 0 220 90"><line x1="20" y1="70" x2="200" y2="70" stroke="#cbd5e1" stroke-width="3"/><line x1="110" y1="70" x2="150" y2="20" stroke="#cbd5e1" stroke-width="3"/>${numara(85, 58, 142, 58)}</svg>`, 'Komşu bütünler açılar', ['Ters açılar', 'Dik açılar', 'Doğru açılar']);
+        ekle('5.3.4 · Kesişen Doğrularda Açı Sayısı', 'Bir noktada kesişen iki doğru kaç açı oluşturur?', null, '4 açı', ['2 açı', '3 açı', '6 açı']);
+      }
+
+      /* ==========================================================
          HAVUZ ÜRETİMİ VE SEÇİCİ
          ========================================================== */
       function generate() {
@@ -3835,9 +3882,12 @@ function soundJoker() {
       function saveSeen(list) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(list.slice(-SEEN_MAX))); } catch (e) { /* yerel kayıt yoksa sorun değil */ } }
     
       // basePool: elle hazırlanmış (eski) sorular; dinamik havuza eklenir.
-      function select(n, basePool, markSeen) {
+      // seviye: kolay, orta ya da bireysel (DAGILIM); başka değerde havuzun tamamından seçer.
+      function select(n, basePool, markSeen, seviye) {
         if (markSeen === undefined) markSeen = true;
+        const pay = DAGILIM[seviye];
         const merged = generate().concat(basePool || []);
+        if (pay) genSeviye(merged);
         const seenList = loadSeen();
         const seen = new Set(seenList);
         const groups = {}; KAZ_ORDER.forEach(k => { groups[k] = []; });
@@ -3846,7 +3896,7 @@ function soundJoker() {
           const kz = q.kaz || String(q.badge).split(' ')[0];
           if (!groups[kz] || textSeen.has(q.text)) return;
           textSeen.add(q.text);
-          q.kaz = kz; q.tpl = q.tpl || q.badge;
+          q.kaz = kz; q.tpl = q.tpl || q.badge; q.sev = seviyesi(q);
           groups[kz].push(q);
         });
     
@@ -3854,19 +3904,22 @@ function soundJoker() {
         const slots = [];
         while (slots.length < n) shuffleArr(bag).forEach(k => { if (slots.length < n) slots.push(k); });
     
+        const kolaySay = pay ? Math.round(n * pay[0]) : 0, zorSay = pay ? Math.round(n * pay[1]) : 0;
+        const sevler = pay ? shuffleArr(slots.map((_, i) => (i < kolaySay ? 1 : i < kolaySay + zorSay ? 3 : 2))) : [];
+
         const chosen = [], used = new Set(), tplCount = {};
-        const pickFrom = list => {
+        const pickFrom = (list, sev) => {
           let best = null, bestScore = Infinity;
           for (const q of list) {
-            if (used.has(q.text)) continue;
+            if (used.has(q.text) || (sev && q.sev !== sev)) continue;
             const sc = (seen.has(qHash(q)) ? 6 : 0) + (tplCount[q.tpl] || 0) * 2;
             if (sc < bestScore) { bestScore = sc; best = q; if (sc === 0) break; }
           }
           return best;
         };
-        slots.forEach(k => {
-          let q = pickFrom(groups[k]);
-          if (!q) { for (const kk of KAZ_ORDER) { q = pickFrom(groups[kk]); if (q) break; } }
+        slots.forEach((k, i) => {
+          let q = pickFrom(groups[k], sevler[i]);
+          if (!q) { for (const kk of KAZ_ORDER) { q = pickFrom(groups[kk], sevler[i]); if (q) break; } }
           if (q) { chosen.push(q); used.add(q.text); tplCount[q.tpl] = (tplCount[q.tpl] || 0) + 1; }
         });
     
@@ -3884,19 +3937,20 @@ function soundJoker() {
 
     // n soru seç: 5 kazanıma dengeli dağıtır, aynı soru tipini art arda vermez,
     // bu tarayıcıda daha önce sorulmuş soruları en sona bırakır.
-    function getQuestions(n) {
-      return ArenaPool.select(n, generateStaticPool());
+    function getQuestions(n, seviye) {
+      return ArenaPool.select(n, generateStaticPool(), true, seviye);
     }
 
     // Bireysel mod için 15'lik soru seti
     function getShuffled15Questions() {
-      return getQuestions(15);
+      return getQuestions(15, 'bireysel');
     }
 
     /* ==========================================================
        OYUN DURUM DEĞİŞKENLERİ
        ========================================================== */
     let currentMode = 'solo';
+    let groupLevel = 'orta';   // grup modunun seviyesi: kolay, orta, zor
     let currentQuestions = [];
     let currentQIndex = 0;
     let score = 0;
@@ -3961,6 +4015,16 @@ function soundJoker() {
           btn.style.background = 'rgba(51, 65, 85, 0.85)';
           btn.style.borderColor = 'rgba(255, 255, 255, 0.15)';
         }
+      });
+    }
+
+    function setGroupLevel(level) {
+      groupLevel = level;
+      ['kolay', 'orta', 'zor'].forEach(l => {
+        const btn = document.getElementById('groupLevelBtn-' + l);
+        btn.style.background = (l === level) ? '#991b1b' : 'rgba(51, 65, 85, 0.85)';
+        btn.style.borderColor = (l === level) ? '#fbbf24' : 'rgba(255, 255, 255, 0.15)';
+        btn.setAttribute('aria-pressed', l === level);
       });
     }
 
@@ -5077,7 +5141,7 @@ function soundJoker() {
     }
 
     function getShuffledGroupQuestions(count) {
-      return getQuestions(count);
+      return getQuestions(count, groupLevel);
     }
 
     function startGroupGame() {

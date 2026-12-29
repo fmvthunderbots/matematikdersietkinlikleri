@@ -2307,7 +2307,7 @@
       .glass-card { padding: 8px 10px; border-radius: 14px; }
 
       /* Giriş ekranı: modlar yan yana, liderlik tablosu sağda kendi içinde kayar */
-      #screenHome > div:first-child { display: none; }
+      #screenHome .hero-badge, #screenHome .hero-title, #screenHome .hero-desc { display: none; }
       .welcome-grid { grid-template-columns: 1.15fr .85fr; gap: 8px; align-items: start; }
       .mode-select-box { flex-direction: row; gap: 6px; margin-bottom: 6px; }
       .mode-card { flex: 1; padding: 5px 4px; gap: 2px; flex-direction: column; text-align: center; border-radius: 12px; min-width: 0; }
@@ -2318,6 +2318,7 @@
       .student-select-box { padding: 6px 10px; margin-bottom: 6px; border-radius: 12px; }
       .student-select-box label { margin-bottom: 4px; }
       #soloStudentBox > div { display: none; }
+      #groupSettingsBox p + p { display: none; }   /* seviye seçimi ve başlat düğmesi kaydırmadan sığsın */
       .student-dropdown { padding: 7px 10px; font-size: 15px; }
       .btn-start { padding: 8px; font-size: 16px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
       .leaderboard-panel { max-height: calc(100dvh - 72px); overflow-y: auto; margin: 0 !important; align-self: start !important; padding: 6px 8px; }
@@ -2532,6 +2533,12 @@
           <div class="student-select-box" id="groupSettingsBox" style="display: none; background: rgba(15, 23, 42, 0.7); border: 1.5px solid rgba(251, 191, 36, 0.3); padding: 14px 16px; border-radius: 16px;">
             <p style="font-size: 13px; font-weight: 800; color: #fbbf24; margin-bottom: 4px;">🏛️ LEJYONERLER, GLADYATÖRLER ve SPARTAKÜSLER olarak 3 takım yarışacak!</p>
             <p style="font-size: 12px; color: #cbd5e1; margin: 0;">Her tur sırası gelen takım bir Roma kalkanı seçer; soruyu doğru çözen puanı kapar, şans kartlarına dikkat edin! Her oyunda sorular ve şans kartları yeniden karışır.</p>
+            <label style="margin-top: 10px;">🎯 Soruların Seviyesi:</label>
+            <div style="display: flex; gap: 10px; margin-top: 6px;">
+              <button onclick="setGroupLevel('kolay')" id="groupLevelBtn-kolay" class="btn-secondary" aria-pressed="false" style="flex: 1; padding: 10px;">Kolay</button>
+              <button onclick="setGroupLevel('orta')" id="groupLevelBtn-orta" class="btn-secondary" aria-pressed="true" style="flex: 1; padding: 10px; background: #991b1b; border-color: #fbbf24;">Orta</button>
+              <button onclick="setGroupLevel('zor')" id="groupLevelBtn-zor" class="btn-secondary" aria-pressed="false" style="flex: 1; padding: 10px;">Zor</button>
+            </div>
           </div>
 
           <button class="btn-start" onclick="startGame()">
@@ -4131,6 +4138,141 @@
       }
     
       /* ==========================================================
+         SEVİYELER — 1 kolay, 2 orta, 3 zor
+         Grup modunun Zor seviyesi ve düello yukarıdaki havuzun tamamını kullanır.
+         Kolay, Orta ve bireysel mod soruyu seviyesine göre seçer; genSeviye'deki
+         sorular yalnız onlara gelir. İki listede de olmayan soru tipi ortadır.
+         ========================================================== */
+      const KOLAY = /Deneysel Olasılık Kuralı/;
+      const ZOR = /Dikdörtgen Modeli|Çarpan Sayısı|Çarpanlar Toplamı|Çarpan Çiftleri|Aralıkta Sayma|A Rakamı|[A-Z] (yerine|rakamı)|Birleşik|Hem \d|2, 3 ve 5|Asal Sayıyı Bulma|Asal Olmayanı Bulma|Aralıktaki|Farklı Asal|Üslü Gösterim|Asal Çarpanların Toplamı|(Küçük|Büyük) Asal Çarpan|Ortak Asal|İki Asal|Asal Kenarlı|Kasa|EBOB|Otobüs|Üç Basamaklı Ortak|Ortak Katların Sayısı|Ortak Bölen Sayısı|Meyve|Poşetleme|Kitap|açıkta|Deneysel Olasılık \((?!Yüzde)|Ondalık Çözümleme/;
+      const seviyesi = q => q.sev || (KOLAY.test(q.badge) ? 1 : ZOR.test(q.badge + ' ' + q.text) ? 3 : 2);
+      const DAGILIM = { kolay: [1, 0], orta: [0.3, 0], bireysel: [0.25, 0.25] };   // [kolay payı, zor payı], kalanı orta
+
+      function genSeviye(out) {
+        const yaz = sev => (tpl, text, correct, cands, visual) => out.push(Object.assign(mq(`MAT.${tpl}`, text, visual || null, correct, cands), { sev }));
+        const kolay = yaz(1), orta = yaz(2);
+        const aralik = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+        const birim = (arr, b) => arr.filter(v => v > 0).map(v => `${v} ${b}`);
+
+        /* ---------- Çarpanlar ve katlar ---------- */
+        shuffleArr([8, 10, 12, 14, 15, 16, 18, 20]).slice(0, 3).forEach(n => {
+          kolay('6.1.1 · Küçük Sayının Çarpanı', `Aşağıdakilerden hangisi ${n} sayısının bir çarpanıdır?`, pickOne(factorsOf(n).filter(f => f > 1 && f < n)), aralik(3, n + 4).filter(v => n % v !== 0));
+        });
+        shuffleArr([12, 16, 18, 20, 24]).slice(0, 2).forEach(n => {
+          kolay('6.1.1 · Çarpan mı, Değil mi', `${n} sayısının çarpanı OLMAYAN sayı hangisidir?`, pickOne(aralik(3, n - 1).filter(v => n % v !== 0)), factorsOf(n));
+        });
+        shuffleArr([6, 8, 10, 12, 14, 15, 16, 18, 20]).slice(0, 2).forEach(n => {
+          const fs = factorsOf(n), fazla = pickOne(aralik(2, n - 1).filter(v => n % v !== 0));
+          kolay('6.1.1 · Bütün Çarpanlar', `${n} sayısının bütün çarpanları hangi seçenekte eksiksiz ve doğru verilmiştir?`, fs.join(', '),
+            [fs.slice(1), fs.slice(0, -1), fs.filter((_, i) => i !== 1), fs.concat(fazla).sort((a, b) => a - b)].map(a => a.join(', ')));
+        });
+        for (let i = 0; i < 2; i++) {
+          const n = rnd(3, 9), k = rnd(2, 9), m = n * rnd(2, 9), a = rnd(2, 9), b = rnd(2, 9);
+          kolay('6.1.1 · Sayının Katı', `${n} sayısının ${k} katı kaçtır?`, n * k, [n * k + n, n * k - n, n + k, n * k + 1, n * k - 1]);
+          kolay('6.1.1 · Hangisi Katıdır', `Aşağıdakilerden hangisi ${n} sayısının katıdır?`, m, [m - 2, m - 1, m + 1, m + 2]);
+          kolay('6.1.1 · Dikdörtgenin Kenarı', `Alanı ${a * b} cm² olan bir dikdörtgenin bir kenarı ${a} cm'dir. Diğer kenarı kaç cm'dir?`, `${b} cm`, birim([b - 1, b + 1, b + 2, a * b - a], 'cm').filter(s => s !== `${b} cm`));
+        }
+        shuffleArr([12, 16, 18, 20, 24, 28, 30, 32]).slice(0, 2).forEach(n => {
+          const c = factorsOf(n).length;
+          orta('6.1.1 · Kaç Çarpanı Var', `${n} sayısının kaç tane çarpanı vardır?`, `${c} tane`, birim([c - 2, c - 1, c + 1, c + 2], 'tane'));
+        });
+
+        /* ---------- Bölünebilme ---------- */
+        [2, 3, 5, 10].forEach(k => kolay('6.1.2 · İki Basamaklı Sayılar', `Bu sayılardan hangisi ${k} ile kalansız bölünür?`, mulBetween(k, 11, 99), drawNums(n => n % k !== 0, 11, 99, 4, [])));
+        kolay('6.1.2 · Birler Basamağı', '2 ile kalansız bölünebilen bir sayının birler basamağında hangi rakam bulunur?', 'Çift bir rakam (0, 2, 4, 6, 8)', ['Tek bir rakam (1, 3, 5, 7, 9)', 'Yalnızca 2', 'Yalnızca 0']);
+        kolay('6.1.2 · Birler Basamağı', '5 ile kalansız bölünebilen bir sayının birler basamağında hangi rakam bulunur?', '0 veya 5', ['Yalnızca 5', 'Yalnızca 0', '2 veya 5']);
+        kolay('6.1.2 · Birler Basamağı', '10 ile kalansız bölünebilen bir sayının birler basamağında hangi rakam bulunur?', '0', ['1', '2', '5']);
+        kolay('6.1.2 · 3 Kuralı', 'Bir sayının 3 ile kalansız bölünüp bölünmediğini anlamak için neye bakılır?', 'Rakamları toplamına', ['Birler basamağına', 'Son iki basamağına', 'İlk rakamına']);
+        for (let i = 0; i < 2; i++) {
+          const n = rnd(23, 98), t = Math.floor(n / 10) + n % 10;
+          kolay('6.1.2 · Rakamları Toplama', `${n} sayısının rakamları toplamı kaçtır?`, t, [t - 1, t + 1, t + 2, t + 3]);
+          const s = rnd(11, 60), k = pickOne([4, 5, 10]);
+          kolay('6.1.2 · Kalanı Bulma', `${s} sayısının ${k} ile bölümünden kalan kaçtır?`, s % k, aralik(0, k - 1));
+          let a, b; do { a = rnd(1, 9); b = rnd(0, 9); } while ((a + b) % 9 === 0);   // tek çözüm olsun
+          orta('6.1.2 · 9 Kuralıyla A Rakamı', `Üç basamaklı ${a}A${b} sayısı 9 ile kalansız bölündüğüne göre A kaçtır?`, 9 - (a + b) % 9, aralik(0, 9), holeSvg([a, null, b], ['A']));
+        }
+
+        /* ---------- Asal sayılar ---------- */
+        const asallar = (a, b) => aralik(a, b).filter(isPrime);
+        const BILESIK = aralik(4, 20).filter(n => !isPrime(n)), TEK_BILESIK = aralik(9, 49).filter(n => n % 2 && !isPrime(n));
+        kolay('6.1.3 · Küçük Asal Sayılar', 'Aşağıdakilerden hangisi asal sayıdır?', pickOne(asallar(2, 19)), BILESIK);
+        kolay('6.1.3 · Asal Olmayan Küçük Sayı', 'Aşağıdakilerden hangisi asal sayı değildir?', pickOne(BILESIK), asallar(2, 19));
+        kolay('6.1.3 · Asal Sayıyı Tanıma', 'En küçük asal sayı kaçtır?', '2', ['0', '1', '3']);
+        kolay('6.1.3 · Asal Sayıyı Tanıma', 'Bir asal sayının kaç tane çarpanı vardır?', '2 tane', ['1 tane', '3 tane', '4 tane']);
+        kolay('6.1.3 · Asal Sayıyı Tanıma', "10'dan küçük asal sayılar hangi seçenekte eksiksiz ve doğru verilmiştir?", '2, 3, 5, 7', ['1, 2, 3, 5, 7', '2, 3, 5, 7, 9', '3, 5, 7, 9']);
+        shuffleArr([[2, 2, 3], [2, 3, 3], [2, 2, 5], [2, 3, 5], [2, 2, 7], [3, 3, 5], [2, 5, 5], [2, 3, 7]]).slice(0, 2).forEach(([a, b, c]) => {
+          kolay('6.1.3 · Çarpan Ağacını Tamamlama', `${a * b * c} = ${a} · ${b} · ? eşitliğinde ? yerine hangi asal sayı gelir?`, c, [2, 3, 5, 7, 11]);
+        });
+        shuffleArr([6, 10, 12, 14, 15, 18, 20, 21]).slice(0, 2).forEach(n => {
+          const S = distinctPrimes(n);
+          kolay('6.1.3 · Küçük Sayının Asal Çarpanları', `${n} sayısının farklı asal çarpanları hangileridir?`, listTR(S), setVariants(S).map(listTR));
+        });
+        orta("6.1.3 · 50'ye Kadar Asal Sayılar", 'Bu sayılardan hangisi asal sayıdır?', pickOne(asallar(11, 47)), TEK_BILESIK);
+        orta("6.1.3 · 50'ye Kadar Asal Olmayan", 'Bu sayılardan hangisi asal sayı değildir?', pickOne(TEK_BILESIK), asallar(11, 47));
+        shuffleArr([24, 28, 30, 36, 40, 42, 45, 50, 54, 56, 60]).slice(0, 2).forEach(n => {
+          const S = distinctPrimes(n);
+          orta('6.1.3 · Asal Çarpanları Bulma', `${n} sayısının farklı asal çarpanları hangileridir?`, listTR(S), setVariants(S).map(listTR));
+        });
+        shuffleArr([12, 18, 20, 24, 28, 36, 40, 45, 50, 54, 56, 60]).slice(0, 2).forEach(n => {
+          const m = primeFactorMap(n);
+          orta('6.1.3 · Asal Çarpanların Çarpımı (Üslü)', `${n} sayısının asal çarpanlarının çarpımı biçiminde yazılışı hangisidir?`, pfString(m), pfVariants(m));
+        });
+
+        /* ---------- Ortak bölen ve ortak kat ---------- */
+        const cift = (g1, g2) => { const g = rnd(g1, g2), [x, y] = pickOne([[1, 2], [1, 3], [2, 3], [3, 4], [2, 5], [3, 5]]); return [g, g * x, g * y]; };
+        const ebobSec = (g, a, b) => [1, g - 1, g + 1, 2 * g, a, b].filter(v => v !== g);
+        const ekokSec = (L, a, b) => [a * b, a + b, 2 * L, L + a, L + 1].filter(v => v !== L);
+        for (let i = 0; i < 2; i++) {
+          let [g, a, b] = cift(2, 5);
+          kolay('6.1.4 · Ortak Bölen Bulma', `Aşağıdakilerden hangisi ${a} ve ${b} sayılarının ortak bölenidir?`, g, aralik(2, 12).filter(v => a % v !== 0 || b % v !== 0));
+          [g, a, b] = cift(2, 5);
+          kolay('6.1.4 · En Büyük Ortak Bölen', `${a} ve ${b} sayılarının en büyük ortak böleni kaçtır?`, g, ebobSec(g, a, b).filter(v => v > 0));
+          [g, a, b] = cift(2, 5);
+          kolay('6.1.4 · Kurdele Kesme', `${a} m ve ${b} m uzunluğundaki iki kurdele, hiç artmadan eşit ve EN UZUN parçalara kesiliyor. Bir parça kaç metredir?`, `${g} m`, birim(ebobSec(g, a, b), 'm'));
+          [g, a, b] = cift(3, 8);
+          orta("6.1.4 · İki Sayının EBOB'u", `EBOB(${a}, ${b}) kaçtır?`, g, ebobSec(g, a, b).filter(v => v > 0));
+          [g, a, b] = cift(4, 10);
+          orta('6.1.4 · Eşit Uzunlukta İpler', `${a} cm ve ${b} cm uzunluğundaki iki ip, hiç artmadan eşit ve EN UZUN parçalara ayrılıyor. Bir parça kaç cm olur?`, `${g} cm`, birim(ebobSec(g, a, b), 'cm'));
+
+          const [p, r] = shuffleArr([2, 3, 4, 5, 6]), [s, t] = shuffleArr([2, 3, 4, 5, 6]), [u, v] = shuffleArr([2, 3, 4, 5, 6]);
+          kolay('6.1.4 · Ortak Kat Bulma', `Aşağıdakilerden hangisi ${p} ve ${r} sayılarının ortak katıdır?`, lcm(p, r) * rnd(1, 2), aralik(2, 40).filter(n => (n % p === 0) !== (n % r === 0)));
+          kolay('6.1.4 · En Küçük Ortak Kat', `${s} ve ${t} sayılarının en küçük ortak katı kaçtır?`, lcm(s, t), ekokSec(lcm(s, t), s, t));
+          kolay('6.1.4 · Yanıp Sönen İki Lamba', `Bir lamba ${u} saniyede bir, öteki ${v} saniyede bir yanıyor. Birlikte yandıktan kaç saniye sonra İLK KEZ yeniden birlikte yanarlar?`, `${lcm(u, v)} saniye`, birim(ekokSec(lcm(u, v), u, v), 'saniye'));
+        }
+
+        /* ---------- Deneysel olasılık ---------- */
+        const DENEY = [
+          (n, k) => `Bir basketbolcu ${n} atış yapmış, ${k} atışı isabetli olmuştur. İsabetli atışın deneysel olasılığı kaçtır?`,
+          (n, k) => `Bir çark ${n} kez çevrilmiş, ${k} kez mavi gelmiştir. Mavi gelmesinin deneysel olasılığı kaçtır?`,
+          (n, k) => `Bir madeni para ${n} kez atılmış, ${k} kez tura gelmiştir. Tura gelmesinin deneysel olasılığı kaçtır?`,
+          (n, k) => `Son ${n} günün ${k} günü yağmurlu geçmiştir. Bir günün yağmurlu olmasının deneysel olasılığı kaçtır?`
+        ];
+        shuffleArr(DENEY).slice(0, 3).forEach(f => {
+          const n = pickOne([5, 10, 20]), k = pickOne(aralik(2, n - 1).filter(v => gcd(v, n) === 1));
+          kolay('6.6.1 · Az Denemeli Deney', f(n, k), `${k} / ${n}`, [`${n - k} / ${n}`, `${n} / ${k}`, `${k} / ${n + k}`, `1 / ${n}`]);
+          const N = pickOne([10, 12, 15, 20, 24, 30]), K = pickOne(aralik(2, N - 2).filter(v => gcd(v, N) > 1));
+          orta('6.6.1 · Sadeleşen Deneysel Olasılık', f(N, K), fp(K, N), [fp(N - K, N), fp(K + 1, N), fp(K - 1, N), fp(N, K)]);
+        });
+        const n1 = pickOne([10, 20, 30]), k1 = rnd(2, 8), n2 = pickOne([10, 20]), k2 = pickOne([3, 4, 6, 7]);
+        kolay('6.6.1 · Deneme Sayısı', `Bir çark ${n1} kez çevrilmiş, ${k1} kez kırmızı gelmiştir. Bu deneyde toplam deneme sayısı kaçtır?`, n1, [k1, n1 - k1, n1 + k1]);
+        kolay('6.6.1 · Öteki Sonuç', `Bir madeni para ${n2} kez atılmış, ${k2} kez tura gelmiştir. Kaç kez yazı gelmiştir?`, `${n2 - k2} kez`, [`${k2} kez`, `${n2} kez`, `${n2 + k2} kez`]);
+        kolay('6.6.1 · Hiç ve Her Zaman', 'Bir deneyde istenen olay 10 denemenin hiçbirinde gerçekleşmemiştir. Bu olayın deneysel olasılığı kaçtır?', '0', ['1', '10', '1 / 10']);
+        kolay('6.6.1 · Hiç ve Her Zaman', 'Bir deneyde istenen olay 10 denemenin hepsinde gerçekleşmiştir. Bu olayın deneysel olasılığı kaçtır?', '1', ['0', '10', '1 / 10']);
+
+        /* ---------- Ondalık gösterim ---------- */
+        const BASAMAK = ['Onlar', 'Birler', 'Onda birler', 'Yüzde birler'];
+        for (let i = 0; i < 2; i++) {
+          let R = shuffleArr(aralik(1, 9)).slice(0, 4), j = rnd(0, 3);
+          kolay('6.1.5 · Basamağın Adı', `${R[0]}${R[1]},${R[2]}${R[3]} sayısında ${R[j]} rakamı hangi basamaktadır?`, BASAMAK[j], BASAMAK);
+          R = shuffleArr(aralik(1, 9)).slice(0, 4); j = rnd(0, 3);
+          kolay('6.1.5 · Hangi Rakam', `${R[0]}${R[1]},${R[2]}${R[3]} sayısında ${BASAMAK[j].toLowerCase()} basamağında hangi rakam vardır?`, R[j], R);
+          const [a, b, c, d] = R, ac = (x, ex, y, ey) => expansion([{ d: x, e: ex }, { d: y, e: ey }]);
+          kolay('6.1.5 · Kısa Çözümleme', `${a},${b} sayısının çözümlenmiş hâli hangisidir?`, ac(a, 0, b, -1), [ac(b, 0, a, -1), ac(a, 1, b, 0), ac(a, 0, b, -2), ac(a, 1, b, -1)]);
+          kolay('6.1.5 · Kısa Çözümlemeden Sayı', `Çözümlenmiş hâli ${ac(c, 0, d, -1)} olan sayı hangisidir?`, `${c},${d}`, [`${d},${c}`, `${c}${d}`, `${c},0${d}`, `0,${c}${d}`]);
+        }
+      }
+
+      /* ==========================================================
          HAVUZ ÜRETİMİ VE SEÇİCİ
          ========================================================== */
       function generate() {
@@ -4149,9 +4291,12 @@
       function saveSeen(list) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(list.slice(-SEEN_MAX))); } catch (e) { /* yerel kayıt yoksa sorun değil */ } }
     
       // basePool: elle hazırlanmış (eski) sorular; dinamik havuza eklenir.
-      function select(n, basePool, markSeen) {
+      // seviye: kolay, orta ya da bireysel (DAGILIM); başka değerde havuzun tamamından seçer.
+      function select(n, basePool, markSeen, seviye) {
         if (markSeen === undefined) markSeen = true;
+        const pay = DAGILIM[seviye];
         const merged = generate().concat(basePool || []);
+        if (pay) genSeviye(merged);
         const seenList = loadSeen();
         const seen = new Set(seenList);
         const groups = {}; KAZ_ORDER.forEach(k => { groups[k] = []; });
@@ -4160,7 +4305,7 @@
           const kz = q.kaz || String(q.badge).split(' ')[0];
           if (!groups[kz] || textSeen.has(q.text)) return;
           textSeen.add(q.text);
-          q.kaz = kz; q.tpl = q.tpl || q.badge;
+          q.kaz = kz; q.tpl = q.tpl || q.badge; q.sev = seviyesi(q);
           groups[kz].push(q);
         });
     
@@ -4168,19 +4313,22 @@
         const slots = [];
         while (slots.length < n) shuffleArr(bag).forEach(k => { if (slots.length < n) slots.push(k); });
     
+        const kolaySay = pay ? Math.round(n * pay[0]) : 0, zorSay = pay ? Math.round(n * pay[1]) : 0;
+        const sevler = pay ? shuffleArr(slots.map((_, i) => (i < kolaySay ? 1 : i < kolaySay + zorSay ? 3 : 2))) : [];
+
         const chosen = [], used = new Set(), tplCount = {};
-        const pickFrom = list => {
+        const pickFrom = (list, sev) => {
           let best = null, bestScore = Infinity;
           for (const q of list) {
-            if (used.has(q.text)) continue;
+            if (used.has(q.text) || (sev && q.sev !== sev)) continue;
             const sc = (seen.has(qHash(q)) ? 6 : 0) + (tplCount[q.tpl] || 0) * 2;
             if (sc < bestScore) { bestScore = sc; best = q; if (sc === 0) break; }
           }
           return best;
         };
-        slots.forEach(k => {
-          let q = pickFrom(groups[k]);
-          if (!q) { for (const kk of KAZ_ORDER) { q = pickFrom(groups[kk]); if (q) break; } }
+        slots.forEach((k, i) => {
+          let q = pickFrom(groups[k], sevler[i]);
+          if (!q) { for (const kk of KAZ_ORDER) { q = pickFrom(groups[kk], sevler[i]); if (q) break; } }
           if (q) { chosen.push(q); used.add(q.text); tplCount[q.tpl] = (tplCount[q.tpl] || 0) + 1; }
         });
     
@@ -4212,7 +4360,7 @@
         if (/^\d+$/.test(corrStr)) {
           let num = parseInt(corrStr) + offset * 3;
           alt = `${num}`;
-        } else if (corrStr.endsWith(" cm") || corrStr.endsWith(" m") || corrStr.endsWith(" kg") || corrStr.endsWith(" TL") || corrStr.endsWith(" gün") || corrStr.endsWith(" dk") || corrStr.endsWith(" sn")) {
+        } else if (corrStr.endsWith(" cm") || corrStr.endsWith(" km") || corrStr.endsWith(" m") || corrStr.endsWith(" kg") || corrStr.endsWith(" TL") || corrStr.endsWith(" gün") || corrStr.endsWith(" dk") || corrStr.endsWith(" sn")) {
           const parts = corrStr.split(" ");
           const unit = parts[1];
           const num = parseInt(parts[0]) + offset * 4;
@@ -4283,7 +4431,7 @@
           `${item.area} doğal sayısının toplam kaç tane çarpanı vardır?`,
           null,
           `${item.factors} tane`,
-          [`${parseInt(item.factors) + 2} tane`, `${parseInt(item.factors) > 3 ? parseInt(item.factors) - 2 : 4} tane`, "7 tane"]
+          [`${parseInt(item.factors) + 2} tane`, `${parseInt(item.factors) > 3 ? parseInt(item.factors) - 2 : 4} tane`, "7 tane", "10 tane"]
         ));
       });
 
@@ -4563,7 +4711,7 @@
           `${pf.num} sayısının FARKLI ASAL ÇARPANLARI hangileridir?`,
           pf.svg,
           pf.factors,
-          ["2, 3, 5 ve 7", "2 ve 5", "3 ve 5"]
+          ["2, 3, 5 ve 7", "2 ve 5", "3 ve 5", "2 ve 3"]
         ));
 
         pool.push(makeQuestion(
@@ -4571,7 +4719,7 @@
           `${pf.num} sayısının asal çarpanlarının çarpımı biçimindeki üslü ifadesi hangisidir?`,
           null,
           pf.exp,
-          [pf.exp.replace("²", ""), pf.exp.replace("3", "9"), "2 · 3 · 5"]
+          [pf.exp.replace("²", ""), pf.exp.replace("3", "9"), "2 · 3 · 5", "2² · 3 · 7"]
         ));
       });
 
@@ -4805,7 +4953,8 @@
           [
             d.expanded.replace("1/1000", "1/100"),
             d.expanded.replace("1/10", "1/100"),
-            d.expanded.replace("·10", "·100")
+            d.expanded.replace("·10", "·100"),
+            d.expanded.replace("·1 ", "·10 ")
           ]
         ));
       });
@@ -4852,11 +5001,11 @@
 
     // n soru seç: 6 kazanıma dengeli dağıtır, aynı soru tipini art arda vermez,
     // bu tarayıcıda daha önce sorulmuş soruları en sona bırakır.
-    function getQuestions(n) {
-      return ArenaPool.select(n, generateStaticPool());
+    function getQuestions(n, seviye) {
+      return ArenaPool.select(n, generateStaticPool(), true, seviye);
     }
 
-    // Bireysel mod ve düello için 15'lik soru seti
+    // Düello için 15'lik soru seti
     function getShuffled15Questions() {
       return getQuestions(15);
     }
@@ -4865,6 +5014,7 @@
        OYUN DURUM DEĞİŞKENLERİ
        ========================================================== */
     let currentMode = 'solo';
+    let groupLevel = 'orta';   // grup modunun seviyesi: kolay, orta, zor
     let currentQuestions = [];
     let currentQIndex = 0;
     let score = 0;
@@ -4926,6 +5076,16 @@
         }
       });
       playTone(480, 'sine', 0.08, 0.1);
+    }
+
+    function setGroupLevel(level) {
+      groupLevel = level;
+      ['kolay', 'orta', 'zor'].forEach(l => {
+        const btn = document.getElementById('groupLevelBtn-' + l);
+        btn.style.background = (l === level) ? '#991b1b' : 'rgba(51, 65, 85, 0.85)';
+        btn.style.borderColor = (l === level) ? '#fbbf24' : 'rgba(255, 255, 255, 0.15)';
+        btn.setAttribute('aria-pressed', l === level);
+      });
     }
 
     function showScreen(screenId) {
@@ -4990,7 +5150,7 @@
       sessionStorage.setItem('current_gladiator_name', verifiedName);
 
       // Durumları Sıfırla
-      currentQuestions = getShuffled15Questions();
+      currentQuestions = getQuestions(TOTAL_QUESTIONS, 'bireysel');
       currentQIndex = 0;
       score = 0;
       correctCount = 0;
@@ -6065,7 +6225,7 @@
     }
 
     function getShuffledGroupQuestions(count) {
-      return getQuestions(count);
+      return getQuestions(count, groupLevel);
     }
 
     function startGroupGame() {
