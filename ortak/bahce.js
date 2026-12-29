@@ -28,7 +28,7 @@ const KARDAN_YER = [[.36, .72], [.41, .8], [.36, .885]];   // kardan adamların 
 const KIZAK = {dip: [.905, .468], yan: [.93, .318], tepe: [.945, .305], alt: [.95, .468], cikSure: 2.6, kaySure: 1.1};
 // Tek noktalar (sahanın oranı), alan içi üst paylar ve yaklaşma uzaklıkları (*R: karakter eni b cinsinden).
 // Bu tabloları ve ALAN, KANTIN, GEZI_YOL... tablolarını 3B görünüm (ortak/uc_boyut/bahce3b.js) kendi yerleşimiyle değiştirir; oyunların kuralları aynı kalır.
-const YER = {cam: [.5, .56], dogus: [.42, .53], okulKapi: [.5, .21], kardanAdam: [.5, .76], aydin: [.865, .405], guvenlik: [.57, .255], ust: .07, pay: .05, payKendi: .02, soruPay: .02,
+const YER = {cam: [.5, .56], dogus: [.42, .53], okulKapi: [.5, .21], kardanAdam: [.5, .76], aydin: [.865, .417], guvenlik: [.57, .255], ust: .07, pay: .05, payKendi: .02, soruPay: .02,
   kapiR: .55, kardanR: .9, camR: 1.3, yapiR: 1.4, yapiAlt: .035, sandikR: .7, yassi: 1.4, serbest: [.02, .16, .98, .99]};
 function bahceOlcu(){ const saha = $('saha'); return [saha.clientWidth, saha.clientHeight]; }
 function ayrilYer(o, W, H){ o.y = .53 * H; o.x = sinirla(o.x, .03 * W, .97 * W); }   // alanın kenarındaki yola çıkar
@@ -130,9 +130,9 @@ function zeminSvg(W, H, b, camYeri = () => true){
   const catiIsik = `<path d="${isikYol}" stroke="#1f2937" stroke-width="1.2" fill="none"/>${ampul}`;
   // Yazlık kantin kulübesi: ahşap gövde, çizgili dalgalı tente (üstü karlı), tabela, tezgâhta renkli ürünler, önünde paspas
   // Kulübe bu kutuya çizilir, sonra alt-ortasından KANTIN kutusuna küçültülür (karakterlere göre devasa durmasın); paspas küçülmez.
-  const [kx0, ky0, kx1, ky1] = [.78, .285, .91, .44], ks = (KANTIN[2] - KANTIN[0]) / (kx1 - kx0), kw = kx1 - kx0, serit = 8, sw = (kw + .02) / serit, tY0 = ky0 - .005, tY1 = ky0 + .05;
+  const [kx0, ky0, kx1, ky1] = [.78, .253, .91, .44], ks = (KANTIN[2] - KANTIN[0]) / (kx1 - kx0), kw = kx1 - kx0, serit = 8, sw = (kw + .02) / serit, tY0 = ky0 - .005, tY1 = ky0 + .028;
   const tente = Array.from({length: serit}, (_, i) => { const a = kx0 - .01 + i * sw;
-    return `<path d="M${X(a)} ${Y(tY0)} H${X(a + sw)} L${X(a + sw)} ${Y(tY1)} Q${X(a + sw / 2)} ${Y(tY1 + .025)} ${X(a)} ${Y(tY1)} Z" fill="${i % 2 ? '#fff' : '#ef4444'}"/>`; }).join('');
+    return `<path d="M${X(a)} ${Y(tY0)} H${X(a + sw)} L${X(a + sw)} ${Y(tY1)} Q${X(a + sw / 2)} ${Y(tY1 + .02)} ${X(a)} ${Y(tY1)} Z" fill="${i % 2 ? '#fff' : '#ef4444'}"/>`; }).join('');
   const urunler = ['#f472b6', '#facc15', '#60a5fa', '#34d399', '#fb923c', '#a78bfa'].map((c, i) =>
     `<circle cx="${X(kx0 + .02 + i * (kw - .04) / 5)}" cy="${Y(ky1 - .075)}" r="${Math.min(X(.008), Y(.014))}" fill="${c}"/>`).join('');
   const kantin = `<g transform="translate(${X(KANTIN_KAPI[0])} ${Y(ky1)}) scale(${ks}) translate(${-X(KANTIN_KAPI[0])} ${-Y(ky1)})"><ellipse cx="${X((kx0 + kx1) / 2)}" cy="${Y(ky1) + 2}" rx="${X(kw * .62)}" ry="${Y(.02)}" fill="#000" opacity=".18"/>
@@ -460,7 +460,7 @@ function bahceKur(ilk){
   const gb = b * 1.3, gorevli = [['aydin', 'Aydın Abi', 'ogr_aydin', Math.PI, true], ['guvenlik', 'Güvenlik', 'ogr_guvenlik', -Math.PI / 2]].map(([yer, ad, karakter, yon, ic]) => {
     const el = document.createElement('div'), o = {el, ad, giy: {karakter}, yon, ic, x: YER[yer][0] * W, y: YER[yer][1] * H};
     el.className = 'ogr gorevli'; el.style.width = gb + 'px'; el.innerHTML = `<span class="ad">${ad}</span>` + avatar({karakter, arka: ''});
-    if (ic) el.style.clipPath = 'inset(-60px -60px 40% -60px)';   // tezgâhın arkasında: belden aşağısı görünmez
+    if (ic) { el.style.clipPath = 'inset(-60px -60px 50% -60px)'; el.firstChild.style.marginBottom = '-9px'; }   // tezgâhın arkasında: belden aşağısı görünmez; adı başıyla tentenin arasında
     el.style.transform = `translate(${o.x - gb / 2}px, ${o.y - gb * 1.1}px)`; el.style.zIndex = Math.round(o.y); saha.appendChild(el); return o; });
   const toplar = {}, s = b * .28;
   bahce = {W, H, b, s, ogr, toplar, park, kis, pota: potaYeri(W, H, b), icerde, yap, P, hedef: null, kapidaydi: true, degis: rasgele(8, 12), son: performance.now(), raf: 0, noel, gorevli, yb, sn: senlikMi(), saat: 60, dekor};
@@ -471,7 +471,7 @@ function bahceKur(ilk){
   saha.insertAdjacentHTML('beforeend', isikSvg(W, H));
   if (!adlar.length) saha.insertAdjacentHTML('beforeend', '<div class="bh-ipucu" style="bottom:auto;top:12px">Bahçe şimdilik sakin. Arkadaşların oynadıkça burası dolacak!</div>');
   if (typeof senlikKur === 'function') senlikKur(bahce, ilk);   // şenlik bitince yalnız kazanılmış yapıları çizer
-  if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun' : 'Ok tuşları ya da WASD ile yürü, istediğin yere tıkla'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
+  if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun, iki kez hızlı dokununca koşarsın' : 'Ok tuşları ya da WASD ile yürü ya da bir yere tıkla. İki kez hızlı basınca koşarsın'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
   bahce.raf = requestAnimationFrame(bahceAdim);
 }
 function oyuncuAvatarYenile(){
@@ -644,17 +644,20 @@ function karYag(B, now, dt){
 
 /* ----- Oyuncu kontrolü ----- */
 const tuslar = new Set();
+// Koşma: aynı yöne iki kez hızlı basınca (dokunmatikte yere ya da tekere iki kez hızlı dokununca) bırakana ya da varana kadar koşar
+const KOSU_HIZ = 1.75; let kosu = false, sonBas = {k: '', t: 0};
+const ciftBas = (k, t) => { const c = k === sonBas.k && t - sonBas.t < 400; sonBas = {k, t}; return c; };   // t: olayın kendi saati (yavaş bilgisayarda kare takılsa da doğru)
 const YON = {ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0]};
 addEventListener('keydown', e => {
   if (aktifEkran !== 'ekBahce' || document.querySelector('.pen-arka') || !YON[e.code] || e.target.tagName === 'INPUT') return;
-  e.preventDefault(); tuslar.add(e.code); if (bahce) bahce.hedef = null;
+  e.preventDefault(); if (!e.repeat) kosu = ciftBas(e.code, e.timeStamp) || kosu && tuslar.size > 0; tuslar.add(e.code); if (bahce) bahce.hedef = null;
 });
 addEventListener('keyup', e => tuslar.delete(e.code));
-addEventListener('blur', () => tuslar.clear());
+addEventListener('blur', () => { tuslar.clear(); kosu = false; });
 $('saha').addEventListener('pointerdown', e => {
   if (!bahce || bahce.P.katildi) return;
   const r = $('saha').getBoundingClientRect();
-  bahce.hedef = [e.clientX - r.left, e.clientY - r.top];
+  bahce.hedef = [e.clientX - r.left, e.clientY - r.top]; kosu = ciftBas('yer', e.timeStamp);
 });
 // Kantin gövdesine girilmez; sınırlar sahanın oranı.
 function engelde(B, x, y){
@@ -666,7 +669,7 @@ function oyuncuYuru(B, o, dt){
   let dx = 0, dy = 0;
   tuslar.forEach(k => { dx += YON[k][0]; dy += YON[k][1]; });
   if (!dx && !dy && B.hedef) { const ex = B.hedef[0] - o.x, ey = B.hedef[1] - o.y, d = Math.hypot(ex, ey); if (d > 6) { dx = ex / d; dy = ey / d; } else B.hedef = null; }
-  const m = Math.hypot(dx, dy) || 1, hh = o.hiz, yum = 1 - Math.pow(.002, dt);
+  const m = Math.hypot(dx, dy) || 1, hh = o.hiz * (kosu ? KOSU_HIZ : 1), yum = 1 - Math.pow(.002, dt);
   o.vx += (dx / m * hh - o.vx) * yum; o.vy += (dy / m * hh - o.vy) * yum;
   const [x0, y0, x1, y1] = OYUNCU_SINIR;
   const nx = sinirla(o.x + o.vx * dt, x0 * W, x1 * W), ny = sinirla(o.y + o.vy * dt, y0 * H, y1 * H);
@@ -676,7 +679,7 @@ function oyuncuYuru(B, o, dt){
   const v = Math.hypot(o.vx, o.vy);
   if (Math.abs(o.vx) > b * .15) o.sola = o.vx < 0;
   o.el.classList.toggle('yuru', v > b * .2); o.el.classList.toggle('sola', !!o.sola);
-  o.el.style.setProperty('--adim', '.36s');
+  o.el.style.setProperty('--adim', kosu ? '.22s' : '.36s');
   return oyuncuYer(B, o);
 }
 // Oyuncunun durduğu yer: kantin kapısı (true: içeri girdi) ve katılma sorusu.

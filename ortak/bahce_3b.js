@@ -40,6 +40,7 @@
 .uc-oyunda .saha.uc>.uc-joy{display:none!important}
 @media (pointer:coarse){.uc-acik:not(.uc-oyunda) .bo-kutu{left:140px}}
 @media (max-width:767px),(max-height:560px){.uc-harita{width:120px;height:75px;left:8px;top:8px;border-width:2px}.uc-joy{width:96px;height:96px}.uc-dugme{right:8px;bottom:8px;padding:7px 11px;font-size:12px;border-width:2px}.uc-acik #btnAyril{bottom:58px}}
+@media (max-width:560px){.uc-acik #bhSoru{top:90px}}   /* küçük haritanın altında */
 @media (pointer:coarse) and (max-width:767px),(pointer:coarse) and (max-height:560px){.uc-acik:not(.uc-oyunda) .bo-kutu{left:8px;padding-left:110px}}
 @media (pointer:coarse) and (max-width:560px){.uc-acik:not(.uc-oyunda) .bo-kutu{bottom:48px}}   /* "Tepeden gör" ile çakışmasın */
 </style>`);

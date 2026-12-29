@@ -229,7 +229,7 @@ function bahceKur(ilk){
   ['futbol', 'basket', 'voleybol'].forEach(k => { if (say[k]) topEkle(bahce, k); });
   saha.insertAdjacentHTML('beforeend', isikSvg(W, H));
   if (!adlar.length) saha.insertAdjacentHTML('beforeend', '<div class="bh-ipucu" style="bottom:auto;top:12px">Bahçe şimdilik sakin. Arkadaşların oynadıkça burası dolacak!</div>');
-  if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun' : 'Ok tuşları ya da WASD ile yürü, istediğin yere tıkla'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
+  if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun, iki kez hızlı dokununca koşarsın' : 'Ok tuşları ya da WASD ile yürü ya da bir yere tıkla. İki kez hızlı basınca koşarsın'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
   bahce.raf = requestAnimationFrame(bahceAdim);
 }
 function oyuncuAvatarYenile(){
@@ -282,17 +282,20 @@ function parkAdim(B, now, dt){
 
 /* ----- Oyuncu kontrolü ----- */
 const tuslar = new Set();
+// Koşma: aynı yöne iki kez hızlı basınca (dokunmatikte yere iki kez hızlı dokununca) bırakana ya da varana kadar koşar
+const KOSU_HIZ = 1.75; let kosu = false, sonBas = {k: '', t: 0};
+const ciftBas = (k, t) => { const c = k === sonBas.k && t - sonBas.t < 400; sonBas = {k, t}; return c; };   // t: olayın kendi saati (yavaş bilgisayarda kare takılsa da doğru)
 const YON = {ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0]};
 addEventListener('keydown', e => {
   if (aktifEkran !== 'ekBahce' || document.querySelector('.pen-arka') || !YON[e.code] || e.target.tagName === 'INPUT') return;
-  e.preventDefault(); tuslar.add(e.code); if (bahce) bahce.hedef = null;
+  e.preventDefault(); if (!e.repeat) kosu = ciftBas(e.code, e.timeStamp) || kosu && tuslar.size > 0; tuslar.add(e.code); if (bahce) bahce.hedef = null;
 });
 addEventListener('keyup', e => tuslar.delete(e.code));
-addEventListener('blur', () => tuslar.clear());
+addEventListener('blur', () => { tuslar.clear(); kosu = false; });
 $('saha').addEventListener('pointerdown', e => {
   if (!bahce || bahce.P.katildi) return;
   const r = $('saha').getBoundingClientRect();
-  bahce.hedef = [e.clientX - r.left, e.clientY - r.top];
+  bahce.hedef = [e.clientX - r.left, e.clientY - r.top]; kosu = ciftBas('yer', e.timeStamp);
 });
 // Kantin gövdesine girilmez; sınırlar sahanın oranı.
 function engelde(B, x, y){
@@ -304,7 +307,7 @@ function oyuncuYuru(B, o, dt){
   let dx = 0, dy = 0;
   tuslar.forEach(k => { dx += YON[k][0]; dy += YON[k][1]; });
   if (!dx && !dy && B.hedef) { const ex = B.hedef[0] - o.x, ey = B.hedef[1] - o.y, d = Math.hypot(ex, ey); if (d > 6) { dx = ex / d; dy = ey / d; } else B.hedef = null; }
-  const m = Math.hypot(dx, dy) || 1, hh = o.hiz, yum = 1 - Math.pow(.002, dt);
+  const m = Math.hypot(dx, dy) || 1, hh = o.hiz * (kosu ? KOSU_HIZ : 1), yum = 1 - Math.pow(.002, dt);
   o.vx += (dx / m * hh - o.vx) * yum; o.vy += (dy / m * hh - o.vy) * yum;
   const [x0, y0, x1, y1] = OYUNCU_SINIR;
   const nx = sinirla(o.x + o.vx * dt, x0 * W, x1 * W), ny = sinirla(o.y + o.vy * dt, y0 * H, y1 * H);
@@ -314,7 +317,7 @@ function oyuncuYuru(B, o, dt){
   const v = Math.hypot(o.vx, o.vy);
   if (Math.abs(o.vx) > b * .15) o.sola = o.vx < 0;
   o.el.classList.toggle('yuru', v > b * .2); o.el.classList.toggle('sola', !!o.sola);
-  o.el.style.setProperty('--adim', '.36s');
+  o.el.style.setProperty('--adim', kosu ? '.22s' : '.36s');
   // Kantin girişi: paspasa gelince içeri girer; bir kez çıkmadan tekrar açılmaz.
   const kapi = Math.hypot(o.x - KANTIN_KAPI[0] * W, (o.y - KANTIN_KAPI[1] * H) * 1.4) < b * .55;
   if (kapi && !B.kapidaydi && !document.querySelector('.pen-arka')) { B.kapidaydi = true; tuslar.clear(); B.hedef = null; o.vx = o.vy = 0; cancelAnimationFrame(B.raf); B.raf = 0; kantinAc(); return true; }

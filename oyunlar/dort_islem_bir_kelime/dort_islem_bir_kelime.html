@@ -306,7 +306,7 @@ input{font-family:inherit}
 .golyazi{position:absolute;left:25%;top:60%;transform:translate(-50%,-50%);font-family:'Baloo 2';font-size:2.4rem;font-weight:800;color:#fff;text-shadow:0 3px 0 #1b2140;pointer-events:none;animation:belir .3s;z-index:5001}
 .bh-ipucu{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5002;padding:8px 16px;border-radius:999px;background:rgba(11,21,51,.78);font-weight:800;font-size:.95rem;white-space:nowrap;pointer-events:none;transition:opacity .6s}
 .bh-soru{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5003;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:999px;
-  background:rgba(255,255,255,.95);color:#1e293b;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:soruGel .3s cubic-bezier(.2,1.3,.4,1);max-width:calc(100% - 20px)}
+  background:rgba(255,255,255,.95);color:#1e293b;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:soruGel .3s cubic-bezier(.2,1.3,.4,1);width:max-content;max-width:calc(100% - 20px)}
 @keyframes soruGel{from{opacity:0;transform:translate(-50%,-12px) scale(.95)}}
 .bh-soru .s-ikon{font-size:1.15rem}
 .bh-soru b{font-family:'Baloo 2',sans-serif;font-size:.95rem;line-height:1.15}
@@ -319,6 +319,7 @@ body:has(#bhSoru:not(.gizli)) .bh-ipucu[style*="top"]{visibility:hidden}   /* so
 .saha .bos{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:#1b2140;text-align:center;padding:20px}
 @media (max-width:767px){
   #ekBahce{padding:12px 60px 12px 10px}
+  .bh-ipucu{white-space:normal;width:max-content;max-width:calc(100% - 20px);text-align:center;border-radius:16px;bottom:60px}
   .bh-soru{top:8px}.bh-soru b{font-size:.88rem}
   .bh-soru button{width:38px;height:38px}
 }
