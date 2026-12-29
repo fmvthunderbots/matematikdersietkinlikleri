@@ -37,6 +37,7 @@
           "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
           "ts": { ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000" },
           "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000" },
+          "k": { ".validate": "newData.isString() && newData.val().matches(/^[0-9,]{1,60}$/)" },
           "st": { ".validate": "newData.isNumber() && newData.val() <= now" },
           "$diger": { ".validate": false }
         }

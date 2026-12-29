@@ -471,7 +471,7 @@ function bahceKur(ilk){
   saha.insertAdjacentHTML('beforeend', isikSvg(W, H));
   if (!adlar.length) saha.insertAdjacentHTML('beforeend', '<div class="bh-ipucu" style="bottom:auto;top:12px">Bahçe şimdilik sakin. Arkadaşların oynadıkça burası dolacak!</div>');
   if (typeof senlikKur === 'function') senlikKur(bahce, ilk);   // şenlik bitince yalnız kazanılmış yapıları çizer
-  if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun, iki kez hızlı dokununca koşarsın' : 'Ok tuşları ya da WASD ile yürü ya da bir yere tıkla. İki kez hızlı basınca koşarsın'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
+  if (ilk) { const ip = document.createElement('div'); ip.className = 'bh-ipucu'; ip.textContent = matchMedia('(pointer: coarse)').matches ? 'Gitmek istediğin yere dokun, art arda dokununca koşarsın' : 'Ok tuşları ya da WASD ile yürü ya da yere tıkla. Art arda basınca koşarsın'; saha.appendChild(ip); setTimeout(() => { ip.style.opacity = 0; setTimeout(() => ip.remove(), 700); }, 4500); }
   bahce.raf = requestAnimationFrame(bahceAdim);
 }
 function oyuncuAvatarYenile(){
@@ -644,15 +644,26 @@ function karYag(B, now, dt){
 
 /* ----- Oyuncu kontrolü ----- */
 const tuslar = new Set();
-// Koşma: aynı yöne iki kez hızlı basınca (dokunmatikte yere ya da tekere iki kez hızlı dokununca) bırakana ya da varana kadar koşar
-const KOSU_HIZ = 1.75; let kosu = false, sonBas = {k: '', t: 0};
-const ciftBas = (k, t) => { const c = k === sonBas.k && t - sonBas.t < 400; sonBas = {k, t}; return c; };   // t: olayın kendi saati (yavaş bilgisayarda kare takılsa da doğru)
+// Ok basılı tutulursa yürür, art arda basılırsa koşar; yere art arda tıklayınca (dokununca) da koşar. Basmalar kesilince yürüyüşe döner ya da durur.
+// Tekere iki kez hızlı dokunup tutunca bırakana kadar koşar. birakilan: iki basış arasında oyuncu durmasın diye basılı sayılan tuş.
+const KOSU_HIZ = 1.75, birakilan = new Set(); let kosu = false, kosuSaat = 0, sonBas = {k: '', t: 0};
+function ciftBas(k, t){   // t: olayın kendi saati (yavaş bilgisayarda kare takılsa da doğru)
+  const ara = k === 'yer' ? 700 : 450, c = k === sonBas.k && t - sonBas.t < ara; sonBas = {k, t};
+  if (c) { clearTimeout(kosuSaat); kosuSaat = k === 'teker' ? 0 : setTimeout(kosuBitir, ara); }
+  return c;
+}
+function kosuBitir(){ kosu = false; kosuSaat = 0; birakilan.forEach(k => tuslar.delete(k)); birakilan.clear(); }
 const YON = {ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0]};
 addEventListener('keydown', e => {
   if (aktifEkran !== 'ekBahce' || document.querySelector('.pen-arka') || !YON[e.code] || e.target.tagName === 'INPUT') return;
-  e.preventDefault(); if (!e.repeat) kosu = ciftBas(e.code, e.timeStamp) || kosu && tuslar.size > 0; tuslar.add(e.code); if (bahce) bahce.hedef = null;
+  e.preventDefault();
+  if (!e.repeat && !(YON[e.code][0] && $('saha').classList.contains('uc'))) {   // 3B'de sağ ve sol yalnız döndürür, koşturmaz
+    birakilan.forEach(k => { if (k !== e.code) tuslar.delete(k); }); birakilan.clear();
+    kosu = ciftBas(e.code, e.timeStamp) || kosu && tuslar.size > 0;
+  }
+  tuslar.add(e.code); if (bahce) bahce.hedef = null;
 });
-addEventListener('keyup', e => tuslar.delete(e.code));
+addEventListener('keyup', e => { if (kosu && kosuSaat && e.code === sonBas.k) birakilan.add(e.code); else tuslar.delete(e.code); });
 addEventListener('blur', () => { tuslar.clear(); kosu = false; });
 $('saha').addEventListener('pointerdown', e => {
   if (!bahce || bahce.P.katildi) return;
