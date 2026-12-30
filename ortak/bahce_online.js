@@ -143,7 +143,7 @@ function onPano(p, soyle, kapat){
     oner = sohbetOner(secili, harf); const dolu = secili.length || harf, y = sohbetYaz(secili, false);
     satir.innerHTML = dolu ? `${esc(y)}${y && harf ? ' ' : ''}<u>${esc(harf)}</u><i></i>` : '<i></i><span>Yazmaya başla</span>';
     $p('.bo-oneri').innerHTML = oner.l.map(k => `<button type="button" data-k="${k}">${esc(SOHBET.get(k).k)}</button>`).join('');
-    $p('.bo-ipucu').textContent = ipucu || (harf && !oner.tam ? (oner.l.length ? 'Bu kelime listede yok. Bunlardan biri olabilir mi?' : 'Bu kelime listede yok. Başka bir kelime dene.') : !oner.l.length && secili.length ? 'Cümlen hazır. Söyle’ye bas.' : ''); ipucu = '';
+    $p('.bo-ipucu').textContent = ipucu || (harf && !oner.tam ? (oner.l.length ? 'Bu kelime listede yok. Bunlardan biri olabilir mi?' : 'Bu kelime listede yok. Başka bir kelime dene.') : !oner.l.length && secili.length && sozOku(sohbetKod(secili)) ? 'Cümlen hazır. Söyle’ye bas.' : ''); ipucu = '';
     $p('[data-gonder]').classList.toggle('hazir', !!secili.length && !harf);
   };
   const sec = k => { secili.push(k); harf = ''; if (typeof sesTik === 'function') sesTik(); ciz(); };
@@ -152,7 +152,7 @@ function onPano(p, soyle, kapat){
   const bitir = () => { if (!harf) return true; if (oner.tam && oner.l.length) { sec(oner.l[0]); return true; } ciz(); return false; };   // yazılan harfleri ilk öneriye çevirir; listede yoksa çocuk kendisi seçer
   const gonder = () => {
     if (!bitir() || !secili.length) return;
-    if (soyle(secili)) secili.length = 0; else ipucu = 'Biraz bekle, sonra yeniden söyle.'; ciz();
+    if (!sozOku(sohbetKod(secili))) ipucu = 'Bu cümle bir arkadaşını üzebilir. Başka türlü söyle.'; else if (soyle(secili)) secili.length = 0; else ipucu = 'Biraz bekle, sonra yeniden söyle.'; ciz();
   };
   p.onmousedown = e => { if (e.target.closest('button')) e.preventDefault(); };   // düğmeye basınca odak yazı satırında kalsın
   p.onclick = e => {

@@ -29,13 +29,10 @@ test('seri: hafta sonu ve 1 Ocak bozmaz, boş okul günü bozar', () => {
   assert.strictEqual(takvimSeri(s(), '2026-12-10'), 0);   // takvim dışı
 });
 
-test('ödül: 30 jeton; 3. gün +50, 5. gün +100, 7. gün Kar Tilkisi; tavanı aşmaz', () => {
-  esit(takvimOdul(1, false), {jeton: 30, esya: null});
-  assert.strictEqual(takvimOdul(3, false).jeton, 80);
-  assert.strictEqual(takvimOdul(5, false).jeton, 130);
-  esit(takvimOdul(7, false), {jeton: 30, esya: 'evcil_tilki'});
-  esit(takvimOdul(7, true), {jeton: 130, esya: null});
-  for (let i = 1; i < 40; i++) assert.ok(takvimOdul(i, i > 7).jeton <= ODUL_TAVAN.takvim, i);
+test('günlük giriş ödülü: her gün ikiye katlanır, 7. gün Kar Tilkisi, 8. gün baştan; tavanı aşmaz', () => {
+  esit([1, 2, 3, 4, 5, 6, 7, 8, 9, 14].map(i => takvimOdul(i, true).jeton), [10, 20, 40, 80, 160, 320, 640, 10, 20, 640]);
+  esit(takvimOdul(7, false), {jeton: 640, esya: 'evcil_tilki'}); esit(takvimOdul(7, true), {jeton: 640, esya: null});
+  for (let i = 1; i < 71; i++) assert.ok(takvimOdul(i, i > 7).jeton <= ODUL_TAVAN.takvim, i);
 });
 
 test('kale: öğrencinin bütün oyunları sayılır (günlük sınır yok), hedef şube boyu x 10, şenlik öncesi sayılmaz', () => {

@@ -8,13 +8,15 @@ const oneri = (s, h, n) => [...sohbetOner(s ? kod(s) : [], h, n).l].map(k => SOH
 test('liste: tekrar yok, grup 100ü aşmaz, bütün öneriler listede', () => {
   assert.strictEqual(SOHBET.size, SOHBET_KOD.size, [...SOHBET.values()].map(w => w.k).filter((k, i, a) => a.indexOf(k) !== i).join(', '));
   assert.ok(SOHBET.size > 600);
-  SOHBET_LISTE.forEach(([g, l, sonra]) => { assert.ok(l.split('|').length <= 100, g); kod(sonra); });
+  SOHBET_LISTE.forEach(([g, l, sonra]) => { assert.ok(l.split('|').length <= 100, g); if (sonra) kod(sonra); });
+  assert.ok(SOHBET_LISTE.length < 100);   // veritabanı kuralı: kelime sayısı en çok 4 basamak
+  SOHBET.forEach(w => assert.ok(SOHBET_LISTE.find(g => g[0] === w.g)[2], w.g));
   kod(SOHBET_BAS.join('|')); Object.entries(SOHBET_SONRA).forEach(([k, l]) => { kod(k); kod(l); });
   SOHBET.forEach(w => assert.match(w.k, /^[A-ZÇĞİÖŞÜa-zçğıöşüâ’ ]+$/, w.k));
 });
 test('kırıcı, dışlayan ya da kişisel bilgi soran kelime listede yok', () => {
   const YASAK = 'aptal salak gerizekalı mal inek öküz ayı eşek köpek domuz maymun it top am sik göt bok çirkin şişman kötü pis yavaş deli manyak kız erkek küçük kocaman değil yok hiç git sus defol nefret vur döv öl öldür yalnız sensiz istemiyorum sevmiyorum sevgili aşk öp telefon numara numaran adres adresin ev evin evine şifre şifren gizli sır instagram tiktok whatsapp yaş yaşında soyadın noel yılbaşı'.split(' ');
-  const tek = new Set([...SOHBET.values()].filter(w => !/^(sorun yok|önemli değil)$/.test(w.k)).flatMap(w => w.k.toLocaleLowerCase('tr').split(' ')));
+  const tek = new Set([...SOHBET.values()].filter(w => !/^(sorun yok|önemli değil|bir şey değil|hiçbir fikrim yok|(jetonum|zamanım|vaktim|fikrim|acelem) yok|(hazır|emin|iyi) değilim)$/.test(w.k)).flatMap(w => w.k.toLocaleLowerCase('tr').split(' ')));
   assert.deepStrictEqual(YASAK.filter(k => tek.has(k)), []);
 });
 test('cümle: büyük harf, virgül ve son işaret kendiliğinden', () => {
@@ -36,6 +38,59 @@ test('kral, kraliçe, dost, kanka, gençler, Kore kalbi: yazınca çıkar, sesle
   assert.strictEqual(y('gençler|de|geliyor'), 'Gençler de geliyor.');
   assert.strictEqual(y('hadi|Kore kalbi|yapalım'), 'Hadi Kore kalbi yapalım!');
 });
+// Cümleyi listedeki kelimelere böler (en uzun kelime önce)
+const bol = (s, t = s.split(' ')) => { if (!t.length) return []; for (let n = Math.min(6, t.length); n; n--) { const k = SOHBET_KOD.get(t.slice(0, n).join(' ')); if (k !== undefined) { const r = bol('', t.slice(n)); if (r) return [k, ...r]; } } return null; };
+const coz = s => { const l = bol(s); assert.ok(l, 'yazılamıyor: ' + s); return sohbetCoz(sohbetKod(l)); };
+const KIRICI =
+  'sen komik|sen çok komik|komik sen|sen penguen gibi|sen kardan adam gibi|sen dinozor|sen bir dinozor|penguen sen|sen kardan adam mı|penguen misin|hamster mısın|' +
+  'kraker misin|komik misin|penguen gibi yürüyorsun|komik koşuyorsun|çok komik oynuyorsun|kardan adam gibi görünüyorsun|saçın komik|saçın çok karışık|senin saçın çok komik|' +
+  'saçın makarna gibi|saçın makarna|kıyafetin çok komik|atkın komik olmuş|eldivenin çok komik|fikrin yanlış|senin dansın komik|sen çok zor|siz çok kolay|takımınız çok kolay|' +
+  'sizin takım komik|sizin takım çok kolay|sen soğuk|sen çok soğuk|sen olmaz|o olmaz|hayır sen olmaz|seninle oynayamam|onunla oynayamam|senden sıkıldım|seninle sıkıldım|' +
+  'sıkıldım senden|onlarla gelemem|senin yanında oynayamam|sen gelirsen oynayamam|sen gelirsen gelemem|o gelince oynayamam|senden başka herkes gelsin|' +
+  'ondan başka herkes gelsin|seninle kim oynar|kim oynar seninle|onunla kim oynar|o senden daha güzel|senden daha iyi oynarım|neden geldin|niye geldin|sen neden geldin|' +
+  'neden oynuyorsun|o neden geldi|niye bakıyorsun|ne bakıyorsun|sana ne|sana ne oluyor|bana ne|çok konuşuyorsun|seni seviyorum|seni çok seviyorum|çok seviyorum seni|' +
+  'seviyorum seni|sana bayıldım|onu seviyorum|o seni seviyor|beni seviyor|seni istiyorum|seni unuttum|seni hatırlamıyorum|seni izliyorum|seni bulacağız|sana gülüyorum|' +
+  'sana güldük|ona gülelim|sana kayacağım|size kayalım|buradan yürü|oradan kay|bahçeden koşun|yaşasın gitti|sen gittin çok mutluyuz|sen oynadın kaybettik|' +
+  'senin için kaybettik|o oynayınca kaybettik|sen gelince sıkıldım|yağmur komik|öğretmen komik|öğretmen penguen gibi|arkadaşın penguen|o hamster|onlar çok komik|' +
+  'Aydın Abi komik|o verir|herkes komik|en zor sen|merhaba penguen|naber dinozor|dinozor kanka|bakın dinozor|dinozor geliyor koşun|makarna gibi|montun dedem gibi|' +
+  'sen babaannem gibi koşuyorsun|herkes oynayabilir sen izle|sen bekle biz oynayalım|herkes gelsin ama sen dur|sen dışarı yürü|sen gelirsen ben gidiyorum|' +
+  'o gelince saklanalım|sen gelince oyun bitti|eyvah yine sen|sen yine mi geldin|o hâlâ burada|bravo yine yanlış|aferin yine kaybettik|herkes çözdü bir sen|sen bile yaptın|' +
+  'dedem bile çözdü|saçın için güldük|ona bakın çok komik|onun resmi komik|başka arkadaş bulalım|sadece ikimiz buluşalım|yarın okulun önünde buluşalım ikimiz|' +
+  'benimle dans eder misin|hemen gel yoksa|okuldan sonra nerede buluşalım|gel penguen|penguen|bu dinozor|dinozor mu o|en iyi dinozor|harika bir penguen|' +
+  'o ejderha gibi konuşuyor|daire gibi|o geliyor saklanalım|o geldi gidelim|yine mi geldin|o da mı oynayacak|sonunda gitti|sen hep konuşuyorsun|sen konuşunca uykum geldi|' +
+  'komik saçın|bu ne kıyafet|kıyafetini annem giyer|herkes sana bakıyor|sana bile kolay|sizinle oynamak çok kolay|sen sadece izle|sen dışarı|başka yere yürü|' +
+  'kızağa bindim sana|saçın çok ilginç|saçın çok farklı|sen benim için özelsin|herkesi davet ettim sadece sen|yine yanlış yaptın';
+const IYI =
+  'merhaba nasılsın|kantine gidelim mi|sen de gel|ben de geliyorum|seni bekliyorum|seni gördüm|seni özledim|seni davet ediyorum|sizi bekliyoruz|sana yardım ederim|' +
+  'sana güveniyorum|senin için aldım|senin takımın çok iyi|saçın çok güzel|saçın çok güzel olmuş|atkın çok yakışmış|kıyafetin harika|fikrin çok güzel|sen çok iyi oynuyorsun|' +
+  'sen çok hızlısın|sen zor soruyu çöz|sen zor soruyu çözdün|bu soru çok zor|bu soru çok kolay|soru çok zordu|matematik çok kolay|kardan adam çok komik|' +
+  'kardan adam çok komik olmuş|bu film çok komikti|penguen çok sevimli|benim kedim çok komik|hava çok soğuk|bugün hava çok sıcak|şampiyon gibi oynuyorsun|' +
+  'sen şampiyon gibi oynadın|penguen gibi yürüyelim|ben oynayamam|bugün oynayamam|siz oynayın ben oynayamam|ben gelemem ödevim var|anlamadım yardım eder misin|' +
+  'bu soruyu anlamadım|soruyu çözemedim|canım sıkıldı oynayalım mı|biz kaybettik siz kazandınız tebrikler|kaybettim ama çok eğlendim|kar topu oynamayı çok seviyorum|' +
+  'matematiği seviyorum|futbolu çok seviyorum|en sevdiğim ders matematik dersi|favori rengim mavi|hangi oyunu oynayalım|hangi renk güzel|benimle oynar mısın|' +
+  'bizimle gelir misin|kim gelir|benimle kim oynar|kimler var|ne yapıyorsun|ne dersin|sana ne aldım|bana ne aldın|nereye gidiyorsun|neden üzgünsün|neden gelmedin|' +
+  'sen nerede oynuyorsun|sen dışarı gel|sen kalede dur|sen kaleye geç|ben kaleci|sen kaleci ol|sınavım çok zordu|sınav nasıldı|ders bitince buluşalım|oyun bitince görüşürüz|' +
+  'yarın oynayalım|kar yağınca kardan adam yapalım|şubatta tatil var|sıcak çikolata çok lezzetli|pizza yiyelim|kızak tepesinden kay|kızak tepesinden kayalım|' +
+  'buradan başlayalım|sahaya koşalım|birlikte çözelim|sen anlat ben dinliyorum|soruyu bana anlat|bana öğretir misin|sana öğretirim|size yardım ederiz|sana sürpriz yapacağız|' +
+  'onu gördün mü|o nerede|onlar kantinde|onlar geliyor|öğretmenim sınav çok zor|öğretmenim soru çok zor|öğretmen geliyor|arkadaşlar toplanın|arkadaşlarım nerede|' +
+  'annem geliyor|babam bekliyor|kaç jeton topladın|çok jeton topladım|on puan aldım|kütüphanede kitap okuyorum|robotik atölyesine gidiyorum|Asal Sayı Fırtınası oynayalım|' +
+  'Matematik Dünyası çok eğlenceli|Kesir Ninjası oynadım|kesir konusu çok zor|kesirler çok kolay|asal sayılar konusu çok eğlenceli|ödevini yaptın mı|takvimi açtım|' +
+  'kutuyu açtım|jeton kazandım|iyi oyunlar|iyi tatiller|iyi ki varsın|seninle gurur duyuyorum|seninle oynamak çok eğlenceli|seninle yarışalım|onunla oynuyoruz|' +
+  'sizinle geliyorum|senin sıran|sıra sende|sıra kimde|takımımıza gel|aynı takımdayız|kırmızı takım kazandı|hangi takım kazandı|çok yoruldum biraz dinlenelim|' +
+  'üşüdüm içeri girelim|karakterin çok şık|karakterin nereden aldın|pelerinin çok güzel|kedin çok sevimli|kar tilkin çok güzel|evcil hayvanın çok sevimli|günaydın arkadaşlar|' +
+  'kanka naber|kral hadi oynayalım|vazgeçme başarırsın|sen başarırsın|sana inanıyorum|üzülme yardım ederim|özür dilerim yanlışlıkla oldu|özür dilerim yanlış bastım|' +
+  'kusura bakma geç kaldım|yanlış anladım|cevap yanlış|bir daha dene|tatilde nereye gittin|geziye gittik|bence de çok güzel|galiba yarın kar yağacak|yarın kar yağacak mı|' +
+  'kar yağıyor çok güzel|senden özür dilerim|sizden haber bekliyorum|bilgisayarım dondu|bağlantım koptu|hemen geliyorum|beni bekle|beni yakala|bizi bekleyin|sen seç|' +
+  'sen başla|oyun başlıyor|geri sayalım|doğum günün kutlu olsun|en sevdiğim yemek köfte|senin favori rengin ne|favori hayvanın ne|penguen gördüm|hamster aldım|dinozor çizdim|' +
+  'sen dinozor çiz|çok iyisin|çok komik|ne komik|seni çok özledim|sen çok komik bir şaka yaptın|senin resmin farklı ve güzel|senin projen çok ilginç|senin kedin çok komik|' +
+  'cevabın yanlış|senin cevabın yanlış olabilir|sen yanlış anladın|sana zor mu geldi|bu soru sana kolay gelir|seninle kim geliyor|sana bin jeton|size sürpriz|' +
+  'sen bekle biz geliyoruz|sen yine kazandın|biz oynuyoruz sen de gel|sen kaymayı biliyor musun|yarın bahçede buluşalım|kantinde buluşalım|sen gelince gidelim|' +
+  'penguen gibi yürüyelim|kanka köfte yiyelim|hadi pizza yiyelim|sen gelince başlayalım|ikimiz oynayalım|penguen nerede|penguen çizelim|evcil hayvanım penguen|' +
+  'dinozor çizmeyi seviyorum|kar tanesi çok güzel|yine yanlış yaptım|o geliyor bekleyelim|sen de geldin';
+test('kelimeleri zararsız, kendisi kırıcı cümle söylenmez; gündelik cümle söylenir', () => {
+  assert.deepStrictEqual(KIRICI.split('|').filter(coz), []);
+  assert.deepStrictEqual(IYI.split('|').filter(s => !coz(s)), []);
+});
 test('ünlü uyumu', () => {
   [['oynayalım', 'mı', 'mı'], ['gidelim', 'mı', 'mi'], ['oynuyor', 'mısın', 'musun'], ['ister', 'mısın', 'misin'], ['görür', 'mü', 'mü'], ['ben', 'da', 'de'], ['o', 'de', 'da']].forEach(([k, e, b]) => assert.strictEqual(sohbetEk(e, k), b, k));
   assert.ok(oneri('gidelim', '').includes('mi')); assert.deepStrictEqual(oneri('oynuyor', 'mus', 2), ['musun', 'musunuz']); assert.ok(!oneri('', 'm').some(k => /^m[ıiuü]$/.test(k)));
@@ -52,5 +107,5 @@ test('öneri: harfle başlayan çıkar, Türkçe harfsiz ve yanlış yazan da bu
   for (const h of 'abcçdefgğhıijklmnoöprsştuüvyzqwx') sohbetOner([], h).l.forEach(k => assert.ok(SOHBET.has(k)));
 });
 test('her kelimeden sonra en az 4 öneri çıkar ve hepsi söylenebilir', () => {
-  SOHBET.forEach((w, k) => { if (w.g === 'ek' || /^ihtiyacı/.test(w.k)) return; const o = sohbetOner([k]); assert.ok(o.l.length >= 4, w.k + ' ' + o.l.length); o.l.forEach(x => assert.ok(sohbetUygun([k, x]))); });
+  SOHBET.forEach((w, k) => { if (w.g === 'ek' || /^(ihtiyacı|verir$)/.test(w.k)) return; const o = sohbetOner([k]); assert.ok(o.l.length >= 4, w.k + ' ' + o.l.length); o.l.forEach(x => assert.ok(sohbetUygun([k, x]))); });
 });
