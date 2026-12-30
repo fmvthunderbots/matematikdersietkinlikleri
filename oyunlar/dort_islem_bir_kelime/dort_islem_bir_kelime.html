@@ -181,6 +181,7 @@ input{font-family:inherit}
 .kelime-giris input{flex:1;min-width:0;padding:16px 18px;border-radius:16px;border:2px solid var(--cizgi);background:rgba(0,0,0,.3);color:#fff;font-size:1.4rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;outline:none}
 .kelime-giris input:focus{border-color:var(--kel)}
 .kelime-alt{display:flex;justify-content:center;gap:10px}
+#kelimeKart{overflow-y:auto}   /* ekrana sığmayan kısım kaydırılabilsin, kesilmesin */
 /* Dokunmatik ekranda telefon klavyesi yerine oyunun kendi harf klavyesi: ekranı kapatmaz, yazılan görünür kalır. */
 .harf-tus{display:flex;flex-direction:column;gap:5px;width:min(620px,100%);margin:0 auto}
 .harf-tus>div{display:flex;gap:4px;justify-content:center}
@@ -206,20 +207,37 @@ input{font-family:inherit}
   body.dokun .karo{width:30px;height:38px;border-radius:8px;font-size:1.35rem}
   body.dokun .bosluk{width:12px}
 }
-/* Telefon yatay: solda ipucu ve karolar, sağda cevap kutusu ve harf klavyesi */
-@media (max-height:520px) and (orientation:landscape){
-  body.dokun #kelimeKart{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:5px;align-content:start;padding:10px 12px;overflow-y:auto;
+/* Telefon ve tablet yatay: solda ipucu ve karolar, sağda cevap kutusu ve harf klavyesi (alt alta yaklaşık 850 px ister, tablette sığmıyordu) */
+@media (max-height:860px) and (orientation:landscape){
+  body.dokun #kelimeKart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:14px;align-content:start;
     grid-template-areas:"ust giris" "ipucu tus" "karo tus" "bilgi tus" "alt tus";grid-template-rows:auto auto auto auto 1fr}
   body.dokun #kelimeKart>*{width:auto;margin:0}
   body.dokun #kelimeKart .kart-ust{grid-area:ust}
-  body.dokun #kelimeKart .ipucu{grid-area:ipucu;font-size:.9rem}
-  body.dokun #kelimeKart .karolar{grid-area:karo;gap:4px;margin:0}
-  body.dokun #kelimeKart .kelime-bilgi{grid-area:bilgi;gap:14px;font-size:.8rem}
-  body.dokun #kelimeKart .kelime-bilgi b{font-size:1rem}
+  body.dokun #kelimeKart .ipucu{grid-area:ipucu;font-size:1.15rem}
+  body.dokun #kelimeKart .karolar{grid-area:karo;gap:6px}
+  body.dokun #kelimeKart .kelime-bilgi{grid-area:bilgi}
   body.dokun #kelimeKart .kelime-alt{grid-area:alt;align-self:start}
-  body.dokun #kelimeKart .kelime-giris{grid-area:giris}
-  body.dokun #kelimeKart .harf-tus{grid-area:tus;gap:5px;align-self:start;width:100%}
+  body.dokun #kelimeKart .kelime-giris{grid-area:giris;align-self:center}
+  body.dokun #kelimeKart .harf-tus{grid-area:tus;align-self:start;width:100%}
   body.dokun #kelimeKart .harf-tus button{max-width:none}
+  body.dokun .karo{width:40px;height:50px;font-size:1.6rem}
+  body.dokun .harf-tus button{height:clamp(44px,10vh,64px)}
+}
+@media (max-height:620px) and (orientation:landscape){
+  body.dokun #kelimeKart{padding:12px 16px;row-gap:7px}
+  body.dokun #kelimeKart .ipucu{font-size:1rem;line-height:1.35}
+  body.dokun #kelimeKart .karolar{margin:0}
+  body.dokun .karo{width:34px;height:42px;font-size:1.35rem}
+  body.dokun #kelimeKart .btn{padding:10px 16px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  body.dokun #kelimeKart{column-gap:14px;row-gap:5px;padding:10px 12px}
+  body.dokun #kelimeKart .ipucu{font-size:.9rem}
+  body.dokun #kelimeKart .karolar{gap:4px;margin:0}
+  body.dokun #kelimeKart .kelime-bilgi{gap:14px;font-size:.8rem}
+  body.dokun #kelimeKart .kelime-bilgi b{font-size:1rem}
+  body.dokun #kelimeKart .kelime-giris{align-self:auto}
+  body.dokun #kelimeKart .harf-tus{gap:5px}
   body.dokun .karo{width:24px;height:32px;border-radius:6px;font-size:1.1rem}
   body.dokun .bosluk{width:10px}
   body.dokun .kelime-giris input{padding:7px 10px;font-size:1rem}
