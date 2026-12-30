@@ -39,10 +39,11 @@ function takvimOdul(seri, esyaVar){
   const g = takvimGun(seri); return {jeton: TAKVIM_JETON * 2 ** (g - 1), esya: g === 7 && !esyaVar ? TAKVIM_ESYA : null};
 }
 // Haftalık yapılar. Yeni hafta = yeni satır (bas dahil, bitis hariç; id değişmez: ödül kayıtları ona bağlı). yer, ayak: taban noktası (sahanın oranı); oradaki çam çizilmez.
+// kat (isteğe bağlı): ödül o hafta içinde bitiren şubelerde bu kadar katı; girişte duyurulur (haftaBilgi).
 const YAPILAR = [
   {id: 'kale', bas: SENLIK_BAS, bitis: new Date(2026, 11, 28).getTime(), yer: .945, ayak: .235, boy: 1, ikon: '🏰', dugme: 'Kaleler', ad: 'Kardan Kale', sahip: 'Kalesi', baslik: 'Şube Kardan Kaleleri',
     ciz: e => kaleSvg(e), yalin: 'kale', iye: 'kalesi', yonelme: 'kaleye', belirtme: 'kalesini', biz: 'Kalemizi', blok: 'kar bloğu', son: 'tepesine bayrak çekilir', tamam: 'Kaleniz tamamlandı!', tamamYazi: 'Şubenizin kardan kalesi bitti, tepesinde bayrağımız dalgalanıyor.'},
-  {id: 'iglo', bas: new Date(2026, 11, 28).getTime(), bitis: new Date(2027, 0, 4).getTime(), yer: .055, ayak: .235, boy: .9, ikon: '🧊', dugme: 'İglolar', ad: 'İglo', sahip: 'İglosu', baslik: 'Şube İgloları',
+  {id: 'iglo', kat: 2.5, bas: new Date(2026, 11, 28).getTime(), bitis: new Date(2027, 0, 4).getTime(), yer: .055, ayak: .235, boy: .9, ikon: '🧊', dugme: 'İglolar', ad: 'İglo', sahip: 'İglosu', baslik: 'Şube İgloları',
     ciz: e => igloSvg(e), yalin: 'iglo', iye: 'iglosu', yonelme: 'igloya', belirtme: 'iglosunu', biz: 'İglomuzu', blok: 'kar bloğu', son: 'penguenler gelir, içinde ışıklar yanar', tamam: 'İglonuz tamamlandı!', tamamYazi: 'Şubenizin iglosu bitti, içinde sıcacık ışıklar yanıyor.'},
   {id: 'gozlemevi', bas: new Date(2027, 0, 4).getTime(), bitis: new Date(2027, 0, 11).getTime(), yer: .76, ayak: .49, boy: 1, ikon: '🔭', dugme: 'Gözlemevleri', ad: 'Yıldız Gözlemevi', sahip: 'Gözlemevi', baslik: 'Şube Yıldız Gözlemevleri',
     ciz: e => gozlemSvg(e), yalin: 'gözlemevi', iye: 'gözlemevi', yonelme: 'gözlemevine', belirtme: 'gözlemevini', biz: 'Gözlemevimizi', blok: 'buz bloğu', son: 'teleskobu gökyüzüne açılır', tamam: 'Gözlemeviniz tamamlandı!', tamamYazi: 'Şubenizin Yıldız Gözlemevi bitti, teleskobu gökyüzüne açıldı.'},
@@ -59,7 +60,10 @@ const YAPILAR = [
 ];
 const yapiAktif = (y, t = Date.now()) => t >= y.bas && t < y.bitis;
 const yapiSimdi = (t = Date.now()) => YAPILAR.filter(y => t >= y.bas).pop() || YAPILAR[0];   // bu haftanın yapısı; yarışma yoksa en son yapılan
-const yapiOdul = sira => sira === 1 ? 1000 : sira === 2 ? 500 : 200;   // en çoğu ODUL_TAVAN.kale (karakter.js)
+const yapiOdul = (sira, kat = 1) => (sira === 1 ? 1000 : sira === 2 ? 500 : 200) * kat;   // en çoğu ODUL_TAVAN.kale (karakter.js)
+const yapiKat = (y, t = Date.now()) => y.kat && t < y.bitis ? y.kat : 1;   // t: şubenin bitirdiği an; hafta geçtikten sonra bitirene normal ödül
+const katYazi = kat => String(kat).replace('.', ',') + ' katı';
+const odulYazi = kat => `İlk bitiren şubede herkese <b>${yapiOdul(1, kat)} jeton</b>, ikincide <b>${yapiOdul(2, kat)}</b>, sonra bitirenlerde <b>${yapiOdul(3, kat)}</b>!`;
 // İlerleme: şube -> {sayi, hedef, oran, sira, an}. oyunlar: [{kim, sube, ts}], subeler: Map(şube -> öğrenci sayısı). sira: hedefi dolduran oyunun saatine (an) göre bitirme sırası (bitmemişse 0, an Infinity).
 // bitiren: ödülü alınmış şube -> sırası; mevcut sonradan artsa ya da puanlar silinse de yapısı tam, sırası aynı kalır.
 // uzatma: şube -> [bas, bitis); bu aralıkta oynananlar da sayılır (geçen haftanın yarım yapısı, şube bu haftanınkini bitirince kaldığı yerden sürer).
@@ -476,16 +480,22 @@ function senlikKur(B, ilk){
   if (bahceOlcu()[0] !== W || bahceOlcu()[1] !== H) requestAnimationFrame(() => { if (bahce === B) bahceKur(false); });   // düğmeler başlığı uzattıysa bahçe yeni boyuta göre kurulsun
   isaretYenile(B);
   const cv = document.createElement('canvas'); cv.className = 'sn-fisek'; cv.width = W; cv.height = H; saha.appendChild(cv); B.sen.fisekCv = cv;
-  if (ilk) setTimeout(async () => { let G = bahce; if (!G || !G.sen || penAcik()) return;   // bahçe bu arada yeniden kurulmuş olabilir
-    if (ogrSubeleri().length > 1) return subeSec(G);   // kapanınca günlük jeton ekranı gelir (senlikAdim)
+  if (ilk) bilgiSirada = false;
+  if (ilk) setTimeout(async () => { try { let G = bahce; if (!G || !G.sen || penAcik()) return;   // bahçe bu arada yeniden kurulmuş olabilir
+    if (ogrSubeleri().length > 1) return await subeSec(G);   // kapanınca günlük jeton ekranı gelir (senlikAdim)
     await takvimTopla(G); G = bahce; if (!G || !G.sen || penAcik()) return;
-    if (odulBekleyen(G)) yapiOdulAl(G, odulBekleyen(G).y); else devamBilgi(G); }, 1200);
+    if (odulBekleyen(G)) await yapiOdulAl(G, odulBekleyen(G).y); } finally { bilgiSirada = true; } }, 1200);   // haftanın bilgisi en son gelir (senlikAdim)
 }
-// Geçen haftanın yapısını bitirmemiş şubeye girişte bilgi (kişi başı günde bir, bu cihazda).
-function devamBilgi(B){
-  const bek = devamBekleyen(), k = 'senlik_devam_' + oyuncu + '_' + gunAnahtar();
-  if (!bek || localStorage.getItem(k)) return;
+// Girişte bilgi (kişi başı günde bir, bu cihazda; öğretmene de): haftanın ödülü katlıysa o, yoksa geçen haftanın yapısını bitirmemiş şubeye o.
+let bilgiSirada = false;   // girişteki öbür pencereler (şube seçme, günlük jeton, ödül) bitti
+function haftaBilgi(B){
+  if (!bilgiSirada || (db && !dolap.length)) return; bilgiSirada = false;   // dolap gelmeden kimin neyi bitirdiği bilinmez
+  const k = 'senlik_bilgi_' + oyuncu + '_' + gunAnahtar(); if (localStorage.getItem(k)) return;
+  const kt = YAPILAR.find(y => yapiAktif(y) && y.kat), kd = kt && yapiDurum(kt), bek = devamBekleyen();
+  if (!bek && (!kt || kd.bitti)) return;
   localStorage.setItem(k, '1'); oyuncuyuDurdur(B);
+  if (kt && !kd.bitti) return pencere({ikon: kt.ikon, baslik: `${kt.ad} ödülü bu hafta ${katYazi(kt.kat)}!`,
+    metin: `Yalnız bu haftaya özel. ${odulYazi(kt.kat)}<small class="sn-not">${kd.ben ? `${esc(kd.sube)} ${kt.sahip}: %${Math.floor(kd.ben.oran * 100)}. ` : ''}Şubende oynanan her oyun bir ${kt.blok} ekler. Son gün <b>${gunYazi(kt.bitis - 1)}</b>.${yarimNot(kt)}</small>`});
   const [y, d] = bek;
   pencere({ikon: y.ikon, baslik: d.acik ? `${y.ad}: devam zamanı!` : `${y.ad} yarım kaldı, ama bitmedi!`, metin: devamYazi(y, d)});
 }
@@ -523,7 +533,7 @@ const odulVar = o => o.bitti && !ogretmen(oyuncu) && !odulAlindi('kale', o.y.id)
 const odulBekleyen = B => B.yapi.find(odulVar);
 async function yapiOdulAl(B, y){
   oyuncuyuDurdur(B);
-  const {sube, ben: {sira}} = yapiDurum(y), jeton = yapiOdul(sira);
+  const {sube, ben: {sira}, an} = yapiDurum(y), jeton = yapiOdul(sira, yapiKat(y, an.get(sube)));
   odulVer('kale', y.id, jeton, {sube, sira}); sesJeton();
   const c = await pencere({ikon: y.ikon, baslik: y.tamam, metin: `${y.tamamYazi} ${sira === 1 ? 'İlk bitiren şube siz oldunuz!' : `Şubeler arasında ${sira}. oldunuz!`} Sana <b>${jeton} jeton</b>. Bu ${y.yalin} kış boyunca bahçenizde kalacak.`, dugmeler: B.sen ? KUTLA_DUGME('Sonra') : undefined});
   if (c) kutla(y);
@@ -544,14 +554,18 @@ function kutlaGoster(B, ad, y){
   S.fisekSure = 8; saha.classList.add('sn-kutla'); clearTimeout(kutlaSay); kutlaSay = setTimeout(() => saha.classList.remove('sn-kutla'), 8000);
 }
 const gunYazi = t => new Date(t).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'long'});
+// Geçen haftanın yapısı yarımsa y'nin (bu haftanınki) penceresine eklenen not
+function yarimNot(y){
+  const once = YAPILAR[YAPILAR.indexOf(y) - 1], od = once && yapiDevam(once) && yapiDurum(once);
+  return od && od.ben && !od.bitti ? `<br>🔁 ${od.acik ? `Şimdi oynanan oyunlar ${once.yonelme} gidiyor, ${once.ad} kaldığınız yerden sürüyor (%${Math.floor(od.ben.oran * 100)}).`
+    : `Geçen haftanın ${once.ikon} ${once.ad} yapısı yarım kaldı (%${Math.floor(od.ben.oran * 100)}): ${y.ad} bitince kaldığınız yerden sürer.`}` : '';
+}
 async function yapilarAc(B, y){
   if (penAcik()) return; oyuncuyuDurdur(B);
-  const d = yapiDurum(y), {ilerleme, sube, bitti} = d, sonraki = yapiSonraki(y), once = YAPILAR[YAPILAR.indexOf(y) - 1], od = once && yapiDevam(once) && yapiDurum(once);
-  const onceNot = od && od.ben && !od.bitti ? `<br>🔁 ${od.acik ? `Şimdi oynanan oyunlar ${once.yonelme} gidiyor, ${once.ad} kaldığınız yerden sürüyor (%${Math.floor(od.ben.oran * 100)}).`
-    : `Geçen haftanın ${once.ikon} ${once.ad} yapısı yarım kaldı (%${Math.floor(od.ben.oran * 100)}): ${y.ad} bitince kaldığınız yerden sürer.`}` : '';
+  const d = yapiDurum(y), {ilerleme, sube, bitti} = d, sonraki = yapiSonraki(y);
   const sira = [...ilerleme.entries()].sort((a, c) => (a[1].sira || 99) - (c[1].sira || 99) || c[1].oran - a[1].oran || a[0].localeCompare(c[0], 'tr'));
   const satir = sira.map(([c, v]) => `<span class="sn-sube${c === sube ? ' ben' : ''}${v.oran >= 1 ? ' tam' : ''}"><span>${esc(c)}</span><u><b style="width:${Math.max(3, v.oran * 100)}%"></b></u><span>${v.oran >= 1 ? ['🥇', '🥈'][v.sira - 1] || '✅' : '%' + Math.floor(v.oran * 100)}</span></span>`).join('');
-  const kural = yapiAktif(y) ? `Şubende oynanan her oyun ${y.yonelme} bir ${y.blok} ekler, oynadığın bütün oyunlar sayılır. Son gün <b>${gunYazi(y.bitis - 1)}</b>. Bitince ${y.son}, ${y.yalin} kış boyunca bahçende kalır. İlk bitiren şubede herkese <b>${yapiOdul(1)} jeton</b>, ikincide <b>${yapiOdul(2)}</b>, sonra bitirenlerde <b>${yapiOdul(3)}</b>!${onceNot}`
+  const kural = yapiAktif(y) ? `Şubende oynanan her oyun ${y.yonelme} bir ${y.blok} ekler, oynadığın bütün oyunlar sayılır. Son gün <b>${gunYazi(y.bitis - 1)}</b>. Bitince ${y.son}, ${y.yalin} kış boyunca bahçende kalır. ${yapiKat(y) > 1 ? `<b>Bu haftaya özel ödül ${katYazi(y.kat)}:</b> ` : ''}${odulYazi(yapiKat(y))}${yarimNot(y)}`
     : yapiDevam(y) && d.ben && !bitti ? devamYazi(y, d) : `Bu yarışma ${gunYazi(y.bitis - 1)} günü bitti. Bitiren şubelerin ${y.iye} kış boyunca bahçesinde kalır.`;
   const c = await pencere({ikon: bitti ? '🏆' : y.ikon, baslik: bitti ? `${sube} ${y.belirtme} bitirdi!` : y.baslik, metin: (satir || 'Şube listesi henüz gelmedi.') +
     `<small>${kural}${sonraki && Date.now() < sonraki.bas ? ` Sıradaki yarışma <b>${gunYazi(sonraki.bas)}</b> başlıyor: ${sonraki.ikon} ${sonraki.ad}.` : ''}</small>`, dugmeler: bitti ? KUTLA_DUGME('Tamam') : undefined});
@@ -656,7 +670,7 @@ function senlikAdim(B, now, dt){
     S.kontrol = 1;
     const sube = benimSube(), yeni = dolap.filter(r => r && r.ts > fisekGorulen && r.ts > Date.now() - 60000 && gosteriGorunur(r, sube, S.adlar)).sort((a, c) => a.ts - c.ts);
     if (yeni.length) { const r = yeni[yeni.length - 1]; fisekGorulen = r.ts; if (r.islem === 'kutla') kutlaGoster(B, r.name, YAPILAR.find(y => y.id === r.yapi) || YAPILAR[0]); else fisekGoster(B, r.name, FISEK_YAZI[r.mesaj] || FISEK_YAZI[0]); }
-    isaretYenile(B); if (takvimAcilir() && !B.P.katildi && !penAcik()) takvimTopla(B);   // günün ilk girişi
+    isaretYenile(B); if (!B.P.katildi && !penAcik()) { if (takvimAcilir()) takvimTopla(B); else haftaBilgi(B); }   // günün ilk girişi
     if (camKayit().length !== S.camSay) camCiz(B);   // başkası süs taktı
   }
   const P = B.P; if (P.katildi || penAcik()) return;

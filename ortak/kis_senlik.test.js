@@ -77,8 +77,11 @@ test('yarım kalan yapı: uzatma aralığında oynananlar da sayılır, kaldığ
 });
 
 test('yapı ödülü: ilk bitiren 1000, ikinci 500, sonrakiler 200; sıra hedefi dolduran oyunun saatinden, alınmış ödülün sırası değişmez', () => {
-  const [Y, odul] = vm.runInContext('[YAPILAR, yapiOdul]', ctx), t = Y[1].bas, s = new Map([['A', 1], ['B', 1], ['C', 2], ['D', 1], ['E', 1]]);
-  esit([1, 2, 3, 4, 5].map(odul), [1000, 500, 200, 200, 200]); assert.ok(odul(1) <= ODUL_TAVAN.kale);
+  const [Y, odul, kat] = vm.runInContext('[YAPILAR, yapiOdul, yapiKat]', ctx), t = Y[1].bas, s = new Map([['A', 1], ['B', 1], ['C', 2], ['D', 1], ['E', 1]]);
+  esit([1, 2, 3, 4, 5].map(n => odul(n)), [1000, 500, 200, 200, 200]);
+  // İglo haftasına özel 2,5 katı: 3 Ocak gecesine kadar bitirene; geç bitirene ve öbür yapılara normal ödül
+  assert.strictEqual(Y[1].id, 'iglo'); esit([1, 2, 3].map(n => odul(n, kat(Y[1], Y[1].bitis - 1))), [2500, 1250, 500]); assert.strictEqual(kat(Y[1], Y[1].bitis), 1);
+  for (const y of Y) { if (y.id !== 'iglo') assert.strictEqual(kat(y, y.bas), 1, y.id); assert.ok(odul(1, kat(y, y.bas)) <= ODUL_TAVAN.kale, y.id); }
   const oyna = (sube, n, bas) => Array.from({length: n}, (_, i) => ({kim: sube, sube, ts: bas + i}));
   // A önce başladı ama 10. oyunu en son geldi; B çok oynadı ama hedefi C'den sonra doldurdu; E bitmedi. Kayıtlar karışık sırada.
   const oyun = [...oyna('B', 40, t + 500), ...oyna('A', 9, t), {kim: 'A', sube: 'A', ts: t + 9000}, ...oyna('C', 20, t + 100), ...oyna('D', 10, t + 2000), ...oyna('E', 9, t)].reverse();
