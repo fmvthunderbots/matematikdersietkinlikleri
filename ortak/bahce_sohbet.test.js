@@ -34,6 +34,7 @@ test('kral, kraliçe, dost, kanka, gençler, Kore kalbi: yazınca çıkar, sesle
   [['kral', 'kral'], ['kralic', 'kraliçe'], ['dost', 'dost'], ['kank', 'kanka'], ['gencl', 'gençler'], ['kore', 'Kore kalbi'], ['kalbi', 'Kore kalbi']].forEach(([h, k]) => assert.strictEqual(oneri('', h)[0], k));
   const y = s => sohbetYaz(kod(s));
   assert.strictEqual(y('kanka|naber'), 'Kanka, naber?');
+  assert.strictEqual(y('dost|naber'), 'Dost, naber?'); assert.strictEqual(y('dost olalım mı'), 'Dost olalım mı?');
   assert.strictEqual(y('gençler|kantine|gidelim|mi'), 'Gençler, kantine gidelim mi?');
   assert.strictEqual(y('gençler|de|geliyor'), 'Gençler de geliyor.');
   assert.strictEqual(y('hadi|Kore kalbi|yapalım'), 'Hadi Kore kalbi yapalım!');
@@ -86,6 +87,7 @@ const IYI =
   'cevabın yanlış|senin cevabın yanlış olabilir|sen yanlış anladın|sana zor mu geldi|bu soru sana kolay gelir|seninle kim geliyor|sana bin jeton|size sürpriz|' +
   'sen bekle biz geliyoruz|sen yine kazandın|biz oynuyoruz sen de gel|sen kaymayı biliyor musun|yarın bahçede buluşalım|kantinde buluşalım|sen gelince gidelim|' +
   'penguen gibi yürüyelim|kanka köfte yiyelim|hadi pizza yiyelim|sen gelince başlayalım|ikimiz oynayalım|penguen nerede|penguen çizelim|evcil hayvanım penguen|' +
+  'biz dostuz|sen çok iyi dostsun|dost olalım mı|hadi dost olalım|her zaman dost kalalım|sen benim en iyi dostumsun|dostlarım nerede|dostumla oynuyorum|dostlarımla kantine gidiyorum|yaşasın dostluk|' +
   'dinozor çizmeyi seviyorum|kar tanesi çok güzel|yine yanlış yaptım|o geliyor bekleyelim|sen de geldin';
 test('kelimeleri zararsız, kendisi kırıcı cümle söylenmez; gündelik cümle söylenir', () => {
   assert.deepStrictEqual(KIRICI.split('|').filter(coz), []);
