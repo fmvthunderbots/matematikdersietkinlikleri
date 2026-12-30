@@ -1,7 +1,7 @@
 // Kantinin kapısında Aydın Abi'nin matematik sorusu. 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) karakter.js ve pencere.js'ten SONRA yükler; sayfanın kantinAc'ı kantinciSor(sinif)'ı bekler.
 // Günde bir soru: doğru cevap KANTIN_JETON kazandırır, yanlış cevap da günün hakkını bitirir. İstemeyen çözmeden kantine girer, hakkı durur.
 // Kayıt dolapta {islem: 'odul', tur: 'kantin', anahtar: gün, miktar}: 6. sınıfta jeton bu kayıttan sayılır (jeton.js), 5. sınıfta bahceOdul kumbaraya yatırır.
-// Sayfa şunları tanımlar: dolap, oyuncu, dolapYaz, bahceOdul, ogretmen, sesJeton, sesYanlis.
+// Sayfa şunları tanımlar: dolap, oyuncu, dolapYaz, bahceOdul, hoca, sesJeton, sesYanlis.
 const KANTIN_JETON = ODUL_TAVAN.kantin;
 const KANTIN_KESIR = [[1, 2, 'yarısı'], [1, 3, 'üçte biri'], [1, 4, 'dörtte biri'], [1, 5, 'beşte biri'], [2, 3, 'üçte ikisi'], [3, 4, 'dörtte üçü'], [2, 5, 'beşte ikisi'], [3, 5, 'beşte üçü'], [5, 6, 'altıda beşi'], [3, 8, 'sekizde üçü']];
 const KANTIN_PAKET = [['4’lü', '6’lı', 12], ['6’lı', '8’li', 24], ['6’lı', '9’lu', 18], ['8’li', '12’li', 24], ['4’lü', '10’lu', 20], ['10’lu', '15’li', 30], ['9’lu', '12’li', 36]];
@@ -33,7 +33,7 @@ function kantinSoru(sinif, r = Math.random){
 }
 
 async function kantinciSor(sinif){
-  const g = new Date(), gun = `${g.getFullYear()}-${g.getMonth() + 1}-${g.getDate()}`, og = ogretmen(oyuncu);
+  const g = new Date(), gun = `${g.getFullYear()}-${g.getMonth() + 1}-${g.getDate()}`, og = hoca(oyuncu);
   if (dolap.some(r => r && r.name === oyuncu && r.islem === 'odul' && r.tur === 'kantin' && r.anahtar === gun)) return;
   const q = kantinSoru(sinif), ikon = avatar({karakter: 'ogr_aydin', arka: ''});
   const c = await pencere({ikon, baslik: 'Aydın Abi soruyor', metin: `${q.metin}<br><small>Doğru bilirsen <b>${KANTIN_JETON} jeton</b> kazanırsın. Günde bir hakkın var.</small>`,
@@ -44,5 +44,5 @@ async function kantinciSor(sinif){
   const son = {dugmeler: [{yazi: 'Kantine gir', tur: 'ana', deger: true}], ikon};
   if (!dogru) { sesYanlis(); await pencere({...son, baslik: 'Olmadı, ama üzülme!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Yarın yeni bir soru sorarım.`}); return; }
   sesJeton(); if (!og) bahceOdul(KANTIN_JETON, 'kantin');
-  await pencere({...son, baslik: 'Aferin, doğru!', metin: og ? og.misafir ? 'Harikasın!' : 'Harikasınız öğretmenim!' : `<b>${KANTIN_JETON} jeton</b> kazandın. Yarın yeni bir soru sorarım.`});
+  await pencere({...son, baslik: 'Aferin, doğru!', metin: og ? 'Harikasınız öğretmenim!' : `<b>${KANTIN_JETON} jeton</b> kazandın. Yarın yeni bir soru sorarım.`});
 }

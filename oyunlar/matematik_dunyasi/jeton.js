@@ -58,8 +58,9 @@ function jetonKazanilan(veri, liste){
 // 4 İşlem 1 Kelime'deki dolapDurum mantığı + okul yılı süzgeci + harcanan jeton (fiyat kayıttan değil ESYA'dan).
 // Zamdan (FIYAT_ZAM_TS) önceki alım eski fiyattan sayılır.
 // ogretmenKar verilirse (öğretmen): dolabında her şey var, satın almadan giyer; kendi karakteriyle başlar, başkasını giyip geri dönebilir.
-function dolapDurumu(dolap, ad, ogretmenKar){
-  const n = adNormal(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || ogretmenKar).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
+// ogretmenKar: öğretmenin ya da misafir öğrencinin kendi karakteri; hepsi: dükkândaki her şey onda (öğretmen).
+function dolapDurumu(dolap, ad, ogretmenKar, hepsi = !!ogretmenKar){
+  const n = adNormal(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || hepsi).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
   if (ogretmenKar) { sahip.add(ogretmenKar); giy.karakter = ogretmenKar; }
   let harcanan = 0, odul = 0;
   const odulGun = new Set();   // kardan adam jetonu günde bir kez, miktar kayıttan değil NOEL_JETON'dan

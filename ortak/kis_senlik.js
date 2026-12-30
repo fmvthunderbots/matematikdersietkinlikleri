@@ -325,7 +325,7 @@ function camAdlar(kayit){
 }
 async function camAc(B){
   if (penAcik()) return; oyuncuyuDurdur(B);
-  const og = ogretmen(oyuncu), kayit = camKayit(), yildizVar = kayit.some(r => r.sus === TEPE);
+  const og = ogretmen(oyuncu), bedava = hoca(oyuncu), kayit = camKayit(), yildizVar = kayit.some(r => r.sus === TEPE);
   const tur = Object.keys(SUS_AD).filter(k => SUS_FIYAT[k] && (k !== TEPE || !yildizVar));
   let sec = tur[0];
   const cevap = pencere({ikon: '🌲', baslik: `${benimSube() || 'Şube'} Çam Ağacı`, metin: `<span class="sn-cam-sayfa"><span class="sn-cam-buyuk">${camSvg(kayit)}</span>${camAdlar(kayit)}</span>` +
@@ -336,9 +336,9 @@ async function camAc(B){
   document.querySelectorAll('.pen .sn-yazi button').forEach(d => d.onclick = () => { sec = d.dataset.s; sesTik(); document.querySelectorAll('.pen .sn-yazi button').forEach(x => x.setAttribute('aria-pressed', x === d)); });
   if (!(await cevap) || bahce !== B) return;
   const fiyat = SUS_FIYAT[sec];
-  if (!og && bahceBakiye() < fiyat) { bildir(`${SUS_AD[sec]} ${fiyat} jeton; jetonun yetmiyor. Oyun oynayıp jeton topla!`, 'kotu'); return; }
+  if (!bedava && bahceBakiye() < fiyat) { bildir(`${SUS_AD[sec]} ${fiyat} jeton; jetonun yetmiyor. Oyun oynayıp jeton topla!`, 'kotu'); return; }
   if (sec === TEPE && camKayit().some(r => r.sus === TEPE)) { bildir('Tepe yıldızı az önce takıldı!', 'kotu'); return; }
-  bahceHarca(og ? 0 : fiyat, og ? {islem: 'susle', sus: sec, sube: benimSube()} : {islem: 'susle', sus: sec});
+  bahceHarca(bedava ? 0 : fiyat, og ? {islem: 'susle', sus: sec, sube: benimSube()} : {islem: 'susle', sus: sec});
   camCiz(B); sesJeton(); puf(B, YER.cam[0] * B.W, (YER.cam[1] - .12) * B.H);
   const daha = await pencere({ikon: '🌲', baslik: 'Süs takıldı!', metin: `<span class="bh-ks-on sn-cam-on">${camSvg(camKayit())}</span>${SUS_AD[sec]} şubenin çamında. Teşekkürler!`,
     dugmeler: [{yazi: 'Tamam', deger: false}, {yazi: 'Bir süs daha', tur: 'ana', deger: true}]});
@@ -437,7 +437,7 @@ const penAcik = () => !!document.querySelector('.pen-arka');
 function oyuncuyuDurdur(B){ tuslar.clear(); B.hedef = null; B.P.vx = B.P.vy = 0; }
 function odulVer(tur, anahtar, miktar, ek){
   dolapYaz(Object.assign({islem: 'odul', tur, anahtar, miktar}, ek));
-  if (miktar > 0 && !ogretmen(oyuncu)) bahceOdul(miktar, 'senlik');
+  if (miktar > 0 && !hoca(oyuncu)) bahceOdul(miktar, 'senlik');
 }
 
 function senlikKur(B, ilk){
@@ -564,10 +564,10 @@ const takvimYarin = seri => gunAnahtar() === takvimGunleri().pop() ? 'Kış Takv
 // Bahçeye her günün ilk girişinde kendiliğinden açılır (senlikAdim); toplanınca o gün bir daha çıkmaz.
 async function takvimTopla(B){
   if (penAcik() || !takvimAcilir()) return; oyuncuyuDurdur(B);
-  const og = ogretmen(oyuncu), bugun = gunAnahtar(), acilan = takvimAcilan(); acilan.add(bugun);
+  const og = hoca(oyuncu), bugun = gunAnahtar(), acilan = takvimAcilan(); acilan.add(bugun);
   const seri = takvimSeri(acilan, bugun), o = takvimOdul(seri, bahceSahip(oyuncu).has(TAKVIM_ESYA));
   await pencere({ikon: '🪙', baslik: seri === 1 ? 'Bugün geldin, jetonun hazır!' : `${seri} gündür geliyorsun!`,
-    metin: `${takvimSira(takvimGun(seri))}Her gün gelirsen jetonun <b>ikiye katlanır</b>. ${takvimYarin(seri)}<small class="sn-not">Bir okul günü gelmezsen 1. güne dönersin. Hafta sonu ve tatil seriyi bozmaz.${og ? og.misafir ? ' Senin jetonun sınırsız.' : ' Öğretmen jetonu sınırsızdır; öğrenciler de bu ekranı görür.' : ''}</small>`,
+    metin: `${takvimSira(takvimGun(seri))}Her gün gelirsen jetonun <b>ikiye katlanır</b>. ${takvimYarin(seri)}<small class="sn-not">Bir okul günü gelmezsen 1. güne dönersin. Hafta sonu ve tatil seriyi bozmaz.${og ? ' Öğretmen jetonu sınırsızdır; öğrenciler de bu ekranı görür.' : ''}</small>`,
     dugmeler: [{yazi: `🪙 ${o.jeton} jeton topla`, tur: 'ana', deger: true}]});
   if (!takvimAcilir() || gunAnahtar() !== bugun) return;   // öbür sekmede toplandı ya da gece yarısı geçti
   odulVer('takvim', bugun, o.jeton);
@@ -589,7 +589,7 @@ async function takvimAc(B){
 }
 async function sandikAc(B, s){
   oyuncuyuDurdur(B);
-  const og = ogretmen(oyuncu), anahtar = gunAnahtar() + '#' + s.n, q = noelSoru();
+  const og = hoca(oyuncu), anahtar = gunAnahtar() + '#' + s.n, q = noelSoru();
   const c = await pencere({ikon: '🧰', baslik: 'Kar Hazinesi!', metin: `Kar yığınında bir sandık buldun. Açmak için soruyu çöz:<br>${q.metin}<br><small>Bugün 3 sandık saklı. Her sandığın tek hakkı var.</small>`,
     dugmeler: [{yazi: 'Sonra', deger: null}].concat(q.secenek.map(v => ({yazi: String(v), deger: v})))});
   if (c === null || bahce !== B) return;
@@ -598,7 +598,7 @@ async function sandikAc(B, s){
   if (!og) odulVer('hazine', anahtar, dogru ? HAZINE_JETON : 0);   // yanlışta da kayıt: sandığın hakkı biter
   if (!dogru) { sesYanlis(); await pencere({ikon: '🧰', baslik: 'Olmadı!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Bu sandık boş çıktı; ötekileri bul!`}); return; }
   sesJeton();
-  bildir(og ? '🧰 Aferin' + (og.misafir ? '!' : ' öğretmenim!') : `🧰 Sandıktan ${HAZINE_JETON} jeton çıktı!`, 'iyi');
+  bildir(og ? '🧰 Aferin öğretmenim!' : `🧰 Sandıktan ${HAZINE_JETON} jeton çıktı!`, 'iyi');
 }
 async function fisekAl(B){
   if (penAcik()) return; oyuncuyuDurdur(B);

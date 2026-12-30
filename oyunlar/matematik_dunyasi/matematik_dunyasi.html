@@ -364,11 +364,12 @@ function kayitYaz(dugum, r, yerelDizi){
 }
 const dolapYaz = r => kayitYaz(DOLAP_NODE, r, dolap);
 // Giyim: öğretmen kendi karakteriyle başlar; dükkândan başka karakter giyebilir, kendi karakterine geri dönebilir.
-function giyim(ad){ const og = ogretmen(ad); return dolapDurumu(dolap, ad, og && og.kar); }
+function giyim(ad){ const og = ogretmen(ad); return dolapDurumu(dolap, ad, og && og.kar, hoca(ad)); }
+const misafirJeton = ad => (ogretmen(ad) || {}).jeton || 0;   // misafir öğrencinin başlangıç jetonu
 function cuzdan(){
-  if (ogretmen(oyuncu)) return Infinity;
+  if (hoca(oyuncu)) return Infinity;
   const d = dolapDurumu(dolap, oyuncu);
-  return Math.max(0, (kazanilan.get(adNormal(oyuncu)) || 0) + d.odul - d.harcanan);   // odul: kardan adam jetonu
+  return Math.max(0, misafirJeton(oyuncu) + (kazanilan.get(adNormal(oyuncu)) || 0) + d.odul - d.harcanan);   // odul: kardan adam jetonu
 }
 const jetonYazi = () => cuzdan() === Infinity ? 'Sınırsız' : String(cuzdan());
 function jetonGoster(){ if (oyuncu) $('bahceJeton').textContent = jetonYazi(); }
@@ -462,7 +463,7 @@ function kantinCiz(){
     else if (var_) etiket = 'Giy';
     else { etiket = `<span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}`; kapali = para < e.fiyat; }
     return `<div class="urun ${var_ ? 'sahip' : ''} ${giyili ? 'giyili' : ''}"><div class="urun-on">${avatar(Object.assign({}, giy, {[e.kat]: e.id}))}</div>
-      <div class="urun-ad">${e.ad}</div>${og && e.fiyat ? `<div class="urun-fiyat"><span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}</div>` : ''}<button class="urun-btn" data-id="${e.id}" ${kapali || (giyili && !CIKARILABILIR(e.kat)) ? 'disabled' : ''}>${etiket}</button></div>`;
+      <div class="urun-ad">${e.ad}</div>${hoca(oyuncu) && e.fiyat ? `<div class="urun-fiyat"><span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}</div>` : ''}<button class="urun-btn" data-id="${e.id}" ${kapali || (giyili && !CIKARILABILIR(e.kat)) ? 'disabled' : ''}>${etiket}</button></div>`;
   };
   $('urunler').innerHTML = panel + (kanKat === 'aksesuar'
     ? AKSESUAR.map(([k, ad]) => `<h4 class="raf-alt">${ad}</h4>` + ESYA_LISTE.filter(e => e.kat === k && satista(e, sahip)).map(kart).join('')).join('')
@@ -507,7 +508,7 @@ function ayarAc(){
 function ayarCiz(){
   const ara = adNormal($('ayarAra').value);
   const satir = liste.filter(n => !hoca(n)).map(ad => {
-    const n = adNormal(ad), d = giyim(ad), kaz = (kazanilan.get(n) || 0) + d.odul;
+    const n = adNormal(ad), d = giyim(ad), kaz = misafirJeton(ad) + (kazanilan.get(n) || 0) + d.odul;
     return {ad, kaz, har: d.harcanan, kal: Math.max(0, kaz - d.harcanan), giy: d.giy, sifre: !!sifreOzetiIlk(sifreler, ad, hoca)};
   }).filter(r => !ara || adNormal(r.ad).includes(ara));
   const metin = ayarSira === 'ad';

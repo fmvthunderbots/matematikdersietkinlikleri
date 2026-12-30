@@ -285,11 +285,12 @@ Object.assign(ESYA, {
   ogr_guvenlik: {id:'ogr_guvenlik', kat:'karakter', c:'#1f2937', c2:'#111827'}
 });
 // Misafir öğrenciler: şubesi olmayan, iki sayfaya da girebilen öğrenciler. Veritabanında students_misafir = {"Ad Soyad": "ogr_rob1"} (ad koda yazılmaz).
-// Öğretmen gibi girer (sınırsız jeton, sıralamada ayrı kutu, şube seçer) ama Ayarlar'ı açamaz: yetki sayfadaki hoca() ile sorulur.
+// Öğretmen gibi sıralamada ayrı kutuda durur ve bahçede şube seçer. Jetonda öğrenci gibidir: iki sayfanın her birinde MISAFIR_JETON ile başlar, kazanır, harcar. Ayarlar'ı açamaz; öğretmen hakkı sayfadaki hoca() ile sorulur.
+const MISAFIR_JETON = 10000;
 function misafirEkle(ogretmenler, v, siniflar){
   Object.entries(v || {}).forEach(([ad, kar]) => {
     const n = ad.trim().toLocaleUpperCase('tr-TR'), k = n.split(/\s+/);
-    if (n && /^ogr_/.test(kar) && ESYA[kar] && !ogretmenler[n]) ogretmenler[n] = {siniflar, etiket: k.length > 1 ? k.slice(0, -1).map(x => x[0] + x.slice(1).toLocaleLowerCase('tr-TR')).join(' ') + ' ' + k[k.length - 1][0] + '.' : ad.trim(), kar, misafir: true};
+    if (n && /^ogr_/.test(kar) && ESYA[kar] && !ogretmenler[n]) ogretmenler[n] = {siniflar, etiket: k.length > 1 ? k.slice(0, -1).map(x => x[0] + x.slice(1).toLocaleLowerCase('tr-TR')).join(' ') + ' ' + k[k.length - 1][0] + '.' : ad.trim(), kar, misafir: true, jeton: MISAFIR_JETON};
   });
 }
 // Yılbaşı dönemi 3 Ocak 2027 akşamı biter: dükkânın Yılbaşı sekmesi, bahçedeki ağaç, kemer, çatı ışıkları ve dolaşan kardan adam kalkar.

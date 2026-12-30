@@ -134,7 +134,7 @@ test('misafir öğrenci: öğretmenler arasına girer, yetkisi ayrı; bozuk kay�
   const l = {'AD SOYAD': {etiket: 'Öğretmen'}};
   misafirEkle(l, {'İlk Ikinci Deneme': 'ogr_rob1', 'Ad Soyad': 'ogr_rob2', 'Bozuk Kayıt': 'yok', 'Bozuk Iki': 'constructor'}, ['5-A']);
   assert.deepStrictEqual(Object.keys(l), ['AD SOYAD', 'İLK IKİNCİ DENEME']);
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(l['İLK IKİNCİ DENEME'])), {siniflar: ['5-A'], etiket: 'İlk Ikinci D.', kar: 'ogr_rob1', misafir: true});
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(l['İLK IKİNCİ DENEME'])), {siniflar: ['5-A'], etiket: 'İlk Ikinci D.', kar: 'ogr_rob1', misafir: true, jeton: 10000});
   assert.strictEqual(l['AD SOYAD'].etiket, 'Öğretmen');
   misafirEkle(l, null, []);
   const sac = ['ogr_rob1', 'ogr_rob2', 'ogr_rob3'].map(k => avatarHam({karakter: k}));

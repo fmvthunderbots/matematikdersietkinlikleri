@@ -1,7 +1,7 @@
 // Okul bahçesi: 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) ortak kullanır. Sayfanın ana <script>'inden SONRA yüklenir
 // (yüklenince #saha, #bhSoru, #btnAyril düğmelerine bağlanır). Bahçede değişiklik iki sınıfa birden yansır.
 // Elemanların adı bh- ile başlar: oyunun kendi .soru / .ipucu kutularıyla çakışmasın.
-// Sayfa şunları tanımlar: $, esc, avatar, ogretmen(ad) ({etiket}), oyuncu, aktifEkran, kisaAd, rasgele, sinirla, sesTik, sesJeton,
+// Sayfa şunları tanımlar: $, esc, avatar, ogretmen(ad) ({etiket}), hoca(ad) (misafir olmayan öğretmen mi), oyuncu, aktifEkran, kisaAd, rasgele, sinirla, sesTik, sesJeton,
 //   bahceAdlari() -> bahçedeki arkadaşların adları (oyuncu ve öğretmenler hariç), bahceGiy(ad) -> giyim nesnesi,
 //   bahcePuan() -> (ad => sayı) kalabalıkta kim önce çıksın, bahceRozet(ad) -> ad etiketinin yanına HTML, kantinAc() -> kantine girince.
 // Sayfa bahçeyi bahceKur(true) ile açar, bahceDur() ile kapatır, kantinden dönünce bahceSurdur() çağırır.
@@ -743,7 +743,7 @@ function noelSorYer(B){
 const noelSorulduMu = () => !!localStorage.getItem(noelHakki()) || dolap.some(r => r && r.name === oyuncu && r.islem === 'hediye' && new Date(r.ts).toDateString() === new Date().toDateString());
 const noelHakki = () => 'noel_' + oyuncu + '_' + new Date().toDateString();
 async function noelKonus(B){
-  const N = B.noel, P = B.P, og = ogretmen(oyuncu);
+  const N = B.noel, P = B.P, og = hoca(oyuncu);
   N.dur = 1e9; tuslar.clear(); B.hedef = null; P.vx = P.vy = 0; P.tx = P.x; P.ty = P.y;
   try {
     const q = noelSoru();
@@ -754,7 +754,7 @@ async function noelKonus(B){
     if (c !== q.cevap) { sesYanlis(); await pencere({ikon: '⛄', baslik: 'Olmadı, ama üzülme!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Yarın yeni bir soruyla gelirim!`}); return; }
     sesJeton();
     const sahip = bahceSahip(oyuncu), aday = og ? [] : NOEL_HEDIYE.filter(id => !sahip.has(id)), id = aday[Math.floor(Math.random() * aday.length)];
-    if (og) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: og.misafir ? 'Harikasın!' : 'Harikasınız öğretmenim!'}); return; }
+    if (og) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: 'Harikasınız öğretmenim!'}); return; }
     const e = id && ESYA[id];
     dolapYaz({islem: 'hediye', esya: e ? id : 'jeton', kat: e ? e.kat : 'jeton'});   // jeton bu kayıttan sayılır (6. sınıf) ya da kumbaraya girer (5. sınıf)
     bahceOdul(NOEL_JETON);

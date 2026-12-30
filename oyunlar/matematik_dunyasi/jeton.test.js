@@ -143,3 +143,10 @@ test('dolapDurumu: Kış Çamı süsü fiyatı SUS_FIYAT tablosundan düşülür
   const d = dolapDurumu([{name: A, ts: T + 1, islem: 'susle', sus: 'fener', miktar: 1}, {name: A, ts: T + 2, islem: 'susle', sus: 'yildiz'}, {name: A, ts: T + 3, islem: 'susle', sus: 'yok'}], A);
   assert.strictEqual(d.harcanan, SF.fener + SF.yildiz);
 });
+
+test('misafir öğrenci: kendi karakteriyle başlar, paralı eşya onda değildir, satın alınca jetonu harcanır', () => {
+  const A = 'Deneme Misafir', d = dolapDurumu([], A, 'ogr_rob1', false);
+  assert.strictEqual(d.giy.karakter, 'ogr_rob1'); assert.ok(d.sahip.has('ogr_rob1') && !d.sahip.has('sapka_bere'));
+  assert.strictEqual(dolapDurumu([{name: A, ts: vm.runInContext('FIYAT_ZAM_TS', ctx) + 1, islem: 'al', esya: 'sapka_bere', kat: 'sapka'}], A, 'ogr_rob1', false).harcanan, ESYA.sapka_bere.fiyat);
+  assert.ok(dolapDurumu([], A, 'ogr_batikan').sahip.has('sapka_bere'));
+});

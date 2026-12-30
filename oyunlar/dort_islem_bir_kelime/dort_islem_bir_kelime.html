@@ -850,8 +850,8 @@ try {
 } catch (e) { db = null; }
 
 function dolapDurum(ad){
-  const og = ogretmen(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || og).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
-  if (og) { sahip.add(og.kar); giy.karakter = og.kar; }   // öğretmenin dolabında her şey var; kendi karakteriyle başlar, başkasını giyip geri dönebilir
+  const og = ogretmen(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || hoca(ad)).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
+  if (og) { sahip.add(og.kar); giy.karakter = og.kar; }   // öğretmenin dolabında her şey var (misafirinkinde yok); kendi karakteriyle başlar, başkasını giyip geri dönebilir
   dolap.filter(r => r.name === ad).sort((a, b) => a.ts - b.ts).forEach(r => {
     if ((r.islem === 'al' || r.islem === 'hediye' || r.islem === 'kazan') && ESYA[r.esya]) sahip.add(r.esya);   // hediye: kardan adamdan, kazan: Kış Takviminden
     else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
@@ -887,7 +887,8 @@ async function pinOzet(ad, pin){
 // Cihaz hatırlar: doğru girilen şifrenin özeti saklanır; öğretmen şifreyi değiştirirse özet tutmaz, yeniden sorulur.
 const HAT = ad => 'dibk_pin_' + ad;
 const cihazBiliyor = ad => !!sifreOzeti(ad) && localStorage.getItem(HAT(ad)) === sifreOzeti(ad);
-const cuzdan = () => ogretmen(oyuncu) ? Infinity : Math.max(0, kumbara(oyuncu));   // öğretmenin jetonu sınırsız
+const misafirJeton = ad => (ogretmen(ad) || {}).jeton || 0;   // misafir öğrencinin başlangıç jetonu
+const cuzdan = () => hoca(oyuncu) ? Infinity : Math.max(0, misafirJeton(oyuncu) + kumbara(oyuncu));   // öğretmenin jetonu sınırsız
 async function sifreBelirle(metin){
   const dug = ana => [{yazi: 'Vazgeç', deger: null}, {yazi: ana, tur: 'ana'}];
   let hata = '';
@@ -970,7 +971,7 @@ function ayarCiz(){
   const ara = $('ayarAra').value.trim().toLocaleUpperCase('tr-TR');
   const toplam = (ad, islem) => kumbaraLog.filter(r => r.name === ad && r.islem === islem && typeof r.miktar === 'number').reduce((t, r) => t + r.miktar, 0);
   const satir = ogrenciler.filter(n => !hoca(n) && (!ara || n.toLocaleUpperCase('tr-TR').includes(ara))).map(ad => {
-    const yat = toplam(ad, 'yatir'), har = toplam(ad, 'cek'), oyunlar = skorlar.filter(r => r.name === ad && typeof r.score === 'number');
+    const yat = misafirJeton(ad) + toplam(ad, 'yatir'), har = toplam(ad, 'cek'), oyunlar = skorlar.filter(r => r.name === ad && typeof r.score === 'number');
     return {ad, oyun: oyunlar.length, kaz: oyunlar.reduce((t, r) => t + Math.round(r.score / 10), 0), yat, har, kal: Math.max(0, yat - har), giy: dolapDurum(ad).giy, sifre: !!sifreOzeti(ad)};
   });
   satir.sort((a, b) => ayarSira === 'ad' ? a.ad.localeCompare(b.ad, 'tr') : b[ayarSira] - a[ayarSira] || a.ad.localeCompare(b.ad, 'tr'));
@@ -1219,7 +1220,7 @@ function dukkanCiz(){
   $('dukAvatar').innerHTML = avatar(giy);
   const og = ogretmen(oyuncu);
   $('dukAd').textContent = hoca(oyuncu) ? og.etiket : oyuncu;
-  $('dukJeton').innerHTML = `<span class="jeton-ikon"></span> ${og ? 'Sınırsız' : cuzdan()}`;
+  $('dukJeton').innerHTML = `<span class="jeton-ikon"></span> ${cuzdan() === Infinity ? 'Sınırsız' : cuzdan()}`;
   $('btnDukCik').textContent = bahcedenDukkan ? 'Bahçeye Dön' : 'Kapat';
   $('sekmeler').innerHTML = KATEGORI.map(([k, ad]) => `<button data-k="${k}" class="${k === dukKat ? 'aktif' : ''}">${ad}</button>`).join('');
   const gor = Object.assign({}, VARS_GORUNUM, ESYA[giy.karakter] && ESYA[giy.karakter].gor, giy.gorunum), sec = (a, v, ic, renk) => `<button class="gor-sec ${renk ? 'renk' : ''} ${gor[a] === v ? 'aktif' : ''}" data-a="${a}" data-v="${v}" ${renk ? `style="background:${renk}" aria-label="${ic}"` : ''}>${renk ? '' : ic}</button>`;
@@ -1235,7 +1236,7 @@ function dukkanCiz(){
     else if (var_) etiket = 'Giy';
     else { etiket = `<span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}`; kapali = cuzdan() < e.fiyat; }
     return `<div class="urun ${var_ ? 'sahip' : ''} ${giyili ? 'giyili' : ''}"><div class="urun-on">${avatar(Object.assign({}, giy, {[e.kat]:e.id}))}</div>
-      <div class="urun-ad">${e.ad}</div>${og && e.fiyat ? `<div class="urun-fiyat"><span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}</div>` : ''}<button class="urun-btn" data-id="${e.id}" ${kapali || (giyili && !CIKARILABILIR(e.kat)) ? 'disabled' : ''}>${etiket}</button></div>`;
+      <div class="urun-ad">${e.ad}</div>${hoca(oyuncu) && e.fiyat ? `<div class="urun-fiyat"><span class="jeton-ikon"></span> ${e.fiyat.toLocaleString('tr-TR')}</div>` : ''}<button class="urun-btn" data-id="${e.id}" ${kapali || (giyili && !CIKARILABILIR(e.kat)) ? 'disabled' : ''}>${etiket}</button></div>`;
   };
   $('urunler').innerHTML = panel + (dukKat === 'aksesuar'
     ? AKSESUAR.map(([k, ad]) => `<h4 class="raf-alt">${ad}</h4>` + ESYA_LISTE.filter(e => e.kat === k && satista(e, sahip)).map(kart).join('')).join('')
@@ -1297,7 +1298,7 @@ function bahceSubeler(){ const m = new Map(); Object.values(sinifOf).forEach(c =
 const bahceSubeAdlari = c => c ? Object.keys(sinifOf).filter(n => sinifOf[n] === c && !ogretmen(n)) : [];
 const bahceOyunlar = bas => skorlar.filter(r => r && r.ts >= bas && sinifOf[r.name] && !ogretmen(r.name)).map(r => ({kim: r.name, sube: sinifOf[r.name], ts: r.ts}));
 const bahceBakiye = cuzdan;
-const bahceHarca = (miktar, kayit) => { if (!ogretmen(oyuncu)) kumbaraYaz({islem: 'cek', miktar, oyun: kayit.islem}); dolapYaz(kayit); };
+const bahceHarca = (miktar, kayit) => { if (!hoca(oyuncu)) kumbaraYaz({islem: 'cek', miktar, oyun: kayit.islem}); dolapYaz(kayit); };
 let bahcedenDukkan = false;
 async function kantinAc(){ sesTik(); if (!(await sifreKapisi(ILK_SIFRE))) { bahceSurdur(); return; } await kantinciSor(5); bahcedenDukkan = true; dukkanAc(); }   // vazgeçerse bahçe sürer
 function bahceAc(){
