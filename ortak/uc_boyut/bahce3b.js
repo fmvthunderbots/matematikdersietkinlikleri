@@ -134,7 +134,7 @@ export function ac(saha, {vazgec}){
   function yuru(v, x, z, dt){ const dx = x - v.x, dz = z - v.z, m = Math.hypot(dx, dz); v.x = x; v.z = z; if (m > 2.5 || dt <= 0) { v.hiz = 0; return; } v.hiz += (m / dt - v.hiz) * Math.min(1, dt * 10); v.guc += (sinir(v.hiz / 1.8, 0, 1) - v.guc) * Math.min(1, dt * 10); v.faz += dt * (2 + v.hiz * 3.4) * (v.guc > .05 ? 1 : 0); return v.hiz > .35 && m > .001 ? Math.atan2(-dx, -dz) : undefined; }
   const yonel = (v, x, z) => Math.atan2(-(x - v.x), -(z - v.z));
   const ikiSatir = y => { if (y.length < 30) return y; const o = y.length / 2, i = [...y].reduce((e, h, k) => h === ' ' && Math.abs(k - o) < Math.abs(e - o) ? k : e, -99); return i < 0 ? y : y.slice(0, i) + '\n' + y.slice(i + 1); };
-  function balonla(v, b, now){ const y = b && now < b.bitis ? b.yazi : ''; if (v.balonYazi === y) return; v.balonYazi = y; etiketSil(v.balon); v.balon = null; if (y) { v.balon = etiket(ikiSatir(y), {zemin: '#ffffff', renk: '#0f172a', boy: .36, kenar: '#93c5fd'}); v.balon.renderOrder = 8; sahne.add(v.balon); } }
+  function balonla(v, b, now){ const y = b && now < b.bitis ? b.yazi : ''; if (v.balonYazi === y) return; v.balonYazi = y; etiketSil(v.balon); v.balon = null; if (y) { v.balon = etiket(ikiSatir(y), {zemin: '#ffffff', renk: '#0f172a', boy: /\p{L}/u.test(y) ? .36 : .55, kenar: '#93c5fd'}); v.balon.renderOrder = 8; sahne.add(v.balon); } }
 
   function ogrenciDurum(o, v, dt, t, sevinc){
     const x = mx(o.x), z = mz(o.y), h = Y.tepeY(x, z), yon = yuru(v, x, z, dt);

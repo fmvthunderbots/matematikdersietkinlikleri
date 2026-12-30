@@ -37,6 +37,8 @@ const ON_STIL = `
 @keyframes boImlec{50%{opacity:0}}
 .bo-ipucu{color:#fde68a;font-size:13px}.bo-ipucu:empty{display:none}
 .bo-oneri{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;min-height:77px;max-height:77px;overflow:auto}.bo-pano .bo-oneri button{background:#1e3a8a;border-color:#60a5fa;font-size:14px}
+.bo-emoji{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;max-height:198px;overflow:auto}.bo-pano .bo-emoji button{height:38px;padding:0;border-width:1px;font-size:22px;line-height:1}.bo-pano .bo-emoji button:disabled{opacity:.22;cursor:default;border-color:transparent}
+.bo-pano [data-emo]{padding:7px 8px;font-size:18px}.bo-msj.emo{font-size:30px;line-height:1.2}.ogr .bo-balon.emo{font-size:24px}
 .bo-tus{display:grid;gap:4px}.bo-tus div{display:flex;gap:3px;justify-content:center}.bo-pano .bo-tus button{flex:1;max-width:36px;height:38px;padding:0;text-align:center;font-size:16px;border-width:1px;border-radius:8px}
 .bo-pano button{padding:7px 10px;border-radius:12px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font:800 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .bo-pano [data-gonder].hazir{background:#22c55e;border-color:#fff;color:#052e16}
@@ -47,8 +49,9 @@ const ON_STIL = `
   box-shadow:0 3px 10px rgba(0,0,0,.3);z-index:2;animation:boBalon .25s ease-out}
 .ogr .bo-balon::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff}
 @keyframes boBalon{from{opacity:0;transform:translate(-50%,6px) scale(.8)}}
+@media (max-width:560px){.bo-yaz [data-gonder] span{display:none}}
 @media (max-width:767px),(max-height:560px){.bo-kutu{left:8px;right:8px;bottom:8px;gap:6px;pointer-events:none}.bo-kutu>*{pointer-events:auto}.bo-konus{width:38px;height:38px;font-size:18px;border-width:2px}.bo-say{font-size:11px;padding:6px 9px}.bo-pano,.bo-liste{bottom:46px}.bo-pano{padding:8px;gap:5px;width:auto;right:0;height:min(66vh,470px)}.bo-pano .bo-tus button{height:36px}.ogr .bo-balon{font-size:11px;padding:4px 8px}}
-@media (max-height:560px) and (min-width:560px){.bo-pano{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto auto 1fr;height:76vh;max-width:720px}.bo-gecmis{grid-column:1;grid-row:2/5;min-height:0}.bo-yaz,.bo-ipucu,.bo-oneri,.bo-tus{grid-column:2}.bo-bas,.bo-yaz{grid-row:1}.bo-ipucu{grid-row:2}.bo-oneri{grid-row:3;min-height:36px;flex-wrap:nowrap;overflow:auto hidden}.bo-pano .bo-oneri button{flex:none}.bo-tus{grid-row:4;align-self:end}.bo-pano .bo-tus button{height:32px;max-width:44px}}
+@media (max-height:560px) and (min-width:560px){.bo-pano{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto auto 1fr;height:76vh;max-width:720px}.bo-gecmis{grid-column:1;grid-row:2/5;min-height:0}.bo-yaz,.bo-ipucu,.bo-oneri,.bo-emoji,.bo-tus{grid-column:2}.bo-emoji{grid-row:3/5}.bo-bas,.bo-yaz{grid-row:1}.bo-ipucu{grid-row:2}.bo-oneri{grid-row:3;min-height:36px;flex-wrap:nowrap;overflow:auto hidden}.bo-pano .bo-oneri button{flex:none}.bo-tus{grid-row:4;align-self:end}.bo-pano .bo-tus button{height:32px;max-width:44px}}
 @media (prefers-reduced-motion:reduce){.ogr .bo-balon,.bo-satir i{animation:none}}`;
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', `<style>${ON_STIL}</style>`);
 
@@ -110,11 +113,12 @@ function onSoyle(l){
   if (ON.ben && ON.sx >= 0) { const ts = firebase.database.ServerValue.TIMESTAMP; ON.ben.update({k, st: ts, ts}).catch(() => {}); }
   return true;
 }
+const yalnizEmoji = y => !/\p{L}/u.test(y);   // büyük gösterilir
 function balonGoster(el, b, now){
   let s = el.querySelector(':scope > .bo-balon');
   if (!b || now > b.bitis) { if (s) s.remove(); return; }
   if (!s) { s = document.createElement('span'); s.className = 'bo-balon'; el.appendChild(s); }
-  if (s.textContent !== b.yazi) { s.textContent = b.yazi; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
+  if (s.textContent !== b.yazi) { s.textContent = b.yazi; s.classList.toggle('emo', yalnizEmoji(b.yazi)); s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
 }
 // Sohbet ekranı: üstte konuşmalar, altta kelime klavyesi (bahce_sohbet.js). Yazılan harfler yalnız bu ekranda kalır; söylenen, listeden seçilen kelimelerdir.
 // Geçmiş yalnız bu sayfada, bahçedeyken söylenenlerdir: hiçbir yere kaydedilmez.
@@ -125,30 +129,33 @@ function onGecmis(ad, yazi, ben){
   if (!ben) { ON.yeni++; onRozet(); }
 }
 function onGecmisCiz(p){
-  p.innerHTML = ON.gecmis.length ? ON.gecmis.map(g => `<div class="bo-msj${g.ben ? ' ben' : ''}"><b>${esc(g.ben ? 'Sen' : onKisa(g.ad))}</b>${esc(g.yazi)}</div>`).join('') : '<p>Henüz konuşan yok. İlk sözü sen söyle!</p>';
+  p.innerHTML = ON.gecmis.length ? ON.gecmis.map(g => `<div class="bo-msj${g.ben ? ' ben' : ''}${yalnizEmoji(g.yazi) ? ' emo' : ''}"><b>${esc(g.ben ? 'Sen' : onKisa(g.ad))}</b>${esc(g.yazi)}</div>`).join('') : '<p>Henüz konuşan yok. İlk sözü sen söyle!</p>';
   p.scrollTop = p.scrollHeight;
 }
 function onRozet(){ const d = ON.kutu && ON.kutu.querySelector('.bo-konus'); if (d) { if (ON.yeni) d.dataset.yeni = Math.min(9, ON.yeni); else delete d.dataset.yeni; d.setAttribute('aria-label', 'Sohbet' + (ON.yeni ? `, ${ON.yeni} yeni söz` : '')); } }
 function onPano(p, soyle, kapat){
-  if (typeof sohbetOner !== 'function') { p.innerHTML = '<p>Sohbet yenilendi. Sayfayı bir kez yenile.</p>'; return; }   // tarayıcı eski sayfayı saklamışsa
-  const secili = ON.kelime; let harf = '', ipucu = '';
+  if (typeof emojiMi !== 'function') { p.innerHTML = '<p>Sohbet yenilendi. Sayfayı bir kez yenile.</p>'; return; }   // tarayıcı eski sayfayı saklamışsa
+  const EMOJILER = [...SOHBET.keys()].filter(emojiMi), secili = ON.kelime; let harf = '', ipucu = '', emoAcik = false;
   p.innerHTML = `<div class="bo-bas"><b>💬 Sohbet</b><button type="button" data-tus aria-label="Ekran klavyesi" title="Ekran klavyesi">⌨️</button><button type="button" data-kapat aria-label="Sohbeti kapat">✕</button></div>
     <div class="bo-gecmis" role="log" aria-label="Konuşmalar" tabindex="0"></div>
-    <div class="bo-yaz"><div class="bo-satir" tabindex="0" role="textbox" aria-label="Cümlen: harf yaz, çıkan kelimelerden seç"></div><button type="button" data-sil aria-label="Sil" title="Sil">⌫</button><button type="button" data-gonder>Söyle ➤</button></div>
+    <div class="bo-yaz"><button type="button" data-emo aria-label="Emojiler" title="Emojiler" aria-expanded="false">😊</button><div class="bo-satir" tabindex="0" role="textbox" aria-label="Cümlen: harf yaz, çıkan kelimelerden seç"></div><button type="button" data-sil aria-label="Sil" title="Sil">⌫</button><button type="button" data-gonder aria-label="Söyle"><span>Söyle </span>➤</button></div>
     <div class="bo-ipucu" aria-live="polite"></div><div class="bo-oneri"></div>
+    <div class="bo-emoji" role="group" aria-label="Emojiler" hidden>${EMOJILER.map(k => `<button type="button" data-k="${k}">${SOHBET.get(k).k}</button>`).join('')}</div>
     <div class="bo-tus" aria-hidden="true">${TUS.map(r => `<div>${[...r].map(h => `<button type="button" tabindex="-1" data-h="${h}">${h}</button>`).join('')}</div>`).join('')}</div>`;
   const $p = q => p.querySelector(q), satir = $p('.bo-satir'), tus = $p('.bo-tus'); let oner = {l: [], tam: true};
-  tus.hidden = ON.tus === undefined ? !matchMedia('(any-pointer: coarse)').matches : !ON.tus;   // dokunmatikte açık, bilgisayarda ⌨️ ile açılır
+  if (ON.tus === undefined) ON.tus = matchMedia('(any-pointer: coarse)').matches;   // dokunmatikte açık, bilgisayarda ⌨️ ile açılır
+  const emoDug = $p('[data-emo]'), emo = v => { emoAcik = v; $p('.bo-emoji').hidden = !v; $p('.bo-oneri').hidden = v; tus.hidden = v || !ON.tus; emoDug.textContent = v ? '🔤' : '😊'; emoDug.setAttribute('aria-expanded', v); };   // emojiler önerilerin ve klavyenin yerinde açılır
   const ciz = () => {
     oner = sohbetOner(secili, harf); const dolu = secili.length || harf, y = sohbetYaz(secili, false);
     satir.innerHTML = dolu ? `${esc(y)}${y && harf ? ' ' : ''}<u>${esc(harf)}</u><i></i>` : '<i></i><span>Yazmaya başla</span>';
     $p('.bo-oneri').innerHTML = oner.l.map(k => `<button type="button" data-k="${k}">${esc(SOHBET.get(k).k)}</button>`).join('');
-    $p('.bo-ipucu').textContent = ipucu || (harf && !oner.tam ? (oner.l.length ? 'Bu kelime listede yok. Bunlardan biri olabilir mi?' : 'Bu kelime listede yok. Başka bir kelime dene.') : !oner.l.length && secili.length && sozOku(sohbetKod(secili)) ? 'Cümlen hazır. Söyle’ye bas.' : ''); ipucu = '';
+    let sonuk = 0; if (emoAcik) $p('.bo-emoji').querySelectorAll('button').forEach(b => { const l = [...secili, +b.dataset.k]; if (b.disabled = !sohbetUygun(l) || sohbetKirici(l)) sonuk++; });   // bu cümleye uymayan emoji sönük
+    $p('.bo-ipucu').textContent = ipucu || (sonuk === EMOJILER.length ? (secili.filter(emojiMi).length === EMOJI_COK ? 'Bir sözde en çok 3 emoji olur.' : 'Bu söze emoji eklenmez. Cümleni tamamla.') : harf && !oner.tam ? (oner.l.length ? 'Bu kelime listede yok. Bunlardan biri olabilir mi?' : 'Bu kelime listede yok. Başka bir kelime dene.') : !oner.l.length && secili.length && sozOku(sohbetKod(secili)) ? 'Cümlen hazır. ➤ düğmesine bas.' : ''); ipucu = '';
     $p('[data-gonder]').classList.toggle('hazir', !!secili.length && !harf);
   };
   const sec = k => { secili.push(k); harf = ''; if (typeof sesTik === 'function') sesTik(); ciz(); };
   const sil = () => { if (harf) harf = harf.slice(0, -1); else secili.pop(); ciz(); };
-  const yaz = h => { if (harf.length < 16) harf += h; ciz(); };
+  const yaz = h => { if (emoAcik) emo(false); if (harf.length < 16) harf += h; ciz(); };
   const bitir = () => { if (!harf) return true; if (oner.tam && oner.l.length) { sec(oner.l[0]); return true; } ciz(); return false; };   // yazılan harfleri ilk öneriye çevirir; listede yoksa çocuk kendisi seçer
   const gonder = () => {
     if (!bitir() || !secili.length) return;
@@ -158,7 +165,7 @@ function onPano(p, soyle, kapat){
   p.onclick = e => {
     const b = e.target.closest('button'), d = b && b.dataset; if (!b) return;
     if ('kapat' in d) return kapat();
-    if ('tus' in d) { tus.hidden = !tus.hidden; ON.tus = !tus.hidden; } else if (d.k) sec(+d.k); else if (d.h) yaz(d.h); else if ('sil' in d) sil(); else gonder();
+    if ('tus' in d) { ON.tus = emoAcik || !ON.tus; emo(false); } else if ('emo' in d) { if (emoAcik || bitir()) { emo(!emoAcik); ciz(); } } else if (d.k) sec(+d.k); else if (d.h) yaz(d.h); else if ('sil' in d) sil(); else gonder();
     satir.focus({preventScroll: true}); const g = $p('.bo-gecmis'); g.scrollTop = g.scrollHeight;
   };
   p.onkeydown = e => {
@@ -167,7 +174,7 @@ function onPano(p, soyle, kapat){
     else if (e.key === ' ' && !dugme) bitir(); else if (e.key === 'Enter' && !dugme) gonder(); else return;
     e.preventDefault(); if (!dugme) return; satir.focus({preventScroll: true});
   };
-  onGecmisCiz($p('.bo-gecmis')); ciz();
+  emo(false); onGecmisCiz($p('.bo-gecmis')); ciz();
 }
 const onCevrimici = () => [...new Set([...ON.uzak.values()].map(u => onKisa(u.ad)))].sort((a, b) => a.localeCompare(b, 'tr'));
 function onListe(p){ const l = onCevrimici(); p.innerHTML = (l.length ? `<ul>${l.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '') + `<small>${l.length ? 'Bu arkadaşların şu an bahçede; seni ve sözlerini görüyorlar. Adlarının yanında yeşil nokta var.' : 'Şu an bahçede başka çevrimiçi arkadaşın yok.'} Yeşil noktası olmayanlar gezinen kopyalar.</small>`; }

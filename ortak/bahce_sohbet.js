@@ -120,7 +120,11 @@ const SOHBET_LISTE = [
   ['kok', 'oynarlar|gelirler|giderler|yaparlar|koşabilir|koşarlar|kayabilir|kayarlar|bakarlar|beklerler|bulur|bulabilir|bulurlar|çözebilir|çözerler|öğrenir|öğrenebilir|öğrenirler|öğretebilir|öğretirler|izleyebilir|izlerler|dinler|dinleyebilir|dinlerler|okur|okuyabilir|okurlar|yazar|yazabilir|yazarlar|çizer|çizebilir|çizerler|söyleyebilir|söylerler|anlatabilir|anlatırlar|konuşur|konuşabilir|konuşurlar|alır|alabilir|alırlar|başlar|başlayabilir|başlarlar|bitirir|bitirebilir|bitirirler|kazanır|kazanabilir|kazanırlar|yarışabilir|yarışırlar|katılırlar|hazırlar|hazırlayabilir|hazırlarlar|dener|deneyebilir|denerler|çalışır|çalışabilir|çalışırlar|yardım ederler|sayar|hazırlanır|seçer|sorar|cevaplar|hatırlar|yürür|zıplar|döner|saklanır|eğlenir|sevinir|düşünür|anlar|bilir|görür|duyar|paylaşır|boyar|kurar|yakalar|içer|tırmanır|ısınır|dinlenir|kutlar|başarır|güvenir|tamamlar|değiştirir|giyer|ilerler|buluşur|toplanır'],
   ['kok', 'alkışlar|destekler|tasarlar|planlar|dolaşır|gezer|üretir|devam eder|dans eder|merak eder|tekrar eder|davet eder|hayal eder|teşekkür eder|tebrik eder|keşfeder|mola verir|karar verir|cevap verir|haber verir|söz verir|şarkı söyler'],
   ['mak', 'bakmak|öğretmek|dinlemek|okumak|yazmak|çizmek|söylemek|anlatmak|almak|başlamak|bitirmek|katılmak|hazırlamak|denemek|çalışmak|toplamak|saymak|hazırlanmak|seçmek|sormak|cevaplamak|hatırlamak|yürümek|zıplamak|dönmek|saklanmak|eğlenmek|sevinmek|düşünmek|anlamak|bilmek|görmek|duymak|göstermek|paylaşmak|boyamak|kurmak|yakalamak|içmek|tırmanmak|ısınmak|kutlamak|başarmak|güvenmek|istemek|tamamlamak|değiştirmek|giymek|ilerlemek|buluşmak|toplanmak|alkışlamak|desteklemek|tasarlamak|planlamak|dolaşmak|gezmek|üretmek|devam etmek|dans etmek|merak etmek|tekrar etmek|davet etmek|hayal etmek|teşekkür etmek|tebrik etmek|keşfetmek|mola vermek|karar vermek|cevap vermek|haber vermek|söz vermek|pas vermek|şarkı söylemek'],
-  ['maya', 'gelmeye|bakmaya|beklemeye|bulmaya|öğretmeye|dinlemeye|okumaya|yazmaya|çizmeye|söylemeye|anlatmaya|başlamaya|bitirmeye|kazanmaya|katılmaya|hazırlamaya|denemeye|çalışmaya']
+  ['maya', 'gelmeye|bakmaya|beklemeye|bulmaya|öğretmeye|dinlemeye|okumaya|yazmaya|çizmeye|söylemeye|anlatmaya|başlamaya|bitirmeye|kazanmaya|katılmaya|hazırlamaya|denemeye|çalışmaya'],
+  // Emojiler (30 Aralık 2026, kullanıcı istedi): sohbette 😊 düğmesiyle açılır, süzgeci emojiKirici. Yenisi SONA eklenir.
+  // Eklenmez: alay (🤡 😂 🙄 🤓), kızgın, ağlayan, hasta ve iğrenen yüz, 💩, 👎 ve kaba el işaretleri, silah, kafatası, içki; kalp ve öpücük (sevgili takılması, renkli kalpler futbol kulübü); hakaret olan hayvan (🐶 🐷 🐻 🐵 🐍 🐮 🫏), çift anlamlı yiyecek (🍑 🍆 🍌 🧁),
+  // siyasi ya da dinî sayılabilen işaret (✌️ ✊ 🐺 🌈 🍉 🎄 🎅), rakam ve bayrak. 2018'den yeni emoji de eklenmez: eski tablette boş kutu çıkar.
+  ['emoji', '😊|😃|😎|🤩|🥳|🤗|😇|😋|👋|👏|👍|🙌|🤝|💪|🍀|⭐|🌟|✨|🏆|🥇|👑|💯|🎉|🎊|🎈|🎁|☀️|🌙|❄️|⛄|🌸|🌻|🐱|🐰|🦄|🦋|🐞|🐝|🐬|⚽|🏀|🏐|🥅|🛷|⛸️|🎮|🎲|🧩|🎨|🎵|📚|✏️|🚀|🍎|🍪|🍫|☕']
 ];
 // Sık kelimelerin kendi devamı (kişiye uygun fiil); burada olmayan kelime grubunun önerilerini kullanır
 const SOHBET_SONRA = {
@@ -140,6 +144,7 @@ const sohbetSade = s => s.toLocaleLowerCase('tr').replace(/[çğıöşüâ]/g, h
 SOHBET_LISTE.forEach(([g, l], i) => l.split('|').forEach((k, j) => { SOHBET.set(i * 100 + j, {k, g, a: sohbetSade(k)}); SOHBET_KOD.set(k, i * 100 + j); }));
 
 const sohbetK = n => SOHBET.get(n) || {k: '', g: '', a: ''};
+const emojiMi = n => sohbetK(n).g === 'emoji', emojisiz = l => l.filter(n => !emojiMi(n)), EMOJI_COK = 3;
 // Ünlü uyumu: soru eki ve da/de önceki kelimeye göre değişir (oynayalım mı, gidelim mi, oynuyor musun)
 function sohbetEk(ek, once){
   const u = (once.toLocaleLowerCase('tr').match(/[aeıioöuüâ]/g) || ['e']).pop(), kalin = 'aıouâ'.includes(u);
@@ -147,15 +152,16 @@ function sohbetEk(ek, once){
 }
 const SOHBET_VIRGUL = /^(merhaba|selam|günaydın|evet|hayır|olur|tamam|tabii|elbette|aferin|bravo|tebrikler|tebrik ederim|teşekkürler|teşekkür ederim|rica ederim|özür dilerim|pardon|sorun yok|arkadaşlar|öğretmenim|kral|kraliçe|kanka|gençler|hoş geldin|hoş bulduk|peki|aynen|öyle|sağ ol|sağ olun|çok teşekkürler|affedersin|kusura bakma|hey|vay canına|oley|eyvah|inşallah|dostum|dostlar|kankam|kankalar|kardeşim|kaptan|günaydın arkadaşlar|selam arkadaşlar|merhaba arkadaşlar)$/;
 const SOHBET_DUZ = /^(evet|hayır|olur|tamam|tabii|elbette|belki|olmaz|şimdi olmaz|bence de|bir dakika|önemli değil|sorun yok|lütfen|peki|aynen|aynen öyle|öyle|olabilir|umarım|inşallah|bir şey değil|bana uyar|tamamdır|kusura bakma|kusura bakmayın|affedersin|söz)$/;   // sonuna ünlem istemeyen
-// Sayılardan cümle: ilk harf büyür, virgül ve son işaret kendiliğinden konur. bitmis: false ise son işaret konmaz (yazarken).
+// Sayılardan cümle: ilk harf büyür, virgül ve son işaret kendiliğinden konur, sondaki emojiler işaretten sonra gelir. bitmis: false ise son işaret konmaz (yazarken).
 function sohbetYaz(l, bitmis = true){
-  const w = l.map(sohbetK); if (!w.length) return '';
-  const y = w.map((x, i) => x.k + (!i && w[1] && w[1].g !== 'ek' && SOHBET_VIRGUL.test(x.k) || w[i + 1] && /^(hadi|haydi|ama|çünkü)$/.test(w[i + 1].k) ? ',' : '')).join(' ');
+  let s = l.length; while (s && emojiMi(l[s - 1])) s--;
+  const w = l.slice(0, s).map(sohbetK), em = l.slice(s).map(n => sohbetK(n).k).join(''); if (!w.length) return em;
+  const y = w.map((x, i) => x.k + (!i && w[1] && !/^(ek|emoji)$/.test(w[1].g) && SOHBET_VIRGUL.test(x.k) || x.g !== 'emoji' && w[i + 1] && /^(hadi|haydi|ama|çünkü)$/.test(w[i + 1].k) ? ',' : '')).join(' ');
   const neGuzel = w.some((x, i) => x.k === 'ne' && w[i + 1] && w[i + 1].g === 'nitelik') || w.some(x => x.k === 'ne güzel'), soru = !neGuzel && w.some(x => x.g === 'soru' || x.g === 'ek' && x.k[0] === 'm' || / m[ıiuü]$/.test(x.k));
-  return y[0].toLocaleUpperCase('tr') + y.slice(1) + (!bitmis ? '' : soru ? '?' : neGuzel || w.some(x => /^(selam|haydi|yap)$/.test(x.g) && !SOHBET_DUZ.test(x.k)) ? '!' : '.');
+  return y.replace(/\p{L}/u, h => h.toLocaleUpperCase('tr')) + (!bitmis ? '' : soru ? '?' : neGuzel || w.some(x => /^(selam|haydi|yap)$/.test(x.g) && !SOHBET_DUZ.test(x.k)) ? '!' : '.') + (em && ' ' + em);
 }
-// Yazılabilir mi: liste dışı sayı, uzun söz ve arka arkaya aynı kelime olmaz
-const sohbetUygun = l => l.length > 0 && l.length <= SOHBET_KELIME && l.every((n, i) => SOHBET.has(n) && n !== l[i - 1]) && sohbetYaz(l).length <= SOHBET_BOY;
+// Yazılabilir mi: liste dışı sayı, uzun söz, arka arkaya aynı kelime ve üçten çok emoji olmaz
+const sohbetUygun = l => l.length > 0 && l.length <= SOHBET_KELIME && l.every((n, i) => SOHBET.has(n) && n !== l[i - 1]) && l.filter(emojiMi).length <= EMOJI_COK && sohbetYaz(l).length <= SOHBET_BOY;
 // Bitmiş cümle birini üzer mi: kelimeler tek tek zararsız olsa da birleşince ad takma, alay, dışlama, tersleme ya da takılma olabilir. Kuşkuda söyletmez (çocuk başka türlü söyler).
 // shortcut: kural listesi her kırıcı cümleyi yakalayamaz; yenisi görülünce buraya ve testteki KIRICI listesine eklenir.
 const SG = s => new Set(s.split(' ')), SOHBET_FIIL = SG('yapiyorum yapiyoruz yaptim haydi yap kok mak maya mayi kosul kendim'), SOHBET_AD = SG('sey oyun yapilan mat yiyecek hayvan renk ders'), SOHBET_ICERIK = SG('sey seyi seye seyde oyun yapilan mat yiyecek hayvan ders'),
@@ -178,8 +184,26 @@ const SOHBET_KIRAN = [
   /(?=.* ikimiz ).*(buluş|gel|ısın|git|gid|dans|bekle)| (benimle|seninle) (.* )?(dans|ısın)|(?=.*buluş).* (okuldan sonra|dersten sonra|okulun önünde) /,   // ikimiz buluşalım
   / (merhaba|selam|günaydın|hoş geldin|hoş bulduk|naber|nasılsın|görüşürüz|hoşça kal|güle güle|hey|bak|bakın) @|@ (naber|nasılsın|neredesin|ne yapıyorsun|hoş geldin|kanka|dost|sus)| @ (çok |biraz |buraya |yine |bugün )*(gel|git|gid|yürü|konuş|koş)(?!ince)| (kanka|dost|kral|kraliçe|arkadaşım|dostum) @ $/   // merhaba penguen, köfte geliyor (@: hayvan ya da yiyecek)
 ];
-function sohbetKirici(l){
-  const w = l.map(sohbetK), n = w.length, y = ' ' + w.map(x => x.k).join(' ') + ' ', baska = x => x.g === 'kisi' && !SOHBET_BIZDEN.test(x.k) || /^takımın/.test(x.k), esyan = x => x.g === 'esyan' || SOHBET_ESYAN.test(x.k),
+const sohbetBaska = x => x.g === 'kisi' && !SOHBET_BIZDEN.test(x.k) || /^takımın/.test(x.k), sohbetEsyan = x => x.g === 'esyan' || SOHBET_ESYAN.test(x.k);   // bizden olmayan biri; onun eşyası, saçı, fikri
+// Emoji sözü değiştirmesin: kelimeler emojisiz de denetlenir (araya emoji koyup süzgeç atlatılamaz), sonra emojinin kendisi.
+const sohbetKirici = l => { const s = emojisiz(l); return s.length > 0 && cumleKirici(s) || s.length < l.length && emojiKirici(l, s.map(sohbetK)); };
+const SE = s => new Set(s.split(' ')), EMOJI_OVGU = SE('🤩 🤗 👏 👍 🙌 🤝 💪 🍀 ⭐ 🌟 ✨ 🏆 🥇 👑 💯 🎁'), EMOJI_DESTEK = SE('🤗 💪 🍀 🌟'), EMOJI_TOP = SE('⚽ 🏀 🏐'), EMOJI_AD = SE('⛄ 🐱 🐰 🦄 🦋 🐞 🐝 🐬 ⚽ 🏀 🏐');   // EMOJI_AD: birine söylenince ad takma olabilen
+// w: emojisiz kelimeler
+function emojiKirici(l, w){
+  const e = l.filter(emojiMi).map(n => sohbetK(n).k), hepsi = s => e.every(x => s.has(x)), kisi = w.some(x => sohbetBaska(x) || sohbetEsyan(x)), soru = w.some(x => x.g === 'soru' || x.g === 'ek' && x.k[0] === 'm');
+  // Yargısı olmayan söz (sen 😃, saçın 😃, sen bir 🐝): gülme ya da ad takma olur; yalnız öven emoji (sen 🌟)
+  if (kisi && !w.some(x => SOHBET_FIIL.has(x.g) || /^(nitelik|nasilim)$/.test(x.g) || x.g === 'soru' && !/^kim(in|e)?$/.test(x.k) || x.g === 'selam' && !/^(evet|hayır|olur|tamam|tabii)$/.test(x.k)) && !hepsi(EMOJI_OVGU)) return true;
+  // Başkasının üzüntüsüne, yanlışına ya da gidişine sevinme (yanlış yaptın 🎉, o gitti 🥳): yalnız destek emojisi
+  if (w.some(x => /^(yanlış|neden üzgünsün|geçmiş olsun|unuttun|yoruldun)$|m[ae]d[ıi](n|n[ıi]z)?( m[ıi])?$/.test(x.k) || /^zor/.test(x.k) && kisi && !w.some(z => /^çöz/.test(z.k)) || /^gitti(n|niz|ler)?$/.test(x.k) && !soru) && !w.some(x => /[dt][ıiuü][mk]$/.test(x.k)) && !hepsi(EMOJI_DESTEK)) return true;
+  return l.some((n, i) => { if (!emojiMi(n)) return false; const k = sohbetK(n).k; if (sohbetK(l[i + 1]).g === 'ek') return true;   // ⚽ musun
+    if (!EMOJI_AD.has(k)) return false;
+    const o = sohbetK(l.slice(0, i).reverse().find(x => !emojiMi(x))), s = sohbetK(l.slice(i + 1).find(x => !emojiMi(x)));
+    return [o, s].some(x => sohbetBaska(x) || sohbetEsyan(x) || /^(kanka|kankam|dost|dostum|kral|kraliçe|kardeşim|kaptan|arkadaşım|merhaba|selam|günaydın|hoş geldin|hoş bulduk|naber|nasılsın|neredesin|görüşürüz|hoşça kal|hey|bak|bakın|bu|şu)$/.test(x.k))   // kanka 🐰, merhaba ⛄
+      || /^(gel(di|iyor|ir|sin)|gi(tti|diyor|der|tsin)|konuş|yürü|koş(tu|uyor|ar)|sus)/.test(s.k)   // 🐰 geliyor
+      || EMOJI_TOP.has(k) && !w.some(x => SOHBET_FIIL.has(x.g) || /^(oyun|yapilan|yere|yerde)$/.test(x.g) || /^(hadi|haydi)$/.test(x.k)); });   // top emojisi yalnız oyundan söz ederken
+}
+function cumleKirici(l){
+  const w = l.map(sohbetK), n = w.length, y = ' ' + w.map(x => x.k).join(' ') + ' ', baska = sohbetBaska, esyan = sohbetEsyan,
     kotu = x => x.g === 'olay' || /^(zor|kolay|kolaydı|sıcak|soğuk|parlak)$/.test(x.k), ad = x => SOHBET_AD.has(x.g) && !/ takım$|sende$|bende$/.test(x.k), fiilMi = x => SOHBET_FIIL.has(x.g),
     senFiil = x => (x.g === 'yapiyoruz' || x.g === 'yaptim') && /[sdt][ıiuü]n([ıiuü]z)?$/.test(x.k);   // oynuyorsun, oynadın
   // i. kelimenin fiili: sonraki ilk fiil, yoksa hemen önceki
@@ -219,8 +243,8 @@ function sohbetCoz(kod){
 }
 // Öneriler: {l: sayılar, tam: yazılan harflerle başlıyor mu}. Harf yoksa önceki kelimeden sonra gelenler; listede olmayan kelimede harfler sondan kısaltılıp en yakınlar bulunur.
 function sohbetOner(secili, harf = '', adet = 8){
-  const son = secili.length ? sohbetK(secili[secili.length - 1]) : null, uy = k => sohbetUygun([...secili, k]) && (harf || !sohbetKirici([...secili, k]));   // harf yazılınca hepsi çıkar: cümle sürebilir (sen zor soruyu çöz)
-  const ekler = k => { const w = sohbetK(k); return w.g !== 'ek' ? k : son ? SOHBET_KOD.get(sohbetEk(w.k, son.k)) : -1; };   // ek yalnız kelimeden sonra, uyumlu biçimiyle
+  const kel = emojisiz(secili), son = kel.length ? sohbetK(kel[kel.length - 1]) : null, uy = k => sohbetUygun([...secili, k]) && (harf || !sohbetKirici([...secili, k]));   // harf yazılınca hepsi çıkar: cümle sürebilir (sen zor soruyu çöz)
+  const ekler = k => { const w = sohbetK(k); return w.g !== 'ek' ? k : son && !emojiMi(secili[secili.length - 1]) ? SOHBET_KOD.get(sohbetEk(w.k, son.k)) : -1; };   // ek yalnız kelimeden sonra, uyumlu biçimiyle
   const sira = (son ? (SOHBET_SONRA[son.k] || SOHBET_LISTE.find(g => g[0] === son.g)[2]).split('|') : SOHBET_BAS).map(k => ekler(SOHBET_KOD.get(k))), tek = l => [...new Set(l)].filter(k => k >= 0 && uy(k)).slice(0, adet);
   const h = harf.toLocaleLowerCase('tr'), s = sohbetSade(harf); if (!s) return {l: tek(sira), tam: true};
   for (let n = s.length; n > 0; n--) {

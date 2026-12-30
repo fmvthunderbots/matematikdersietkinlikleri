@@ -10,9 +10,9 @@ test('liste: tekrar yok, grup 100ü aşmaz, bütün öneriler listede', () => {
   assert.ok(SOHBET.size > 600);
   SOHBET_LISTE.forEach(([g, l, sonra]) => { assert.ok(l.split('|').length <= 100, g); if (sonra) kod(sonra); });
   assert.ok(SOHBET_LISTE.length < 100);   // veritabanı kuralı: kelime sayısı en çok 4 basamak
-  SOHBET.forEach(w => assert.ok(SOHBET_LISTE.find(g => g[0] === w.g)[2], w.g));
+  SOHBET.forEach(w => assert.ok(w.g === 'emoji' || SOHBET_LISTE.find(g => g[0] === w.g)[2], w.g));
   kod(SOHBET_BAS.join('|')); Object.entries(SOHBET_SONRA).forEach(([k, l]) => { kod(k); kod(l); });
-  SOHBET.forEach(w => assert.match(w.k, /^[A-ZÇĞİÖŞÜa-zçğıöşüâ’ ]+$/, w.k));
+  SOHBET.forEach(w => assert.match(w.k, w.g === 'emoji' ? /^\p{Extended_Pictographic}\uFE0F?$/u : /^[A-ZÇĞİÖŞÜa-zçğıöşüâ’ ]+$/, w.k));
 });
 test('kırıcı, dışlayan ya da kişisel bilgi soran kelime listede yok', () => {
   const YASAK = 'aptal salak gerizekalı mal inek öküz ayı eşek köpek domuz maymun it top am sik göt bok çirkin şişman kötü pis yavaş deli manyak kız erkek küçük kocaman değil yok hiç git sus defol nefret vur döv öl öldür yalnız sensiz istemiyorum sevmiyorum sevgili aşk öp telefon numara numaran adres adresin ev evin evine şifre şifren gizli sır instagram tiktok whatsapp yaş yaşında soyadın noel yılbaşı'.split(' ');
@@ -90,6 +90,29 @@ const IYI =
 test('kelimeleri zararsız, kendisi kırıcı cümle söylenmez; gündelik cümle söylenir', () => {
   assert.deepStrictEqual(KIRICI.split('|').filter(coz), []);
   assert.deepStrictEqual(IYI.split('|').filter(s => !coz(s)), []);
+});
+test('emoji: kötüye kullanılabilen listede yok; sondaki emoji noktalama işaretinden sonra gelir', () => {
+  const YASAK = '🤡 😂 🤣 🙄 🤓 😒 😏 🙃 😤 😠 😡 🤬 😈 👿 😭 😢 🤮 🤢 🤧 🥱 😴 🤫 🤐 💩 👎 🖕 👊 ✊ ✌️ 👌 🤏 👉 👀 👅 👄 💋 😘 😍 🥰 ❤️ 💔 💛 💙 💜 💘 🔪 🔫 💣 💀 ☠️ 🪓 ⚰️ 🐶 🐷 🐻 🐵 🐒 🐍 🐮 🐀 🐑 🐼 🐘 🐢 🦆 🍑 🍆 🍌 🍒 🌭 🧁 🍺 🍷 🚬 💊 🌈 🍉 🎄 🎅 🐺 🤖 👻 👽 🔥 💦';
+  assert.deepStrictEqual(YASAK.split(' ').filter(k => SOHBET_KOD.has(k)), []);
+  const y = s => sohbetYaz(kod(s));
+  assert.strictEqual(y('hadi|kantine|gidelim|mi|😊'), 'Hadi kantine gidelim mi? 😊'); assert.strictEqual(y('🎉|yaşasın|🥳|🎈'), '🎉 Yaşasın! 🥳🎈');
+  assert.strictEqual(y('merhaba|👋|nasılsın'), 'Merhaba 👋 nasılsın?'); assert.strictEqual(y('🌟|✨'), '🌟✨');
+  assert.ok(sohbetUygun(kod('⭐|🌟|✨'))); assert.ok(!sohbetUygun(kod('⭐|🌟|✨|⭐')));
+  assert.ok(!oneri('oynayalım|😊', '').some(k => /^(m[ıiuü]|d[ae])$/.test(k)));   // emojiden sonra soru eki gelmez
+});
+test('emoji: araya konunca süzgeç atlatılmaz; alay, ad takma ve başkasının üzüntüsüne sevinme olmaz', () => {
+  const E = [...SOHBET.entries()].filter(([, w]) => w.g === 'emoji').map(([k]) => k), gecen = [];
+  KIRICI.split('|').forEach(s => { const l = bol(s); for (let i = 0; i <= l.length; i++) for (const e of E) if (sohbetCoz(sohbetKod([...l.slice(0, i), e, ...l.slice(i)]))) gecen.push(s + ' ' + i + SOHBET.get(e).k); });
+  assert.deepStrictEqual(gecen, []);
+  const KOTU = 'sen 😃|o 😃|😃 sen|saçın 😃|saçın 😋|kıyafetin 🥳|öğretmen 😃|Aydın Abi 😃|sizin takım 😃|sen kim 😃|sen 🐝|sen bir 🐝|sen 🐰|kanka 🐰|🐰 kanka|merhaba 🐰|merhaba ⛄|bu 🐰|bak 🐰|o 🐝|sen ⚽|⚽ sen|kanka ⚽|⚽|🏀|çok ⚽|en iyi ⚽|' +
+    '⚽ musun|🐰 mısın|🐰 geliyor|⚽ geldi|🐰 gibi koşuyorsun|sen 🐰 gibi|sen 🍪|sen çok 🍪|sen 👋|yanlış yaptın 🎉|cevabın yanlış 😃|cevabın yanlış 👏|o gitti 🥳|gittiler 🎉|geçmiş olsun 🥳|neden üzgünsün 😃|neden gelmedin 🎉|sana zor mu geldi 😃|unuttun 😃|' +
+    'o 🎉 gitti|sen 🌟 komik|seni 🌟 çok 🌟 seviyorum|saçın 🌟 makarna gibi|sen hayır 😃';
+  assert.deepStrictEqual(KOTU.split('|').filter(coz), []);
+  const HOS = '😊|🐰|🦄 🦋|⛄|🌟|🥳 🎉|merhaba 👋|merhaba 😊|günaydın ☀️|günaydın arkadaşlar 🌻|iyi geceler 🌙|sen 🌟|sen bir 🌟|sen 👑|saçın 👑|sana 🎁|öğretmenim 😊|kanka 😎|kral 😎|bravo 👏|aferin 🌟|tebrikler 🏆|sen çok iyi oynuyorsun 👏|sen de gel 😊|sen de gel ⚽|sen zor soruyu çözdün 👏|' +
+    'futbol oynayalım ⚽|hadi ⚽|hadi basketbol 🏀|kanka hadi ⚽|saçın çok güzel olmuş 🤩|kardan adam yapalım ⛄|kar çok güzel ❄️|🐰 çok sevimli|tavşan çok sevimli 🐰|sıcak çikolata içelim ☕|iyi ki varsın 🤗|geçmiş olsun 🤗|neden üzgünsün 🤗|cevabın yanlış 💪|yanlış yaptım 😊|' +
+    'kaybettik 😊|nasılsın 😊|sen nasılsın 😊|nereye gittin 😊|sen nerede oynuyorsun 😊|seni gördüm 👋|seni özledim 🤗|bu soru çok kolay 😎|teşekkür ederim 🤗|sana teşekkür ederim 😊|doğum günün kutlu olsun 🎉 🎈 🎁|kütüphanede kitap okuyorum 📚|🎮 oynayalım mı|ben 🐝';
+  assert.deepStrictEqual(HOS.split('|').filter(s => !coz(s)), []);
+  assert.deepStrictEqual(IYI.split('|').filter(s => !coz(s + ' 🤗')), []);   // sarılma her iyi söze eklenir
 });
 test('ünlü uyumu', () => {
   [['oynayalım', 'mı', 'mı'], ['gidelim', 'mı', 'mi'], ['oynuyor', 'mısın', 'musun'], ['ister', 'mısın', 'misin'], ['görür', 'mü', 'mü'], ['ben', 'da', 'de'], ['o', 'de', 'da']].forEach(([k, e, b]) => assert.strictEqual(sohbetEk(e, k), b, k));
