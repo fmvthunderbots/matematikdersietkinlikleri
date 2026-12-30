@@ -56,7 +56,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   Şenlik düğmeleri bahçe başlığının yanında. Birden çok şubesi olan öğretmen bahçeye girince şube seçer (6. sınıfta `OGRETMEN` `senlik`: Batıkan 6-A/6-B, Derya 6-D/6-E, Meryem 6-C sorulmaz; 5. sınıfta `siniflar`) (başlıkta 🏫 düğmesi; cihaz hatırlar
   `senlik_sube_<ad>`), o şubenin çamını ve yapılarını görür; öğretmenin süs kaydı `{islem:'susle', sus, sube}`. Bahçede ayrıca kızak tepesi ve kendi kardan adamını süsleme var.
   Dolap kayıtları: `{islem:'odul', tur, anahtar, miktar}` (aynı tur+anahtar bir kez, `ODUL_TAVAN`), `{islem:'kazan', esya}`, `{islem:'fisek', mesaj}`, `{islem:'susle', sus}`, `{islem:'kutla', sube, yapi}`, `{islem:'kardan', sapka, gozluk, yaka}`.
-  Sayfalar şenlik için `bahceKim`, `bahceSube`, `bahceSubeler`, `bahceSubeAdlari`, `bahceOyunlar`, `bahceBakiye`, `bahceHarca`, `bahceOyunIpucu` tanımlar.
+  Sayfalar şenlik için `bahceKim`, `bahceSube`, `bahceSubeler`, `bahceSubeAdlari`, `bahceOyunlar`, `bahceBakiye`, `bahceHarca` tanımlar.
   Üç boyutlu bahçe (2026-12-28, yalnız kış bahçesinde): `ortak/bahce_3b.js` iki sayfada bahce_online.js'ten sonra yüklenir; cihazda WebGL2 varsa bahçeyi 3B açar, yoksa (ya da ekran kartı yerine yazılımla çiziyorsa), yüklenemezse ya da oynanamayacak kadar yavaşsa 2B bahçe açılır.
   Sağ alttaki düğme görünümü değiştirir (localStorage `bahce_gorunum`). Kurallar, sorular, jeton, şenlik ve çevrimiçi hep 2B kodda (`bahce.js`, `kis_senlik.js`, `bahce_online.js`); `ortak/uc_boyut/bahce3b.js` her karede `bahce` nesnesini okuyup çizer
   ve yerleşim tablolarını (`ALAN`, `YER`, `KIZAK`, `YAPILAR` yer...) `yerlesim3b.js`'teki metre ölçüleriyle değiştirir. Yeni özellik önce 2B kodda yapılır; sahada yeni bir nesne çizilecekse 3B karşılığı da eklenir (yeni haftalık yapı: `yapilar3b.js` + `YAPI`).
@@ -85,6 +85,9 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   Bahçede yalnız öğrencinin şubesi görünür: `students_grade_6_siniflar` düğümü ({ad: şube}) yoksa jetonu olanlar
   görünür. Öğretmen adları ve girdikleri şubeler sayfadaki `OGRETMEN` listesinde (6. sınıf: Batıkan, Meryem DAĞLI,
   Derya ATICI, Nihan KARACA). Öğretmen eklemek için `OGRETMEN` yeter; ad veritabanı listesinde yoksa sayfa kendisi ekler. Öğretmenler de ilk girişte kendi şifresini koyar; jetonu sınırsız, dükkândaki her şeyi alabilir.
+  Misafir öğrenciler (30 Aralık 2026, kullanıcı istedi: okulun robotik takımından, şubesi olmayan, her düzeye girebilen öğrenciler): veritabanında `students_misafir` = `{"Ad Soyad": "ogr_rob1"}`; adları koda, commit mesajına yazmayın (depo herkese açık).
+  İki sayfa öğrenci listesiyle birlikte okur, `misafirEkle` (`ortak/karakter.js`) `OGRETMEN`e `misafir: true` ile ekler: sınırsız jeton, bahçede şube seçme, 5. sınıf sıralamasında öğretmenlerle aynı ayrı kutu (öğrencinin sırasını almaz). Ayarlar ve şifre sıfırlama yalnız gerçek öğretmende: yetki `hoca(ad)` ile sorulur, `ogretmen(ad)` misafirde de doludur.
+  Öbür oyunlara girebilmeleri için adları `students_grade_5/6/7` ve eski oyun listelerinde de durur (`_siniflar` düğümlerinde değil). Karakterleri `ogr_rob1..3`, saçları `SAC` `omuzda`, `kisabukle`, `gurbukle` (3B karşılığı `karakter3b.js`te).
   Karakterin kendi elindeki eşya `ELDE()` ile yazılır; el eşyası giyilince kalkar (üst üste binmesin).
   Denemek için `?yerel=1`: Firebase'e hiçbir şey yazmaz.
   `ortak/jeton_bilgi.js`: 6. sınıf oyunları puanı kaydedince üstte "+N jeton kazandın" yazar (Firebase push/transaction'ı

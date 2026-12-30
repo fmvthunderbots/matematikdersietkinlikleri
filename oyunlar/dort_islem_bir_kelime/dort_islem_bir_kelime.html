@@ -642,7 +642,7 @@ const FIREBASE_CONFIG = {
   projectId: "zihindencarpma",
   storageBucket: "zihindencarpma.firebasestorage.app"
 };
-const SKOR_NODE = 'scores_4islem1kelime', DOLAP_NODE = 'scores_4islem1kelime_dolap', KUMBARA_NODE = 'scores_4islem1kelime_kumbara', OGR_NODE = 'students_grade_5', SINIF_NODE = 'students_grade_5_siniflar';
+const SKOR_NODE = 'scores_4islem1kelime', DOLAP_NODE = 'scores_4islem1kelime_dolap', KUMBARA_NODE = 'scores_4islem1kelime_kumbara', OGR_NODE = 'students_grade_5', MISAFIR_NODE = 'students_misafir', SINIF_NODE = 'students_grade_5_siniflar';
 const SINIFLAR = ['5-A', '5-B', '5-C', '5-D', '5-E'];
 const YIL = '2026-27';
 // Yıllık plandaki haftaların başlangıç günleri (tatil haftaları yok). Sıra = hafta numarası.
@@ -788,7 +788,8 @@ const OGRETMEN = {
   'DİLARA GÜZELBAŞI': {siniflar: ['5-A', '5-B', '5-C', '5-D', '5-E'], etiket: 'Dilara Öğretmen', kar: 'ogr_dilara'},
   'NİHAN KARACA': {siniflar: ['5-A', '5-B', '5-C', '5-D', '5-E'], etiket: 'Nihan Öğretmen', kar: 'ogr_nihan'}
 };
-const ogretmen = ad => OGRETMEN[String(ad || '').toLocaleUpperCase('tr-TR')];
+const ogretmen = ad => OGRETMEN[String(ad || '').toLocaleUpperCase('tr-TR')];   // misafir öğrenciler de (ortak/karakter.js misafirEkle) buraya girer; öğretmen yetkisi için hoca()
+const hoca = ad => { const o = ogretmen(ad); return !!o && !o.misafir; };
 
 /* =====================  YARDIMCILAR  ===================== */
 const $ = id => document.getElementById(id);
@@ -838,13 +839,14 @@ try {
     Object.entries(s.val() || {}).forEach(([c, v]) => String(v).split('\n').forEach(n => { if (n.trim()) sinifOf[n.trim()] = c; }));
     miniSiraCiz(); if (aktifEkran === 'ekSira') siraCiz();
   });
-  db.ref(OGR_NODE).once('value', s => {
+  Promise.all([db.ref(OGR_NODE).once('value'), db.ref(MISAFIR_NODE).once('value').catch(() => null)]).then(([s, m]) => {
     const v = s.val();
+    misafirEkle(OGRETMEN, m && m.val(), ['5-A', '5-B', '5-C', '5-D', '5-E']);
     ogrenciler = typeof v === 'string' ? v.split('\n').map(x => x.trim()).filter(Boolean) : [];
     if (ogrenciler.length) ogrenciler.push(...Object.keys(OGRETMEN).filter(o => !ogrenciler.some(n => ogretmen(n) === OGRETMEN[o])));   // veritabanı listesinde olmayan öğretmen de girebilsin
     $('ogrListe').innerHTML = ogrenciler.map(x => `<option value="${esc(x)}">`).join('');
     girisAvatarCiz();
-  });
+  }).catch(() => {});
 } catch (e) { db = null; }
 
 function dolapDurum(ad){
@@ -877,7 +879,7 @@ const kumbara = ad => kumbaraLog.filter(r => r.name === ad && typeof r.miktar ==
   .reduce((t, r) => t + (r.islem === 'yatir' ? r.miktar : r.islem === 'cek' ? -r.miktar : 0), 0);
 // İlk şifre kaydı geçerli; öğretmenin Ayarlar'dan yazdığı kayıt ({sifirlayan: öğretmen}) öncekileri geçer.
 const sifreOzeti = ad => kumbaraLog.filter(r => r.name === ad && r.islem === 'sifre').sort((a, b) => a.ts - b.ts)
-  .reduce((oz, r) => !oz || (r.sifirlayan && ogretmen(r.sifirlayan)) ? r.ozet : oz, undefined);
+  .reduce((oz, r) => !oz || (r.sifirlayan && hoca(r.sifirlayan)) ? r.ozet : oz, undefined);
 async function pinOzet(ad, pin){
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ad + '|' + pin));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -939,7 +941,7 @@ function adKontrol(){
   return ad;
 }
 $('adGir').addEventListener('input', () => { const ad = adCoz(); if (ad) { oyuncu = ad; $('adHata').textContent = ''; } girisAvatarCiz(); });
-function girisAvatarCiz(){ const ad = adCoz(); $('girisAvatar').innerHTML = avatar(ad ? dolapDurum(ad).giy : {}); $('btnAyar').classList.toggle('gizli', !ogretmen(ad)); }
+function girisAvatarCiz(){ const ad = adCoz(); $('girisAvatar').innerHTML = avatar(ad ? dolapDurum(ad).giy : {}); $('btnAyar').classList.toggle('gizli', !hoca(ad)); }
 function avatarlariYenile(){
   girisAvatarCiz();
   if (aktifEkran === 'ekDukkan') dukkanCiz();
@@ -961,13 +963,13 @@ $('adGir').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnBasla
 let ayarSira = 'kaz';
 function sifreGoster(ac){ document.querySelector('.ayar-tablo').classList.toggle('sifre-gizli', !ac); $('btnSifreGoster').textContent = ac ? '🔑 Şifreleri gizle' : '🔑 Şifreleri göster'; }
 async function ayarAc(){
-  if (!adKontrol() || !ogretmen(oyuncu) || !(await sifreKapisi('Ayarlar’ı yalnız sen açabilesin diye <b>4 rakamlı</b> bir şifre seç.'))) return;
+  if (!adKontrol() || !hoca(oyuncu) || !(await sifreKapisi('Ayarlar’ı yalnız sen açabilesin diye <b>4 rakamlı</b> bir şifre seç.'))) return;
   sifreGoster(false); ekran('ekAyar'); ayarCiz();
 }
 function ayarCiz(){
   const ara = $('ayarAra').value.trim().toLocaleUpperCase('tr-TR');
   const toplam = (ad, islem) => kumbaraLog.filter(r => r.name === ad && r.islem === islem && typeof r.miktar === 'number').reduce((t, r) => t + r.miktar, 0);
-  const satir = ogrenciler.filter(n => !ogretmen(n) && (!ara || n.toLocaleUpperCase('tr-TR').includes(ara))).map(ad => {
+  const satir = ogrenciler.filter(n => !hoca(n) && (!ara || n.toLocaleUpperCase('tr-TR').includes(ara))).map(ad => {
     const yat = toplam(ad, 'yatir'), har = toplam(ad, 'cek'), oyunlar = skorlar.filter(r => r.name === ad && typeof r.score === 'number');
     return {ad, oyun: oyunlar.length, kaz: oyunlar.reduce((t, r) => t + Math.round(r.score / 10), 0), yat, har, kal: Math.max(0, yat - har), giy: dolapDurum(ad).giy, sifre: !!sifreOzeti(ad)};
   });
@@ -983,7 +985,7 @@ $('ayarAra').addEventListener('input', ayarCiz);
 $('btnSifreGoster').onclick = () => { sifreGoster(document.querySelector('.ayar-tablo').classList.contains('sifre-gizli')); sesTik(); };
 document.querySelector('.ayar-tablo thead').addEventListener('click', e => { const th = e.target.closest('th[data-s]'); if (th) { ayarSira = th.dataset.s; sesTik(); ayarCiz(); } });
 $('ayarListe').addEventListener('click', async e => {
-  const b = e.target.closest('button[data-ad]'); if (!b || !ogretmen(oyuncu) || aktifEkran !== 'ekAyar') return;
+  const b = e.target.closest('button[data-ad]'); if (!b || !hoca(oyuncu) || aktifEkran !== 'ekAyar') return;
   const ad = b.dataset.ad, dug = ana => [{yazi: 'Vazgeç', deger: null}, {yazi: ana, tur: 'ana'}];
   const p1 = await pencere({ikon: '🔑', baslik: 'Yeni şifre', metin: `<b>${esc(ad)}</b> için 4 rakamlı yeni şifreyi yaz. Eski şifresi artık geçmez.`, sifre: true, dugmeler: dug('Devam')});
   if (p1 === null) return;
@@ -1187,7 +1189,7 @@ function skorKaydet(){
   $('kayitDurum').textContent = 'Skor kaydediliyor...';
   db.ref(SKOR_NODE).push(kayit).then(() => {
     if (ogretmen(oyuncu)) {
-      $('kayitDurum').textContent = `Skor kaydedildi. Bu haftaki öğretmen puanın: ${f(oyun.puan)}!`;
+      $('kayitDurum').textContent = `Skor kaydedildi. Bu haftaki ${hoca(oyuncu) ? 'öğretmen puanın' : 'puanın'}: ${f(oyun.puan)}!`;
       return;
     }
     const sira = haftalikEnIyi(HAFTA).findIndex(([n]) => n === oyuncu) + 1;
@@ -1216,7 +1218,7 @@ function dukkanCiz(){
   $('rafBaslik').textContent = 'Dolabım';
   $('dukAvatar').innerHTML = avatar(giy);
   const og = ogretmen(oyuncu);
-  $('dukAd').textContent = og ? og.etiket : oyuncu;
+  $('dukAd').textContent = hoca(oyuncu) ? og.etiket : oyuncu;
   $('dukJeton').innerHTML = `<span class="jeton-ikon"></span> ${og ? 'Sınırsız' : cuzdan()}`;
   $('btnDukCik').textContent = bahcedenDukkan ? 'Bahçeye Dön' : 'Kapat';
   $('sekmeler').innerHTML = KATEGORI.map(([k, ad]) => `<button data-k="${k}" class="${k === dukKat ? 'aktif' : ''}">${ad}</button>`).join('');
@@ -1300,7 +1302,7 @@ let bahcedenDukkan = false;
 async function kantinAc(){ sesTik(); if (!(await sifreKapisi(ILK_SIFRE))) { bahceSurdur(); return; } await kantinciSor(5); bahcedenDukkan = true; dukkanAc(); }   // vazgeçerse bahçe sürer
 function bahceAc(){
   const og = ogretmen(oyuncu);
-  $('bahceSinif').textContent = og ? og.siniflar.join(', ') + ' sınıfları' : sinifOf[oyuncu] ? sinifOf[oyuncu] + ' sınıfı' : 'Tüm okul';
+  $('bahceSinif').textContent = og ? og.misafir ? 'Misafir' : og.siniflar.join(', ') + ' sınıfları' : sinifOf[oyuncu] ? sinifOf[oyuncu] + ' sınıfı' : 'Tüm okul';
   ekran('ekBahce'); requestAnimationFrame(() => bahceKur(true));
 }
 $('btnBahce').onclick = () => { const ad = adCoz(); if (!ad) { $('adHata').textContent = 'Bahçeye çıkmak için önce adını yaz.'; return; } oyuncu = ad; bahceAc(); };
@@ -1384,11 +1386,12 @@ function siraCiz(){
     const benKayit = !ogretmen(oyuncu) ? liste.find(([n]) => n === oyuncu) : null;
     const benPuan = benKayit ? benKayit[1] : null;
     ogrKutu.classList.remove('gizli');
-    ogrKutu.innerHTML = `<h4>👩‍🏫 ${seciliHafta === HAFTA ? 'Bu Hafta' : seciliHafta + '. Hafta'} Öğretmenler (${esc(siraKapsam)}) — Öğretmenini geçebildin mi?</h4>` +
+    const misafir = ogrListe.some(([, , og]) => og.misafir);
+    ogrKutu.innerHTML = `<h4>👩‍🏫 ${seciliHafta === HAFTA ? 'Bu Hafta' : seciliHafta + '. Hafta'} Öğretmenler${misafir ? ' ve Misafirler' : ''} (${esc(siraKapsam)}) — ${misafir ? 'Onları' : 'Öğretmenini'} geçebildin mi?</h4>` +
       `<div class="ogr-satirlar">${ogrListe.map(([n, p, og]) => {
-        const snfYazi = og.siniflar.length >= 5 ? 'Tüm 5. Sınıflar' : og.siniflar.join(', ');
+        const snfYazi = og.misafir ? 'Misafir' : og.siniflar.length >= 5 ? 'Tüm 5. Sınıflar' : og.siniflar.join(', ');
         const durum = benPuan === null ? '' : (benPuan > p ? '<span class="ogr-durum gecti">🎉 Geçtin!</span>' : benPuan === p ? '<span class="ogr-durum gecti">🤝 Eşit!</span>' : `<span class="ogr-durum hedef">🎯 +${f(p - benPuan)} kaldı</span>`);
-        return `<div class="ogr-kart"><div class="mini-av">${avatar(dolapDurum(n).giy)}</div><div class="ogr-bilgi"><div class="ogr-ad">${esc(og.etiket)}</div><div class="ogr-alt">${esc(snfYazi)}</div></div><div class="ogr-puan">${f(p)}${durum}</div></div>`;
+        return `<div class="ogr-kart"><div class="mini-av">${avatar(dolapDurum(n).giy)}</div><div class="ogr-bilgi"><div class="ogr-ad">${esc(og.misafir ? n : og.etiket)}</div><div class="ogr-alt">${esc(snfYazi)}</div></div><div class="ogr-puan">${f(p)}${durum}</div></div>`;
       }).join('')}</div>`;
   } else {
     ogrKutu.classList.add('gizli'); ogrKutu.innerHTML = '';

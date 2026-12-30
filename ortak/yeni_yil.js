@@ -4,7 +4,7 @@
 const YENI_YIL_BAS = new Date(2026, 11, 31).getTime(), YENI_YIL_BITIS = new Date(2027, 0, 2).getTime(), YENI_YIL_MUZIK_BITIS = new Date(2027, 0, 1).getTime();
 const yeniYilTanitim = ad => { const o = ogretmen(ad); return !!o && o.kar === 'ogr_batikan'; };
 const geriSayimVar = (ad, t = Date.now()) => t < YILBASI_BITIS && (yeniYilTanitim(ad) || (t >= YENI_YIL_BAS && t < YENI_YIL_BITIS));
-const yeniYilMuzikVar = (ad, t = Date.now()) => t < YILBASI_BITIS && (yeniYilTanitim(ad) || (!!ogretmen(ad) && t >= YENI_YIL_BAS && t < YENI_YIL_MUZIK_BITIS));
+const yeniYilMuzikVar = (ad, t = Date.now()) => t < YILBASI_BITIS && (yeniYilTanitim(ad) || (!!ogretmen(ad) && !ogretmen(ad).misafir && t >= YENI_YIL_BAS && t < YENI_YIL_MUZIK_BITIS));
 
 /* =====================  MÜZİK  ===================== */
 // Jingle Bells (J. Pierpont, 1857). nota:vuruş, ölçüler | ile ayrılır; ölçü başına bir akor

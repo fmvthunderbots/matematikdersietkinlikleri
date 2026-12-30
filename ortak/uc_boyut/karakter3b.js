@@ -174,12 +174,23 @@ export function karakter3B(giy){
       const kapak = (t, phiL = Math.PI * 2, rr = 1.06) => { ekle(new THREE.Mesh(yeni(new THREE.SphereGeometry(R * rr, 28, 14, ...(phiL < 4 ? [-.45, phiL + .9] : [0, phiL]), 0, t)), mat(h))).position.y = bY; };
       const kask = id === 'ins_astronot' && !L('sapka'), sapkaAd = kask ? '' : (L('sapka') ? g.sapka : KENDI_SAPKA[id] || '').replace('sapka_', ''), ortulu = sapkaAd && !ACIK_SAPKA.has(sapkaAd);   // örten şapkanın altından saç fırlamaz
       if (!kurabiye) {
-        kapak(1.03); kapak(sacGizli ? 1.9 : /uzun|bukleli/.test(gor.sac) ? 1.75 : 1.55, Math.PI, 1.05);
+        kapak(1.03); kapak(sacGizli ? 1.9 : gor.sac === 'gurbukle' ? 2.1 : /uzun|^bukleli|omuzda|kisabukle/.test(gor.sac) ? 1.75 : 1.55, Math.PI, 1.05);
         if (gor.sac === 'dikenli' && !ortulu) for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; koni(h, .05, .15, Math.cos(a) * .12, bY + R * .98, Math.sin(a) * .12 - .02, Math.sin(a) * .6, -Math.cos(a) * .6); }
         if (gor.sac === 'kivircik') for (let i = 0; i < 14; i++) { const a = i * 2.4, t = .25 + (i % 3) * .3; if (!ortulu) top(h, -Math.cos(a) * Math.sin(t) * R * 1.03, bY + Math.cos(t) * R * 1.03, Math.sin(a) * Math.sin(t) * R * 1.03, .075, .075, .075); }
         if (gor.sac === 'atkuyrugu') { top(h, 0, bY + .08, .3, .07, .2, .07, .5); top('#ef476f', 0, bY + .2, .26, .045, .045, .045); }
         if (gor.sac === 'orgu') cift(s => { for (let i = 0; i < 5; i++) top(h, s * .19, bY - .08 - i * .08, .12, .055, .05, .055); top('#ffd166', s * .19, bY - .5, .12, .035, .035, .035); });
         if (gor.sac === 'uzun') top(h, 0, bY - .22, .17, .24, .3, .08);
+        if (gor.sac === 'omuzda') {   // sırtta uzun, bir yanı omuzdan öne iner (2B'de solda, 3B'de +x)
+          top(h, 0, bY - .24, .17, .25, .33, .08);
+          top(h, 0, bY - .05, .09, .22, .2, .18);
+          top(h, .222, bY - .03, -.05, .05, .15, .1); top(h, .222, bY - .17, -.11, .058, .22, .075, -.12); top(h, .205, bY - .34, -.155, .066, .17, .055, .05);
+          top(h, -.235, bY - .06, -.02, .04, .2, .08);
+        }
+        if (gor.sac === 'kisabukle') for (let i = 0; i < 24; i++) { const a = i * 2.4, t = .12 + (i % 6) * .17; if (!ortulu) top(h, -Math.cos(a) * Math.sin(t) * R * 1.05, bY + Math.cos(t) * R * 1.05, Math.sin(a) * Math.sin(t) * R * 1.05, .06, .05, .06); }
+        if (gor.sac === 'gurbukle') [4, 7, 10, 12, 12, 11].forEach((n, s) => { for (let i = 0; i < n; i++) {   // kabarık bukleler: önde kâküle, yanlarda ve arkada enseye kadar
+          const a = (i + (s % 2) / 2) / n * Math.PI * 2, t = .2 + s * .36 + (i % 2) * .06, z = Math.sin(a) * Math.sin(t); if (z < 0 && t > (z < -.5 ? .95 : 1.75) || ortulu && t < 1.2) continue;
+          top(h, -Math.cos(a) * Math.sin(t) * R * 1.1, bY + Math.cos(t) * R * 1.1, z * R * 1.1, .076 + (i % 3) * .006, .068, .076);
+        } });
         if (gor.sac === 'bukleli') {   // toplu saç: alında hafif bukleler, arkada tokalı kıvırcık kuyruk
           for (let i = 0; i < 5; i++) { const a = (i + 1) / 6 * Math.PI; top(h, Math.cos(a) * .2, bY + .145 + Math.sin(a) * .03, -Math.sin(a) * .155, .06, .045, .05); }
           cift(s => top(h, s * .212, bY + .09, -.03, .045, .09, .1));

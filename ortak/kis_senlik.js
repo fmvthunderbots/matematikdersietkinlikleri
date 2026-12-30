@@ -567,7 +567,7 @@ async function takvimTopla(B){
   const og = ogretmen(oyuncu), bugun = gunAnahtar(), acilan = takvimAcilan(); acilan.add(bugun);
   const seri = takvimSeri(acilan, bugun), o = takvimOdul(seri, bahceSahip(oyuncu).has(TAKVIM_ESYA));
   await pencere({ikon: '🪙', baslik: seri === 1 ? 'Bugün geldin, jetonun hazır!' : `${seri} gündür geliyorsun!`,
-    metin: `${takvimSira(takvimGun(seri))}Her gün gelirsen jetonun <b>ikiye katlanır</b>. ${takvimYarin(seri)}<small class="sn-not">Bir okul günü gelmezsen 1. güne dönersin. Hafta sonu ve tatil seriyi bozmaz.${og ? ' Öğretmen jetonu sınırsızdır; öğrenciler de bu ekranı görür.' : ''}</small>`,
+    metin: `${takvimSira(takvimGun(seri))}Her gün gelirsen jetonun <b>ikiye katlanır</b>. ${takvimYarin(seri)}<small class="sn-not">Bir okul günü gelmezsen 1. güne dönersin. Hafta sonu ve tatil seriyi bozmaz.${og ? og.misafir ? ' Senin jetonun sınırsız.' : ' Öğretmen jetonu sınırsızdır; öğrenciler de bu ekranı görür.' : ''}</small>`,
     dugmeler: [{yazi: `🪙 ${o.jeton} jeton topla`, tur: 'ana', deger: true}]});
   if (!takvimAcilir() || gunAnahtar() !== bugun) return;   // öbür sekmede toplandı ya da gece yarısı geçti
   odulVer('takvim', bugun, o.jeton);
@@ -598,7 +598,7 @@ async function sandikAc(B, s){
   if (!og) odulVer('hazine', anahtar, dogru ? HAZINE_JETON : 0);   // yanlışta da kayıt: sandığın hakkı biter
   if (!dogru) { sesYanlis(); await pencere({ikon: '🧰', baslik: 'Olmadı!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Bu sandık boş çıktı; ötekileri bul!`}); return; }
   sesJeton();
-  bildir(og ? '🧰 Aferin öğretmenim!' : `🧰 Sandıktan ${HAZINE_JETON} jeton çıktı!`, 'iyi');
+  bildir(og ? '🧰 Aferin' + (og.misafir ? '!' : ' öğretmenim!') : `🧰 Sandıktan ${HAZINE_JETON} jeton çıktı!`, 'iyi');
 }
 async function fisekAl(B){
   if (penAcik()) return; oyuncuyuDurdur(B);

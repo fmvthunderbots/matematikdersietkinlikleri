@@ -44,5 +44,5 @@ async function kantinciSor(sinif){
   const son = {dugmeler: [{yazi: 'Kantine gir', tur: 'ana', deger: true}], ikon};
   if (!dogru) { sesYanlis(); await pencere({...son, baslik: 'Olmadı, ama üzülme!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Yarın yeni bir soru sorarım.`}); return; }
   sesJeton(); if (!og) bahceOdul(KANTIN_JETON, 'kantin');
-  await pencere({...son, baslik: 'Aferin, doğru!', metin: og ? 'Harikasınız öğretmenim!' : `<b>${KANTIN_JETON} jeton</b> kazandın. Yarın yeni bir soru sorarım.`});
+  await pencere({...son, baslik: 'Aferin, doğru!', metin: og ? og.misafir ? 'Harikasın!' : 'Harikasınız öğretmenim!' : `<b>${KANTIN_JETON} jeton</b> kazandın. Yarın yeni bir soru sorarım.`});
 }

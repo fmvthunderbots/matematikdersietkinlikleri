@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 // const ile tanımlananlar küresel nesneye düşmez; aynı bağlamda bir ifadeyle dışarı alınır.
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'karakter.js'), 'utf8'), ctx);
-const {ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru, ampulYazi} = vm.runInContext('({ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru, ampulYazi})', ctx);
+const {ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru, ampulYazi, misafirEkle} = vm.runInContext('({ESYA_LISTE, ESYA, KARAKTER_CIZ, KATEGORI, avatar, avatarHam, yilbasiMi, satista, NOEL_HEDIYE, noelSoru, ampulYazi, misafirEkle})', ctx);
 
 test('avatarHam tam bir SVG döndürür', () => {
   const s = avatarHam({});
@@ -130,6 +130,17 @@ test('evcil hayvanlar: kendi sekmesi, avatarda çizilir, Kar Tilkisi satılmaz',
   assert.ok(ESYA_LISTE.filter(e => e.kat === 'evcil').every(e => e.ciz && ['kis', 'klasik'].includes(e.raf)));
 });
 
+test('misafir öğrenci: öğretmenler arasına girer, yetkisi ayrı; bozuk kayıt ve öğretmen adı atlanır', () => {
+  const l = {'AD SOYAD': {etiket: 'Öğretmen'}};
+  misafirEkle(l, {'İlk Ikinci Deneme': 'ogr_rob1', 'Ad Soyad': 'ogr_rob2', 'Bozuk Kayıt': 'yok', 'Bozuk Iki': 'constructor'}, ['5-A']);
+  assert.deepStrictEqual(Object.keys(l), ['AD SOYAD', 'İLK IKİNCİ DENEME']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(l['İLK IKİNCİ DENEME'])), {siniflar: ['5-A'], etiket: 'İlk Ikinci D.', kar: 'ogr_rob1', misafir: true});
+  assert.strictEqual(l['AD SOYAD'].etiket, 'Öğretmen');
+  misafirEkle(l, null, []);
+  const sac = ['ogr_rob1', 'ogr_rob2', 'ogr_rob3'].map(k => avatarHam({karakter: k}));
+  assert.strictEqual(new Set(sac).size, 3);
+  sac.forEach(s => assert.ok(!/undefined|NaN/.test(s)));
+});
 test('görünen adlarda yılbaşı/Noel sözcüğü yok', () => {
   ESYA_LISTE.forEach(e => assert.ok(!/yılbaşı|noel|yeni yıl/i.test(e.ad || ''), e.ad));
   assert.ok(!KATEGORI.some(([, ad]) => /yılbaşı/i.test(ad)));

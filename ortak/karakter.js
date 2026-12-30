@@ -276,10 +276,22 @@ Object.assign(ESYA, {
   ogr_meryem: {id:'ogr_meryem', kat:'karakter', c:'#c2410c', c2:'#9a3412'},
   ogr_dilara: {id:'ogr_dilara', kat:'karakter', c:'#7c3aed', c2:'#5b21b6'},
   ogr_nihan: {id:'ogr_nihan', kat:'karakter', c:'#2563eb', c2:'#1e40af'},
+  // Misafir öğrenciler (okulun robotik takımından; adları burada değil, veritabanında: misafirEkle)
+  ogr_rob1: {id:'ogr_rob1', kat:'karakter', c:'#4f46e5', c2:'#3730a3'},
+  ogr_rob2: {id:'ogr_rob2', kat:'karakter', c:'#0284c7', c2:'#075985'},
+  ogr_rob3: {id:'ogr_rob3', kat:'karakter', c:'#059669', c2:'#065f46'},
   // Bahçe görevlileri (satılmaz, bahçede yerinde durur: bahce.js gorevli)
   ogr_aydin: {id:'ogr_aydin', kat:'karakter', c:'#1e3a5f', c2:'#13284a'},
   ogr_guvenlik: {id:'ogr_guvenlik', kat:'karakter', c:'#1f2937', c2:'#111827'}
 });
+// Misafir öğrenciler: şubesi olmayan, iki sayfaya da girebilen öğrenciler. Veritabanında students_misafir = {"Ad Soyad": "ogr_rob1"} (ad koda yazılmaz).
+// Öğretmen gibi girer (sınırsız jeton, sıralamada ayrı kutu, şube seçer) ama Ayarlar'ı açamaz: yetki sayfadaki hoca() ile sorulur.
+function misafirEkle(ogretmenler, v, siniflar){
+  Object.entries(v || {}).forEach(([ad, kar]) => {
+    const n = ad.trim().toLocaleUpperCase('tr-TR'), k = n.split(/\s+/);
+    if (n && /^ogr_/.test(kar) && ESYA[kar] && !ogretmenler[n]) ogretmenler[n] = {siniflar, etiket: k.length > 1 ? k.slice(0, -1).map(x => x[0] + x.slice(1).toLocaleLowerCase('tr-TR')).join(' ') + ' ' + k[k.length - 1][0] + '.' : ad.trim(), kar, misafir: true};
+  });
+}
 // Yılbaşı dönemi 3 Ocak 2027 akşamı biter: dükkânın Yılbaşı sekmesi, bahçedeki ağaç, kemer, çatı ışıkları ve dolaşan kardan adam kalkar.
 // Kar (kış bahçesi) şenlikten bir hafta sonra, 8 Mart 2027'de kalkar (son hafta biten yapının ödülü o hafta girişte alınabilsin); sonra sayfa kış öncesi bahçeyi (ortak/bahce_yaz.js) yükler.
 const YILBASI_BITIS = new Date(2027, 0, 4).getTime(), KIS_BITIS = new Date(2027, 2, 8).getTime();
@@ -384,6 +396,8 @@ const KARAKTER_CIZ = {
     <rect x="52" y="62" width="96" height="126" rx="44" fill="url(#gk)"/><ellipse cx="100" cy="156" rx="30" ry="26" fill="#fff" opacity=".55"/>` + GOZ(82, 118, 106, 12) +
     `<path d="M80 128 Q100 142 120 128" stroke="#1b2140" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M90 133 L93 138 L96 134 M104 134 L107 138 L110 133" stroke="#fff" stroke-width="2.5" fill="none"/>`
 };
+// Bukleler: [x, y, yarıçap]; her buklede ince bir parıltı
+const bukle = (h, l) => l.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${h}"/>`).join('') + `<path d="${l.filter((_, i) => i % 3 === 1).map(([x, y, r]) => `M${x - r * .5} ${y} Q${x - r * .3} ${y - r * .6} ${x + r * .3} ${y - r * .5}`).join(' ')}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".2"/>`;
 const SAC = {
   kisa: h => ({on: `<path d="M62 102 Q58 56 100 54 Q142 56 138 102 Q132 76 100 74 Q68 76 62 102Z" fill="${h}"/>`}),
   dikenli: h => ({on: `<path d="M62 100 L58 70 L72 76 L74 52 L88 68 L100 46 L112 68 L126 52 L128 76 L142 70 L138 100 Q130 78 100 76 Q70 78 62 100Z" fill="${h}"/>`}),
@@ -394,7 +408,15 @@ const SAC = {
   uzun: h => ({arka: `<path d="M60 96 Q54 150 70 170 L130 170 Q146 150 140 96Z" fill="${h}"/>`, on: `<path d="M62 106 Q56 54 100 54 Q144 54 138 106 Q128 74 96 76 Q78 80 62 106Z" fill="${h}"/>`}),
   // önü bukleli, arkası toplu kıvırcık saç; dükkânda seçenek değil, yalnız öğretmen karakterinde
   bukleli: h => ({arka: `<path d="M130 74 Q148 62 158 76 Q171 82 166 96 Q176 106 167 117 Q172 130 160 136 Q152 146 143 137 Q136 129 143 120 Q136 110 141 101 Q134 94 134 84Z" fill="${h}"/><path d="M152 78 Q160 84 156 94 M160 102 Q164 110 157 117 M150 122 Q156 126 152 133" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".2"/>`,
-    on: `<path d="M64 99 Q54 91 60 80 Q60 63 76 60 Q87 50 100 54 Q113 50 124 60 Q140 63 140 80 Q146 91 136 99 Q136 91 130 86 Q122 87 116 77 Q107 84 97 77 Q88 87 77 84 Q67 89 64 99Z" fill="${h}"/><path d="M68 78 Q76 66 86 70 M96 66 Q106 58 115 66 M124 72 Q132 74 133 82" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".2"/><circle cx="139" cy="79" r="6" fill="#60a5fa"/>`})
+    on: `<path d="M64 99 Q54 91 60 80 Q60 63 76 60 Q87 50 100 54 Q113 50 124 60 Q140 63 140 80 Q146 91 136 99 Q136 91 130 86 Q122 87 116 77 Q107 84 97 77 Q88 87 77 84 Q67 89 64 99Z" fill="${h}"/><path d="M68 78 Q76 66 86 70 M96 66 Q106 58 115 66 M124 72 Q132 74 133 82" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".2"/><circle cx="139" cy="79" r="6" fill="#60a5fa"/>`}),
+  // Aşağıdaki üçü yalnız misafir öğrencilerin karakterinde. omuzda: yandan ayrık düz uzun saç, önden omza iner
+  omuzda: h => ({arka: `<path d="M60 92 Q50 138 58 176 Q100 186 142 172 Q150 138 140 92Z" fill="${h}"/>`,
+    on: `<path d="M104 56 L122 57 L114 72 L100 66Z" fill="${h}"/><path d="M116 57 Q144 62 140 104 Q143 122 141 140 Q134 126 135 106 Q132 82 112 66Z" fill="${h}"/><path d="M118 57 Q58 42 60 104 Q60 126 54 148 Q50 170 62 184 Q76 186 82 174 Q88 156 78 136 Q68 120 70 104 Q78 80 118 57Z" fill="${h}"/><path d="M112 61 Q80 68 68 96 M64 120 Q66 144 60 170 M72 134 Q78 154 72 174 M124 66 Q134 78 136 96" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".18"/>`}),
+  kisabukle: h => ({on: `<path d="M62 102 Q57 84 66 70 Q100 48 134 70 Q143 84 138 102 Q136 90 129 84 Q100 74 71 84 Q64 90 62 102Z" fill="${h}"/>` + bukle(h, [[69,76,9],[76,65,10],[87,58,11],[100,55,11],[113,58,11],[124,65,10],[131,76,9],[80,79,8],[92,76,9],[105,76,9],[118,79,8]]) +
+    `<path d="M75 92 Q84 86 93 91 M107 91 Q116 86 125 92" stroke="${h}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}),
+  gurbukle: h => ({arka: bukle(h, [[60,112,12],[64,125,11],[140,113,13],[137,127,10]]),
+    on: `<path d="M58 100 Q54 60 100 52 Q146 60 142 100 Q134 84 100 82 Q66 84 58 100Z" fill="${h}"/>` + bukle(h, [[60,102,10],[58,89,12],[65,75,13],[74,62,13],[88,56,14],[105,53,13],[121,60,14],[134,72,12],[141,86,12],[140,101,10],[73,83,9],[84,77,11],[98,83,10],[112,78,11],[126,82,9]]) +
+    `<path d="M78 95 Q85 91 92 94 M108 94 Q115 91 122 95" stroke="${h}" stroke-width="3" fill="none" stroke-linecap="round"/>`})
 };
 // İnsan karakterleri: görünüm (cinsiyet, ten, saç rengi, saç biçimi) öğrencinin kendine benzetmesi için, ücretsiz.
 const TENLER = ['#fff0e3', '#fde0c5', '#f6c9a0', '#e0a979', '#b57a4f', '#7a4b2c'];
@@ -402,7 +424,7 @@ const SAC_RENK = ['#1f1410', '#4a2c17', '#8a5a2b', '#c48a3a', '#e9c46a', '#b5462
 const SAC_BICIM = {erkek: [['kisa', 'Kısa'], ['kivircik', 'Kıvırcık'], ['dikenli', 'Dikenli']], kiz: [['atkuyrugu', 'At Kuyruğu'], ['orgu', 'Örgülü'], ['uzun', 'Uzun']]};
 const VARS_GORUNUM = {cins: 'erkek', ten: 1, sac: 1, bicim: 0};
 const gorunumCoz = g => { g = Object.assign({}, VARS_GORUNUM, g || {}); const bl = SAC_BICIM[g.cins] || SAC_BICIM.erkek;
-  return {cins: g.cins, ten: TENLER[g.ten] || TENLER[1], h: SAC_RENK[g.sac] || (/^#/.test(g.sac) ? g.sac : SAC_RENK[1]), sac: g.bicim === 'bukleli' ? g.bicim : (bl[g.bicim] || bl[0])[0]}; };
+  return {cins: g.cins, ten: TENLER[g.ten] || TENLER[1], h: SAC_RENK[g.sac] || (/^#/.test(g.sac) ? g.sac : SAC_RENK[1]), sac: /^(bukleli|omuzda|kisabukle|gurbukle)$/.test(g.bicim) ? g.bicim : (bl[g.bicim] || bl[0])[0]}; };
 // govdeRenk: tişört/kostüm ana rengi url(#gk); c2 kol rengi. kost: kostüm katmanı (gövde üstüne, saçtan önce ya da sonra).
 const INSAN = (c2, gor, kost = {}) => { const g = gorunumCoz(gor), s = SAC[g.sac](g.h), ten = g.ten;
   return AYAK('#334155') + (kost.saclarGizli ? '' : (s.arka || '')) +
@@ -498,6 +520,10 @@ Object.assign(KARAKTER_CIZ, {
   // Nihan Öğretmen: toplu, kıvırcık siyah saç, mavi hırka, beyaz bluz, elinde kırmızı kitap
   ogr_nihan: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 0, bicim: 'bukleli'}, {alt: '#334155',
     govde: '<path d="M91 140 L100 154 L109 140 Z" fill="#fff"/><path d="M92 141 V190 M108 141 V190" stroke="#bfdbfe" stroke-width="2.2"/><circle cx="92" cy="162" r="1.8" fill="#bfdbfe"/><circle cx="92" cy="174" r="1.8" fill="#bfdbfe"/>' + ELDE('<rect x="143" y="157" width="20" height="27" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.4"/><path d="M148 164 h10 M148 169 h7" stroke="#fff" stroke-width="2"/>')}),
+  // Misafir öğrenciler: robotik takımı tişörtü (şimşek)
+  ogr_rob1: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: '#33201a', bicim: 'omuzda'}, {alt: '#374151', govde: KENDI_ESYA('yaka', '<path d="M104 143 L88 166 H98 L93 184 L113 159 H102 L108 143Z" fill="#facc15" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/>')}),
+  ogr_rob2: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: '#2b1d16', bicim: 'kisabukle'}, {alt: '#1f2937', govde: KENDI_ESYA('yaka', '<path d="M104 143 L88 166 H98 L93 184 L113 159 H102 L108 143Z" fill="#facc15" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/>')}),
+  ogr_rob3: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: '#241812', bicim: 'gurbukle'}, {alt: '#1f2937', govde: KENDI_ESYA('yaka', '<path d="M104 143 L88 166 H98 L93 184 L113 159 H102 L108 143Z" fill="#facc15" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/>')}),
   // Aydın Abi (kantinci): esmer, kısa gri-beyaz saç, kirli sakal, lacivert şişme (dolgulu) mont; kantinin içinde durur
   ogr_aydin: c2 => INSAN(c2, {cins: 'erkek', ten: 3, sac: '#c9c7c1', bicim: 0}, {alt: '#3f3f46', kol: '#1e3a5f',
     govde: '<ellipse cx="52" cy="160" rx="15" ry="22" fill="#1e3a5f" stroke="#0b1a30" stroke-width="1.5" transform="rotate(20 52 160)"/><ellipse cx="148" cy="160" rx="15" ry="22" fill="#1e3a5f" stroke="#0b1a30" stroke-width="1.5" transform="rotate(-20 148 160)"/>' +

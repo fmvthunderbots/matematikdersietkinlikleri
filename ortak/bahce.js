@@ -754,7 +754,7 @@ async function noelKonus(B){
     if (c !== q.cevap) { sesYanlis(); await pencere({ikon: '⛄', baslik: 'Olmadı, ama üzülme!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Yarın yeni bir soruyla gelirim!`}); return; }
     sesJeton();
     const sahip = bahceSahip(oyuncu), aday = og ? [] : NOEL_HEDIYE.filter(id => !sahip.has(id)), id = aday[Math.floor(Math.random() * aday.length)];
-    if (og) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: 'Harikasınız öğretmenim!'}); return; }
+    if (og) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: og.misafir ? 'Harikasın!' : 'Harikasınız öğretmenim!'}); return; }
     const e = id && ESYA[id];
     dolapYaz({islem: 'hediye', esya: e ? id : 'jeton', kat: e ? e.kat : 'jeton'});   // jeton bu kayıttan sayılır (6. sınıf) ya da kumbaraya girer (5. sınıf)
     bahceOdul(NOEL_JETON);
