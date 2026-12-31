@@ -93,6 +93,9 @@ const SAPKA = {
     const d = grupla(0, 1.46, 0); [1, -1].forEach(s => { const m = parca(new THREE.SphereGeometry(1, 12, 8), s > 0 ? '#ef4444' : '#22c55e', s * .4, 0, 0, d); m.scale.set(.4, .03, .12); m.rotation.x = s * .3; }); kure(.09, '#facc15', 0, 0, 0, d);
     return {oynar: d, anim: z => { d.rotation.y = z * 7; }}; },
   lego: t => { const {kabart, yuvarlak, silindir, don} = t; don(kabart(yuvarlak(2, 1.9, .06), .7, '#facc15', 0, .85, 0, null, .035), PI / 2); [-.55, 0, .55].forEach(x => [-.5, .5].forEach(z => { silindir(.21, .2, '#facc15', x, 1.32, z, null, .21, 20); silindir(.17, .02, '#fde047', x, 1.425, z, null, .17, 20); })); },
+  elfkep: t => { const {boru, halka, koni, kure, ponpon} = t, P = [[0, .92, .02], [-.02, 1.4, .02], [-.28, 1.92, .03], [-.78, 2.02, .04], [-1.06, 1.68, .04], [-1.1, 1.36, .04]], n = 12, e = new THREE.CatmullRomCurve3(P.map(p => V(...p))), k = u => .55 - .45 * u ** .8;   // saçın üstünde küçük çizgili şapka, ucu yana kıvrık
+    for (let i = 0; i < n; i++) boru([0, .5, 1].map(q => e.getPoint(Math.min(1, (i + q * 1.06) / n)).toArray()), [k(i / n), k(Math.min(1, (i + 1) / n))], i % 2 ? '#dc2626' : '#15803d', {n: 14, adim: 2});
+    halka(.58, .1, '#22a45a', .98); for (let i = 0; i < 9; i++) { const u = i / 9 * PI * 2, x = Math.sin(u), z = -Math.cos(u), m = koni(.17, .34, '#22a45a', 0, 0, 0, null, 8); t.dik(m, u, .66, 1.12, -.35); kure(.06, '#facc15', x * .74, 1.31, z * .74); } ponpon(.17, '#ffffff', -1.1, 1.22, .04); },
   noel: t => { const {boru, orgu, ponpon, parca} = t; boru([[0, .2, 0], [0, .75, .02], [.12, 1.3, .08], [.62, 1.6, .16], [1.15, 1.25, .2], [1.32, .7, .16]], [1.12, 1.0, .66, .4, .2, .08], '#dc2626', {n: 22, adim: 22});
     t.halka(1.06, .19, '#ffffff', .36); for (let i = 0; i < 26; i++) { const u = i / 26 * PI * 2; parca(new THREE.SphereGeometry(.17, 7, 5), '#ffffff', Math.sin(u) * 1.12, .36 + (i % 2 ? .06 : -.05), Math.cos(u) * 1.12); } ponpon(.24, '#ffffff', 1.34, .6, .16); },
   geyik: t => { const {parca, boru, kure} = t, A = '#a16207'; parca(new THREE.TorusGeometry(1.12, .075, 8, 30, PI), '#7c2d12');
@@ -110,7 +113,7 @@ const SAPKA = {
   elf: t => { const {boru, kure, orgu} = t; boru([[0, .2, 0], [0, .8, .02], [.1, 1.4, .1], [.5, 1.95, .22], [1.05, 2.15, .3]], [1.12, .98, .66, .32, .05], '#16a34a', {n: 22, adim: 20}); orgu(1.08, 1.08, .13, '#dc2626').position.y = .34; kure(.15, '#facc15', 1.1, 2.15, .3); }
 };
 export const KENDI_SAPKA = {ins_ressam: 'ressam', ins_itfaiyeci: 'itfaiye', ins_pilot: 'pilot', ogr_guvenlik: 'guvenlik', ins_kral: 'kral', ins_kralice: 'kralice', ins_elf: 'elf'};
-export const ACIK_SAPKA = new Set(['parti', 'kulaklik', 'cicek', 'tac', 'geyik', 'kralice']);   // saçı örtmeyenler
+export const ACIK_SAPKA = new Set(['elfkep', 'parti', 'kulaklik', 'cicek', 'tac', 'geyik', 'kralice']);   // saçı örtmeyenler
 
 // Boyuna takılanlar. B: GOVDE. on(x, y): gövdenin önünde (x, y) noktasının z'si (altta düz sarkar).
 const YAKA = (() => {
@@ -158,11 +161,14 @@ const YAKA = (() => {
       [1, -1].forEach(s => { t.boru([0, .33, .66, 1].map(k => { const y = alt + k * (ust - alt), x = s * (en(y) + .012); return [x, y, on(B, x, y) - .006]; }), [.008, .02, .026, .016], '#0b0d12', {adim: 12, n: 7}); });
       YAKA.kravat(t, B, ['#5b5870', '#6d6a86', '#7f7c98']); const [rx, rz] = B.yuzey(B.boyun); t.halka(1, .1, '#ffffff', B.boyun + .008).scale.set(rx + .003, rz + .003, .2);
       const x = -.105, y = .85; t.kure(.011, '#d4a017', x, y, on(B, x, y) - .02); },
+    kazak: (t, B) => {   // örgü kazak bandı ve üstünden çıkan haki gömlek yakası (Batıkan Öğretmen)
+      const [rx, rz] = B.yuzey(B.boyun), [ax, az] = B.yuzey(.6); t.halka(1, .12, '#262d1d', B.boyun - .02).scale.set(rx + .012, rz + .012, .17); t.halka(1, .1, '#85825f', B.boyun + .014).scale.set(rx, rz, .2); t.halka(1, .09, '#262d1d', .6).scale.set(ax + .004, az + .004, .16);
+      [1, -1].forEach(s => { const f = new THREE.Shape(); f.moveTo(s * .006, .008); f.lineTo(s * .088, .022); f.lineTo(s * .07, -.05); f.closePath(); t.buk(t.kabart(f, .012, '#85825f', 0, 0, 0, null, .003), v => { const y = B.boyun + v.y; v.z = on(B, v.x, Math.min(y, B.boyun)) - .03 + v.z; v.y = y; }); }); t.kure(.008, '#d6d2b8', 0, B.boyun - .035, on(B, 0, B.boyun - .035) - .02); },
     cingirak: (t, B) => { const [y, z] = zincir(t, B, .12, .012, '#dc2626'); [-1, 0, 1].forEach(s => { const x = s * .062, Y = y - .028 + Math.abs(s) * .014, Z = z - .012 + Math.abs(s) * .012; t.kure(.029, '#facc15', x, Y, Z); t.don(t.parca(new THREE.TorusGeometry(.0295, .003, 5, 18), '#ca8a04', x, Y, Z), PI / 2); t.kutu(.005, .02, .008, '#78350f', x, Y - .016, Z - .024); });
       [1, -1].forEach(s => { const m = t.parca(new THREE.SphereGeometry(1, 10, 7), '#16a34a', s * .03, y + .018, z - .016); m.scale.set(.032, .017, .012); m.rotation.z = s * .35; }); }
   };
 })();
-export const KENDI_YAKA = {ins_kral: 'kral', ins_kralice: 'kral', ogr_aydin: 'mont', ogr_hakan: 'takim'};
+export const KENDI_YAKA = {ins_kral: 'kral', ins_kralice: 'kral', ogr_aydin: 'mont', ogr_hakan: 'takim', ogr_batikan: 'kazak'};
 
 const PELERIN = (() => {
   // Kumaş pelerin: omuzlardan iner, aşağıda açılır ve kıvrılır; dışı ve astarı ayrı renk. sus(nokta): süsleri yüzeye koyar

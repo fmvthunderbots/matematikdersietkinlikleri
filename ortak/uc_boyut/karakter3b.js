@@ -4,7 +4,7 @@
 // Eldeki eşya (esya3b.js), şapka, atkı-kolye ve pelerin (giysi3b.js) 3B model; modeli olmayan eşya ve şapka kameraya dönük resim, pelerin sırtta düz levha, kolye göğüste levha.
 // ortak/karakter.js'in genel adlarını kullanır: ESYA, KARAKTER_CIZ, VARSAYILAN, govde, gorunumCoz, GOZLUK_YERI, KRAL_PELERIN.
 import * as THREE from './three.min.js';
-import {KUCUK} from './arac3b.js';
+import {KUCUK, RENKLI} from './arac3b.js';
 import {elEsyasi, KENDI_EL, MODELLI} from './esya3b.js';
 import {giysi, giysiVar, KENDI_SAPKA, KENDI_YAKA, ACIK_SAPKA} from './giysi3b.js';
 
@@ -45,6 +45,18 @@ function anahtarla(g, w, h, renkY){
   g.putImageData(d, 0, 0);
 }
 // Yukarıdan aşağı c -> c2 renk geçişi (2B çizimdeki url(#gk) gibi): köşe renkleriyle.
+// Yana taranmış kısa saç: tek parça, yanlar kısa, önü ve tepesi kabarık; tutamlar ayrıktan yana ve geriye akar. f = 0 ön, t = tepeden aşağı açı.
+function taramaliSac(R, renk){
+  const N = 88, M = 26, p = [], c = [], ix = [], koyu = new THREE.Color(renk), acik = new THREE.Color(renk).lerp(new THREE.Color('#8a6a55'), .24), q = new THREE.Color(), yum = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+  const SINIR = [[0, .95], [.62, .98], [.95, 1.14], [1.12, 1.52], [1.3, 1.6], [1.47, 1.3], [1.78, 1.3], [2.05, 1.72], [Math.PI, 1.95]];   // saçın alt kenarı: alın, şakak, favori, kulak üstü, ense
+  const kenar = f => { f = Math.abs(f); const i = Math.max(1, SINIR.findIndex(k => k[0] >= f - 1e-6)), [f0, t0] = SINIR[i - 1], [f1, t1] = SINIR[i]; return t0 + (t1 - t0) * yum((f - f0) / (f1 - f0)); };
+  const nokta = (f, t, k) => { const x = Math.sin(f) * Math.sin(t), y = Math.cos(t), z = -Math.cos(f) * Math.sin(t), ust = yum((y - .22) / .5), s = x * .42 + z * .9 + .16 * x * x, tel = Math.abs(Math.sin(s * 10.5 + .5)) * .7 + Math.abs(Math.sin(s * 24 + 1.1)) * .3, ayrik = Math.exp(-(((x - .5) / .055) ** 2)) * yum((.35 - z) / .5) * ust;
+    const kal = .045 + ust * (.13 + .1 * yum((.1 - z) / .8) - .09 * x) * (.72 + .28 * tel) + .008 * tel - .1 * ayrik, r = R * (1 + Math.max(.02, kal) * k); p.push(x * r, y * r, z * r); q.copy(koyu).lerp(acik, (.12 + .88 * tel ** 3) * (.35 + .65 * ust) * (1 - .8 * ayrik)); c.push(q.r, q.g, q.b); };
+  nokta(0, 0, 1);
+  for (let j = 1; j <= M + 2; j++) for (let i = 0; i < N; i++) { const f = i / N * Math.PI * 2 - Math.PI, T = kenar(f) + .03 * Math.sin(f * 9 + 1) * Math.max(0, Math.cos(f)); nokta(f, j <= M ? T * j / M : T + (j === M + 1 ? .03 : 0), j <= M ? 1 : j === M + 1 ? .5 : -.25); }
+  const no = (j, i) => 1 + (j - 1) * N + i % N; for (let i = 0; i < N; i++) { ix.push(0, no(1, i + 1), no(1, i)); for (let j = 1; j < M + 2; j++) ix.push(no(j, i), no(j, i + 1), no(j + 1, i), no(j, i + 1), no(j + 1, i + 1), no(j + 1, i)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
 function gecisli(geo, c, c2){
   const a = new THREE.Color(c), b = new THREE.Color(c2), p = geo.attributes.position, renk = new Float32Array(p.count * 3), r = new THREE.Color();
   geo.computeBoundingBox(); const y0 = geo.boundingBox.max.y, y1 = geo.boundingBox.min.y;
@@ -174,7 +186,8 @@ export function karakter3B(giy){
       const kapak = (t, phiL = Math.PI * 2, rr = 1.06) => { ekle(new THREE.Mesh(yeni(new THREE.SphereGeometry(R * rr, 28, 14, ...(phiL < 4 ? [-.45, phiL + .9] : [0, phiL]), 0, t)), mat(h))).position.y = bY; };
       const kask = id === 'ins_astronot' && !L('sapka'), sapkaAd = kask ? '' : (L('sapka') ? g.sapka : KENDI_SAPKA[id] || '').replace('sapka_', ''), ortulu = sapkaAd && !ACIK_SAPKA.has(sapkaAd);   // örten şapkanın altından saç fırlamaz
       if (!kurabiye) {
-        kapak(1.03); kapak(sacGizli ? 1.9 : gor.sac === 'gurbukle' ? 2.1 : /uzun|^bukleli|omuzda|kisabukle/.test(gor.sac) ? 1.75 : 1.55, Math.PI, 1.05);
+        if (gor.sac === 'taramali' && !ortulu) ekle(new THREE.Mesh(yeni(taramaliSac(R, h)), RENKLI)).position.y = bY;
+        else { kapak(1.03); kapak(sacGizli ? 1.9 : gor.sac === 'gurbukle' ? 2.1 : /uzun|^bukleli|omuzda|kisabukle/.test(gor.sac) ? 1.75 : 1.55, Math.PI, 1.05); }
         if (gor.sac === 'dikenli' && !ortulu) for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; koni(h, .05, .15, Math.cos(a) * .12, bY + R * .98, Math.sin(a) * .12 - .02, Math.sin(a) * .6, -Math.cos(a) * .6); }
         if (gor.sac === 'kivircik') for (let i = 0; i < 14; i++) { const a = i * 2.4, t = .25 + (i % 3) * .3; if (!ortulu) top(h, -Math.cos(a) * Math.sin(t) * R * 1.03, bY + Math.cos(t) * R * 1.03, Math.sin(a) * Math.sin(t) * R * 1.03, .075, .075, .075); }
         if (gor.sac === 'atkuyrugu') { top(h, 0, bY + .08, .3, .07, .2, .07, .5); top('#ef476f', 0, bY + .2, .26, .045, .045, .045); }

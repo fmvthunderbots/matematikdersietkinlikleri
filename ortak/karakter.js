@@ -154,7 +154,15 @@ const KAR_GOZ = (x, y, yon) => `<circle cx="${x}" cy="${y}" r="14" fill="#e0f2fe
 const CINGIRAK = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="#facc15" stroke="#b45309" stroke-width="2"/><path d="M${x - 5} ${y + 1} h10" stroke="#b45309" stroke-width="1.5"/><circle cx="${x}" cy="${y + 4}" r="1.6" fill="#78350f"/>`;
 const HAVAI = (x, y, r, renk) => Array.from({length: 10}, (_, i) => { const a = i * Math.PI / 5, c = Math.cos(a), s = Math.sin(a);
   return `<path d="M${x + c * r * .3} ${y + s * r * .3} L${x + c * r} ${y + s * r}" stroke="${renk}" stroke-width="2" stroke-linecap="round"/><circle cx="${x + c * r * 1.12}" cy="${y + s * r * 1.12}" r="1.8" fill="${renk}"/>`; }).join('');
+// Kış Elfi Şapkası: saçın üstünde duran küçük, yeşil-kırmızı çizgili, ucu kıvrık şapka
+const ELF_SAPKA = (() => {
+  const P = [[97, 56], [98, 20], [136, -8], [147, 38]], n = 12, q = u => { const v = 1 - u, b = [v ** 3, 3 * u * v * v, 3 * u * u * v, u ** 3], x = P.reduce((t, p, i) => t + p[0] * b[i], 0), y = P.reduce((t, p, i) => t + p[1] * b[i], 0); return [x, y]; };
+  const kenar = [...Array(n + 1)].map((_, i) => { const u = i / n, [x, y] = q(u), [a, b] = q(Math.min(1, u + .01)), [c, d] = q(Math.max(0, u - .01)), m = Math.hypot(a - c, b - d), w = 23 - 18.5 * u ** .8; return [[x + (b - d) / m * w, y - (a - c) / m * w], [x - (b - d) / m * w, y + (a - c) / m * w]].map(p => p.map(v => v.toFixed(1)).join(' ')); });
+  return [...Array(n)].map((_, i) => `<path d="M${kenar[i][0]} L${kenar[i + 1][0]} L${kenar[i + 1][1]} L${kenar[i][1]}Z" fill="${i % 2 ? '#dc2626' : '#15803d'}" stroke="${i % 2 ? '#dc2626' : '#15803d'}" stroke-width=".8"/>`).join('') +
+    '<path d="M68 59 L71 46 L81 54 L89 45 L98 54 L107 45 L115 54 L125 46 L129 59 Q98 67 68 59Z" fill="#22a45a" stroke="#15803d" stroke-width="1.5" stroke-linejoin="round"/>' + [[71, 45], [89, 44], [107, 44], [125, 45]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#facc15" stroke="#b45309" stroke-width="1"/>`).join('') + '<circle cx="147" cy="42" r="8" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>';
+})();
 ESYA_LISTE.push(...[
+  {id:'sapka_elfkep', kat:'sapka', ad:'Kış Elfi Şapkası', fiyat:400, svg: ELF_SAPKA},
   {id:'sapka_noel', kat:'sapka', ad:'Kırmızı Kış Şapkası', fiyat:400, svg:'<path d="M62 78 Q66 30 104 28 Q144 28 158 74 L146 70 Q134 46 120 46 Q138 58 138 78Z" fill="#dc2626"/><path d="M82 42 Q100 32 118 38" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/><rect x="56" y="70" width="88" height="16" rx="8" fill="#fff"/>' + [64, 76, 88, 100, 112, 124, 136].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? 76 : 80}" r="2" fill="#e2e8f0"/>`).join('') + '<circle cx="154" cy="78" r="10" fill="#fff"/><circle cx="151" cy="75" r="3" fill="#f1f5f9"/>'},
   {id:'sapka_geyik', kat:'sapka', ad:'Geyik Boynuzları', fiyat:500, svg:'<path d="M58 92 Q58 50 100 48 Q142 50 142 92" stroke="#7c2d12" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M72 58 Q62 38 54 22 M60 38 Q48 37 42 28 M65 46 Q72 32 76 24 M128 58 Q138 38 146 22 M140 38 Q152 37 158 28 M135 46 Q128 32 124 24" stroke="#a16207" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M84 50 l8 -7 l-1 9z M116 50 l-8 -7 l1 9z" fill="#16a34a"/><circle cx="96" cy="49" r="4.5" fill="#dc2626"/><circle cx="104" cy="49" r="4.5" fill="#dc2626"/>'},
   {id:'sapka_kisbere', kat:'sapka', ad:'Kış Beresi', fiyat:300, svg:'<path d="M58 80 Q58 30 100 30 Q142 30 142 80Z" fill="#16a34a"/><path d="M66 60 Q100 50 134 60 M76 44 Q100 37 124 44" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="54" y="72" width="92" height="16" rx="7" fill="#dc2626"/><path d="M64 74 v12 M74 74 v12 M84 74 v12 M94 74 v12 M104 74 v12 M114 74 v12 M124 74 v12 M134 74 v12" stroke="#b91c1c" stroke-width="2"/><circle cx="100" cy="26" r="10" fill="#fff"/><circle cx="97" cy="23" r="3" fill="#f1f5f9"/>'},
@@ -270,7 +278,7 @@ ESYA_LISTE.push(...[...[
 ].map(e => Object.assign(e, {raf: 'klasik'}))].map(e => Object.assign(e, {eskiFiyat: e.fiyat, ciz: EVCIL_CIZ[e.id], svg: `<g transform="translate(-2 160)">${EVCIL_CIZ[e.id]}</g>`})));
 const ESYA = Object.fromEntries(ESYA_LISTE.map(e => [e.id, e]));
 Object.assign(ESYA, {
-  ogr_batikan: {id:'ogr_batikan', kat:'karakter', c:'#dbeafe', c2:'#93c5fd'},
+  ogr_batikan: {id:'ogr_batikan', kat:'karakter', c:'#465038', c2:'#2f3726'},
   ogr_yesim: {id:'ogr_yesim', kat:'karakter', c:'#db2777', c2:'#9d174d'},
   ogr_derya: {id:'ogr_derya', kat:'karakter', c:'#0d9488', c2:'#115e59'},
   ogr_meryem: {id:'ogr_meryem', kat:'karakter', c:'#c2410c', c2:'#9a3412'},
@@ -412,6 +420,8 @@ const SAC = {
   // önü bukleli, arkası toplu kıvırcık saç; dükkânda seçenek değil, yalnız öğretmen karakterinde
   bukleli: h => ({arka: `<path d="M130 74 Q148 62 158 76 Q171 82 166 96 Q176 106 167 117 Q172 130 160 136 Q152 146 143 137 Q136 129 143 120 Q136 110 141 101 Q134 94 134 84Z" fill="${h}"/><path d="M152 78 Q160 84 156 94 M160 102 Q164 110 157 117 M150 122 Q156 126 152 133" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".2"/>`,
     on: `<path d="M64 99 Q54 91 60 80 Q60 63 76 60 Q87 50 100 54 Q113 50 124 60 Q140 63 140 80 Q146 91 136 99 Q136 91 130 86 Q122 87 116 77 Q107 84 97 77 Q88 87 77 84 Q67 89 64 99Z" fill="${h}"/><path d="M68 78 Q76 66 86 70 M96 66 Q106 58 115 66 M124 72 Q132 74 133 82" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".2"/><circle cx="139" cy="79" r="6" fill="#60a5fa"/>`}),
+  // yana taranmış, önü kabarık koyu saç; yalnız Batıkan Öğretmen'in karakterinde
+  taramali: h => ({on: `<path d="M62 103 Q56 82 64 68 Q72 50 96 48 Q124 43 137 60 Q145 78 138 103 Q137 90 132 81 Q124 73 110 74 Q90 77 76 70 Q69 79 67 88 Q64 94 62 103Z" fill="${h}"/><path d="M73 65 Q90 52 116 54 M80 69 Q102 60 128 65 M66 78 Q68 68 74 62 M134 70 Q138 78 137 88" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".17"/>`}),
   // Aşağıdaki üçü yalnız misafir öğrencilerin karakterinde. omuzda: yandan ayrık düz uzun saç, önden omza iner
   omuzda: h => ({arka: `<path d="M60 92 Q50 138 58 176 Q100 186 142 172 Q150 138 140 92Z" fill="${h}"/>`,
     on: `<path d="M104 56 L122 57 L114 72 L100 66Z" fill="${h}"/><path d="M116 57 Q144 62 140 104 Q143 122 141 140 Q134 126 135 106 Q132 82 112 66Z" fill="${h}"/><path d="M118 57 Q58 42 60 104 Q60 126 54 148 Q50 170 62 184 Q76 186 82 174 Q88 156 78 136 Q68 120 70 104 Q78 80 118 57Z" fill="${h}"/><path d="M112 61 Q80 68 68 96 M64 120 Q66 144 60 170 M72 134 Q78 154 72 174 M124 66 Q134 78 136 96" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".18"/>`}),
@@ -427,7 +437,7 @@ const SAC_RENK = ['#1f1410', '#4a2c17', '#8a5a2b', '#c48a3a', '#e9c46a', '#b5462
 const SAC_BICIM = {erkek: [['kisa', 'Kısa'], ['kivircik', 'Kıvırcık'], ['dikenli', 'Dikenli']], kiz: [['atkuyrugu', 'At Kuyruğu'], ['orgu', 'Örgülü'], ['uzun', 'Uzun']]};
 const VARS_GORUNUM = {cins: 'erkek', ten: 1, sac: 1, bicim: 0};
 const gorunumCoz = g => { g = Object.assign({}, VARS_GORUNUM, g || {}); const bl = SAC_BICIM[g.cins] || SAC_BICIM.erkek;
-  return {cins: g.cins, ten: TENLER[g.ten] || TENLER[1], h: SAC_RENK[g.sac] || (/^#/.test(g.sac) ? g.sac : SAC_RENK[1]), sac: /^(bukleli|omuzda|kisabukle|gurbukle)$/.test(g.bicim) ? g.bicim : (bl[g.bicim] || bl[0])[0]}; };
+  return {cins: g.cins, ten: TENLER[g.ten] || TENLER[1], h: SAC_RENK[g.sac] || (/^#/.test(g.sac) ? g.sac : SAC_RENK[1]), sac: /^(bukleli|omuzda|kisabukle|gurbukle|taramali)$/.test(g.bicim) ? g.bicim : (bl[g.bicim] || bl[0])[0]}; };
 // govdeRenk: tişört/kostüm ana rengi url(#gk); c2 kol rengi. kost: kostüm katmanı (gövde üstüne, saçtan önce ya da sonra).
 const INSAN = (c2, gor, kost = {}) => { const g = gorunumCoz(gor), s = SAC[g.sac](g.h), ten = g.ten;
   return AYAK('#334155') + (kost.saclarGizli ? '' : (s.arka || '')) +
@@ -503,11 +513,12 @@ Object.assign(KARAKTER_CIZ, {
   ins_pilot: (c2, g) => INSAN(c2, g, {alt: '#1e3a8a', govde: '<path d="M100 140 L94 150 L100 172 L106 150Z" fill="#1e3a8a"/><path d="M74 150 h14 M112 150 h14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>', bas: KENDI_ESYA('sapka', '<path d="M60 84 Q62 54 100 54 Q138 54 140 84 Z" fill="#1e3a8a"/><rect x="56" y="80" width="88" height="9" rx="4" fill="#111827"/><circle cx="100" cy="68" r="6" fill="#facc15"/>')}),
 });
 Object.assign(KARAKTER_CIZ, {
-  // Batıkan Öğretmen: robotik öğretmeni; kısa saç, gömlek, lacivert kravat (kemerin üstünde biter), kumaş pantolon (LEGO parçası çizimde değil: dükkândaki LEGO Tuğlası ile giyilip çıkarılır)
-  ogr_batikan: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: 1, bicim: 0}, {kol: '#bfdbfe', alt: '#1e293b',
-    govde: '<path d="M86 137 L100 150 L92 156 Z M114 137 L100 150 L108 156 Z" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>' +
-      '<path d="M96 147 h8 l-1.5 5 l3.5 13 l-6 6 l-6 -6 l3.5 -13z" fill="#1e3a8a"/><path d="M97.5 152 h5" stroke="#172554" stroke-width="1.5"/><path d="M96.5 159 l7 -2 M95.5 165 l8 -2" stroke="#3b5bb5" stroke-width="1.5"/>' +
-      '<rect x="66" y="174" width="68" height="4" fill="#0f172a"/>'}),
+  // Batıkan Öğretmen: robotik öğretmeni; yana taranmış koyu saç, düz kaş, haki gömlek yakası çıkan koyu yeşil örgü kazak.
+  // Süs çizimde yok: Kış Elfi Şapkası ve LEGO Tuğlası dükkândaki eşyadır, giyilip çıkarılır
+  ogr_batikan: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: '#231a17', bicim: 'taramali'}, {kol: '#39422d', alt: '#1e293b',
+    govde: '<path d="M74 146 V174 M82 150 V174 M90 156 V174 M100 158 V174 M110 156 V174 M118 150 V174 M126 146 V174" stroke="#1f2618" stroke-width="1.6" opacity=".35"/><rect x="66" y="172" width="68" height="5" fill="#262d1d"/>' +
+      KENDI_ESYA('yaka', '<path d="M80 138 Q100 164 120 138" stroke="#262d1d" stroke-width="5" fill="none"/><path d="M92 138 L100 156 L108 138Z" fill="#6f6c50"/><path d="M83 136 L99 151 L89 157 Q82 148 79 140Z M117 136 L101 151 L111 157 Q118 148 121 140Z" fill="#85825f" stroke="#55533c" stroke-width="1.2" stroke-linejoin="round"/><circle cx="100" cy="151" r="1.7" fill="#d6d2b8"/>'),
+    bas: '<path d="M74 93.5 Q83 88.5 93 91.5 M107 91.5 Q117 88.5 126 93.5" stroke="#2a1f1b" stroke-width="3.6" fill="none" stroke-linecap="round"/>'}),
   // Yeşim Öğretmen: uzun siyah saç, hırka, kitap
   ogr_yesim: c2 => INSAN(c2, {cins: 'kiz', ten: 1, sac: 0, bicim: 2}, {alt: '#334155',
     govde: '<path d="M100 140 V190" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="100" cy="156" r="2.2" fill="#fff"/><circle cx="100" cy="170" r="2.2" fill="#fff"/>' + ELDE('<rect x="142" y="158" width="20" height="26" rx="2" fill="#2563eb"/><path d="M146 164 h12 M146 170 h12" stroke="#fff" stroke-width="2"/>')}),
