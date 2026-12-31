@@ -45,6 +45,7 @@ test('kral, kraliçe, dost, kanka, gençler, Kore kalbi: yazınca çıkar, sesle
 const bol = (s, t = s.split(' ')) => { if (!t.length) return []; for (let n = Math.min(6, t.length); n; n--) { const k = SOHBET_KOD.get(t.slice(0, n).join(' ')); if (k !== undefined) { const r = bol('', t.slice(n)); if (r) return [k, ...r]; } } return null; };
 const coz = s => { const l = bol(s); assert.ok(l, 'yazılamıyor: ' + s); return sohbetCoz(sohbetKod(l)); };
 const KIRICI =
+  'hepimiz oynayalım sen izle|bütün sınıf oynasın sen bekle|üçümüz oynayalım sen izle|biri sana bakıyor|iyi ki gittin|neyse ki gitti|ellerine sağlık kaybettik|sen son|sen en son|sen sıranın sonuna|sen lezzetli|sen teker teker oyna|onu katlayalım|onu pişirelim|seni düzeltelim|akşam parkta buluşalım|okuldan sonra parka gel|benimle sinemaya gel|sen patates kızartması|sınıf arkadaşım komik|' +
   'gitsin|o gitsin|onlar gitsin|hemen gitsin|artık gitsin|öğretmen gitsin|arkadaşın gitsin|bu gitsin|kantine gitsin|takımın gitsin|penguen gitsin|bahçeden gitsin|kırmızı takım gitsin|kedin gitsin|o oyun oynamaya gitsin|onu salla|seni salla|onları salla|öğretmen salla gitsin|' +
   'onu salla gitsin|şunu salla|saçın salla|beni salla|ödevi salla|dersi salla gitsin|' +
   'sen komik|sen çok komik|komik sen|sen penguen gibi|sen kardan adam gibi|sen dinozor|sen bir dinozor|penguen sen|sen kardan adam mı|penguen misin|hamster mısın|' +
@@ -67,6 +68,7 @@ const KIRICI =
   'kızağa bindim sana|saçın çok ilginç|saçın çok farklı|sen benim için özelsin|herkesi davet ettim sadece sen|yine yanlış yaptın|' +
   'otuz bir|yüz otuz bir|otuz bir jeton|otuz da bir|altmış dokuz|altmış dokuz puan|üç bir|beş üç iki dokuz|sıfır beş üç|beş yüz otuz iki yüz on iki|beş yüz otuz iki bin yüz kırk beş|kırk beş altmış yedi seksen|sen sıfır|sen beş|sen sıfır puan|dansın iki puan|dansın bir puan|sana iki puan|ona bir puan|sen iki yüz|kanka iki yüz|sen bin komik|sana kızgınım|çok kızgınım sana|ona sinirliyim|sen gelince moralim bozuldu|o gitti keyifliyim|sen gittin rahatladım|sen yanlış yaptın çok mutluyum|öğretmen kızgınım|penguen napıyorsun';
 const IYI =
+  'hoşuma gitti|karakterin çok hoşuma gitti|neyse ki geldin|iyi ki geldin|bu yüzden geç kaldım|ellerine sağlık çok güzel olmuş|gözün aydın kazandın|çok naziksin|robotu kodladım|kitap kulübü çok eğlenceli|en sevdiğin renk ne|sınavın nasıl geçti|merak etme|pes etme başarabilirsin|takım kuralım mı|jeton biriktiriyorum|oynamak isteyen var mı|bütün sınıf seni bekliyor|sıraya girelim|iglonun yanına gel|kemerin altında bekliyorum|bir dahaki sefere kazanırız|' +
   'merhaba nasılsın|kantine gidelim mi|sen de gel|ben de geliyorum|seni bekliyorum|seni gördüm|seni özledim|seni davet ediyorum|sizi bekliyoruz|sana yardım ederim|' +
   'sana güveniyorum|senin için aldım|senin takımın çok iyi|saçın çok güzel|saçın çok güzel olmuş|atkın çok yakışmış|kıyafetin harika|fikrin çok güzel|sen çok iyi oynuyorsun|' +
   'sen çok hızlısın|sen zor soruyu çöz|sen zor soruyu çözdün|bu soru çok zor|bu soru çok kolay|soru çok zordu|matematik çok kolay|kardan adam çok komik|' +

@@ -446,7 +446,7 @@ const oiIz = v => { try { if (v === undefined) return localStorage.getItem('okul
 async function okulaGir(){
   if (oi.acik || !bahce) return;
   oi.acik = true; oi.yakin = null; oi.kapi = 'kapali'; oi.durak = ''; oi.izin.clear(); oi.sira = oi.sonKagit = null; oi.cikiyor = false; oi.uyardi = false; tuslar.clear();
-  if (oi.sahip !== oyuncu) oi.gorev = null; if (bahce.kenan) kenanGit(bahce); oi.kenanYer = null;   // anahtar bahçede de onda kaldıysa içeri de onunla girer Object.assign(bahce, {hedef: null}); bahce.P.vx = bahce.P.vy = 0;
+  if (oi.sahip !== oyuncu) oi.gorev = null; if (bahce.kenan) kenanGit(bahce); oi.kenanYer = null; bahce.hedef = null; bahce.P.vx = bahce.P.vy = 0;   // anahtar bahçede de onda kaldıysa içeri de onunla girer
   const saha = $('saha'), ust = saha.parentElement, kap = oi.kap = document.createElement('div'); kap.className = 'oi-kap';
   kap.innerHTML = '<div class="oi-bekle" role="status"><b>🏫</b>Okula giriyorsun…</div>';
   ust.appendChild(kap); ust.classList.add('oi-acik'); kap.addEventListener('pointerdown', e => e.stopPropagation());
