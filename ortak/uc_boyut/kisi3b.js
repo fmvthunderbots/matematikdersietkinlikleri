@@ -4,7 +4,7 @@ import {tuval, YAZI} from './arac3b.js';
 
 const PI = Math.PI;
 export function etiket(yazi, {zemin = 'rgba(27,33,64,.86)', renk = '#fff', boy = .27, kenar = '', nokta: nk = ''} = {}){   // yazi '\n' ile iki satır olabilir (uzun söz)
-  const c = document.createElement('canvas'), g = c.getContext('2d'), f = `800 44px ${YAZI}`, sat = yazi.split('\n'), ek = (sat.length - 1) * 50; g.font = f; const w = Math.ceil(Math.max(...sat.map(s => g.measureText(s).width))) + 44 + (nk ? 34 : 0); c.width = Math.min(1024, w); c.height = 68 + ek; boy *= c.height / 68;
+  const c = document.createElement('canvas'), g = c.getContext('2d', {willReadFrequently: true}), f = `800 44px ${YAZI}`, sat = yazi.split('\n'), ek = (sat.length - 1) * 50; g.font = f; const w = Math.ceil(Math.max(...sat.map(s => g.measureText(s).width))) + 44 + (nk ? 34 : 0); c.width = Math.min(1024, w); c.height = 68 + ek; boy *= c.height / 68;
   g.fillStyle = zemin; g.beginPath(); g.roundRect(3, 3, c.width - 6, 62 + ek, 24); g.fill(); if (kenar) { g.strokeStyle = kenar; g.lineWidth = 5; g.stroke(); } if (nk) { g.fillStyle = nk; g.beginPath(); g.arc(34, 34, 11, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); }
   g.font = f; g.fillStyle = renk; g.textBaseline = 'middle'; if (sat[1]) g.textAlign = 'center'; sat.forEach((s, i) => g.fillText(s, sat[1] ? c.width / 2 : 22 + (nk ? 34 : 0), 37 + i * 50, c.width - 44)); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthWrite: false, fog: false})); s.renderOrder = 6; s.userData = {en: c.width / c.height * boy, boy, yazi}; s.scale.set(s.userData.en, boy, 1); return s;

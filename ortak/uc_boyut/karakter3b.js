@@ -27,7 +27,7 @@ function svgDoku(svg, w, h, bitti){
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const img = new Image();
-  img.onload = () => { const g = c.getContext('2d', {willReadFrequently: !!bitti}); g.drawImage(img, 0, 0, w, h); if (bitti) bitti(g, w, h); t.needsUpdate = true; };
+  img.onload = () => { const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0, w, h); if (bitti) bitti(g, w, h); t.needsUpdate = true; };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   return t;
 }

@@ -16,7 +16,7 @@ export const bolum = b => { izBolum = b; izle(b); };
 
 export function tuval(w, h, ciz, {tekrar, renk = true} = {}){
   izle(`${izBolum} tuval${++izNo} ${w}x${h}`); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * KUCUK)); c.height = Math.max(1, Math.round(h * KUCUK));
-  const g = c.getContext('2d'); g.scale(c.width / w, c.height / h); ciz(g, w, h);   // çizim kodu tam boyut ölçüsüyle çalışır
+  const g = c.getContext('2d', {willReadFrequently: true}); g.scale(c.width / w, c.height / h); ciz(g, w, h);   // çizim kodu tam boyut ölçüsüyle çalışır; willReadFrequently: tuval işlemcide durur, ekran kartı sıfırlanınca içi silinmez (yoksa WebGL geri gelince okul, zemin, gök siyah yüklenir)
   const t = new THREE.CanvasTexture(c); if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   if (tekrar) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(tekrar[0], tekrar[1]); }
   return t;
@@ -74,6 +74,6 @@ export function sadelestir(g, oynar = new Set()){
 export const LEKE = tuval(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.75)'); r.addColorStop(.6, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
 export function svgDokusu(svg, w, h){
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * KUCUK)); c.height = Math.max(1, Math.round(h * KUCUK)); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.needsUpdate = true; };
+  const im = new Image(); im.onload = () => { c.getContext('2d', {willReadFrequently: true}).drawImage(im, 0, 0, c.width, c.height); t.needsUpdate = true; };
   im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return t;
 }

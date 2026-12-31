@@ -28,7 +28,7 @@ export function gokKur(sahne, golge = true){
   { const a = .3 * Math.PI * 2, t = .33 * Math.PI; ay.position.set(-Math.cos(a) * Math.sin(t), Math.cos(t), Math.sin(a) * Math.sin(t)).multiplyScalar(280); ay.scale.setScalar(62); ay.renderOrder = -8; kubbe.add(ay); }
   return {gunes, kubbe, gece(k, kizil = 0){
     kubbe.material.color.lerpColors(ak, lacivert, k).lerp(turuncu, kizil * .5 * (1 - k * .55)); sahne.fog.color.lerpColors(sis, sisG, k).lerp(turuncu, kizil * .35 * (1 - k * .6));
-    yayik.intensity = 2.15 - 1.1 * k; yayik.color.lerpColors(yayR, yayG, k); yayik.groundColor.lerpColors(yerR, yerG, k); gunes.intensity = 2.5 - 1.95 * k; gunes.color.lerpColors(gunR, gunK, kizil).lerp(ayR, k);
+    yayik.intensity = 2.15 - .8 * k; yayik.color.lerpColors(yayR, yayG, k); yayik.groundColor.lerpColors(yerR, yerG, k); gunes.intensity = 2.5 - 1.75 * k; gunes.color.lerpColors(gunR, gunK, kizil).lerp(ayR, k);
     const g = Math.max(0, k - .35) / .65; yildiz.visible = ay.visible = g > 0; yildiz.material.opacity = g; ay.material.opacity = g;
   }};
 }
