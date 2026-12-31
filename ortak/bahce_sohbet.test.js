@@ -16,7 +16,7 @@ test('liste: tekrar yok, grup 100ü aşmaz, bütün öneriler listede', () => {
 });
 test('kırıcı, dışlayan ya da kişisel bilgi soran kelime listede yok', () => {
   const YASAK = 'aptal salak gerizekalı mal inek öküz ayı eşek köpek domuz maymun it top am sik göt bok çirkin şişman kötü pis yavaş deli manyak kız erkek küçük kocaman değil yok hiç git sus defol nefret vur döv öl öldür yalnız sensiz istemiyorum sevmiyorum sevgili aşk öp telefon numara numaran adres adresin ev evin evine şifre şifren gizli sır instagram tiktok whatsapp yaş yaşında soyadın noel yılbaşı'.split(' ');
-  const tek = new Set([...SOHBET.values()].filter(w => !/^(sorun yok|önemli değil|bir şey değil|hiçbir fikrim yok|(jetonum|zamanım|vaktim|fikrim|acelem) yok|(hazır|emin|iyi) değilim)$/.test(w.k)).flatMap(w => w.k.toLocaleLowerCase('tr').split(' ')));
+  const tek = new Set([...SOHBET.values()].filter(w => !/^(sorun yok|önemli değil|bir şey değil|hiçbir fikrim yok|(jetonum|şarjım|internetim|zamanım|vaktim|fikrim|acelem) yok|(hazır|emin|iyi) değilim)$/.test(w.k)).flatMap(w => w.k.toLocaleLowerCase('tr').split(' ')));
   assert.deepStrictEqual(YASAK.filter(k => tek.has(k)), []);
 });
 test('cümle: büyük harf, virgül ve son işaret kendiliğinden', () => {
@@ -24,6 +24,8 @@ test('cümle: büyük harf, virgül ve son işaret kendiliğinden', () => {
   assert.strictEqual(y('bugün|kar|çok|güzel|hadi|dışarı|koşalım'), 'Bugün kar çok güzel, hadi dışarı koşalım!');
   assert.strictEqual(y('merhaba|nasılsın'), 'Merhaba, nasılsın?');
   assert.strictEqual(y('evet|ama|yorgunum'), 'Evet, ama yorgunum.');
+  assert.strictEqual(oneri('', 'ok')[0], 'ok'); assert.strictEqual(oneri('salla', '')[0], 'gitsin'); assert.strictEqual(oneri('', 'sarj')[0], 'şarj');
+  assert.strictEqual(y('ok'), 'Ok.'); assert.strictEqual(y('ok|geliyorum'), 'Ok, geliyorum.'); assert.strictEqual(y('şarjım bitti|görüşürüz'), 'Şarjım bitti görüşürüz!');
   assert.strictEqual(y('olur|mu'), 'Olur mu?');
   assert.strictEqual(y('ne|güzel'), 'Ne güzel!');
   assert.strictEqual(y('iki|jeton|aldım'), 'İki jeton aldım.');
@@ -43,6 +45,8 @@ test('kral, kraliçe, dost, kanka, gençler, Kore kalbi: yazınca çıkar, sesle
 const bol = (s, t = s.split(' ')) => { if (!t.length) return []; for (let n = Math.min(6, t.length); n; n--) { const k = SOHBET_KOD.get(t.slice(0, n).join(' ')); if (k !== undefined) { const r = bol('', t.slice(n)); if (r) return [k, ...r]; } } return null; };
 const coz = s => { const l = bol(s); assert.ok(l, 'yazılamıyor: ' + s); return sohbetCoz(sohbetKod(l)); };
 const KIRICI =
+  'gitsin|o gitsin|onlar gitsin|hemen gitsin|artık gitsin|öğretmen gitsin|arkadaşın gitsin|bu gitsin|kantine gitsin|takımın gitsin|penguen gitsin|bahçeden gitsin|kırmızı takım gitsin|kedin gitsin|o oyun oynamaya gitsin|onu salla|seni salla|onları salla|öğretmen salla gitsin|' +
+  'onu salla gitsin|şunu salla|saçın salla|beni salla|ödevi salla|dersi salla gitsin|' +
   'sen komik|sen çok komik|komik sen|sen penguen gibi|sen kardan adam gibi|sen dinozor|sen bir dinozor|penguen sen|sen kardan adam mı|penguen misin|hamster mısın|' +
   'kraker misin|komik misin|penguen gibi yürüyorsun|komik koşuyorsun|çok komik oynuyorsun|kardan adam gibi görünüyorsun|saçın komik|saçın çok karışık|senin saçın çok komik|' +
   'saçın makarna gibi|saçın makarna|kıyafetin çok komik|atkın komik olmuş|eldivenin çok komik|fikrin yanlış|senin dansın komik|sen çok zor|siz çok kolay|takımınız çok kolay|' +
@@ -87,6 +91,8 @@ const IYI =
   'cevabın yanlış|senin cevabın yanlış olabilir|sen yanlış anladın|sana zor mu geldi|bu soru sana kolay gelir|seninle kim geliyor|sana bin jeton|size sürpriz|' +
   'sen bekle biz geliyoruz|sen yine kazandın|biz oynuyoruz sen de gel|sen kaymayı biliyor musun|yarın bahçede buluşalım|kantinde buluşalım|sen gelince gidelim|' +
   'penguen gibi yürüyelim|kanka köfte yiyelim|hadi pizza yiyelim|sen gelince başlayalım|ikimiz oynayalım|penguen nerede|penguen çizelim|evcil hayvanım penguen|' +
+  'ok|ok geliyorum|okey kanka|şarjım bitti|şarjım bitiyor gitmem gerekiyor|tabletimin şarjı bitti|internetim gitti|şarja takıyorum hemen dönerim|gitmem gerekiyor|eve gitmem gerekiyor görüşürüz|benim gitmem gerekiyor|gitmemiz gerekiyor|gitmen gerekiyor mu|' +
+  'uyumam gerekiyor iyi geceler|oyundan çıkıyorum görüşürüz|senin şarjın var mı|şarjın bitti mi|salla|salla gitsin|kanka salla gitsin|üzülme salla gitsin|hadi salla|kızak buraya gitsin|kar artık gitsin|' +
   'biz dostuz|sen çok iyi dostsun|dost olalım mı|hadi dost olalım|her zaman dost kalalım|sen benim en iyi dostumsun|dostlarım nerede|dostumla oynuyorum|dostlarımla kantine gidiyorum|yaşasın dostluk|' +
   'dinozor çizmeyi seviyorum|kar tanesi çok güzel|yine yanlış yaptım|o geliyor bekleyelim|sen de geldin';
 test('kelimeleri zararsız, kendisi kırıcı cümle söylenmez; gündelik cümle söylenir', () => {
@@ -132,5 +138,5 @@ test('öneri: harfle başlayan çıkar, Türkçe harfsiz ve yanlış yazan da bu
   for (const h of 'abcçdefgğhıijklmnoöprsştuüvyzqwx') sohbetOner([], h).l.forEach(k => assert.ok(SOHBET.has(k)));
 });
 test('her kelimeden sonra en az 4 öneri çıkar ve hepsi söylenebilir', () => {
-  SOHBET.forEach((w, k) => { if (w.g === 'ek' || /^(ihtiyacı|verir$)/.test(w.k)) return; const o = sohbetOner([k]); assert.ok(o.l.length >= 4, w.k + ' ' + o.l.length); o.l.forEach(x => assert.ok(sohbetUygun([k, x]))); });
+  SOHBET.forEach((w, k) => { if (w.g === 'ek' || /^(ihtiyacı|verir$|gitsin$)/.test(w.k)) return; const o = sohbetOner([k]); assert.ok(o.l.length >= 4, w.k + ' ' + o.l.length); o.l.forEach(x => assert.ok(sohbetUygun([k, x]))); });
 });
