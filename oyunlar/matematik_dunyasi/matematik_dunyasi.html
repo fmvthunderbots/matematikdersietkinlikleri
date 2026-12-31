@@ -12,6 +12,7 @@
 <script src="../../ortak/karakter.js"></script>
 <script src="../../ortak/pencere.js"></script>
 <script src="../../ortak/kantin_soru.js"></script>
+<script src="../../ortak/banka.js"></script>
 <script src="../../ortak/gunes.js"></script>
 <script src="jeton.js"></script>
 <style>
@@ -368,9 +369,12 @@ function giyim(ad){ const og = ogretmen(ad); return dolapDurumu(dolap, ad, og &&
 const misafirJeton = ad => (ogretmen(ad) || {}).jeton || 0;   // misafir öğrencinin başlangıç jetonu
 function cuzdan(){
   if (hoca(oyuncu)) return Infinity;
-  const d = dolapDurumu(dolap, oyuncu);
-  return Math.max(0, misafirJeton(oyuncu) + (kazanilan.get(adNormal(oyuncu)) || 0) + d.odul - d.harcanan);   // odul: kardan adam jetonu
+  const d = dolapDurumu(dolap, oyuncu), f = jetonFark(oyuncu);
+  return Math.max(0, misafirJeton(oyuncu) + (kazanilan.get(adNormal(oyuncu)) || 0) + d.odul + f.gelen - d.harcanan - f.giden);   // odul: kardan adam jetonu
 }
+// Jeton Bankası (ortak/banka.js): gönderim kaydı dolap düğümünde, geçen okul yılının kayıtları sayılmaz
+const bankaKayit = () => dolap.filter(r => r && kayitZaman(r) >= YIL_BAS), bankaSifre = () => sifreOzetiIlk(sifreler, oyuncu, hoca);
+async function bankaYaz(r){ r.name = oyuncu; r.ts = tsSon = Math.max(Date.now(), tsSon + 1); if (db && !YEREL) await db.ref(DOLAP_NODE).push(r); else dolap.push(r); }
 const jetonYazi = () => cuzdan() === Infinity ? 'Sınırsız' : String(cuzdan());
 function jetonGoster(){ if (oyuncu) $('bahceJeton').textContent = jetonYazi(); }
 
@@ -508,8 +512,8 @@ function ayarAc(){
 function ayarCiz(){
   const ara = adNormal($('ayarAra').value);
   const satir = liste.filter(n => !hoca(n)).map(ad => {
-    const n = adNormal(ad), d = giyim(ad), kaz = misafirJeton(ad) + (kazanilan.get(n) || 0) + d.odul;
-    return {ad, kaz, har: d.harcanan, kal: Math.max(0, kaz - d.harcanan), giy: d.giy, sifre: !!sifreOzetiIlk(sifreler, ad, hoca)};
+    const n = adNormal(ad), d = giyim(ad), fark = jetonFark(ad), kaz = misafirJeton(ad) + (kazanilan.get(n) || 0) + d.odul + fark.gelen, har = d.harcanan + fark.giden;
+    return {ad, kaz, har, kal: Math.max(0, kaz - har), giy: d.giy, sifre: !!sifreOzetiIlk(sifreler, ad, hoca)};
   }).filter(r => !ara || adNormal(r.ad).includes(ara));
   const metin = ayarSira === 'ad';
   satir.sort((a, b) => metin ? String(a[ayarSira]).localeCompare(b[ayarSira], 'tr') || a.ad.localeCompare(b.ad, 'tr') : b[ayarSira] - a[ayarSira]);

@@ -20,6 +20,7 @@ const PARK_ROL = ['sal0', 'gez', 'tah0', 'tah1', 'kay', 'gez', 'sal1', 'gez'];
 const YOL_DIKEY = [.47, .25, .53, 1], YOL_YATAY = [0, .505, 1, .555];
 const GEZI_YOL = [[.03, .235, .97, .25], [.48, .27, .52, .97], [.03, .515, .97, .545], [.03, .565, .97, .605], [.03, .945, .97, .985]];   // kaldırım, yollar, boş şeritler
 const KANTIN = [.803, .34, .887, .44], KANTIN_KAPI = [.845, .48];   // kulübe gövdesi (geçilmez) ve önündeki giriş
+const BANKA = [.746, .36, .782, .425];   // Jeton Bankası bankamatiğinin ayak bastığı yer (yalnız 2B; 3B'deki yeri yerlesim3b.js)
 const OYUNCU_SINIR = [.02, .235, .98, .99];
 // Park eskiden [.05,.29,.43,.485] kutusuna göre ölçülmüştü; o ölçüler yeni park kutusuna (ALAN.gezi) oranla taşınır.
 const PK_S = [.579, .923], PKX = x => ALAN.gezi[0] + (x - .05) * PK_S[0], PKY = y => ALAN.gezi[1] + (y - .29) * PK_S[1];
@@ -77,11 +78,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @media (prefers-reduced-motion:reduce){.ogr .kr-isik,.ogr .kr-yildiz b,.bh-ampul,.bh-parilti,.bh-kardan.bh-pop svg{animation:none}.ogr .kr-yildiz{display:none}}
 </style>`);
 // Oyuncu için katılınabilir yerler: sahalar ve park aletleri
-const BOLGE = {salincak: [PKX(.065), PKY(.3), PKX(.175), PKY(.47)], kaydirak: [PKX(.18), PKY(.3), PKX(.28), PKY(.45)], tahterevalli: [PKX(.28), PKY(.37), PKX(.39), PKY(.47)], okul: [.46, .2, .54, .262]};   // okul: kapının önü (okul_ici.js)
+const BOLGE = {salincak: [PKX(.065), PKY(.3), PKX(.175), PKY(.47)], kaydirak: [PKX(.18), PKY(.3), PKX(.28), PKY(.45)], tahterevalli: [PKX(.28), PKY(.37), PKX(.39), PKY(.47)], okul: [.46, .2, .54, .262], banka: [.738, .43, .79, .505]};   // okul: kapının önü (okul_ici.js)
 const SORU = {basket: ['🏀', 'Basket oynamak ister misin?'], voleybol: ['🏐', 'Voleybol oynamak ister misin?'], futbol: ['⚽', 'Futbol oynamak ister misin?'],
   kartopu: ['❄️', 'Kar topu oynamak ister misin?'], kardan: ['⛄', 'Kardan adam yapmak ister misin?'], paten: ['⛸️', 'Buz pateni yapmak ister misin?'],
   kizak: ['🛷', 'Kızakla kaymak ister misin?'],
-  salincak: ['🛝', 'Salıncakta sallanmak ister misin?'], kaydirak: ['🛝', 'Kaydıraktan kaymak ister misin?'], tahterevalli: ['⚖️', 'Tahterevalliye binmek ister misin?'], okul: ['🏫', 'Okula girmek ister misin?']};
+  salincak: ['🛝', 'Salıncakta sallanmak ister misin?'], kaydirak: ['🛝', 'Kaydıraktan kaymak ister misin?'], tahterevalli: ['⚖️', 'Tahterevalliye binmek ister misin?'], okul: ['🏫', 'Okula girmek ister misin?'], banka: ['🏧', 'Jeton Bankası’na girmek ister misin?']};
 let bahce = null;
 function bolgeBul(fx, fy){
   for (const k of ['basket', 'voleybol', 'futbol', 'kartopu', 'kardan', 'paten', 'kizak']) { const [x0, y0, x1, y1] = ALAN[k]; if (fx > x0 && fx < x1 && fy > y0 + YER.soruPay && fy < y1) return k; }
@@ -146,6 +147,11 @@ function zeminSvg(W, H, b, camYeri = () => true){
     ${ampulYazi('KANTİN', X((kx0 + kx1) / 2), Y(ky0 - .033), X(kw + .008) * .88, Y(.056) * .74)}</g>
     <ellipse cx="${X(KANTIN_KAPI[0])}" cy="${Y(ky1 + .025)}" rx="${X(.032)}" ry="${Y(.014)}" fill="#b45309" opacity=".85"/>
     <ellipse cx="${X(KANTIN_KAPI[0])}" cy="${Y(ky1 + .025)}" rx="${X(.024)}" ry="${Y(.009)}" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  // Jeton Bankası: kantinin solunda ayaklı bankamatik
+  const [ax0, , ax1, ay1] = BANKA, aw = X(ax1 - ax0), ax = X(ax0), ayt = Y(ay1) - aw * 2.5, ap = (x, y, w, h, ek) => `<rect x="${ax + x * aw}" y="${ayt + y * aw}" width="${w * aw}" height="${h * aw}" ${ek}/>`;
+  const banka = `<ellipse cx="${ax + aw / 2}" cy="${Y(ay1)}" rx="${aw * .72}" ry="${aw * .16}" fill="#000" opacity=".18"/>${ap(0, .5, 1, 2, 'rx="4" fill="#1d4ed8" stroke="#172554" stroke-width="1.5"')}${ap(.12, .66, .76, .62, 'rx="3" fill="#7dd3fc" stroke="#0f172a" stroke-width="2"')}
+    <circle cx="${ax + aw * .5}" cy="${ayt + aw * .97}" r="${aw * .19}" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>${ap(.12, 1.4, .44, .34, 'rx="2" fill="#e2e8f0"')}${ap(.64, 1.42, .24, .07, 'fill="#0f172a"')}${ap(.64, 1.6, .24, .07, 'fill="#facc15"')}${ap(.12, 1.92, .76, .14, 'rx="2" fill="#0f172a"')}
+    ${ap(-.42, -.02, 1.84, .5, 'rx="5" fill="#1e3a8a" stroke="#fde68a" stroke-width="2"')}${ap(-.4, -.12, 1.8, .16, 'rx="4" fill="#fff"')}<text x="${ax + aw / 2}" y="${ayt + aw * .36}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="${aw * .34}" fill="#ffe9a8" textLength="${aw * 1.6}" lengthAdjust="spacingAndGlyphs">JETON BANKASI</text>`;
   // Taş yollar (kar küreklenmiş, kenarlarında kar); ortada yuvarlak meydan, kantin kapısına kısa patika
   const yol = ([a, c, e, d]) => kutu(a, c, e, d, 'fill="url(#bhTas)"') + `<path d="M${X(a)} ${Y(c)} H${X(e)} M${X(a)} ${Y(d)} H${X(e)} M${X(a)} ${Y(c)} V${Y(d)} M${X(e)} ${Y(c)} V${Y(d)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
   const meydanR = Math.min(X(.07), Y(.07));
@@ -247,7 +253,7 @@ function zeminSvg(W, H, b, camYeri = () => true){
     <path d="M${X((vx0 + vx1) / 2)} ${Y(vy0) - b * .1} V${Y(vy1) - 4}" stroke="#fff" stroke-width="${Math.max(5, b * .16)}" stroke-dasharray="3 3" opacity=".8"/>
     ${park}${pist}${alanKar('kartopu', '#e3ecf7')}${alanKar('kardan', '#e8eff8')}
     ${toplarYigin(ALAN.kartopu[0] + .02, ALAN.kartopu[1] + .2)}${toplarYigin(ALAN.kartopu[2] - .02, ALAN.kartopu[1] + .2)}${toplarYigin(ALAN.kardan[2] - .02, ALAN.kardan[1] + .04)}
-    ${kantin}${tepe}
+    ${kantin}${banka}${tepe}
     ${yigin(.15, .975, b * .4)}${yigin(.45, .975, b * .3)}${yigin(.66, .978, b * .38)}${yigin(.9, .975, b * .34)}${yigin(.265, .59, b * .3)}${yigin(.735, .59, b * .3)}
   </svg>`;
 }
@@ -382,7 +388,7 @@ function bahceKur(ilk){
   if (senlikMi() && typeof senlikKur === 'function') {}   // şenlikte meydandaki çamı ortak/kis_senlik.js çizer
   else if (yb) dekor('bh-agac', .5 * W, .553 * H, b * 2.5, b * 3.57, AGAC_SVG);   // ağaç küçülmesin
   else dekor('', .5 * W, .553 * H, b * 2.2, b * 3.4, CAM_SVG);   // yılbaşı bitince meydanda süssüz çam
-  [[.75, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].filter(([x, y]) => camYeri(x, y)).forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
+  [[.26, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].filter(([x, y]) => camYeri(x, y)).forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
   [[.445, .5], [.555, .5], [.2, .585], [.8, .585]].forEach(([x, y]) => dekor('', x * W, y * H, b * .42, b * 1.26, FENER_SVG));
   [[.1, .6], [.9, .6], [.72, .6]].forEach(([x, y]) => dekor('', x * W, y * H, b * 1.1, b * .57, BANK_SVG));
   const [kx0, ky0, kx1, ky1] = ALAN.kartopu, kw = (kx1 - kx0 - .03) * W, kcx = (kx0 + kx1) / 2 * W;
@@ -670,10 +676,10 @@ $('saha').addEventListener('pointerdown', e => {
   const r = $('saha').getBoundingClientRect();
   bahce.hedef = [e.clientX - r.left, e.clientY - r.top]; kosu = ciftBas('yer', e.timeStamp);
 });
-// Kantin gövdesine girilmez; sınırlar sahanın oranı.
+// Kantin ve bankamatik gövdesine girilmez; sınırlar sahanın oranı.
 function engelde(B, x, y){
   const [k0, k1, k2, k3] = KANTIN, fx = x / B.W, fy = y / B.H;
-  return fx > k0 && fx < k2 && fy > k1 && fy < k3 + .01;
+  return fx > k0 && fx < k2 && fy > k1 && fy < k3 + .01 || fx > BANKA[0] - .006 && fx < BANKA[2] + .006 && fy > BANKA[1] && fy < BANKA[3];
 }
 function oyuncuYuru(B, o, dt){
   const {W, H, b} = B;
@@ -768,6 +774,7 @@ $('bhHayir').onclick = () => { if (bahce) bahce.P.reddedilen = bahce.P.bolge; so
 $('bhEvet').onclick = () => { if (bahce && bahce.P.bolge) katil(bahce.P.bolge); soruKapat(); };
 function katil(k){
   if (k === 'okul') return okulaGir();   // okul_ici.js
+  if (k === 'banka') return bankaAc();   // banka.js
   const B = bahce, o = B.P, {W, H} = B, Pk = B.park;
   tuslar.clear(); B.hedef = null; o.vx = o.vy = 0;
   // Yer doluysa oradaki arkadaş kalkıp gezinti yoluna çıkar: bahçedekiler hiç kalkmadığı için yoksa sıra hiç gelmezdi.

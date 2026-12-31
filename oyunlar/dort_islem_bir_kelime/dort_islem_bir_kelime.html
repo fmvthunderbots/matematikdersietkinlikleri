@@ -12,6 +12,7 @@
 <script src="../../ortak/karakter.js"></script>
 <script src="../../ortak/pencere.js"></script>
 <script src="../../ortak/kantin_soru.js"></script>
+<script src="../../ortak/banka.js"></script>
 <script src="../../ortak/gunes.js"></script>
 <style>
 :root{
@@ -888,7 +889,10 @@ async function pinOzet(ad, pin){
 const HAT = ad => 'dibk_pin_' + ad;
 const cihazBiliyor = ad => !!sifreOzeti(ad) && localStorage.getItem(HAT(ad)) === sifreOzeti(ad);
 const misafirJeton = ad => (ogretmen(ad) || {}).jeton || 0;   // misafir öğrencinin başlangıç jetonu
-const cuzdan = () => hoca(oyuncu) ? Infinity : Math.max(0, misafirJeton(oyuncu) + kumbara(oyuncu));   // öğretmenin jetonu sınırsız
+const cuzdan = () => { if (hoca(oyuncu)) return Infinity; const f = jetonFark(oyuncu); return Math.max(0, misafirJeton(oyuncu) + kumbara(oyuncu) + f.gelen - f.giden); };   // öğretmenin jetonu sınırsız
+// Jeton Bankası (ortak/banka.js): gönderim kaydı kumbara düğümünde
+const bankaKayit = () => kumbaraLog, bankaSifre = () => sifreOzeti(oyuncu);
+async function bankaYaz(r){ r.name = oyuncu; r.ts = tsSon = Math.max(Date.now(), tsSon + 1); if (db) await db.ref(KUMBARA_NODE).push(r); else kumbaraLog.push(r); }
 async function sifreBelirle(metin){
   const dug = ana => [{yazi: 'Vazgeç', deger: null}, {yazi: ana, tur: 'ana'}];
   let hata = '';
@@ -971,7 +975,7 @@ function ayarCiz(){
   const ara = $('ayarAra').value.trim().toLocaleUpperCase('tr-TR');
   const toplam = (ad, islem) => kumbaraLog.filter(r => r.name === ad && r.islem === islem && typeof r.miktar === 'number').reduce((t, r) => t + r.miktar, 0);
   const satir = ogrenciler.filter(n => !hoca(n) && (!ara || n.toLocaleUpperCase('tr-TR').includes(ara))).map(ad => {
-    const yat = misafirJeton(ad) + toplam(ad, 'yatir'), har = toplam(ad, 'cek'), oyunlar = skorlar.filter(r => r.name === ad && typeof r.score === 'number');
+    const fark = jetonFark(ad), yat = misafirJeton(ad) + toplam(ad, 'yatir') + fark.gelen, har = toplam(ad, 'cek') + fark.giden, oyunlar = skorlar.filter(r => r.name === ad && typeof r.score === 'number');
     return {ad, oyun: oyunlar.length, kaz: oyunlar.reduce((t, r) => t + Math.round(r.score / 10), 0), yat, har, kal: Math.max(0, yat - har), giy: dolapDurum(ad).giy, sifre: !!sifreOzeti(ad)};
   });
   satir.sort((a, b) => ayarSira === 'ad' ? a.ad.localeCompare(b.ad, 'tr') : b[ayarSira] - a[ayarSira] || a.ad.localeCompare(b.ad, 'tr'));
