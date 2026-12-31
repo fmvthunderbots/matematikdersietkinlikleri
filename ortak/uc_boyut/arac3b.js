@@ -13,13 +13,23 @@ export const KUCUK = HAFIF ? .5 : 1;
 let izNo = 0, izBolum = '';
 const izle = s => { if (HAFIF) try { localStorage.setItem('bahce_3b_ayrinti', s.slice(0, 90)); } catch (_) {} };
 export const bolum = b => { izBolum = b; izle(b); };
+// Ekran kartı sıfırlanınca tarayıcı 2B tuvallerin içini siler, sonra contextrestored gönderir: yeniden çizip dokuyu tazele.
+// Tuvali işlemcide tutmak (willReadFrequently) silinmeyi önlüyordu ama 3B bahçenin ilk karesini 14 sn'den 45 sn'ye çıkardı (2026-12-31).
+export const geriCiz = (c, yaz, t) => c.addEventListener('contextrestored', () => { yaz(); t.needsUpdate = true; });
 
 export function tuval(w, h, ciz, {tekrar, renk = true} = {}){
   izle(`${izBolum} tuval${++izNo} ${w}x${h}`); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * KUCUK)); c.height = Math.max(1, Math.round(h * KUCUK));
-  const g = c.getContext('2d', {willReadFrequently: true}); g.scale(c.width / w, c.height / h); ciz(g, w, h);   // çizim kodu tam boyut ölçüsüyle çalışır; willReadFrequently: tuval işlemcide durur, ekran kartı sıfırlanınca içi silinmez (yoksa WebGL geri gelince okul, zemin, gök siyah yüklenir)
-  const t = new THREE.CanvasTexture(c); if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const g = c.getContext('2d'), yaz = () => { g.setTransform(c.width / w, 0, 0, c.height / h, 0, 0); ciz(g, w, h); }; yaz();   // çizim kodu tam boyut ölçüsüyle çalışır
+  const t = new THREE.CanvasTexture(c); if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; geriCiz(c, yaz, t);
   if (tekrar) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(tekrar[0], tekrar[1]); }
   return t;
+}
+// Bulanık lekeler: filtre her fill'de ayrı uygulanınca ekran kartı tuvali saniyelerce boyuyor (okul zemini tek başına 8 sn, 2026-12-31).
+// Şekiller kenar payı olan boş tuvale filtresiz çizilir, sonuç tek seferde bulanıklaşır; görüntü aynı. Bulanıklık yarıçapı tuvalin ölçeğinden etkilenmez (piksel).
+export function bulanik(g, px, ciz){
+  const m = g.getTransform(), p = Math.ceil(px * 3), c = document.createElement('canvas'); c.width = g.canvas.width + 2 * p; c.height = g.canvas.height + 2 * p;
+  const k = c.getContext('2d'); k.setTransform(m.a, m.b, m.c, m.d, m.e + p, m.f + p); k.fillStyle = g.fillStyle; ciz(k);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = `blur(${px}px)`; g.drawImage(c, -p, -p); g.restore();
 }
 export function sigdir(g, metin, enCok, boy, kalin = 800){ do { g.font = `${kalin} ${boy}px ${YAZI}`; boy -= 1; } while (g.measureText(metin).width > enCok && boy > 8); }
 
@@ -74,6 +84,6 @@ export function sadelestir(g, oynar = new Set()){
 export const LEKE = tuval(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.75)'); r.addColorStop(.6, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
 export function svgDokusu(svg, w, h){
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * KUCUK)); c.height = Math.max(1, Math.round(h * KUCUK)); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const im = new Image(); im.onload = () => { c.getContext('2d', {willReadFrequently: true}).drawImage(im, 0, 0, c.width, c.height); t.needsUpdate = true; };
+  const im = new Image(), yaz = () => { if (im.naturalWidth) c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); }; im.onload = () => { yaz(); t.needsUpdate = true; }; geriCiz(c, yaz, t);
   im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return t;
 }

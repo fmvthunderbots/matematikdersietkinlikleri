@@ -3,6 +3,7 @@
 // Boylar gerçek eşyanın ~1,75 katı (karakterin eli gerçek elin o kadar büyük); renkler ortak/karakter.js'teki 2B çizimden.
 // Modeli olmayan eşyada elEsyasi null döner; karakter3b.js o zaman 2B resmi gösterir.
 import * as THREE from './three.min.js';
+import {geriCiz} from './arac3b.js';
 
 // Kolun duruşu: omuz ileri, dirsek bükümü (radyan) ve yürürken sallanma payı.
 const KALDIR = {omuz: .28, dirsek: 1.3, salla: .12}, ONDE = {omuz: .32, dirsek: 1.0, salla: .12},
@@ -268,8 +269,8 @@ export function araclar(g, yeni, doku){
       geo.translate(0, 0, -derin / 2); return parca(geo, renk, x, y, z, ust); },
     yuvarlak: (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
       s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; },
-    tuval: (w, h, ciz, tekrar) => { const c = document.createElement('canvas'); c.width = w; c.height = h; ciz(c.getContext('2d', {willReadFrequently: true}), w, h);
-      const t = yeni(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; if (tekrar) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...tekrar); } return t; },
+    tuval: (w, h, ciz, tekrar) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); ciz(g, w, h);
+      const t = yeni(new THREE.CanvasTexture(c)); geriCiz(c, () => ciz(g, w, h), t); t.colorSpace = THREE.SRGBColorSpace; if (tekrar) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...tekrar); } return t; },
     dokulu: (map, parlak = 0) => yeni(parlak ? new THREE.MeshPhongMaterial({map, shininess: parlak, specular: '#555555'}) : new THREE.MeshLambertMaterial({map})),
     saydam: (renk, opak, parlak = 100) => yeni(new THREE.MeshPhongMaterial({color: renk, transparent: true, opacity: opak, shininess: parlak, specular: '#ffffff', depthWrite: false, side: THREE.DoubleSide}))
   };

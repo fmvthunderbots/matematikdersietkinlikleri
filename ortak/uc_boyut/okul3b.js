@@ -1,7 +1,7 @@
 // Okulun dışı: ortaokul cephesi, yemekhane kanadı, saat kulesi, yol, çit, adalar; hepsi kış hâliyle. Fotoğraflar yalnız yerleşim, ölçü ve renk için kullanıldı.
 // Durağan parçalar malzemesine göre birkaç ağda toplanır (Toplu). okulKur(sahne) -> {engel, daire, guncelle(t), susle(yb, kemer), gece(k)}.
 import * as THREE from './three.min.js';
-import {Toplu, tohumlu, tuval, sigdir, yumusak, YAZI, LEKE, KUTU, bolum} from './arac3b.js';
+import {Toplu, tohumlu, tuval, sigdir, yumusak, YAZI, LEKE, KUTU, bolum, geriCiz, bulanik} from './arac3b.js';
 import * as Y from './yerlesim3b.js';
 import {bustKur} from './bust3b.js';
 
@@ -13,25 +13,24 @@ const lekeler = (g, w, n, renkler, a, b) => { for (let i = 0; i < n; i++) { cons
   for (const ox of [0, x < w / 2 ? w : -w]) for (const oy of [0, y < w / 2 ? w : -w]) { g.beginPath(); g.ellipse(x + ox, y + oy, rx, ry, d, 0, 7); g.fill(); } } };
 
 /* ----- Dokular ----- */
-const KAR_DOKU = tuval(512, 512, (g, w) => { g.fillStyle = '#f3f7fc'; g.fillRect(0, 0, w, w); g.filter = 'blur(9px)';
-  lekeler(g, w, 60, ['rgba(196,213,234,.35)', 'rgba(255,255,255,.9)', 'rgba(210,223,240,.4)'], 14, 60); g.filter = 'none';
+const KAR_DOKU = tuval(512, 512, (g, w) => { g.fillStyle = '#f3f7fc'; g.fillRect(0, 0, w, w);
+  bulanik(g, 9, k => lekeler(k, w, 60, ['rgba(196,213,234,.35)', 'rgba(255,255,255,.9)', 'rgba(210,223,240,.4)'], 14, 60));
   lekeler(g, w, 900, ['rgba(255,255,255,.9)', 'rgba(176,198,224,.28)'], .6, 1.8); }, {tekrar: [1, 1]});
-const DUZ_DOKU = tuval(256, 256, (g, w) => { g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, w); lekeler(g, w, 1500, ['rgba(0,0,0,.05)', 'rgba(255,255,255,.35)', 'rgba(0,0,0,.035)'], .6, 2.6); g.filter = 'blur(12px)'; lekeler(g, w, 14, ['rgba(0,0,0,.05)', 'rgba(255,255,255,.2)'], 14, 40); }, {tekrar: [1, 1]});
+const DUZ_DOKU = tuval(256, 256, (g, w) => { g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, w); lekeler(g, w, 1500, ['rgba(0,0,0,.05)', 'rgba(255,255,255,.35)', 'rgba(0,0,0,.035)'], .6, 2.6); bulanik(g, 12, k => lekeler(k, w, 14, ['rgba(0,0,0,.05)', 'rgba(255,255,255,.2)'], 14, 40)); }, {tekrar: [1, 1]});
 // Bahçenin yeşil boyalı, yer yer aşınmış beton zemini
 const ZEMIN_DOKU = tuval(1024, 1024, (g, w) => { g.fillStyle = '#a3bcb0'; g.fillRect(0, 0, w, w);
-  g.filter = 'blur(16px)'; lekeler(g, w, 60, ['rgba(118,148,132,.4)', 'rgba(186,204,194,.45)', 'rgba(108,134,122,.25)'], 26, 110); g.filter = 'blur(1.5px)';
-  lekeler(g, w, 240, ['rgba(110,134,122,.35)', 'rgba(124,136,132,.3)', 'rgba(190,206,198,.4)'], 3, 16); g.filter = 'none';
+  bulanik(g, 16, k => lekeler(k, w, 60, ['rgba(118,148,132,.4)', 'rgba(186,204,194,.45)', 'rgba(108,134,122,.25)'], 26, 110));
+  bulanik(g, 1.5, k => lekeler(k, w, 240, ['rgba(110,134,122,.35)', 'rgba(124,136,132,.3)', 'rgba(190,206,198,.4)'], 3, 16));
   lekeler(g, w, 3000, ['rgba(50,70,62,.22)', 'rgba(210,224,216,.25)'], .5, 1.8);
   g.strokeStyle = 'rgba(58,76,68,.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 512); g.lineTo(w, 512); g.moveTo(512, 0); g.lineTo(512, w); g.stroke();
-  g.filter = 'blur(9px)'; lekeler(g, w, 12, ['rgba(255,255,255,.4)'], 14, 46); g.filter = 'none'; lekeler(g, w, 900, ['rgba(255,255,255,.55)'], .8, 2.4); }, {tekrar: [1, 1]});
+  bulanik(g, 9, k => lekeler(k, w, 12, ['rgba(255,255,255,.4)'], 14, 46)); lekeler(g, w, 900, ['rgba(255,255,255,.55)'], .8, 2.4); }, {tekrar: [1, 1]});
 // Yaprak dokusu: çitler, çalılar, manolyalar
 const YAPRAK_DOKU = tuval(512, 512, (g, w) => { g.fillStyle = '#8f978c'; g.fillRect(0, 0, w, w); lekeler(g, w, 1500, ['rgba(255,255,255,.55)', 'rgba(60,72,58,.5)', 'rgba(225,235,215,.6)', 'rgba(120,130,112,.7)'], 5, 13); lekeler(g, w, 700, ['rgba(255,255,255,.65)', 'rgba(40,52,40,.45)'], 2, 6); }, {tekrar: [.9, .9]});
-const ASFALT = tuval(512, 512, (g, w) => { g.fillStyle = '#6b727b'; g.fillRect(0, 0, w, w); lekeler(g, w, 2600, ['rgba(255,255,255,.1)', 'rgba(0,0,0,.14)'], .6, 2.2); g.filter = 'blur(14px)'; lekeler(g, w, 14, ['rgba(255,255,255,.1)', 'rgba(40,46,54,.16)'], 20, 70); }, {tekrar: [1, 1]});
+const ASFALT = tuval(512, 512, (g, w) => { g.fillStyle = '#6b727b'; g.fillRect(0, 0, w, w); lekeler(g, w, 2600, ['rgba(255,255,255,.1)', 'rgba(0,0,0,.14)'], .6, 2.2); bulanik(g, 14, k => lekeler(k, w, 14, ['rgba(255,255,255,.1)', 'rgba(40,46,54,.16)'], 20, 70)); }, {tekrar: [1, 1]});
 // Sahaya serpilmiş kar: kenarlarda çok, ortada az
 function karSerp(g, w, h, yog = 1){
-  g.filter = 'blur(6px)';
-  for (let i = 0; i < 120 * yog; i++) { const k = r() < .5, u = Math.pow(r(), 2.6) * .5 * (r() < .5 ? 1 : -1), a = k ? r(0, w) : (u < 0 ? w + u * w : u * w), b = k ? (u < 0 ? h + u * h : u * h) : r(0, h); g.fillStyle = `rgba(250,252,255,${r(.35, .85)})`; g.beginPath(); g.ellipse(a, b, r(8, 30), r(6, 22), r(0, 3), 0, 7); g.fill(); }
-  g.filter = 'none'; for (let i = 0; i < 1100 * yog; i++) { g.fillStyle = `rgba(255,255,255,${r(.3, .9)})`; g.beginPath(); g.arc(r(0, w), r(0, h), r(.6, 2.4), 0, 7); g.fill(); }
+  bulanik(g, 6, g => { for (let i = 0; i < 120 * yog; i++) { const k = r() < .5, u = Math.pow(r(), 2.6) * .5 * (r() < .5 ? 1 : -1), a = k ? r(0, w) : (u < 0 ? w + u * w : u * w), b = k ? (u < 0 ? h + u * h : u * h) : r(0, h); g.fillStyle = `rgba(250,252,255,${r(.35, .85)})`; g.beginPath(); g.ellipse(a, b, r(8, 30), r(6, 22), r(0, 3), 0, 7); g.fill(); } });
+  for (let i = 0; i < 1100 * yog; i++) { g.fillStyle = `rgba(255,255,255,${r(.3, .9)})`; g.beginPath(); g.arc(r(0, w), r(0, h), r(.6, 2.4), 0, 7); g.fill(); }
 }
 const saha = (en, boy, ciz) => tuval(1024, Math.round(1024 * boy / en), (g, w, h) => { const m = w / en; ciz(g, w, h, m); });
 const cizgi = (g, m, kalin = .07) => { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = kalin * m; };
@@ -106,19 +105,19 @@ export function okulKur(sahne, {golge = true} = {}){
   const karG = new THREE.PlaneGeometry(260, 200); karG.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (i % 2 ? 40 : 52); });
   const karY = new THREE.Mesh(karG, KARM); karY.rotation.x = -Math.PI / 2; karY.position.set(0, 0, 20); karY.receiveShadow = golge; G.add(karY);
   const maske = tuval(2048, 1408, (g, w, h) => {   // 32 birim = 1 m, z -2'den başlar
-    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.filter = 'blur(4px)';
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; bulanik(g, 4, g => {
     const s = 32, X = x => (x - Y.X0) * s, Z = z => (z + 2) * s, dolu = (x0, z0, x1, z1) => { g.fillRect(X(x0), Z(z0), (x1 - x0) * s, (z1 - z0) * s);
       for (let i = 0; i < ((x1 - x0) + (z1 - z0)) * 3; i++) { const yan = r() < (x1 - x0) / (x1 - x0 + z1 - z0), a = yan ? r(x0, x1) : (r() < .5 ? x0 : x1), b = yan ? (r() < .5 ? z0 : z1) : r(z0, z1); g.beginPath(); g.ellipse(X(a), Z(b), r(5, 17), r(5, 15), 0, 0, 7); g.fill(); } };
     dolu(-31.5, -1.5, 31.5, 5); dolu(-10.9, 4, -5.1, 19); dolu(-5.2, 19, 2.6, 34.4); dolu(-24.4, 18.2, 31, 20); dolu(-24, 32.7, 18, 34.6); dolu(11, 5, 14, 8); dolu(-24.6, 33.8, -21.8, 42);
     g.beginPath(); g.arc(X(Y.CAM[0]), Z(Y.CAM[1]), 5.4 * s, 0, 7); g.fill(); for (let i = 0; i < 90; i++) { const a = r(0, 6.3); g.beginPath(); g.arc(X(Y.CAM[0] + Math.cos(a) * 5.4), Z(Y.CAM[1] + Math.sin(a) * 5.4), r(6, 20), 0, 7); g.fill(); }
-    g.filter = 'none'; g.fillStyle = 'rgba(0,0,0,.55)'; for (let i = 0; i < 420; i++) { g.beginPath(); g.ellipse(r(0, w), r(0, h), r(2, 13), r(2, 7), r(0, 3), 0, 7); g.fill(); }
+    }); g.fillStyle = 'rgba(0,0,0,.55)'; for (let i = 0; i < 420; i++) { g.beginPath(); g.ellipse(r(0, w), r(0, h), r(2, 13), r(2, 7), r(0, 3), 0, 7); g.fill(); }
   }, {renk: false});
   const zg = new THREE.PlaneGeometry(64, 44), uv = zg.attributes.uv; zg.setAttribute('uv1', uv.clone()); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 64 / 6, uv.getY(i) * 44 / 6);
   maske.channel = 1; const zem = new THREE.Mesh(zg, new THREE.MeshLambertMaterial({map: ZEMIN_DOKU, alphaMap: maske, transparent: true, depthWrite: false})); zem.rotation.x = -Math.PI / 2; zem.position.set(0, .012, 20); zem.receiveShadow = golge; zem.renderOrder = -3; G.add(zem);
   // Cephenin önündeki sarı çizgi
   [[[-20, 4.5], [17.6, 4.5]], [[-20, 4.5], [-22.4, 6.8]]].forEach(([a, b]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = duzlem(null, L, .13, (a[0] + b[0]) / 2, .02, (a[1] + b[1]) / 2, 0, -Math.PI / 2, {color: '#f2b51d'}); m.rotation.set(-Math.PI / 2, 0, -Math.atan2(b[1] - a[1], b[0] - a[0])); });
   const [bx0, bz0, bx1, bz1] = Y.ALAN.basket;
-  yer(saha(bx1 - bx0 + 1, bz1 - bz0 + 1, (g, w, h, m) => { g.fillStyle = '#bf5144'; g.fillRect(0, 0, w, h); g.filter = 'blur(8px)'; benek(g, w, h, 60, ['rgba(150,52,44,.35)', 'rgba(214,110,96,.35)'], 20, 90); g.filter = 'none'; benek(g, w, h, 2500, ['rgba(80,20,16,.18)', 'rgba(255,220,210,.18)'], .6, 2);
+  yer(saha(bx1 - bx0 + 1, bz1 - bz0 + 1, (g, w, h, m) => { g.fillStyle = '#bf5144'; g.fillRect(0, 0, w, h); bulanik(g, 8, k => benek(k, w, h, 60, ['rgba(150,52,44,.35)', 'rgba(214,110,96,.35)'], 20, 90)); benek(g, w, h, 2500, ['rgba(80,20,16,.18)', 'rgba(255,220,210,.18)'], .6, 2);
     cizgi(g, m); g.strokeRect(.5 * m, .5 * m, w - m, h - m); const cy = h * .45, sag = w - .5 * m; g.strokeRect(sag - 4.4 * m, cy - 1.8 * m, 4.4 * m, 3.6 * m); g.beginPath(); g.arc(sag - 4.4 * m, cy, 1.8 * m, Math.PI / 2, Math.PI * 1.5); g.stroke(); g.beginPath(); g.arc(sag - 1.2 * m, cy, 5.8 * m, Math.PI / 2, Math.PI * 1.5); g.moveTo(sag, cy - 5.8 * m); g.lineTo(sag - 1.2 * m, cy - 5.8 * m); g.moveTo(sag, cy + 5.8 * m); g.lineTo(sag - 1.2 * m, cy + 5.8 * m); g.stroke();
     karSerp(g, w, h, .8); }), [bx0 - .5, bz0 - .5, bx1 + .5, bz1 + .5], .02);
   const [vx0, vz0, vx1, vz1] = Y.ALAN.voleybol;
@@ -131,12 +130,12 @@ export function okulKur(sahne, {golge = true} = {}){
   yer(saha(12.5, 8, (g, w, h) => { g.fillStyle = '#d08a6b'; g.fillRect(0, 0, w, h); benek(g, w, h, 5000, ['rgba(120,60,40,.25)', 'rgba(255,220,200,.25)'], .6, 2.2); karSerp(g, w, h, 1.4); }), Y.ALAN.gezi, .02);
   // Çiğnenmiş kar: kar topu alanı ve kardan adam bahçesi (kenarları yumuşak)
   ['kartopu', 'kardan'].forEach(k => { const [a, b, c, d] = Y.ALAN[k];
-    yer(tuval(1024, 1024, (g, w, h) => { g.filter = 'blur(26px)'; g.fillStyle = 'rgba(214,226,242,.95)'; g.beginPath(); g.roundRect(60, 60, w - 120, h - 120, 90); g.fill(); g.filter = 'blur(2px)';
-      for (let i = 0; i < 420; i++) { g.fillStyle = `rgba(158,182,212,${r(.12, .34)})`; g.beginPath(); g.ellipse(r(90, w - 90), r(90, h - 90), r(6, 11), r(11, 19), r(0, 3), 0, 7); g.fill(); } }), [a - .3, b - .3, c + .3, d + .3], .014, {transparent: true, depthWrite: false}).renderOrder = -2; });
+    yer(tuval(1024, 1024, (g, w, h) => { g.filter = 'blur(26px)'; g.fillStyle = 'rgba(214,226,242,.95)'; g.beginPath(); g.roundRect(60, 60, w - 120, h - 120, 90); g.fill(); g.filter = 'none';
+      bulanik(g, 2, g => { for (let i = 0; i < 420; i++) { g.fillStyle = `rgba(158,182,212,${r(.12, .34)})`; g.beginPath(); g.ellipse(r(90, w - 90), r(90, h - 90), r(6, 11), r(11, 19), r(0, 3), 0, 7); g.fill(); } }); }), [a - .3, b - .3, c + .3, d + .3], .014, {transparent: true, depthWrite: false}).renderOrder = -2; });
   // Buz pateni pisti
   const [px0, pz0, px1, pz1] = Y.ALAN.paten, pcx = (px0 + px1) / 2, pcz = (pz0 + pz1) / 2, prx = (px1 - px0) / 2, prz = (pz1 - pz0) / 2;
   const buz = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshPhongMaterial({shininess: 160, specular: '#dff1ff', map: tuval(1024, 1024, (g, w) => { const q = g.createRadialGradient(w * .42, w * .38, 40, w / 2, w / 2, w * .52); q.addColorStop(0, '#f1faff'); q.addColorStop(.55, '#c2e5f8'); q.addColorStop(1, '#8fc8e8'); g.fillStyle = q; g.fillRect(0, 0, w, w);
-    g.filter = 'blur(18px)'; benek(g, w, w, 30, ['rgba(255,255,255,.35)', 'rgba(120,180,215,.25)'], 20, 100); g.filter = 'none'; g.lineCap = 'round';
+    bulanik(g, 18, k => benek(k, w, w, 30, ['rgba(255,255,255,.35)', 'rgba(120,180,215,.25)'], 20, 100)); g.lineCap = 'round';
     for (let i = 0; i < 170; i++) { g.strokeStyle = `rgba(255,255,255,${r(.2, .75)})`; g.lineWidth = r(.8, 2.4); g.beginPath(); const a = r(0, 6.3), R = r(.3, .92) * w / 2; g.arc(w / 2 + r(-30, 30), w / 2 + r(-30, 30), R, a, a + r(.15, .9)); g.stroke(); } })}));
   buz.rotation.x = -Math.PI / 2; buz.scale.set(prx, prz, 1); buz.position.set(pcx, .03, pcz); buz.receiveShadow = golge; G.add(buz);
   for (let i = 0; i < 84; i++) { const a = i / 84 * Math.PI * 2; if (Math.abs(Math.sin(a) + 1) < .02) continue; karKume(T, pcx + Math.cos(a) * (prx + .12), pcz + Math.sin(a) * (prz + .12), r(.3, .44), r(.16, .28)); }
@@ -180,8 +179,8 @@ export function okulKur(sahne, {golge = true} = {}){
     [x + .1, x + 3.1].forEach(a => T.kutu(a, 0, -.1, a + .72, 7, .42, PIL)); pencereG(x + .95, .12, x + 2.98, 2.75, .02, [.5], [.42], i % 2 === 0); pencereG(x + .95, 3.95, x + 2.98, 6.35, .02, [.5], [.45], i % 3 !== 0); T.kutu(x + .82, 2.85, 0, x + 3.1, 3.85, .06, BEJ2);
     [1.6, 3.2, 4.8].forEach(y => T.kutu(x + 3.85, y, 0, x + 6.08, y + .05, .03, '#a88660')); T.silindir(x + 5.2, 0, .14, .07, 7, '#ad8c66'); }
   // Kırmızı ışıklı saat (gerçek saati gösterir)
-  const saatC = document.createElement('canvas'); saatC.width = 256; saatC.height = 96; const saatT = new THREE.CanvasTexture(saatC); saatT.colorSpace = THREE.SRGBColorSpace; let saatD = -1;
-  canli.push(() => { const d = new Date(), k = d.getHours() * 60 + d.getMinutes(); if (k === saatD) return; saatD = k; const g = saatC.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#160a0a'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#ff4433'; g.font = '700 74px "Courier New",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), 128, 52); saatT.needsUpdate = true; });
+  const saatC = document.createElement('canvas'); saatC.width = 256; saatC.height = 96; const saatT = new THREE.CanvasTexture(saatC); saatT.colorSpace = THREE.SRGBColorSpace; let saatD = -1; saatC.addEventListener('contextrestored', () => { saatD = -1; });
+  canli.push(() => { const d = new Date(), k = d.getHours() * 60 + d.getMinutes(); if (k === saatD) return; saatD = k; const g = saatC.getContext('2d'); g.fillStyle = '#160a0a'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#ff4433'; g.font = '700 74px "Courier New",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), 128, 52); saatT.needsUpdate = true; });
   P.kutu(4.4, 3.05, .06, 5.6, 3.55, .2, '#1f1414'); duzlem(saatT, 1.1, .41, 5, 3.3, .215, 0, 0, {mat: new THREE.MeshBasicMaterial({map: saatT})});
 
   bolum('okul Saksılı'); /* Saksılı teras, üst kat, çatı ve tabela */
@@ -198,10 +197,10 @@ export function okulKur(sahne, {golge = true} = {}){
   for (let x = -26; x < 32; x += 6.4) P.silindir(x, 8.35, 3.1, .1, 2.95, '#3d4a5c');
   T.kutu(-30, 11.3, -9, 34, 12.05, 3.7, GRI); T.kutu(-28, 12.05, -8, 33, 12.75, 2.2, '#e8e6df'); T.kutu(-30.1, 12.05, -9, 34, 12.2, 3.8, KAR); T.kutu(-28.1, 12.75, -8, 33, 12.98, 2.3, KAR); for (let x = -29.6; x < 28; x += 1.15) karKume(T, x, 3.5, r(.6, .95), r(.18, .32), 12.12);
   const logoIm = new Image(), tabC = document.createElement('canvas'); tabC.width = 2048; tabC.height = 256; const tabT = new THREE.CanvasTexture(tabC); tabT.colorSpace = THREE.SRGBColorSpace; tabT.anisotropy = 8;
-  const tabCiz = () => { const g = tabC.getContext('2d', {willReadFrequently: true}), w = 2048, h = 256; g.clearRect(0, 0, w, h); for (let i = 0; i < 11; i++) { g.fillStyle = '#fbfcfd'; g.fillRect(0, 14 + i * 21, w, 14); g.fillStyle = 'rgba(80,96,120,.35)'; g.fillRect(0, 28 + i * 21, w, 2); }
+  const tabCiz = () => { const g = tabC.getContext('2d'), w = 2048, h = 256; g.clearRect(0, 0, w, h); for (let i = 0; i < 11; i++) { g.fillStyle = '#fbfcfd'; g.fillRect(0, 14 + i * 21, w, 14); g.fillStyle = 'rgba(80,96,120,.35)'; g.fillRect(0, 28 + i * 21, w, 2); }
     g.fillStyle = '#2a4f9e'; g.font = `800 178px ${YAZI}`; g.textBaseline = 'middle'; g.textAlign = 'right'; g.fillText('FMV', 455, 138); g.textAlign = 'left'; sigdir(g, 'IŞIK OKULLARI', 1230, 178); g.fillText('IŞIK OKULLARI', 745, 138);
     g.beginPath(); g.arc(600, 128, 124, 0, 7); g.fillStyle = '#2a4f9e'; g.fill(); if (logoIm.complete && logoIm.naturalWidth) { g.save(); g.beginPath(); g.arc(600, 128, 121, 0, 7); g.clip(); g.drawImage(logoIm, 600 - 126, 2, 252, 252); g.restore(); } tabT.needsUpdate = true; };
-  logoIm.onload = tabCiz; logoIm.src = new URL('../../oyunlar/dort_islem_bir_kelime/okul_logo.jpg', import.meta.url).href; tabCiz(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(tabCiz);
+  logoIm.onload = tabCiz; geriCiz(tabC, tabCiz, tabT); logoIm.src = new URL('../../oyunlar/dort_islem_bir_kelime/okul_logo.jpg', import.meta.url).href; tabCiz(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(tabCiz);
   duzlem(tabT, 25, 3.1, -1.5, 14.65, 1.6, 0, 0, {transparent: true, alphaTest: .3, side: THREE.DoubleSide}); for (let x = -13; x < 11; x += 4) P.cubuk([x, 12.8, -.4], [x, 16, 1.45], .06, '#7b8794'); T.kutu(-14, 16.2, 1.45, 11, 16.38, 1.72, KAR);
   
   bolum('okul Yemekhane'); /* Yemekhane kanadı (doğu, batıya bakar) ve saat kulesi */

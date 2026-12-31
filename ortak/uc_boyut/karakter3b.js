@@ -4,7 +4,7 @@
 // Eldeki eşya (esya3b.js), şapka, atkı-kolye ve pelerin (giysi3b.js) 3B model; modeli olmayan eşya ve şapka kameraya dönük resim, pelerin sırtta düz levha, kolye göğüste levha.
 // ortak/karakter.js'in genel adlarını kullanır: ESYA, KARAKTER_CIZ, VARSAYILAN, govde, gorunumCoz, GOZLUK_YERI, KRAL_PELERIN.
 import * as THREE from './three.min.js';
-import {KUCUK, RENKLI} from './arac3b.js';
+import {KUCUK, RENKLI, geriCiz} from './arac3b.js';
 import {elEsyasi, KENDI_EL, MODELLI} from './esya3b.js';
 import {giysi, giysiVar, KENDI_SAPKA, KENDI_YAKA, ACIK_SAPKA} from './giysi3b.js';
 
@@ -27,7 +27,8 @@ function svgDoku(svg, w, h, bitti){
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const img = new Image();
-  img.onload = () => { const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0, w, h); if (bitti) bitti(g, w, h); t.needsUpdate = true; };
+  const yaz = () => { if (!img.naturalWidth) return; const g = c.getContext('2d', {willReadFrequently: !!bitti}); g.drawImage(img, 0, 0, w, h); if (bitti) bitti(g, w, h); };   // bitti tuvali okur (getImageData)
+  img.onload = () => { yaz(); t.needsUpdate = true; }; geriCiz(c, yaz, t);
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   return t;
 }
