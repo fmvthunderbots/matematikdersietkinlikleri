@@ -59,9 +59,9 @@ const BM_EKRAN = {
   kilit: () => '<h3>Kartını geri veriyorum</h3><p>Şifreyi üç kez yanlış girdin. Unuttuysan öğretmenine söyle, sana yenisini versin.</p>',
   menu: () => `<h3>Hoş geldin ${esc(oyuncu.split(' ')[0])}!</h3><p>Hesabındaki jeton</p><div class="bm-bakiye">${bmJeton(cuzdan())}</div><div class="bm-sec"><button type="button" data-g="kime">🎁 Arkadaşına jeton gönder</button><button type="button" data-g="gecmis">📜 Hesap hareketleri</button></div>`,
   kime: () => {
-    const sub = [...bahceSubeler().keys()].filter(Boolean).sort(), mis = Object.keys(OGRETMEN).filter(a => OGRETMEN[a].misafir); if (mis.length) sub.push('Misafir');
+    const sub = [...bahceSubeler().keys()].filter(Boolean).sort();   // misafirler (sınıfı olmayan, yalnız giriş için tanımlı) alıcı listesinde yok
     if (!sub.includes(bm.sube)) bm.sube = sub[0] || '';
-    const l = (bm.sube === 'Misafir' ? mis : bahceSubeAdlari(bm.sube)).filter(a => bahceKim(a) !== bahceKim(oyuncu)).sort((a, b) => a.localeCompare(b, 'tr'));
+    const l = bahceSubeAdlari(bm.sube).filter(a => bahceKim(a) !== bahceKim(oyuncu)).sort((a, b) => a.localeCompare(b, 'tr'));
     return `<h3>Kime göndereceksin?</h3><div class="bm-sube">${sub.map(s => `<button type="button" data-s="${esc(s)}" aria-pressed="${s === bm.sube}">${esc(s)}</button>`).join('')}</div>
       <div class="bm-liste">${l.map(a => `<button type="button" data-kime="${esc(a)}"><i>${bmYuz(a)}</i>${esc(a)}</button>`).join('') || '<p>Sınıf listesi gelmedi. Biraz sonra yeniden dene.</p>'}</div><div class="bm-ger"><button type="button" data-g="menu">‹ Geri</button></div>`;
   },
