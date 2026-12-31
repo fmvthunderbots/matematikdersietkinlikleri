@@ -826,14 +826,14 @@ const sesJeton = () => { nota(988, 0, .1, 'triangle', .1); nota(1319, .08, .25, 
 const sesZafer = () => [523, 659, 784, 1047].forEach((n, i) => nota(n, i * .12, .35, 'triangle', .1));
 
 /* =====================  FIREBASE  ===================== */
-let db = null, skorlar = [], dolap = [], kumbaraLog = [], ogrenciler = [], baglandi = false, sinifOf = {};
+let db = null, skorlar = [], dolap = [], kumbaraLog = [], kumbaraGeldi = false, ogrenciler = [], baglandi = false, sinifOf = {};
 try {
   if (PARAM.get('test') === '1') throw 'test: veritabanına yazma';   // test oyunları canlı sıralamaya karışmasın
   firebase.initializeApp(FIREBASE_CONFIG);
   db = firebase.database();
   db.ref(SKOR_NODE).on('value', s => { skorlar = Object.values(s.val() || {}); baglandi = true; miniSiraCiz(); if (aktifEkran === 'ekSira') siraCiz(); if (aktifEkran === 'ekAyar') ayarCiz(); });
   db.ref(DOLAP_NODE).on('value', s => { dolap = Object.values(s.val() || {}); avatarlariYenile(); });
-  db.ref(KUMBARA_NODE).on('value', s => { kumbaraLog = Object.values(s.val() || {}); if (aktifEkran === 'ekDukkan') dukkanCiz(); if (aktifEkran === 'ekAyar') ayarCiz(); });
+  db.ref(KUMBARA_NODE).on('value', s => { kumbaraLog = Object.values(s.val() || {}); kumbaraGeldi = true; if (aktifEkran === 'ekDukkan') dukkanCiz(); if (aktifEkran === 'ekAyar') ayarCiz(); });
   // {"5-A": "ad\nad...", ...}: adın sınıfı. Listede olmayan (öğretmen vb.) sınıf sıralamasına girmez.
   db.ref(SINIF_NODE).once('value', s => {
     sinifOf = {};
@@ -912,6 +912,7 @@ async function sifreBelirle(metin){
 }
 // Şifresi yoksa belirletir, varsa (bu cihaz bilmiyorsa) sorar. true: geçebilir.
 async function sifreKapisi(metinYeni){
+  for (let i = 0; db && !kumbaraGeldi && i < 50; i++) await new Promise(t => setTimeout(t, 100));   // kayıtlar yavaş gelirse şifresi olandan yenisi istenmesin (en çok 5 sn)
   if (cihazBiliyor(oyuncu)) return true;
   const kayitli = sifreOzeti(oyuncu);
   if (!kayitli) return sifreBelirle(metinYeni);

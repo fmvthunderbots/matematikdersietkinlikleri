@@ -1,5 +1,5 @@
 // Jeton Bankası (31 Aralık 2026, kullanıcı istedi): öğrenci bahçedeki bankamatikten arkadaşına jeton gönderir.
-// 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) pencere.js'ten SONRA yükler; bahce.js'te BOLGE banka, ✓ denince bankaAc.
+// 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) pencere.js'ten SONRA yükler; bahce.js'te BOLGE banka: öğrenci yanına gelince bankaAc.
 // Gönderim TEK kayıttır: {name, islem: 'gonder', kime, miktar, ts} (5. sınıfta kumbara, 6. sınıfta dolap düğümü). Gönderenden düşen ile alana gelen aynı kayıttan hesaplanır, yarım kalmış gönderim olmaz.
 // Sayfa şunları tanımlar: bankaKayit() -> kayıtlar, bankaYaz(r) -> Promise, bankaSifre() -> kayıtlı şifre özeti, pinOzet, sifreKapisi, cuzdan, hoca, ogretmen, OGRETMEN, oyuncu, esc, kisaAd, avatar,
 //   bahceKim, bahceGiy, bahceSube, bahceSubeler, bahceSubeAdlari, sesTik, sesJeton, sesYanlis, nota.
@@ -35,9 +35,9 @@ const bmBip = () => nota(880, 0, .07, 'sine', .06), bmTus = () => nota(1046, 0, 
 async function bankaAc(){
   if (bm.kap || !bahce) return;
   tuslar.clear(); Object.assign(bahce, {hedef: null}); bahce.P.vx = bahce.P.vy = 0;
-  if (!bankaSifre() && !(await sifreKapisi('Bankamatik kartını senden başkası kullanamasın diye <b>4 rakamlı</b> bir şifre belirle. <b>Dolabım</b>’da da bu şifreyi kullanacaksın.'))) return;
-  if (bm.kap || !bahce) return;
   cancelAnimationFrame(bahce.raf); bahce.raf = 0;   // banka açıkken bahçe durur, kapanınca sürer
+  if (!bankaSifre() && !(await sifreKapisi('Henüz şifren yok. Kendine <b>4 rakamlı</b> bir şifre belirle. <b>Dolabım</b>’da, kantinde ve bankamatikte hep bu şifreyi kullanacaksın.'))) { if (bahce && !bahce.raf) bahceSurdur(); return; }
+  if (bm.kap || !bahce) return;
   const k = document.createElement('div'); k.className = 'bm-arka';
   k.innerHTML = `<div class="bm" role="dialog" aria-modal="true" aria-label="Jeton Bankası bankamatiği"><div class="bm-tabela"><span class="jeton-ikon"></span> JETON BANKASI <span class="jeton-ikon"></span></div>
     <div class="bm-cam"><div class="bm-ekran" aria-live="polite"></div></div>
@@ -57,7 +57,7 @@ function bankaKapat(){
 
 const BM_EKRAN = {
   kart: () => '<h3>Kartın okunuyor…</h3><div class="bm-don"></div>',
-  pin: () => `<h3>Şifreni gir</h3><div class="bm-pin" aria-label="${bm.pin.length} rakam girildi">${[0, 1, 2, 3].map(i => `<i class="${i < bm.pin.length ? 'dolu' : ''}"></i>`).join('')}</div><p class="${bm.hata ? 'bm-hata' : ''}">${bm.hata || 'Tuşlara basarken elinle gizle!'}</p>`,
+  pin: () => `<h3>Kendi şifreni gir</h3><div class="bm-pin" aria-label="${bm.pin.length} rakam girildi">${[0, 1, 2, 3].map(i => `<i class="${i < bm.pin.length ? 'dolu' : ''}"></i>`).join('')}</div><p class="${bm.hata ? 'bm-hata' : ''}">${bm.hata || 'Oyunda kullandığın 4 rakamlı şifre. Yazarken elinle gizle!'}</p>`,
   kilit: () => '<h3>Kartını geri veriyorum</h3><p>Şifreyi üç kez yanlış girdin. Unuttuysan öğretmenine söyle, sana yenisini versin.</p>',
   menu: () => `<h3>Hoş geldin ${esc(oyuncu.split(' ')[0])}!</h3><p>Hesabındaki jeton</p><div class="bm-bakiye">${bmJeton(cuzdan())}</div><div class="bm-sec"><button type="button" data-g="kime">🎁 Arkadaşına jeton gönder</button><button type="button" data-g="gecmis">📜 Hesap hareketleri</button></div>`,
   kime: () => {
@@ -125,7 +125,7 @@ async function bmPin(){
   bm.mesgul = false; bm.pin = '';
   if (dogru) { nota(784, 0, .1, 'triangle', .08); nota(1046, .1, .2, 'triangle', .08); return bmEkran('menu'); }
   sesYanlis(); if (--bm.hak < 1) { k.classList.remove('takili'); return bmEkran('kilit'); }
-  bmEkran('pin', `Şifre yanlış. ${bm.hak} hakkın kaldı.`);
+  bmEkran('pin', `Şifre yanlış. Oyunda kullandığın şifreyi yaz. ${bm.hak} hakkın kaldı.`);
 }
 function bmTutarTamam(){
   const n = +bm.tutar, en = Math.min(bankaHak(bm.kime), cuzdan());

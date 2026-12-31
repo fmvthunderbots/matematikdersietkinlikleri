@@ -78,11 +78,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @media (prefers-reduced-motion:reduce){.ogr .kr-isik,.ogr .kr-yildiz b,.bh-ampul,.bh-parilti,.bh-kardan.bh-pop svg{animation:none}.ogr .kr-yildiz{display:none}}
 </style>`);
 // Oyuncu için katılınabilir yerler: sahalar ve park aletleri
-const BOLGE = {salincak: [PKX(.065), PKY(.3), PKX(.175), PKY(.47)], kaydirak: [PKX(.18), PKY(.3), PKX(.28), PKY(.45)], tahterevalli: [PKX(.28), PKY(.37), PKX(.39), PKY(.47)], okul: [.46, .2, .54, .262], banka: [.738, .43, .79, .505]};   // okul: kapının önü (okul_ici.js)
+const BOLGE = {salincak: [PKX(.065), PKY(.3), PKX(.175), PKY(.47)], kaydirak: [PKX(.18), PKY(.3), PKX(.28), PKY(.45)], tahterevalli: [PKX(.28), PKY(.37), PKX(.39), PKY(.47)], okul: [.46, .2, .54, .262], banka: [.722, .345, .802, .485]};   // banka: bankamatiğin önü ve yanları, sorusuz açılır; okul: kapının önü (okul_ici.js)
 const SORU = {basket: ['🏀', 'Basket oynamak ister misin?'], voleybol: ['🏐', 'Voleybol oynamak ister misin?'], futbol: ['⚽', 'Futbol oynamak ister misin?'],
   kartopu: ['❄️', 'Kar topu oynamak ister misin?'], kardan: ['⛄', 'Kardan adam yapmak ister misin?'], paten: ['⛸️', 'Buz pateni yapmak ister misin?'],
   kizak: ['🛷', 'Kızakla kaymak ister misin?'],
-  salincak: ['🛝', 'Salıncakta sallanmak ister misin?'], kaydirak: ['🛝', 'Kaydıraktan kaymak ister misin?'], tahterevalli: ['⚖️', 'Tahterevalliye binmek ister misin?'], okul: ['🏫', 'Okula girmek ister misin?'], banka: ['🏧', 'Jeton Bankası’na girmek ister misin?']};
+  salincak: ['🛝', 'Salıncakta sallanmak ister misin?'], kaydirak: ['🛝', 'Kaydıraktan kaymak ister misin?'], tahterevalli: ['⚖️', 'Tahterevalliye binmek ister misin?'], okul: ['🏫', 'Okula girmek ister misin?']};
 let bahce = null;
 function bolgeBul(fx, fy){
   for (const k of ['basket', 'voleybol', 'futbol', 'kartopu', 'kardan', 'paten', 'kizak']) { const [x0, y0, x1, y1] = ALAN[k]; if (fx > x0 && fx < x1 && fy > y0 + YER.soruPay && fy < y1) return k; }
@@ -674,8 +674,12 @@ addEventListener('blur', () => { tuslar.clear(); kosu = false; });
 $('saha').addEventListener('pointerdown', e => {
   if (!bahce || bahce.P.katildi) return;
   const r = $('saha').getBoundingClientRect();
-  bahce.hedef = [e.clientX - r.left, e.clientY - r.top]; kosu = ciftBas('yer', e.timeStamp);
+  const x = e.clientX - r.left, y = e.clientY - r.top, {W, H} = bahce, aw = (BANKA[2] - BANKA[0]) * W, ax = BANKA[0] * W, ay = BANKA[3] * H;
+  if (x > ax - aw * .45 && x < ax + aw * 1.45 && y > ay - aw * 2.65 && y < ay + 6) bankayaGit(bahce, ax + aw / 2, .46 * H); else bahce.hedef = [x, y];
+  kosu = ciftBas('yer', e.timeStamp);
 });
+// Bankamatiğe tıklayan onun önüne yürür (arkasındaki zemine değil); zaten oradaysa yeniden açılır. 3B tıklaması da bunu kullanır.
+function bankayaGit(B, x, y){ B.hedef = Object.assign([x, y], {banka: true}); B.bankada = false; }
 // Kantin ve bankamatik gövdesine girilmez; sınırlar sahanın oranı.
 function engelde(B, x, y){
   const [k0, k1, k2, k3] = KANTIN, fx = x / B.W, fy = y / B.H;
@@ -704,11 +708,13 @@ function oyuncuYer(B, o){
   const {W, H, b} = B;
   // Kantin girişi: paspasa gelince içeri girer; bir kez çıkmadan tekrar açılmaz.
   const kapi = Math.hypot(o.x - KANTIN_KAPI[0] * W, (o.y - KANTIN_KAPI[1] * H) * 1.4) < b * YER.kapiR;
-  if (kapi && !B.kapidaydi && !document.querySelector('.pen-arka')) { B.kapidaydi = true; tuslar.clear(); B.hedef = null; o.vx = o.vy = 0; cancelAnimationFrame(B.raf); B.raf = 0; kantinAc(); return true; }
+  if (kapi && !B.kapidaydi && !(B.hedef && B.hedef.banka) && !document.querySelector('.pen-arka')) { B.kapidaydi = true; tuslar.clear(); B.hedef = null; o.vx = o.vy = 0; cancelAnimationFrame(B.raf); B.raf = 0; kantinAc(); return true; }
   if (!kapi) B.kapidaydi = false;
   // Katılınabilir yere girince soru; "hayır" denen yer, oradan çıkılana kadar yeniden sorulmaz.
   const bl = bolgeBul(o.x / W, o.y / H);
-  if (bl !== o.bolge) { o.bolge = bl; if (bl !== o.reddedilen) o.reddedilen = null; if (bl && !o.reddedilen) soruAc(bl); else soruKapat(); }
+  if (bl !== o.bolge) { o.bolge = bl; if (bl !== o.reddedilen) o.reddedilen = null; if (bl && bl !== 'banka' && !o.reddedilen) soruAc(bl); else soruKapat(); }
+  // Jeton Bankası (banka.js): yanına gelince kantin gibi doğrudan açılır, uzaklaşmadan ya da yeniden tıklanmadan tekrar açılmaz.
+  if (bl !== 'banka') B.bankada = false; else if (!B.bankada && !document.querySelector('.pen-arka')) { B.bankada = true; bankaAc(); return true; }
 }
 function soruAc(k){ $('bhSoruIkon').textContent = SORU[k][0]; $('bhSoruYazi').textContent = SORU[k][1]; $('bhSoru').classList.remove('gizli'); sesTik(); }
 function soruKapat(){ $('bhSoru').classList.add('gizli'); }
@@ -774,7 +780,6 @@ $('bhHayir').onclick = () => { if (bahce) bahce.P.reddedilen = bahce.P.bolge; so
 $('bhEvet').onclick = () => { if (bahce && bahce.P.bolge) katil(bahce.P.bolge); soruKapat(); };
 function katil(k){
   if (k === 'okul') return okulaGir();   // okul_ici.js
-  if (k === 'banka') return bankaAc();   // banka.js
   const B = bahce, o = B.P, {W, H} = B, Pk = B.park;
   tuslar.clear(); B.hedef = null; o.vx = o.vy = 0;
   // Yer doluysa oradaki arkadaş kalkıp gezinti yoluna çıkar: bahçedekiler hiç kalkmadığı için yoksa sıra hiç gelmezdi.
