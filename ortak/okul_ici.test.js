@@ -23,6 +23,11 @@ test('konuşma: sözler kısa, cevaplar farklı, kâğıt türleri var, MEB söz
   }
   for (const t of Object.keys(K)) assert.ok(Object.values(H).some(d => d.kagit && d.kagit[0] === t), 'verilmeyen kâğıt: ' + t);
 });
+test('dersin huzurunu bozan: her açılıştan söylenir, uyarılmadan kâğıt yok, her yol uyarı kâğıdıyla biter', () => {
+  for (const a of kisi.hakan.acilis) assert.ok(H[a].cevap.some(c => c[1] === 'ders'), a + ': söylenemiyor');
+  const gez = (ad, adim) => { const d = H[ad]; if (d.cevap) return d.cevap.forEach(c => gez(c[1], adim + 1)); assert.ok(adim >= 2, ad + ': uyarı konuşması yok'); assert.strictEqual(d.kagit && d.kagit[0], 'uyari', ad); assert.ok(d.veda, ad); };
+  gez('ders', 0);
+});
 test('Kenan Abi: izin kâğıdı olmadan telefon da çıkış da yok, kâğıtla var; kâğıdı yalnız Hakan Öğretmen verir', () => {
   const gor = izin => { const l = new Set(), gez = ad => { if (l.has(ad)) return; l.add(ad); const c = (G[ad].cevap || []).filter(([, , k]) => !k || (k[0] === '!' ? !izin.includes(k.slice(1)) : izin.includes(k))); assert.ok(!G[ad].cevap || c.length, ad + ': cevapsız kaldı'); c.forEach(x => gez(x[1])); }; kisi.kenan.acilis.forEach(gez); return [...l].map(a => G[a]); };
   const tel = l => l.some(d => d.tel || d.kullan === 'ara'), cik = l => l.some(d => d.is === 'cik');
