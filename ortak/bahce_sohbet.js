@@ -3,7 +3,7 @@
 // Veritabanına yalnız kelimelerin sayıları gider ("406,1100"); karşıdaki cümleyi kendi listesinden kurar (sohbetCoz), tanımadığı sayıyı göstermez.
 // Kelime sayısı = grup sırası * 100 + gruptaki sıra: yeni kelime grubunun SONUNA eklenir, kelime silinmez ve yer değiştirmez, bir grupta en çok 100 kelime olur.
 // Kelime seçerken: kırmaya, alaya, dışlamaya, kovmaya yarayan (değil, yok, git, sus, çirkin, yavaş, sensiz, tek), beden, argo ya da çift anlamlı (kek, bot, kuş, top), kişisel bilgi soran, uygulama ve futbol kulübü adı olan,
-// çocuk adı da olabilen (deniz, umut) kelime ve serbest sayı (telefon yazılabilir) eklenmez. Tek başına zararsız olup birleşince kırıcı olabilen (penguen, komik, zor, oynayamam) kelimeyi cümle denetler: sohbetKirici.
+// çocuk adı da olabilen (deniz, umut) kelime eklenmez. Sayı yalnız harfle yazılır ve sayiKotu'dan geçer (rakam olsa telefon yazılırdı). Tek başına zararsız olup birleşince kırıcı olabilen (penguen, komik, zor, oynayamam) kelimeyi cümle denetler: sohbetKirici.
 
 // [grup, kelimeler, bu gruptan bir kelimeden sonra önerilenler]. Aynı adlı grup birden çok satır olabilir; öneriler ilk satırdadır.
 const SOHBET_LISTE = [
@@ -124,7 +124,12 @@ const SOHBET_LISTE = [
   // Emojiler (30 Aralık 2026, kullanıcı istedi): sohbette 😊 düğmesiyle açılır, süzgeci emojiKirici. Yenisi SONA eklenir.
   // Eklenmez: alay (🤡 😂 🙄 🤓), kızgın, ağlayan, hasta ve iğrenen yüz, 💩, 👎 ve kaba el işaretleri, silah, kafatası, içki; kalp ve öpücük (sevgili takılması, renkli kalpler futbol kulübü); hakaret olan hayvan (🐶 🐷 🐻 🐵 🐍 🐮 🫏), çift anlamlı yiyecek (🍑 🍆 🍌 🧁),
   // siyasi ya da dinî sayılabilen işaret (✌️ ✊ 🐺 🌈 🍉 🎄 🎅), rakam ve bayrak. 2018'den yeni emoji de eklenmez: eski tablette boş kutu çıkar.
-  ['emoji', '😊|😃|😎|🤩|🥳|🤗|😇|😋|👋|👏|👍|🙌|🤝|💪|🍀|⭐|🌟|✨|🏆|🥇|👑|💯|🎉|🎊|🎈|🎁|☀️|🌙|❄️|⛄|🌸|🌻|🐱|🐰|🦄|🦋|🐞|🐝|🐬|⚽|🏀|🏐|🥅|🛷|⛸️|🎮|🎲|🧩|🎨|🎵|📚|✏️|🚀|🍎|🍪|🍫|☕']
+  ['emoji', '😊|😃|😎|🤩|🥳|🤗|😇|😋|👋|👏|👍|🙌|🤝|💪|🍀|⭐|🌟|✨|🏆|🥇|👑|💯|🎉|🎊|🎈|🎁|☀️|🌙|❄️|⛄|🌸|🌻|🐱|🐰|🦄|🦋|🐞|🐝|🐬|⚽|🏀|🏐|🥅|🛷|⛸️|🎮|🎲|🧩|🎨|🎵|📚|✏️|🚀|🍎|🍪|🍫|☕'],
+  // 31 Aralık 2026, kullanıcı istedi: napıyorsun, üzgünüm, mutluyum gibi hâl hatır sözleri ve harfle sayılar
+  ['soru', 'napıyorsun|napıyorsunuz|napıyoruz|napalım|napsak|napıyor|napacaksın|napacağız|napacağım|keyfin nasıl|moralin nasıl|mutlu musun|üzgün müsün|yorgun musun|üzüldün mü|sevindin mi|sıkıldın mı|acıktın mı|üşüdün mü|heyecanlı mısın|neden mutlusun|neye üzüldün|neye sevindin|daha iyi misin'],
+  ['nasilim', 'çok mutluyum|çok üzgünüm|biraz üzgünüm|mutlu oldum|çok mutlu oldum|sevinçliyim|neşeliyim|keyifliyim|keyfim yerinde|moralim iyi|moralim bozuldu|moralim düzeldi|harikayım|süperim|huzurluyum|rahatladım|duygulandım|kızgınım|sinirliyim|endişeliyim|kararsızım|uykuluyum|enerji doluyum|enerjim bitti|ağlıyorum|utandım|fena değilim|idare eder|şöyle böyle|biraz yorgunum|çok yorgunum|çok heyecanlıyım|daha iyiyim|aynıyım|üzgünüz|yorgunuz|sevinçliyiz|çok mutluyuz'],
+  ['sayi', 'sıfır|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz|bin|buçuk', 'jeton|puan|kişi|tane|gol|dakika|soru|beş|iki|yüz|bin|buçuk'],
+  ['bag', 'dakika|saniye|kere|yarım saat|bir saat|iki saat|kişiyiz']
 ];
 // Sık kelimelerin kendi devamı (kişiye uygun fiil); burada olmayan kelime grubunun önerilerini kullanır
 const SOHBET_SONRA = {
@@ -138,7 +143,7 @@ const SOHBET_SONRA = {
   salla: 'gitsin|hadi|biz|oynayalım|yeni|bugün', gençler: 'hadi|gelin|naber|nasılsınız|oynayalım|kantine|ne yapıyorsunuz|neredesiniz'
 };
 ['kral', 'kraliçe', 'dost', 'kanka'].forEach(k => SOHBET_SONRA[k] = 'hadi|gel|naber|nasılsın|oynayalım|kantine|ne yapıyorsun|neredesin');
-const SOHBET_BAS = 'merhaba|hadi|evet|olur|nasılsın|ben|bugün|kar topu|futbol|teşekkürler|gel|bana'.split('|'), SOHBET_KELIME = 10, SOHBET_BOY = 72;
+const SOHBET_BAS = 'merhaba|hadi|evet|olur|nasılsın|ben|bugün|kar topu|futbol|teşekkürler|gel|bana|napıyorsun'.split('|'), SOHBET_KELIME = 10, SOHBET_BOY = 72;
 const SOHBET = new Map(), SOHBET_KOD = new Map();   // sayı -> {k, g, a} ve kelime -> sayı
 const sohbetSade = s => s.toLocaleLowerCase('tr').replace(/[çğıöşüâ]/g, h => 'cgiosua'['çğıöşüâ'.indexOf(h)]);   // Türkçe harfsiz yazan da bulsun
 SOHBET_LISTE.forEach(([g, l], i) => l.split('|').forEach((k, j) => { SOHBET.set(i * 100 + j, {k, g, a: sohbetSade(k)}); SOHBET_KOD.set(k, i * 100 + j); }));
@@ -165,14 +170,16 @@ const sohbetUygun = l => l.length > 0 && l.length <= SOHBET_KELIME && l.every((n
 // Bitmiş cümle birini üzer mi: kelimeler tek tek zararsız olsa da birleşince ad takma, alay, dışlama, tersleme ya da takılma olabilir. Kuşkuda söyletmez (çocuk başka türlü söyler).
 // shortcut: kural listesi her kırıcı cümleyi yakalayamaz; yenisi görülünce buraya ve testteki KIRICI listesine eklenir.
 const SG = s => new Set(s.split(' ')), SOHBET_FIIL = SG('yapiyorum yapiyoruz yaptim haydi yap kok mak maya mayi kosul kendim'), SOHBET_AD = SG('sey oyun yapilan mat yiyecek hayvan renk ders'), SOHBET_ICERIK = SG('sey seyi seye seyde oyun yapilan mat yiyecek hayvan ders'),
-  SOHBET_DOLGU = SG('bag zaman yerde yere yerden nitelik ek');   // özne ile yüklem arasına girebilen
+  SOHBET_DOLGU = SG('bag sayi zaman yerde yere yerden nitelik ek');   // özne ile yüklem arasına girebilen
 const SOHBET_BIZDEN = /^(ben|biz|bana|kendi|hepimiz|takım(?!ın)|sınıf(ım|$)|robotik|arkadaşlar$|öğretmenim$|kanka|dost|genç|kral|kardeşim$|kaptan$)/, SOHBET_ESYAN = /^(kıyafetin|atkın|şapkan|montun|ayakkabın|saçın|evcil hayvanın|fikrin|cevabın|dansın|yağmur|güneş)$/;   // yağmur, güneş: çocuk adı da olabilir
 // Cümlenin tamamına bakan kurallar (boşluklarla sarılı metin)
 const SOHBET_KIRAN = [
   / (seni|sizi|beni|sana|onu|ona|onları) .*(sev(iyo|er|di|ec|me|il)|bayıl)|(sev(iyo|er|di|ec)|bayıl)\S* .*(seni|sizi|sana|onu|ona) /,   // seni seviyorum
   / (neden|niye|niçin) .*(gel(di|iyor|ir)|oynuyor|oynad|katıl(dı|ıyor)|bakıyor|konuş|yazıyor)| ne (öyle )?bakıyor| çok konuş(uyor|tu|ur)/,   // neden geldin, ne bakıyorsun, çok konuşuyorsun
+  / (sen|siz|o|onlar|sana|size|ona|onlara|seni|sizi|onu|onları|senin|sizin|onun|onların|seninle|sizinle|onunla|onlarla|senden|sizden|ondan|onlardan|öğretmen|arkadaşına) .*(kızgınım|sinirliyim)|(kızgınım|sinirliyim) .*(sana|size|ona|onlara|senden|sizden|sen|siz|o|onlar) /,   // sana kızgınım; kendi duygusunu söylemek serbest
+  /(?=.* (sen|siz|o|onlar) ).*(kaybett|yanlış|düşt|ağl|üzül|üzgün|yapamad|çözemed).*(mutlu|sevin|keyif|keyfim|neşe|harikayım|süperim|huzur|rahatla)|(?=.* (sen|siz|o|onlar) ).*(ince|ınca|unca|ünce) .*(moralim|kızgın|sinirli|ağlıyorum|enerjim|uykulu)/,   // o düştü çok mutluyum, sen gelince moralim bozuldu
   / (sana|size|ona|bana|bize|onlara) ne (oluyor )?$| (senden|sizden|ondan|onlardan) başka | (buradan|oradan|şuradan|bizden|bahçeden|sınıftan|okuldan|sahadan) .*(yürü|yürüsün|kay|kayın|kaysın|kaysınlar|koş|koşun|zıpla) $/,   // sana ne, senden başka herkes gelsin, buradan yürü
-  /(?=.* gitti(n|niz|ler)? ).*(yaşasın|oley|mutlu|kazand|eğlen|sevin|rahat|güzel|harika|süper)/,   // oley, gitti
+  /(?=.* gitti(n|niz|ler)? ).*(yaşasın|oley|mutlu|kazand|eğlen|sevin|rahat|güzel|harika|süper|keyif|keyfim|neşe|huzur|enerji dolu)/,   // oley, gitti
   /(?=.* (sen|siz|o|onlar|senin|sizin|onun|onların|seninle|sizinle|onunla|onlarla|onu) )(?!.*kazandın).*(kaybettik|gol yedik|kazanamadık|sıkıl)/,   // sen oynadın, kaybettik
   /(?=.*(seninle|sizinle|onunla|onlarla) ).* kim(ler)? (oyna|gelir|iste|yarış|katıl)/,   // seninle kim oynar
   /(?=.* (biz|herkes|hepimiz) )(?=.*(oyna|gelsin|geldi|eğlen|yarış|katıl)).* (sen|siz|o|onlar) (sadece |burada |orada )?(izle|bekle|dur|bak)| (sen|siz|o|onlar) sadece (izle|bak|dinle)/, / (dışarı|başka yere) (yürü|koş|kay)(yün|un|ın)? $| (sen|siz|o|onlar) (dışarı|başka yere) $/,   // herkes oynasın sen izle
@@ -182,11 +189,30 @@ const SOHBET_KIRAN = [
   / (bravo|aferin|tebrikler|tebrik ederim) .*(yanlış|kaybett|gol yedik|kazanamad)| (sen|siz|o|onlar|\S+(em|im|am|ım|um)) bile | herkes(i|e)? .* (sen|o) $| herkes (sana|ona|size|onlara) bak| (sana|size|ona|onlara|için) bile | (seninle|sizinle|onunla|onlarla) .*kolay| yine yanlış (yaptın |anladın )?$/,   // bravo, yine yanlış; dedem bile çözdü
   / \S+m[ae]y[ıi] öğren(in)? | (kıyafetin|saçın|atkın|şapkan|montun|ayakkabın|eldivenin|eldivenlerin|gözlüğün|pelerinin|çantan|botların)[iı]? .*(anne|babaannem|anneannem|dedem|babam)| (bu|şu|o) ne (kıyafet|renk|mont|şapka|atkı) | benim için (özelsin|değerlisin)|(komik|karışık) (kıyafetin|saçın|atkın|şapkan|montun|ayakkabın|dansın) | için .*gül(dü|üyor|elim)| (ona|onlara|şuna|buna) bak(ın|alım)? | başka (bir )?(takım|arkadaş|kaleci|oyuncu|sınıf)| yoksa $/,   // oynamayı öğren, saçın için güldük, ona bakın, başka arkadaş bulalım
   /(?=.* ikimiz ).*(buluş|gel|ısın|git|gid|dans|bekle)| (benimle|seninle) (.* )?(dans|ısın)|(?=.*buluş).* (okuldan sonra|dersten sonra|okulun önünde) /,   // ikimiz buluşalım
-  / (merhaba|selam|günaydın|hoş geldin|hoş bulduk|naber|nasılsın|görüşürüz|hoşça kal|güle güle|hey|bak|bakın) @|@ (naber|nasılsın|neredesin|ne yapıyorsun|hoş geldin|kanka|dost|sus)| @ (çok |biraz |buraya |yine |bugün )*(gel|git|gid|yürü|konuş|koş)(?!ince)| (kanka|dost|kral|kraliçe|arkadaşım|dostum) @ $/   // merhaba penguen, köfte geliyor (@: hayvan ya da yiyecek)
+  / (merhaba|selam|günaydın|hoş geldin|hoş bulduk|naber|nasılsın|görüşürüz|hoşça kal|güle güle|hey|bak|bakın) @|@ (naber|nasılsın|neredesin|ne yapıyorsun|napıyorsun|napıyor|hoş geldin|kanka|dost|sus)| @ (çok |biraz |buraya |yine |bugün )*(gel|git|gid|yürü|konuş|koş)(?!ince)| (kanka|dost|kral|kraliçe|arkadaşım|dostum) @ $/   // merhaba penguen, köfte geliyor (@: hayvan ya da yiyecek)
 ];
+// Harfle sayı: arka arkaya gelen sayı kelimeleri bir sayıdır (tek başına "bir" sayı sayılmaz). Telefon, adres ve argo sayı yazılamasın diye yalnız düzgün sayı (beş yüz otuz), maç skoru (üç iki) ve geri sayım (üç iki bir) geçer.
+const SAYI = {sıfır: 0, bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, altı: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yirmi: 20, otuz: 30, kırk: 40, elli: 50, altmış: 60, yetmiş: 70, seksen: 80, doksan: 90, yüz: 100, bin: 1000};
+const SAYI_AD = /^(jeton|puan|kişi|tane|gol$|soru|kez|kere|dakika|saniye|saat|gün|hafta)/, SAYI_BOY = 5;   // SAYI_BOY: bir cümledeki sayıların toplam basamağı
+function sayilar(metin){
+  const l = []; let s = null;
+  metin.split(' ').forEach(k => { if (Object.hasOwn(SAYI, k)) { if (!s) l.push(s = {d: [], ard: ''}); s.d.push(SAYI[k]); } else { if (s) s.ard = k; s = null; } });
+  return l.filter(s => s.d.length > 1 || s.d[0] !== 1).map(s => {
+    const d = s.d, tur = d.map(v => v === 1000 ? 'B' : v === 100 ? 'Y' : v > 9 ? 'T' : v ? 'U' : 'S').join(''), say = d.length > 1 && d.every((v, i) => v <= 10 && (!i || Math.abs(v - d[i - 1]) === 1 && v - d[i - 1] === d[1] - d[0])), skor = d.length === 2 && d.every(v => v < 10);
+    let n = 0, ara = 0; d.forEach(v => { if (v === 1000) { n = (ara || 1) * 1000; ara = 0; } else if (v === 100) ara = (ara || 1) * 100; else ara += v; }); n += ara;
+    return {d, ard: s.ard, n, say, duz: say || skor || /^(S|((U?Y)?T?U?B)?(U?Y)?T?U?)$/.test(tur), boy: say ? Math.min(3, d.length) : skor ? 2 : String(n).length};
+  });
+}
+const sohbetMetin = l => emojisiz(l).map(n => sohbetK(n).k).join(' '), sayiBoy = l => sayilar(sohbetMetin(l)).reduce((t, s) => t + s.boy, 0);   // sayiBoy: bahce_online.js art arda gönderilen sayıları da sınırlar (parça parça telefon)
+const sayiBozuk = l => { const s = sayilar(sohbetMetin(l)); return s.some(x => !x.duz || !x.say && [31, 69].includes(x.n % 100) || /^(3,1|6,9)$/.test(x.d.join())) || /(^| )(otuz|altmış) (da|de|ve) (bir|dokuz)( |$)/.test(sohbetMetin(l)) || s.reduce((t, x) => t + (x.say ? 0 : x.boy), 0) > SAYI_BOY; };   // 31 ve 69 argoda ayıp
+// Birine sayı takma ya da not verme: sen sıfır, dansın iki puan, sen iki yüz
+function sayiKirici(w){
+  const m = w.map(x => x.k).join(' '), s = sayilar(m), kisi = w.some(sohbetBaska), esya = w.some(sohbetEsyan), not = / (puan|yıldız)/.test(m) && (esya || / (sana|size|ona|onlara) /.test(' ' + m + ' '));
+  return (kisi || esya) && s.some(x => x.d.includes(0) || !SAYI_AD.test(x.ard) && !/(^| )saat /.test(m)) || not && (s.some(x => x.n < 9) || /(^| )bir puan/.test(m)) || s.some(x => x.d.join() === '2,100' && !SAYI_AD.test(x.ard)) && w.some(x => x.g === 'kisi' || /^(kanka|dost|kral|kardeş|arkadaş)/.test(x.k));
+}
 const sohbetBaska = x => x.g === 'kisi' && !SOHBET_BIZDEN.test(x.k) || /^takımın/.test(x.k), sohbetEsyan = x => x.g === 'esyan' || SOHBET_ESYAN.test(x.k);   // bizden olmayan biri; onun eşyası, saçı, fikri
 // Emoji sözü değiştirmesin: kelimeler emojisiz de denetlenir (araya emoji koyup süzgeç atlatılamaz), sonra emojinin kendisi.
-const sohbetKirici = l => { const s = emojisiz(l); return s.length > 0 && cumleKirici(s) || s.length < l.length && emojiKirici(l, s.map(sohbetK)); };
+const sohbetKirici = l => { const s = emojisiz(l); return s.length > 0 && (sayiBozuk(s) || cumleKirici(s)) || s.length < l.length && emojiKirici(l, s.map(sohbetK)); };
 const SE = s => new Set(s.split(' ')), EMOJI_OVGU = SE('🤩 🤗 👏 👍 🙌 🤝 💪 🍀 ⭐ 🌟 ✨ 🏆 🥇 👑 💯 🎁'), EMOJI_DESTEK = SE('🤗 💪 🍀 🌟'), EMOJI_TOP = SE('⚽ 🏀 🏐'), EMOJI_AD = SE('⛄ 🐱 🐰 🦄 🦋 🐞 🐝 🐬 ⚽ 🏀 🏐');   // EMOJI_AD: birine söylenince ad takma olabilen
 // w: emojisiz kelimeler
 function emojiKirici(l, w){
@@ -210,7 +236,7 @@ function cumleKirici(l){
   const fiil = i => { let j = w.findIndex((x, k) => k > i && fiilMi(x)); if (j < 0) for (j = i - 1; j >= 0 && w[j].g === 'bag'; j--); return w[j] && fiilMi(w[j]) ? w[j].k : ''; };
   let son = n - 1; while (son > 0 && w[son].g === 'ek') son--;   // sondaki soru eki yargıyı değiştirmez
   const y2 = ' ' + w.map(x => x.g === 'hayvan' || x.g === 'yiyecek' ? '@' : x.k).join(' ') + ' ';
-  return SOHBET_KIRAN.some(r => r.test(y) || r.test(y2))
+  return SOHBET_KIRAN.some(r => r.test(y) || r.test(y2)) || sayiKirici(w)
     || / (seninle|sizinle|onunla|onlarla|senden|sizden|ondan|onlardan) /.test(y) && w.some(x => x.g === 'kendim' || /^(gelemem|gelemiyorum|oynamayalım mı)$/.test(x.k))   // seninle oynayamam
     || / (senden|sizden|ondan|onlardan) /.test(y) && w.some(x => x.g === 'nitelik' || x.g === 'olay')   // o senden daha güzel
     || / (senin|sizin|onun|onların) /.test(y) && w.some(x => /^(oynayam|oynamay|katılam|gelem|gidem)/.test(x.k))

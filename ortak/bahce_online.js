@@ -6,8 +6,8 @@
 // Kota: yürürken en çok saniyede bir, dururken 25 sn'de bir kısa kayıt yazılır; yalnız kendi şuben dinlenir. Denemede (?yerel=1, ?test=1: veritabanı yok) hiçbir şey yazılmaz, baloncuk yalnız sende görünür.
 // Sayfa şunları tanımlar: db, oyuncu, aktifEkran, bahceSube, bahceKim, ogretmen, esc, bildir; bahçe nesnesi (bahce) W, H, b, P, ogr, yap(ad) verir.
 
-const ON_YURU = 1000, ON_DUR = 25000, ON_ESKI = 90000, ON_BALON = 4500, ON_SOZ_ARA = 2500;
-const ON = {sube: '', kim: '', ref: null, ben: null, fark: 0, son: 0, sx: -1, sy: -1, uzak: new Map(), B: null, balon: null, sozSon: 0, basla: 0, duyurulan: new Set(), kutu: null, onceki: 0, gecmis: [], kelime: [], yeni: 0, kimde: ''};
+const ON_YURU = 1000, ON_DUR = 25000, ON_ESKI = 90000, ON_BALON = 4500, ON_SOZ_ARA = 2500, ON_SAYI_SURE = 300000, ON_SAYI = 7;   // beş dakikada en çok 7 basamak sayı: telefon numarası parça parça yazılamasın
+const ON = {sube: '', kim: '', ref: null, ben: null, fark: 0, son: 0, sx: -1, sy: -1, uzak: new Map(), B: null, balon: null, sozSon: 0, sayi: [], basla: 0, duyurulan: new Set(), kutu: null, onceki: 0, gecmis: [], kelime: [], yeni: 0, kimde: ''};
 const onDb = () => typeof db !== 'undefined' && db && !(typeof YEREL !== 'undefined' && YEREL) ? db : null;
 const onSube = () => typeof benimSube === 'function' ? benimSube() : bahceSube(oyuncu);   // öğretmen: şenlikte seçtiği şube
 const onAnahtar = s => String(s).replace(/[.#$\[\]\/]/g, '_').slice(0, 60);
@@ -105,10 +105,13 @@ function onYaz(B){
   (ilk ? ON.ben.set({ad: oyuncu, x, y, ts}) : ON.ben.update({x, y, ts})).catch(() => {});
 }
 const onBalon = yazi => ({yazi, bitis: performance.now() + ON_BALON + yazi.length * 40});   // uzun söz daha uzun kalır
-// l: kelime sayıları; döner: söylendi mi (art arda basılınca bekletir)
+// l: kelime sayıları; döner: söylendiyse true, yoksa nedeni (art arda basılınca ve çok sayı söylenince bekletir)
+// shortcut: sayı sınırı yalnız söyleyen sayfada, sayfa yenilenince sıfırlanır; kötüye kullanılırsa sınır kurala (database.rules.json) taşınır.
 function onSoyle(l){
-  const t = Date.now(); if (t - ON.sozSon < ON_SOZ_ARA) return false; ON.sozSon = t;
-  const k = sohbetKod(l), yazi = sozOku(k); if (!yazi) return false;
+  const t = Date.now(); if (t - ON.sozSon < ON_SOZ_ARA) return 'Biraz bekle, sonra yeniden söyle.';
+  const n = sayiBoy(l); ON.sayi = ON.sayi.filter(s => t - s.t < ON_SAYI_SURE); if (n && ON.sayi.reduce((a, s) => a + s.n, n) > ON_SAYI) return 'Çok sayı söyledin. Birkaç dakika sonra yine sayı yazabilirsin.';
+  const k = sohbetKod(l), yazi = sozOku(k); if (!yazi) return 'Bu cümle söylenemez.';
+  ON.sozSon = t; if (n) ON.sayi.push({t, n});
   ON.balon = onBalon(yazi); onGecmis(oyuncu, yazi, true);
   if (typeof sesTik === 'function') sesTik();
   if (ON.ben && ON.sx >= 0) { const ts = firebase.database.ServerValue.TIMESTAMP; ON.ben.update({k, st: ts, ts}).catch(() => {}); }
@@ -135,7 +138,7 @@ function onGecmisCiz(p){
 }
 function onRozet(){ const d = ON.kutu && ON.kutu.querySelector('.bo-konus'); if (d) { if (ON.yeni) d.dataset.yeni = Math.min(9, ON.yeni); else delete d.dataset.yeni; d.setAttribute('aria-label', 'Sohbet' + (ON.yeni ? `, ${ON.yeni} yeni söz` : '')); } }
 function onPano(p, soyle, kapat){
-  if (typeof emojiMi !== 'function') { p.innerHTML = '<p>Sohbet yenilendi. Sayfayı bir kez yenile.</p>'; return; }   // tarayıcı eski sayfayı saklamışsa
+  if (typeof sayiBoy !== 'function') { p.innerHTML = '<p>Sohbet yenilendi. Sayfayı bir kez yenile.</p>'; return; }   // tarayıcı eski sayfayı saklamışsa
   const EMOJILER = [...SOHBET.keys()].filter(emojiMi), secili = ON.kelime; let harf = '', ipucu = '', emoAcik = false;
   p.innerHTML = `<div class="bo-bas"><b>💬 Sohbet</b><button type="button" data-tus aria-label="Ekran klavyesi" title="Ekran klavyesi">⌨️</button><button type="button" data-kapat aria-label="Sohbeti kapat">✕</button></div>
     <div class="bo-gecmis" role="log" aria-label="Konuşmalar" tabindex="0"></div>
@@ -160,7 +163,7 @@ function onPano(p, soyle, kapat){
   const bitir = () => { if (!harf) return true; if (oner.tam && oner.l.length) { sec(oner.l[0]); return true; } ciz(); return false; };   // yazılan harfleri ilk öneriye çevirir; listede yoksa çocuk kendisi seçer
   const gonder = () => {
     if (!bitir() || !secili.length) return;
-    if (!sozOku(sohbetKod(secili))) ipucu = 'Bu cümle bir arkadaşını üzebilir. Başka türlü söyle.'; else if (soyle(secili)) secili.length = 0; else ipucu = 'Biraz bekle, sonra yeniden söyle.'; ciz();
+    if (sayiBozuk(secili)) ipucu = 'Bu sayı söylenmez. Başka bir sayı dene: yirmi beş, iki yüz elli.'; else if (!sozOku(sohbetKod(secili))) ipucu = 'Bu cümle bir arkadaşını üzebilir. Başka türlü söyle.'; else { const s = soyle(secili); if (s === true) secili.length = 0; else ipucu = s; } ciz();
   };
   p.onmousedown = e => { if (e.target.closest('button')) e.preventDefault(); };   // düğmeye basınca odak yazı satırında kalsın
   p.onclick = e => {
@@ -171,7 +174,7 @@ function onPano(p, soyle, kapat){
   };
   p.onkeydown = e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return; const dugme = e.target.tagName === 'BUTTON';
-    if (/^[a-zçğıöşüâ]$/i.test(e.key) || e.key === 'İ') yaz(e.key.toLocaleLowerCase('tr')); else if (e.key === 'Backspace') sil();
+    if (/^[a-zçğıöşüâ]$/i.test(e.key) || e.key === 'İ') yaz(e.key.toLocaleLowerCase('tr')); else if (/^\d$/.test(e.key)) { ipucu = 'Sayıları harfle yaz: beş, yirmi beş.'; ciz(); } else if (e.key === 'Backspace') sil();
     else if (e.key === ' ' && !dugme) bitir(); else if (e.key === 'Enter' && !dugme) gonder(); else return;
     e.preventDefault(); if (!dugme) return; satir.focus({preventScroll: true});
   };

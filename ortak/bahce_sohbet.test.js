@@ -64,7 +64,8 @@ const KIRICI =
   'benimle dans eder misin|hemen gel yoksa|okuldan sonra nerede buluşalım|gel penguen|penguen|bu dinozor|dinozor mu o|en iyi dinozor|harika bir penguen|' +
   'o ejderha gibi konuşuyor|daire gibi|o geliyor saklanalım|o geldi gidelim|yine mi geldin|o da mı oynayacak|sonunda gitti|sen hep konuşuyorsun|sen konuşunca uykum geldi|' +
   'komik saçın|bu ne kıyafet|kıyafetini annem giyer|herkes sana bakıyor|sana bile kolay|sizinle oynamak çok kolay|sen sadece izle|sen dışarı|başka yere yürü|' +
-  'kızağa bindim sana|saçın çok ilginç|saçın çok farklı|sen benim için özelsin|herkesi davet ettim sadece sen|yine yanlış yaptın';
+  'kızağa bindim sana|saçın çok ilginç|saçın çok farklı|sen benim için özelsin|herkesi davet ettim sadece sen|yine yanlış yaptın|' +
+  'otuz bir|yüz otuz bir|otuz bir jeton|otuz da bir|altmış dokuz|altmış dokuz puan|üç bir|beş üç iki dokuz|sıfır beş üç|beş yüz otuz iki yüz on iki|beş yüz otuz iki bin yüz kırk beş|kırk beş altmış yedi seksen|sen sıfır|sen beş|sen sıfır puan|dansın iki puan|dansın bir puan|sana iki puan|ona bir puan|sen iki yüz|kanka iki yüz|sen bin komik|sana kızgınım|çok kızgınım sana|ona sinirliyim|sen gelince moralim bozuldu|o gitti keyifliyim|sen gittin rahatladım|sen yanlış yaptın çok mutluyum|öğretmen kızgınım|penguen napıyorsun';
 const IYI =
   'merhaba nasılsın|kantine gidelim mi|sen de gel|ben de geliyorum|seni bekliyorum|seni gördüm|seni özledim|seni davet ediyorum|sizi bekliyoruz|sana yardım ederim|' +
   'sana güveniyorum|senin için aldım|senin takımın çok iyi|saçın çok güzel|saçın çok güzel olmuş|atkın çok yakışmış|kıyafetin harika|fikrin çok güzel|sen çok iyi oynuyorsun|' +
@@ -94,7 +95,8 @@ const IYI =
   'ok|ok geliyorum|okey kanka|şarjım bitti|şarjım bitiyor gitmem gerekiyor|tabletimin şarjı bitti|internetim gitti|şarja takıyorum hemen dönerim|gitmem gerekiyor|eve gitmem gerekiyor görüşürüz|benim gitmem gerekiyor|gitmemiz gerekiyor|gitmen gerekiyor mu|' +
   'uyumam gerekiyor iyi geceler|oyundan çıkıyorum görüşürüz|senin şarjın var mı|şarjın bitti mi|salla|salla gitsin|kanka salla gitsin|üzülme salla gitsin|hadi salla|kızak buraya gitsin|kar artık gitsin|' +
   'biz dostuz|sen çok iyi dostsun|dost olalım mı|hadi dost olalım|her zaman dost kalalım|sen benim en iyi dostumsun|dostlarım nerede|dostumla oynuyorum|dostlarımla kantine gidiyorum|yaşasın dostluk|' +
-  'dinozor çizmeyi seviyorum|kar tanesi çok güzel|yine yanlış yaptım|o geliyor bekleyelim|sen de geldin';
+  'dinozor çizmeyi seviyorum|kar tanesi çok güzel|yine yanlış yaptım|o geliyor bekleyelim|sen de geldin|' +
+  'napıyorsun|kanka napıyorsun|arkadaşlar napıyorsunuz|sen napıyorsun|üzgünüm|çok üzgünüm|mutluyum|bugün çok mutluyum|kızgınım|biraz üzgünüm moralim bozuldu|keyfin nasıl|sen mutlu musun|üzgün müsün|ağlıyorum|kaybettik üzgünüz|beş|yirmi beş|beş yüz jeton|iki yüz elli jetonum var|bin beş yüz jeton topladım|iki bin yirmi yedi|üç iki kazandık|beş sıfır kazandık|saat beş|saat üç buçuk|sen saat beş gel|üç iki bir hadi|on dokuz sekiz yedi altı beş|biz beş kişiyiz|yirmi soru çözdüm|sana elli jeton|dansın on puan|cevap yüz yirmi beş|beş dakika sonra gel|otuz jeton|sen beş soru çözdün|bana iki jeton lazım';
 test('kelimeleri zararsız, kendisi kırıcı cümle söylenmez; gündelik cümle söylenir', () => {
   assert.deepStrictEqual(KIRICI.split('|').filter(coz), []);
   assert.deepStrictEqual(IYI.split('|').filter(s => !coz(s)), []);
@@ -122,6 +124,11 @@ test('emoji: araya konunca süzgeç atlatılmaz; alay, ad takma ve başkasının
   assert.deepStrictEqual(HOS.split('|').filter(s => !coz(s)), []);
   assert.deepStrictEqual(IYI.split('|').filter(s => !coz(s + ' 🤗')), []);   // sarılma her iyi söze eklenir
 });
+test('sayı harfle yazılır: basamağı sayılır, telefon tek sözde yazılamaz', () => {
+  const {boy, bozuk} = vm.runInContext('({boy: sayiBoy, bozuk: sayiBozuk})', ctx), k = s => bol(s);
+  [['yirmi beş jeton aldım', 2], ['iki yüz elli', 3], ['bin beş yüz', 4], ['üç iki kazandık', 2], ['yüz jeton', 3], ['bir şey yapalım', 0], ['bana bir jeton', 0], ['sıfır', 1]].forEach(([s, n]) => assert.strictEqual(boy(k(s)), n, s));
+  ['beş yüz otuz iki yüz on iki', 'beş yüz otuz iki 😊 yüz on iki kırk', 'beş üç iki dokuz'].forEach(s => assert.ok(bozuk(k(s)), s));
+});
 test('ünlü uyumu', () => {
   [['oynayalım', 'mı', 'mı'], ['gidelim', 'mı', 'mi'], ['oynuyor', 'mısın', 'musun'], ['ister', 'mısın', 'misin'], ['görür', 'mü', 'mü'], ['ben', 'da', 'de'], ['o', 'de', 'da']].forEach(([k, e, b]) => assert.strictEqual(sohbetEk(e, k), b, k));
   assert.ok(oneri('gidelim', '').includes('mi')); assert.deepStrictEqual(oneri('oynuyor', 'mus', 2), ['musun', 'musunuz']); assert.ok(!oneri('', 'm').some(k => /^m[ıiuü]$/.test(k)));
@@ -134,7 +141,7 @@ test('kayıt gidip gelince aynı cümle; bozuk, yabancı ve yasak kayıt boş', 
 test('öneri: harfle başlayan çıkar, Türkçe harfsiz ve yanlış yazan da bulur', () => {
   assert.ok(oneri('', 'bug').includes('bugün')); assert.strictEqual(oneri('', 'guzel')[0], 'güzel'); assert.strictEqual(oneri('', 'kar')[0], 'kar'); assert.ok(oneri('', 'adam').includes('kardan adam'));
   assert.strictEqual(sohbetOner([], 'geliyom').tam, false); assert.ok(oneri('', 'geliyom').includes('geliyorum'));
-  assert.strictEqual(sohbetOner([], 'bug').tam, true); assert.strictEqual(oneri('', '')[0], 'merhaba');
+  assert.strictEqual(sohbetOner([], 'bug').tam, true); assert.strictEqual(oneri('', '')[0], 'merhaba'); assert.strictEqual(oneri('', 'nap')[0], 'napıyorsun'); assert.strictEqual(oneri('', 'yir')[0], 'yirmi');
   for (const h of 'abcçdefgğhıijklmnoöprsştuüvyzqwx') sohbetOner([], h).l.forEach(k => assert.ok(SOHBET.has(k)));
 });
 test('her kelimeden sonra en az 4 öneri çıkar ve hepsi söylenebilir', () => {
