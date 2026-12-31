@@ -1,10 +1,10 @@
 // Bahçede yeni yıl geri sayımı ve müziği. 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) kis_senlik.js ve bahce_3b.js'ten SONRA yükler; düğmeleri senlikKur yeniYilDugme ile ekler.
-// Geri sayım: 31 Aralık ve 1 Ocak'ta herkese. Müzik (Jingle Bells, sözsüz): 31 Aralık'ta gün boyu, yalnız öğretmene (sınıfta 25 bilgisayar birden çalmasın).
+// Geri sayım: 31 Aralık ve 1 Ocak'ta herkese. Müzik (Jingle Bells, sözsüz): 31 Aralık'ta gün boyu herkese (kullanıcı 31 Aralık 2026'da öğrencilere de açtırdı); 🎵 düğmesi susturur.
 // Batıkan Öğretmen ikisini de tanıtım için şimdiden görür. Hepsi YILBASI_BITIS'te (4 Ocak 2027) kendiliğinden kapanır. Veritabanına bir şey yazılmaz: gösteri yalnız başlatanın ekranındadır.
 const YENI_YIL_BAS = new Date(2026, 11, 31).getTime(), YENI_YIL_BITIS = new Date(2027, 0, 2).getTime(), YENI_YIL_MUZIK_BITIS = new Date(2027, 0, 1).getTime();
 const yeniYilTanitim = ad => { const o = ogretmen(ad); return !!o && o.kar === 'ogr_batikan'; };
 const geriSayimVar = (ad, t = Date.now()) => t < YILBASI_BITIS && (yeniYilTanitim(ad) || (t >= YENI_YIL_BAS && t < YENI_YIL_BITIS));
-const yeniYilMuzikVar = (ad, t = Date.now()) => t < YILBASI_BITIS && (yeniYilTanitim(ad) || (!!ogretmen(ad) && !ogretmen(ad).misafir && t >= YENI_YIL_BAS && t < YENI_YIL_MUZIK_BITIS));
+const yeniYilMuzikVar = (ad, t = Date.now()) => t < YILBASI_BITIS && (yeniYilTanitim(ad) || (t >= YENI_YIL_BAS && t < YENI_YIL_MUZIK_BITIS));
 
 /* =====================  MÜZİK  ===================== */
 // Jingle Bells (J. Pierpont, 1857). nota:vuruş, ölçüler | ile ayrılır; ölçü başına bir akor
@@ -131,6 +131,8 @@ if (typeof document !== 'undefined' && Date.now() < YILBASI_BITIS) {
 .yy-gok button{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:40px;padding:8px 18px;border:2px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(10,16,48,.7);color:#fff;font:800 14px/1 system-ui,sans-serif;cursor:pointer}
 .yy-oku{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>`);
+  // iPad gibi tabletlerde ses ancak dokunuşla açılır: askıda kaldıysa ilk dokunuşta ya da tuşta başlar
+  ['pointerup', 'keydown'].forEach(n => addEventListener(n, () => { if (yyCalan && yyAc.state !== 'running') yyAc.resume(); }, true));
   // Müzik yalnız bahçedeyken çalar; kantine, ayarlara ya da oyuna geçince susar
   setInterval(() => { const cal = aktifEkran === 'ekBahce' && !!bahce && !yySessiz && yeniYilMuzikVar(oyuncu); if (cal !== !!yyCalan) try { cal ? muzikBasla() : muzikDur(); } catch (_) {} }, 400);
 }

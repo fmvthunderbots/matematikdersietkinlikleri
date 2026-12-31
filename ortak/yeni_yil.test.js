@@ -10,9 +10,9 @@ test('geri sayım öğrenciye yalnız 31 Aralık ve 1 Ocak; Batıkan Öğretmene
   assert.deepStrictEqual(l.map(t => S('Hoca', t)), [false, true, true, true, false, false]);
   assert.deepStrictEqual(l.map(t => S('Batı', t)), [true, true, true, true, true, false]);
 });
-test('müzik öğrenciye hiç çalmaz; öğretmene 31 Aralık gün boyu, Batıkan Öğretmene şimdiden', () => {
+test('müzik 31 Aralık gün boyu öğrenciye ve öğretmene; Batıkan Öğretmene şimdiden, 4 Ocakta kapalı', () => {
   const l = [gun(2026, 12, 30), gun(2026, 12, 31, 0), gun(2026, 12, 31, 23), gun(2027, 1, 1, 0), gun(2027, 1, 4, 0)];
-  assert.deepStrictEqual(l.map(t => M('Ada', t)), [false, false, false, false, false]);
+  assert.deepStrictEqual(l.map(t => M('Ada', t)), [false, true, true, false, false]);
   assert.deepStrictEqual(l.map(t => M('Hoca', t)), [false, true, true, false, false]);
   assert.deepStrictEqual(l.map(t => M('Batı', t)), [true, true, true, true, false]);
 });
