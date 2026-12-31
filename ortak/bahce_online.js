@@ -7,9 +7,9 @@
 // Sayfa şunları tanımlar: db, oyuncu, aktifEkran, bahceSube, bahceKim, ogretmen, esc, bildir; bahçe nesnesi (bahce) W, H, b, P, ogr, yap(ad) verir.
 
 const ON_YURU = 1000, ON_DUR = 25000, ON_ESKI = 90000, ON_BALON = 4500, ON_SOZ_ARA = 2500, ON_SAYI_SURE = 300000, ON_SAYI = 7;   // beş dakikada en çok 7 basamak sayı: telefon numarası parça parça yazılamasın
-const ON = {sube: '', kim: '', ref: null, ben: null, fark: 0, son: 0, sx: -1, sy: -1, uzak: new Map(), B: null, balon: null, sozSon: 0, sayi: [], basla: 0, duyurulan: new Set(), kutu: null, onceki: 0, gecmis: [], kelime: [], yeni: 0, kimde: ''};
+const ON = {sube: '', subeler: [], kim: '', ref: null, ben: null, fark: 0, son: 0, sx: -1, sy: -1, uzak: new Map(), B: null, balon: null, sozSon: 0, sayi: [], basla: 0, duyurulan: new Set(), kutu: null, onceki: 0, gecmis: [], kelime: [], yeni: 0, kimde: ''};
 const onDb = () => typeof db !== 'undefined' && db && !(typeof YEREL !== 'undefined' && YEREL) ? db : null;
-const onSube = () => typeof benimSube === 'function' ? benimSube() : bahceSube(oyuncu);   // öğretmen: şenlikte seçtiği şube
+const onSubeler = () => typeof ogrSubeleri === 'function' && ogretmen(oyuncu) ? ogrSubeleri() : [bahceSube(oyuncu)].filter(Boolean);   // öğretmen bütün şubelerinin bahçesindedir: hepsini görür, sözünü hepsi duyar
 const onAnahtar = s => String(s).replace(/[.#$\[\]\/]/g, '_').slice(0, 60);
 const onSaat = () => Date.now() + ON.fark;   // sunucu saati (ts, st onunla yazılır)
 const sozOku = k => typeof sohbetCoz === 'function' ? sohbetCoz(k) : '';
@@ -56,27 +56,27 @@ const ON_STIL = `
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', `<style>${ON_STIL}</style>`);
 
 // Bahçeye girince: kendi kaydını yaz, şubeni dinle. db yoksa yalnız baloncuk düğmesi çalışır.
-function onBaglan(sube){
-  ON.sube = sube; ON.kim = onAnahtar(bahceKim(oyuncu)); ON.son = 0; ON.sx = ON.sy = -1; ON.basla = Date.now();
+function onBaglan(subeler){
+  const sube = subeler.join('|'); ON.sube = sube; ON.subeler = subeler; ON.kim = onAnahtar(bahceKim(oyuncu)); ON.son = 0; ON.sx = ON.sy = -1; ON.basla = Date.now();
   if (ON.kimde !== sube + '|' + ON.kim) { ON.kimde = sube + '|' + ON.kim; ON.gecmis = []; ON.kelime.length = 0; ON.yeni = 0; }   // kantinden dönünce sohbet durur, başkası girince silinir
   const d = onDb(); if (!d) return;
   d.ref('.info/serverTimeOffset').once('value', s => { ON.fark = s.val() || 0; });
-  ON.ref = d.ref('bahce_online/' + onAnahtar(sube));
-  ON.ben = ON.ref.child(ON.kim); ON.ben.onDisconnect().remove().catch(() => {});   // kural yoksa (yüklenmemişse) sessizce çalışmaz
-  ON.ref.on('child_added', onGeldi); ON.ref.on('child_changed', onGeldi); ON.ref.on('child_removed', s => onGitti(s.key));
+  ON.ref = subeler.map(c => d.ref('bahce_online/' + onAnahtar(c)));   // şube başına bir oda
+  ON.ben = ON.ref.map(r => r.child(ON.kim)); ON.ben.forEach(b => b.onDisconnect().remove().catch(() => {}));   // kural yoksa (yüklenmemişse) sessizce çalışmaz
+  ON.ref.forEach(r => { r.on('child_added', onGeldi); r.on('child_changed', onGeldi); r.on('child_removed', s => onGitti(s.key)); });
 }
 function onBirak(){
   if (!ON.sube) return;
-  if (ON.ben) { ON.ben.onDisconnect().cancel().catch(() => {}); ON.ben.remove().catch(() => {}); }
-  if (ON.ref) ON.ref.off();
+  if (ON.ben) ON.ben.forEach(b => { b.onDisconnect().cancel().catch(() => {}); b.remove().catch(() => {}); });
+  if (ON.ref) ON.ref.forEach(r => r.off());
   [...ON.uzak.keys()].forEach(onGitti);
-  ON.ref = ON.ben = null; ON.sube = ''; ON.balon = null;
+  ON.ref = ON.ben = null; ON.sube = ''; ON.subeler = []; ON.balon = null;
   if (ON.kutu) { ON.kutu.remove(); ON.kutu = null; }
 }
 function onGeldi(s){
   const v = s.val();
-  // Yalnız bu şubenin öğrencisi ya da öğretmen görünür: başkasının adıyla yazılan kayıt bahçeye girmez.
-  if (s.key === ON.kim || !v || typeof v.ad !== 'string' || !(ogretmen(v.ad) || bahceSube(v.ad) === ON.sube)) return;
+  // Yalnız bu şubenin (öğretmende: şubelerinin) öğrencisi ya da öğretmen görünür: başkasının adıyla yazılan kayıt bahçeye girmez.
+  if (s.key === ON.kim || !v || typeof v.ad !== 'string' || !(ogretmen(v.ad) || ON.subeler.includes(bahceSube(v.ad)))) return;
   let u = ON.uzak.get(s.key);
   if (!u) {
     if (onSaat() - (v.ts || 0) > ON_ESKI) return;
@@ -91,6 +91,9 @@ function onGitti(k){
   const u = ON.uzak.get(k); if (!u) return;
   if (u.el) u.el.remove();
   ON.uzak.delete(k);
+  // Çevrimdışı kalan bahçede gezmeyi sürdürür: kopyası onun bıraktığı yerden (okulun içindeyse kapıdan) kendi alanına yürür
+  const B = typeof bahce !== 'undefined' && bahce, o = B && u.px !== undefined && typeof yerineGit === 'function' && B.ogr.find(o => !o.ben && o.ad === u.ad);
+  if (o && (!o.rol || o.rol === 'gez')) yerineGit(B, o, ...(u.ic ? [YER.okulKapi[0] * B.W, YER.okulKapi[1] * B.H] : [u.px, u.py]));
 }
 // Yerin kayda yazılışı ve okunuşu; 3B bahçe (ortak/uc_boyut) kendi yerleşimini 2B'deki yere çevirir, iki görünüm birbirini doğru alanda görür.
 function onYer(x, y){ return [+x.toFixed(3), +y.toFixed(3)]; }
@@ -102,7 +105,7 @@ function onYaz(B){
   if (t - ON.son < (oynadi ? ON_YURU : ON_DUR)) return;
   const ilk = ON.sx < 0, ts = firebase.database.ServerValue.TIMESTAMP;
   ON.sx = x; ON.sy = y; ON.son = t;
-  (ilk ? ON.ben.set({ad: oyuncu, x, y, ts}) : ON.ben.update({x, y, ts})).catch(() => {});
+  ON.ben.forEach(b => (ilk ? b.set({ad: oyuncu, x, y, ts}) : b.update({x, y, ts})).catch(() => {}));
 }
 const onBalon = yazi => ({yazi, bitis: performance.now() + ON_BALON + yazi.length * 40});   // uzun söz daha uzun kalır
 // l: kelime sayıları; döner: söylendiyse true, yoksa nedeni (art arda basılınca ve çok sayı söylenince bekletir)
@@ -114,7 +117,7 @@ function onSoyle(l){
   ON.sozSon = t; if (n) ON.sayi.push({t, n});
   ON.balon = onBalon(yazi); onGecmis(oyuncu, yazi, true);
   if (typeof sesTik === 'function') sesTik();
-  if (ON.ben && ON.sx >= 0) { const ts = firebase.database.ServerValue.TIMESTAMP; ON.ben.update({k, st: ts, ts}).catch(() => {}); }
+  if (ON.ben && ON.sx >= 0) { const ts = firebase.database.ServerValue.TIMESTAMP; ON.ben.forEach(b => b.update({k, st: ts, ts}).catch(() => {})); }
   return true;
 }
 const yalnizEmoji = y => !/\p{L}/u.test(y);   // büyük gösterilir
@@ -228,10 +231,10 @@ function onCiz(B, now){
 function onAdim(now){
   requestAnimationFrame(onAdim);
   const B = typeof bahce !== 'undefined' ? bahce : null, icerde = !!(B && B.P && oyuncu) && aktifEkran === 'ekBahce' && document.visibilityState === 'visible';
-  const sube = icerde ? onSube() : '';
-  if (ON.sube && sube !== ON.sube) onBirak();   // bahçeden çıktı ya da öğretmen şube değiştirdi
+  const subeler = icerde ? onSubeler() : [], sube = subeler.join('|');
+  if (ON.sube && sube !== ON.sube) onBirak();   // bahçeden çıktı ya da başkası girdi
   if (!sube) return;
-  if (!ON.sube) onBaglan(sube);
+  if (!ON.sube) onBaglan(subeler);
   if (ON.B !== B) { ON.B = B; ON.onceki = 0; }
   onKutu(); onYaz(B); onCiz(B, now);
 }

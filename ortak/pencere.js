@@ -76,6 +76,13 @@
     setTimeout(() => (kutular[0] || arka.querySelector('.btn.ana') || arka.querySelector('.btn'))?.focus(), 60);
   });
 
+  // Bahçedeki ✓ ✕ kutuları (bahce.js bhSoru, Kardan Adam, Kenan Abi): Enter ✓, Esc ✕. Sohbette yazarken ve pencere açıkken karışmaz.
+  addEventListener('keydown', e => {
+    if ((e.key !== 'Enter' && e.key !== 'Escape') || e.repeat || document.querySelector('.pen-arka') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest && e.target.closest('.bo-kutu,.bh-soru')) return;
+    const k = [...document.querySelectorAll('.bh-soru:not(.gizli)')].filter(k => k.offsetParent).pop(); if (!k) return;
+    e.preventDefault(); e.stopPropagation(); k.querySelector(e.key === 'Enter' ? '.evet' : '.hayir').click();
+  }, true);
+
   let bildirSay = null;
   window.bildir = (metin, tur = 'iyi') => {
     document.querySelectorAll('.bildir').forEach(b => b.remove()); clearTimeout(bildirSay);

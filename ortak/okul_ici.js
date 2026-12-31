@@ -5,29 +5,104 @@
 // Çevrimiçi (bahce_online.js): içeridekiler birbirini görür, sohbet sürer; bahçedekiler içeridekini görmez (oiYerYaz, oiYerOku).
 
 /* =====================  KONUŞMALAR: HAKAN ÖĞRETMEN VE KENAN ABİ  ===================== */
-// Her durak: soz, cevap: [[öğrencinin sözü, sonraki durak, koşul], ...]. koşul 'ara' | 'cikis': yalnız o izin kâğıdı varsa görünür, '!ara': yoksa görünür. Cevabı olmayan durak sondur: kagit [tür, yazısı] verilir, öğrenci veda sözüyle çıkar.
+// Her durak: soz (dizi ise her seferinde biri seçilir; {ad} öğrencinin ilk adıdır, ek almaz), cevap: [[öğrencinin sözü, sonraki durak, koşul], ...]. koşul 'ara' | 'cikis': yalnız o izin kâğıdı varsa görünür, '!ara': yoksa görünür. Cevabı olmayan durak sondur: kagit [tür, yazısı] verilir, öğrenci veda sözüyle çıkar.
 // 'ara' ve 'cikis' kâğıdı izindir: Hakan Öğretmen verir, Kenan Abi ister (goster: kâğıt ekranda görünür, kullan: izin biter). Okuldan çıkınca izin silinir.
+// Aynı girişte Hakan Öğretmen'e yeniden gelen, son aldığı kâğıda göre karşılanır (OI_KISI.hakan.tekrar, oi.sonKagit). Her açılış ve tekrar_* durağı 'ders'e de gider.
 // Kenan Abi'de: tel telefondaki ses, is 'anahtar' (master verilir: oi.gorev dolap, acik, iade; geri verince iade: true) | 'cik' konuşma bitince yapılan iş, sira Hakan Öğretmen'in bir sonraki açılışı.
 // not: kâğıdın ya da son sözün altında küçük yazı. Yeni konuşma eklerken test: node --test ortak/okul_ici.test.js (her durağa ulaşılır, her yol biter).
 const OI_KAGIT = {gec: ['GEÇ KÂĞIDI', '⏰', '#2563eb'], revir: ['REVİR İZİN KÂĞIDI', '🩹', '#dc2626'], yemek: ['YEMEK KÂĞIDI', '🍽️', '#d97706'], uyari: ['UYARI KÂĞIDI', '⚠️', '#ea580c'], hatirlat: ['HATIRLATMA KÂĞIDI', '📌', '#7c3aed'], tebrik: ['TEBRİK KÂĞIDI', '🌟', '#16a34a'], ara: ['ARAMA İZNİ', '📞', '#0891b2'], cikis: ['ÇIKIŞ KÂĞIDI', '🚪', '#0f766e']};
 const OI_REVIR_NOT = 'Gerçekten bir yerin ağrıyorsa yanındaki öğretmenine hemen söyle.';
-const OI_ACILIS = ['acilis_ne', 'acilis_gec', 'acilis_revir', 'acilis_yemek', 'acilis_uyari', 'acilis_kavga', 'acilis_kayip', 'acilis_izin', 'acilis_ders'];   // her gelişte başka biri
+const OI_BUYUK_NOT = 'Bu bir oyun. Gerçekten böyle bir şey yaşıyorsan bugün güvendiğin bir büyüğüne anlat.';
+const OI_ACILIS = ['acilis_ne', 'acilis_gec', 'acilis_revir', 'acilis_yemek', 'acilis_uyari', 'acilis_kavga', 'acilis_kayip', 'acilis_izin', 'acilis_ders', 'acilis_kar', 'acilis_iyi', 'acilis_elinde'];   // her gelişte başka biri
 const DERS_ONCE = [['Hiçbir şey olmadı, birden kızdı.', 'din_birden'], ['Herkes konuşuyordu!', 'din_herkes'], ['Arkadaşım yaptı, ben yapmadım.', 'din_arkadas'], ['Yalnız ben yapmadım ki!', 'ders_pay']];   // öğretmeni göndermeden hemen önce ne oldu
 const HAKAN_SOZ = {
-  acilis_ne: {soz: 'Hoş geldin! Otur bakalım. Ne için geldin?', cevap: [['Derse geç kaldım öğretmenim.', 'gec'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Revire gitmek istiyorum.', 'revir'], ['Yemek için kâğıt alacaktım.', 'yemek'], ['Arkadaşımla kavga ettim.', 'kavga'], ['Başka bir şey için geldim.', 'baska']]},
-  acilis_gec: {soz: 'Hoş geldin. Saate baktım da… Derse geç mi kaldın? Geç kâğıdı mı yazayım?', cevap: [['Evet öğretmenim, geç kaldım.', 'gec'], ['Hayır, revire gitmem gerekiyor.', 'revir'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
-  acilis_revir: {soz: 'Gel, otur bakalım. Revir için izin kâğıdı mı yazayım?', cevap: [['Evet öğretmenim, pek iyi değilim.', 'revir'], ['Yok, iyiyim. Yemek kâğıdı isteyecektim.', 'yemek'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
-  acilis_yemek: {soz: 'Hoş geldin! Karnın mı acıktı? Yemek için kâğıt mı istiyorsun?', cevap: [['Evet öğretmenim, çok acıktım.', 'yemek'], ['Hayır, derse geç kaldım.', 'gec'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
-  acilis_uyari: {soz: 'Otur bakalım. Az önce koridorda bir koşuşturma duydum. Uyarı kâğıdı mı yazayım?', cevap: [['Koşan bendim öğretmenim.', 'uyari_kos'], ['Ben yapmadım öğretmenim!', 'uyari_degil'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
-  acilis_kavga: {soz: 'Gel, otur. Bahçeden sesler geldi. Arkadaşınla bir şey mi oldu?', cevap: [['Evet, arkadaşımla kavga ettim.', 'kavga'], ['Hayır, derse geç kaldım.', 'gec'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
-  acilis_kayip: {soz: 'Hoş geldin. Yüzün asık, bir şey mi kaybettin?', cevap: [['Paramı kaybettim.', 'para'], ['Kantin kartımı kaybettim.', 'kart'], ['Eşyamı kaybettim.', 'kayip'], ['Arkadaşımla kavga ettim.', 'kavga'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
-  acilis_izin: {soz: 'Hoş geldin, otur bakalım. İzin kâğıdı için mi geldin?', cevap: [['Evet, annemi aramak istiyorum.', 'ara'], ['Evet, babamı aramak istiyorum.', 'ara'], ['Evet, erken çıkacağım.', 'cikis'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
-  acilis_ders: {soz: 'Gel, otur bakalım. Yüzün biraz düşük. Seni öğretmenin mi gönderdi?', cevap: [['Evet, dersin huzurunu bozdum.', 'ders'], ['Evet ama yalnız ben yapmadım!', 'ders_pay'], ['Evet ama ben bir şey yapmadım!', 'ders_inkar'], ['Hayır, kendim geldim.', 'baska']]},
-  baska: {soz: 'Peki, seni dinliyorum. Anlat bakalım.', cevap: [['Arkadaşımla kavga ettim.', 'kavga'], ['Paramı kaybettim.', 'para'], ['Kantin kartımı kaybettim.', 'kart'], ['İzin almam gerekiyor.', 'izin'], ['Beni uyarı için çağırmışsınız.', 'uyari'], ['Başka bir konu daha var.', 'baska2']]},
-  baska2: {soz: 'Merak ettim şimdi. Söyle bakalım, konu ne?', cevap: [['Eşyamı kaybettim.', 'kayip'], ['Size bir şey danışacağım.', 'danis'], ['Güzel bir haberim var!', 'haber'], ['Size selam vermeye geldim.', 'selam']]},
+  acilis_ne: {soz: ['Hoş geldin {ad}! Otur bakalım. Ne için geldin?', 'Gel {ad}, otur şöyle. Seni hangi rüzgâr attı?', 'Buyur {ad}, seni dinliyorum. Ne oldu?'], cevap: [['Derse geç kaldım öğretmenim.', 'gec'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Revire gitmek istiyorum.', 'revir'], ['Yemek için kâğıt alacaktım.', 'yemek'], ['Arkadaşımla kavga ettim.', 'kavga'], ['Başka bir şey için geldim.', 'baska']]},
+  acilis_gec: {soz: ['Hoş geldin. Saate baktım da… Derse geç mi kaldın? Geç kâğıdı mı yazayım?', '{ad}, zil çalalı epey oldu. Yoksa derse geç mi kaldın?'], cevap: [['Evet öğretmenim, geç kaldım.', 'gec'], ['Hayır, revire gitmem gerekiyor.', 'revir'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
+  acilis_revir: {soz: ['Gel, otur bakalım. Revir için izin kâğıdı mı yazayım?', 'Gel {ad}. Biraz solgun gördüm seni. Revire mi gitmek istiyorsun?'], cevap: [['Evet öğretmenim, pek iyi değilim.', 'revir'], ['Yok, iyiyim. Yemek kâğıdı isteyecektim.', 'yemek'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
+  acilis_yemek: {soz: ['Hoş geldin! Karnın mı acıktı? Yemek için kâğıt mı istiyorsun?', 'Gel {ad}. Karnının gurultusunu ta buradan duydum! Yemek kâğıdı mı lazım?'], cevap: [['Evet öğretmenim, çok acıktım.', 'yemek'], ['Hayır, derse geç kaldım.', 'gec'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
+  acilis_uyari: {soz: ['Otur bakalım. Az önce koridorda bir koşuşturma duydum. Uyarı kâğıdı mı yazayım?', 'Otur {ad}. Koridordan öyle bir ses geldi ki masam titredi! Koşan sen miydin?'], cevap: [['Koşan bendim öğretmenim.', 'uyari_kos'], ['Ben yapmadım öğretmenim!', 'uyari_degil'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
+  acilis_kavga: {soz: ['Gel, otur. Bahçeden sesler geldi. Arkadaşınla bir şey mi oldu?', '{ad}, kaşların çatık. Biriyle mi tartıştın?'], cevap: [['Evet, arkadaşımla kavga ettim.', 'kavga'], ['Hayır, derse geç kaldım.', 'gec'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
+  acilis_kayip: {soz: ['Hoş geldin. Yüzün asık, bir şey mi kaybettin?', '{ad}, ceplerini yoklayıp duruyorsun. Bir şey mi kayboldu?'], cevap: [['Paramı kaybettim.', 'para'], ['Kantin kartımı kaybettim.', 'kart'], ['Eşyamı kaybettim.', 'kayip'], ['Arkadaşımla kavga ettim.', 'kavga'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
+  acilis_izin: {soz: ['Hoş geldin, otur bakalım. İzin kâğıdı için mi geldin?', 'Gel {ad}. İzin mi isteyeceksin?'], cevap: [['Evet, annemi aramak istiyorum.', 'ara'], ['Evet, babamı aramak istiyorum.', 'ara'], ['Evet, erken çıkacağım.', 'cikis'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
+  acilis_ders: {soz: ['Gel, otur bakalım. Yüzün biraz düşük. Seni öğretmenin mi gönderdi?', '{ad}, şimdi derste olman gerekmiyor mu? Yoksa öğretmenin mi gönderdi?'], cevap: [['Evet, dersin huzurunu bozdum.', 'ders'], ['Evet ama yalnız ben yapmadım!', 'ders_pay'], ['Evet ama ben bir şey yapmadım!', 'ders_inkar'], ['Hayır, kendim geldim.', 'baska']]},
+  acilis_kar: {soz: ['{ad}, montun kar içinde, burnun kıpkırmızı! Kar topu mu oynadınız?', 'Kardan adam mı geldi, sen mi geldin {ad}? Üstün başın kar!'], cevap: [['Evet, çok eğlendik öğretmenim!', 'kar_oyun'], ['Üstüm ıslandı, üşüyorum.', 'revir_usume'], ['Oynarken arkadaşımla kavga ettik.', 'kavga'], ['Öğretmenim gönderdi, dersin huzurunu bozdum.', 'ders'], ['Hayır, başka bir şey için geldim.', 'baska']]},
+  acilis_iyi: {soz: ['Gözlerin parlıyor {ad}! Güzel bir şey mi oldu?', '{ad}, bu gülümseme boşuna değil. Anlat, ne var?'], cevap: [['Evet, güzel bir haberim var!', 'haber'], ['Size bir bilmece getirdim!', 'bilmece'], ['Bir önerim var öğretmenim.', 'oneri'], ['Yok… Dersin huzurunu bozdum.', 'ders'], ['Başka bir şey için geldim.', 'baska']]},
+  acilis_elinde: {soz: ['{ad}, arkanda ne saklıyorsun? Göster bakalım.', 'Elin arkanda, gözün yerde… {ad}, bir şey mi saklıyorsun?'], cevap: [['Yanlışlıkla bir şeyi bozdum…', 'kirdim'], ['Telefonum derste çaldı…', 'uyari_telefon'], ['Yerde para buldum.', 'buldum'], ['Öğretmenimin notu. Dersin huzurunu bozdum.', 'ders'], ['Bir şey saklamıyorum, konu başka.', 'baska']]},
+  baska: {soz: ['Peki, seni dinliyorum. Anlat bakalım.', 'Tamam {ad}, acele etme. Konu ne?', 'Peki, sen söyle o zaman.'], cevap: [['Arkadaşımla kavga ettim.', 'kavga'], ['Paramı kaybettim.', 'para'], ['Kantin kartımı kaybettim.', 'kart'], ['İzin almam gerekiyor.', 'izin'], ['Beni uyarı için çağırmışsınız.', 'uyari'], ['Başka bir konu daha var.', 'baska2']]},
+  baska2: {soz: ['Merak ettim şimdi. Söyle bakalım, konu ne?', 'Bugün konu çok! Hangisi bakalım?'], cevap: [['Eşyamı kaybettim.', 'kayip'], ['Size bir şey danışacağım.', 'danis'], ['Güzel bir haberim var!', 'haber'], ['Bir önerim var.', 'oneri'], ['Yanlışlıkla bir şeyi bozdum…', 'kirdim'], ['Size selam vermeye geldim.', 'selam']]},
+
+  // Aynı girişte yeniden gelen: son aldığı kâğıdı sorar
+  tekrar_uyari: {soz: ['{ad}, uyarı kâğıdının mürekkebi kurumadan geldin! Sözünü tuttun mu?', 'Yine karşımdasın {ad}. Az önce bana söz vermiştin, tuttun mu?'], cevap: [['Evet, sözümü tuttum!', 'tekrar_tuttu'], ['Zorlanıyorum öğretmenim…', 'tekrar_zor'], ['Yine dersin huzurunu bozdum…', 'ders'], ['Başka bir şey için geldim.', 'baska']]},
+  tekrar_tuttu: {soz: 'İşte görmek istediğim bu! Hata yapmak kolay, düzeltmek emek ister. Uyarının yanına bir de tebrik kâğıdı koyuyorum.', kagit: ['tebrik', 'Sözünü tuttu, hatasını düzeltti.']},
+  tekrar_zor: {soz: 'Dürüstçe söyledin, sağ ol. Alışkanlık bir günde değişmez. Önce yalnız bir ders boyunca dene, sonra bir ders daha.', kagit: ['hatirlat', 'Önce bir ders, sonra bir ders daha.'], veda: 'Deneyeceğim öğretmenim.'},
+  tekrar_gec: {soz: ['{ad}, sen hâlâ burada mısın? Ders başladı, kâğıdın da elinde!', 'Yine mi sen {ad}? Kâğıdını aldın ama derse girmedin!'], cevap: [['Kâğıdımı düşürdüm öğretmenim.', 'tekrar_kagit'], ['Şimdi gidiyorum!', 'tekrar_git'], ['Girdim ama dersin huzurunu bozdum…', 'ders'], ['Başka bir şey için geldim.', 'baska']]},
+  tekrar_kagit: {soz: 'Kâğıt da senin gibi aceleciymiş! Yenisini yazdım. Bu sefer cebine koy, elinde sallama.', kagit: ['gec', 'Derse girebilir. (İkinci kâğıt)']},
+  tekrar_git: {soz: 'Koşmadan ama hızlı adımlarla! Kapıyı çal, kâğıdını ver, sessizce otur.', veda: 'Gidiyorum öğretmenim!'},
+  tekrar_revir: {soz: ['Revirden mi geliyorsun {ad}? Nasıl oldun?', '{ad}, aklım sendeydi. Daha iyi misin?'], cevap: [['Çok daha iyiyim.', 'tekrar_iyi'], ['Hâlâ iyi değilim.', 'tekrar_kotu'], ['Daha revire gitmedim.', 'tekrar_gitmedi'], ['İyiyim ama dersin huzurunu bozdum.', 'ders'], ['Başka bir şey için geldim.', 'baska']]},
+  tekrar_iyi: {soz: 'Sevindim! Bugün kendini çok yorma, suyunu da iç. Haydi, sınıfın seni bekliyor.'},
+  tekrar_kotu: {soz: 'O zaman aileni arayalım. Arama iznini yazdım, Kenan Abi hemen aratsın. Yanına bir arkadaşını al, yalnız yürüme.', kagit: ['ara', 'Kendini iyi hissetmiyor. Ailesi aranacak.'], not: OI_REVIR_NOT},
+  tekrar_gitmedi: {soz: 'Önce sağlık, sonra gezmek! Kâğıdın elinde, doğru revire. Bir arkadaşın da seninle gelsin.', veda: 'Tamam öğretmenim, şimdi gidiyorum.'},
+  tekrar_yemek: {soz: ['{ad}! Yemek nasıldı, doydun mu?', 'Karnın doydu mu {ad}? Yüzüne renk gelmiş.'], cevap: [['Doydum, çok güzeldi.', 'tekrar_doydu'], ['Hiç yemediğim bir şeyi denedim!', 'tekrar_denedi'], ['Daha yemeğe gitmedim.', 'tekrar_ac'], ['Doydum ama dersin huzurunu bozdum.', 'ders'], ['Başka bir şey için geldim.', 'baska']]},
+  tekrar_doydu: {soz: 'Afiyet olsun! Tepsini yerine koydun, ellerini yıkadın, değil mi? Haydi, iyi dersler.', veda: 'Evet öğretmenim, iyi günler!'},
+  tekrar_denedi: {soz: 'Yeni bir tat denemek de cesarettir! Akşam ailene de anlat. Tebrik kâğıdın hazır.', kagit: ['tebrik', 'Yeni bir yemeğin tadına baktı.']},
+  tekrar_ac: {soz: 'Yemek soğuyor, sen geziyorsun! Kâğıdın hâlâ geçerli, doğru yemekhaneye. Dönüşte derse yetiş.', veda: 'Hemen gidiyorum öğretmenim!'},
+  tekrar_hatirlat: {soz: ['{ad}, kâğıda yazdığımızı yaptın mı?', 'Hatırlatma kâğıdın cebinde mi {ad}? Yaptın mı bakalım?'], cevap: [['Yaptım, işe yaradı!', 'tekrar_oldu'], ['Daha yapamadım.', 'tekrar_yap'], ['Yaptım ama dersin huzurunu bozdum.', 'ders'], ['Başka bir şey için geldim.', 'baska']]},
+  tekrar_oldu: {soz: 'Harika! Kâğıda yazmak kolay, yapmak zor. Sen zor olanı yaptın. Buna bir de tebrik kâğıdı yakışır.', kagit: ['tebrik', 'Söylediğini yaptı.']},
+  tekrar_yap: {soz: 'Olsun, gün daha bitmedi. Küçük bir yerden başla, gerisi gelir. Akşama kadar bir kez dene.', veda: 'Şimdi deniyorum öğretmenim.'},
+  tekrar_tebrik: {soz: ['Bizim yıldız geldi! {ad}, tebrik kâğıdını kime gösterdin?', '{ad}, tebrik kâğıdı sana yakıştı! Kime gösterdin?'], cevap: [['Arkadaşlarıma gösterdim.', 'tekrar_goster'], ['Daha kimseye göstermedim.', 'tekrar_aile'], ['Şey… Bu sefer dersin huzurunu bozdum.', 'ders'], ['Başka bir şey için geldim.', 'baska']]},
+  tekrar_goster: {soz: 'Onlar da sevinmiştir. Şimdi birine yardım et, bir tebrik kâğıdı da ona yazalım. Ne dersin?', veda: 'Çok güzel olur öğretmenim!'},
+  tekrar_aile: {soz: 'Akşam ailene göster, onlar da sevinsin. Ama kâğıttan önemlisi şu: bunu sen başardın.'},
+  tekrar_ara: {soz: ['{ad}, aileni arayabildin mi?', 'Ne oldu {ad}, konuştunuz mu?'], cevap: [['Evet, konuştuk.', 'tekrar_konustu', '!ara'], ['Hayır, daha aramadım.', 'tekrar_aramadi', 'ara'], ['Şey… Dersin huzurunu bozdum.', 'ders'], ['Başka bir şey için geldim.', 'baska']]},
+  tekrar_konustu: {soz: 'Güzel, artık için rahattır. Haydi dersine, kaçırdığın yeri arkadaşına sor.'},
+  tekrar_aramadi: {soz: 'Kâğıdın hâlâ geçerli. Danışmada Kenan Abi\'ye göster, seni o aratır.', veda: 'Tamam öğretmenim, gidiyorum.'},
+  tekrar_cikis: {soz: ['{ad}, sen daha çıkmadın mı?', 'Çıkış kâğıdın elinde, sen hâlâ buradasın {ad}!'], cevap: [['Almaya gelecekler, bekliyorum.', 'tekrar_bekle'], ['Vazgeçtik, bugün kalıyorum.', 'tekrar_kal'], ['Şey… Dersin huzurunu bozdum.', 'ders'], ['Başka bir şey için geldim.', 'baska']]},
+  tekrar_bekle: {soz: 'İçeride bekle, dışarıda üşüme. Gelince danışmada Kenan Abi kâğıdına bakar, sonra çıkarsınız.', veda: 'Tamam öğretmenim, içeride beklerim.'},
+  tekrar_kal: {soz: 'O zaman çıkış kâğıdını geri alıyorum. Haydi, dersin kaçmasın!', kullan: 'cikis'},
+
+  // Kar topu ve bilmece
+  kar_oyun: {soz: 'Ne güzel! Ama kar topunun da kuralı var. Sen nasıl oynuyorsun?', cevap: [['Yumuşak yapıyorum, yüze atmıyorum.', 'kar_kural'], ['Sıkıştırıp hızlı atıyorum!', 'kar_sert']]},
+  kar_kural: {soz: 'İşte kar topu ustası! Böyle oynayınca herkes gülerek döner. Bunu arkadaşlarına da öğret.', kagit: ['tebrik', 'Kar topunu kuralına göre oynuyor.']},
+  kar_sert: {soz: 'Sıkışmış kar taş gibi olur, can yakar. Üç kural: yumuşak yap, yüze atma, "dur" diyene atma. Kâğıda da yazdım.', kagit: ['hatirlat', 'Yumuşak yap, yüze atma, "dur" deyince dur.'], veda: 'Tamam öğretmenim, yumuşak yaparım.'},
+  bilmece: {soz: 'Bilmece mi? Bayılırım! Sor bakalım.', cevap: [['Benimle yürür, karanlıkta kaybolur.', 'bilmece_golge'], ['Dört ayağı var ama yürüyemez.', 'bilmece_masa'], ['Önce siz sorun öğretmenim!', 'bilmece_hakan']]},
+  bilmece_golge: {soz: 'Hımm… Benimle yürüyor, karanlıkta yok… Gölge! Bilemeyeceğim bir tane bulursan sana tebrik kâğıdı yazacağım.', veda: 'Yarın daha zorunu getiririm!'},
+  bilmece_masa: {soz: 'Yürüyen masa görmedim, demek ki masa! Sandalye deseydim o da olurdu. Güzel soruydu.', veda: 'İkisi de doğru öğretmenim!'},
+  bilmece_hakan: {soz: 'İki baba, iki oğul balığa çıkmış. Üç balık tutmuşlar, herkese birer balık düşmüş. Bu nasıl olur?', cevap: [['Dede, baba ve çocuk: üç kişiler!', 'bilmece_dogru'], ['Bir balık denize kaçmıştır.', 'bilmece_ipucu'], ['Biri balık sevmiyordur.', 'bilmece_ipucu']]},
+  bilmece_dogru: {soz: 'İşte bu! Ortadaki hem baba hem oğul. Adım adım düşünmüşsün, tebrik kâğıdını hak ettin.', kagit: ['tebrik', 'Zor bilmeceyi düşünerek çözdü.']},
+  bilmece_ipucu: {soz: 'Güzel deneme ama herkes balığını almış. İpucu: bir kişi hem baba hem oğul olabilir mi? Düşün, sonra gel, söyle.', veda: 'Düşünüp geleceğim öğretmenim!'},
+
+  // Yanlışlıkla bozdu, para buldu
+  kirdim: {soz: 'Kendin gelip söylemen çok değerli. Neyi bozdun?', cevap: [['Pencerenin camını kırdım.', 'kirdim_cam'], ['Arkadaşımın kalemini kırdım.', 'kirdim_kalem'], ['Sırama yazı yazdım.', 'kirdim_sira']]},
+  kirdim_cam: {soz: 'Önce seni sorayım: bir yerin kesildi mi?', cevap: [['Hayır, iyiyim.', 'cam_iyi'], ['Elim biraz çizildi.', 'cam_cizik']]},
+  cam_iyi: {soz: 'Asıl önemlisi bu. Camın yanına kimse yaklaşmasın, hemen haber veriyorum. Nasıl kırıldı?', cevap: [['Kar topu attım.', 'cam_kar'], ['Pencereyi hızlı çarptım.', 'cam_carpma']]},
+  cam_kar: {soz: 'Kar topunun yeri bahçenin ortası, camların dibi değil. Uyarı kâğıdını yazdım. Kendin gelip söylediğin için sana güvenim tam.', kagit: ['uyari', 'Kar topunu camlardan uzakta oynayacak.'], veda: 'Bir daha camların yakınında oynamam.'},
+  cam_carpma: {soz: 'Acelen de olsa pencereyi elinle, yavaşça kapat. Uyarı kâğıdını yazdım. Saklasaydın daha çok üzülürdüm.', kagit: ['uyari', 'Kapıyı, pencereyi yavaşça kapatacak.'], veda: 'Dikkat edeceğim öğretmenim.'},
+  cam_cizik: {soz: 'O zaman cam beklesin, önce sen! Nöbetçi öğretmen seni revire götürüyor. Gerisini sonra konuşuruz, geçmiş olsun.', kagit: ['revir', 'Eli çizildi. Nöbetçi öğretmenle revire gidecek.'], not: OI_REVIR_NOT},
+  kirdim_kalem: {soz: 'Olur, kaza bu. Arkadaşına söyledin mi?', cevap: [['Söyledim, özür diledim.', 'kalem_ozur'], ['Hayır, daha haberi yok.', 'kalem_soyle']]},
+  kalem_ozur: {soz: 'Doğru olanı yapmışsın. Yarın ona kendi kalemlerinden birini ver, gönlü olsun. Tebrik kâğıdını yazdım.', kagit: ['tebrik', 'Hatasını saklamadı, özür diledi.']},
+  kalem_soyle: {soz: 'Başkasından duyarsa daha çok üzülür. Şimdi git, sen söyle. Nasıl diyeceğini kâğıda yazdım.', kagit: ['hatirlat', '"Kalemini kırdım, özür dilerim."'], veda: 'Hemen söyleyeceğim öğretmenim.'},
+  kirdim_sira: {soz: 'O sıraya yarın başka bir arkadaşın oturacak. Ne yazdın?', cevap: [['Adımı yazdım.', 'sira_ad'], ['Resim çizdim.', 'sira_resim']]},
+  sira_ad: {soz: 'İz bırakmak istemişsin! İzini sıraya değil, yaptığın güzel işlere bırak. Uyarı kâğıdını yazdım, şimdi bir bez al, sil.', kagit: ['uyari', 'Sırasındaki yazıyı silecek.'], veda: 'Siliyorum öğretmenim, özür dilerim.'},
+  sira_resim: {soz: 'Elin yatkınsa sıraya değil, kâğıda çiz. Önce sıranı sil, sonra bana bir resim yap, odama asayım!', kagit: ['hatirlat', 'Sıramı sileceğim, resmimi kâğıda çizeceğim.'], veda: 'Size kocaman bir resim çizeceğim!'},
+  buldum: {soz: 'Cebine koymayıp getirmen ne güzel! Nerede buldun?', cevap: [['Kantinin önünde.', 'buldum_al'], ['Koridorda, yerde.', 'buldum_al'], ['Birinin cebinden düştü, gördüm.', 'buldum_sahip']]},
+  buldum_al: {soz: 'Sahibi şimdi onu arıyordur. Danışmada Kenan Abi\'ye bırak, soran olursa versin. Dürüstlüğün için tebrik kâğıdın hazır!', kagit: ['tebrik', 'Bulduğu parayı teslim etti.']},
+  buldum_sahip: {soz: 'O zaman iş kolay: hemen git, "Bunu düşürdün" de. Yüzü nasıl gülecek, gör! Tebrik kâğıdını da al.', kagit: ['tebrik', 'Düşen parayı sahibine verdi.'], veda: 'Hemen veriyorum öğretmenim!'},
+
+  // Öneri: söz verilmez, plan yaptırılır, sınıf öğretmenine yönlendirilir
+  oneri: {soz: 'Öneri duymayı severim {ad}. Anlat, not alıyorum.', cevap: [['Teneffüste satranç oynayalım.', 'oneri_satranc'], ['Bahçeye kuş yemliği koyalım.', 'oneri_kus'], ['Sınıfça kitap değişelim.', 'oneri_kitap']]},
+  oneri_satranc: {soz: 'Zihin de teneffüse çıksın, güzel! Peki tahtaları kim getirecek, kim kiminle oynayacak?', cevap: [['Bir liste hazırladım.', 'oneri_hazir'], ['Onu daha düşünmedim.', 'oneri_plan']]},
+  oneri_kus: {soz: 'Karda kuşlar yiyecek bulmakta zorlanır. Ne ince düşünmüşsün! Yemi her gün kim koyacak?', cevap: [['Sırayla koyarız.', 'oneri_hazir'], ['Onu daha düşünmedim.', 'oneri_plan']]},
+  oneri_kitap: {soz: 'Bir kitap ver, bir kitap al. Güzel! Kimde hangi kitabın olduğunu nasıl bileceksiniz?', cevap: [['Bir deftere yazarız.', 'oneri_hazir'], ['Onu daha düşünmedim.', 'oneri_plan']]},
+  oneri_hazir: {soz: 'Demek hazırlıklı geldin! Sınıf öğretmenine de anlat, birlikte karar verin. Emeğin için tebrik kâğıdını yazdım.', kagit: ['tebrik', 'Düşünülmüş, güzel bir fikir getirdi.']},
+  oneri_plan: {soz: 'Fikir güzel, şimdi plan lazım: Ne yapılacak? Kim yapacak? Ne zaman? Yaz, sonra sınıf öğretmeninle konuş.', kagit: ['hatirlat', 'Planım: Ne? Kim? Ne zaman?'], veda: 'Hemen yazıyorum öğretmenim.'},
 
   // Derse geç kalma
-  gec: {soz: 'Anladım. Peki neden geç kaldın?', cevap: [['Servis trafikte kaldı.', 'gec_servis'], ['Sabah uyuyakalmışım.', 'gec_uyku'], ['Oyuna daldım, zili duymadım.', 'gec_oyun'], ['Çantamı hazırlarken oyalandım.', 'gec_canta']]},
+  gec: {soz: ['Anladım. Peki neden geç kaldın?', 'Zil senden hızlı çıkmış! Anlat bakalım, ne oldu?', 'Demek geç kaldın. Sebebini bir de senden duyayım.'], cevap: [['Servis trafikte kaldı.', 'gec_servis'], ['Sabah uyuyakalmışım.', 'gec_uyku'], ['Oyuna daldım, zili duymadım.', 'gec_oyun'], ['Çantamı hazırlarken oyalandım.', 'gec_canta'], ['Dolabım açılmadı.', 'gec_dolap'], ['Arkadaşıma yardım ediyordum.', 'gec_yardim']]},
+  gec_dolap: {soz: 'Dolaplar da bazen inat eder. Kenan Abi\'den master anahtarı istedin mi?', cevap: [['Evet, açtım, kitabımı aldım.', 'gec_dolap_var'], ['Hayır, tek başıma uğraştım.', 'gec_dolap_yok']]},
+  gec_dolap_var: {soz: 'Doğru yere gitmişsin. Anahtarı geri verdiysen sorun yok. Kâğıdını yazdım, haydi derse!', kagit: ['gec', 'Dolabı açılmadı. Derse girebilir.'], veda: 'Verdim öğretmenim, teşekkür ederim!'},
+  gec_dolap_yok: {soz: 'Bir dahaki sefere uğraşma, danışmaya git. Kenan Abi anahtarı verir, hemen açarsın. Kâğıdın hazır, haydi derse!', kagit: ['gec', 'Dolabı açılmadı. Derse girebilir.']},
+  gec_yardim: {soz: 'Güzel bir sebep. Arkadaşına ne oldu?', cevap: [['Düştü, onu revire götürdüm.', 'gec_revir'], ['Eşyaları döküldü, birlikte topladık.', 'gec_esya']]},
+  gec_revir: {soz: 'Onu yalnız bırakmaman çok iyi. Merak etme, ona bakarlar. Kâğıdını yazdım, öğretmenin de bilsin.', kagit: ['gec', 'Arkadaşını revire götürdü. Derse girebilir.']},
+  gec_esya: {soz: 'İki el dört el olunca iş çabuk biter! Kâğıdını yazdım. Haydi derse, ama koşmadan.', kagit: ['gec', 'Arkadaşına yardım etti. Derse girebilir.']},
   gec_servis: {soz: 'Trafik senin elinde değil, üzülme. Sabah servise zamanında çıktın mı?', cevap: [['Evet, tam zamanında çıktım.', 'gec_trafik'], ['Şey… Servis beni biraz bekledi.', 'gec_bekle']]},
   gec_trafik: {soz: 'O zaman suç trafikte! Geç kâğıdını yazdım. Kapıyı çal, kâğıdı öğretmenine ver, sessizce yerine geç.', kagit: ['gec', 'Servisi trafikte kaldı. Derse girebilir.']},
   gec_bekle: {soz: 'Servis seni beklerse bütün arkadaşların geç kalır. Yarın beş dakika erken çıkıyoruz, anlaştık mı?', cevap: [['Anlaştık öğretmenim.', 'gec_anlastik'], ['Beş dakika yeter mi öğretmenim?', 'gec_on']]},
@@ -43,7 +118,13 @@ const HAKAN_SOZ = {
   gec_topla: {soz: 'Toplaman güzel, eşyanı yerde bırakmamışsın. Kâğıdını yazdım, haydi yetiş. Ama koşmadan!', kagit: ['gec', 'Eşyalarını topluyordu. Derse girebilir.']},
 
   // Revir
-  revir: {soz: 'Geçmiş olsun. Neyin var?', cevap: [['Başım ağrıyor.', 'revir_bas'], ['Karnım ağrıyor.', 'revir_karin'], ['Bahçede düştüm, dizim acıyor.', 'revir_dus'], ['Arkadaşım iyi değil, ona eşlik edeceğim.', 'revir_arkadas']]},
+  revir: {soz: ['Geçmiş olsun. Neyin var?', 'Geçmiş olsun {ad}. Otur, anlat: neren ağrıyor?'], cevap: [['Başım ağrıyor.', 'revir_bas'], ['Karnım ağrıyor.', 'revir_karin'], ['Bahçede düştüm, dizim acıyor.', 'revir_dus'], ['Burnum kanadı.', 'revir_burun'], ['Çok üşüdüm, titriyorum.', 'revir_usume'], ['Arkadaşım iyi değil, ona eşlik edeceğim.', 'revir_arkadas']]},
+  revir_burun: {soz: 'Korkma, çok kişinin başına gelir. Kanama durdu mu?', cevap: [['Evet, durdu.', 'burun_durdu'], ['Hayır, biraz kanıyor.', 'burun_kaniyor']]},
+  burun_durdu: {soz: 'Güzel. Bir süre sümkürme, koşma. Yine de revirde bir baksınlar. Kâğıdını yazdım, geçmiş olsun!', kagit: ['revir', 'Burnu kanadı. Revire gidebilir.'], not: OI_REVIR_NOT},
+  burun_kaniyor: {soz: 'Başını geriye atma, hafifçe öne eğ, burnunun yumuşak yerini parmaklarınla sık. Nöbetçi öğretmen seni revire götürüyor.', kagit: ['revir', 'Burnu kanıyor. Nöbetçi öğretmenle revire gidecek.'], not: OI_REVIR_NOT},
+  revir_usume: {soz: 'Kar güzel ama ıslak kıyafet insanı çok üşütür. Üstün ıslak mı?', cevap: [['Evet, eldivenim bile sırılsıklam.', 'usume_islak'], ['Hayır, kuru ama üşüyorum.', 'usume_kuru']]},
+  usume_islak: {soz: 'Önce ıslakları çıkar. Yedeğin yoksa aileni ararız. Kâğıdını yazdım, revirde ısın, sonra derse dön.', kagit: ['revir', 'Üstü ıslanmış. Revirde ısınacak.'], not: OI_REVIR_NOT},
+  usume_kuru: {soz: 'Kuruysan ve hâlâ titriyorsan bir baksınlar, belki ateşin vardır. Kâğıdını yazdım, montunu da al. Geçmiş olsun!', kagit: ['revir', 'Üşüyor. Revirde ateşine bakılacak.'], not: OI_REVIR_NOT},
   revir_bas: {soz: 'Bugün kahvaltı yaptın mı, su içtin mi?', cevap: [['İkisini de yaptım.', 'revir_git'], ['Kahvaltı yapmadan çıktım.', 'revir_kahvalti'], ['Su içmeyi unuttum.', 'revir_su']]},
   revir_karin: {soz: 'Öğretmenine haber verdin mi?', cevap: [['Evet, beni o gönderdi.', 'revir_git'], ['Hayır, doğruca buraya geldim.', 'revir_haber']]},
   revir_dus: {soz: 'Ah, geçmiş olsun! Rahat yürüyebiliyor musun?', cevap: [['Evet, yürüyebiliyorum.', 'revir_yavas'], ['Biraz zorlanıyorum.', 'revir_yardim']]},
@@ -58,7 +139,10 @@ const HAKAN_SOZ = {
   revir_once: {soz: 'Önce öğretmeninize söyleyin, o size daha çabuk yardım eder. Kâğıdı yine de yazdım, elinde olsun.', kagit: ['revir', 'Öğretmenine haber verip arkadaşına eşlik edecek.'], not: OI_REVIR_NOT},
 
   // Yemek
-  yemek: {soz: 'Yemek kâğıdı mı? Hayırdır, neden sırada değilsin?', cevap: [['Kulüp çalışmam uzadı.', 'yemek_kulup'], ['Maçım var, erken yemem gerekiyor.', 'yemek_mac'], ['Yemekte sevdiğim bir şey yok.', 'yemek_sevmem'], ['Arkadaşıma yardım ediyordum.', 'yemek_yardim']]},
+  yemek: {soz: ['Yemek kâğıdı mı? Hayırdır, neden sırada değilsin?', 'Aç ayı oynamaz derler! Neden yemekte değilsin {ad}?'], cevap: [['Kulüp çalışmam uzadı.', 'yemek_kulup'], ['Maçım var, erken yemem gerekiyor.', 'yemek_mac'], ['Yemekte sevdiğim bir şey yok.', 'yemek_sevmem'], ['Arkadaşıma yardım ediyordum.', 'yemek_yardim'], ['Yemeğim yere döküldü.', 'yemek_dokuldu'], ['Kantin kartımı bulamıyorum.', 'kart']]},
+  yemek_dokuldu: {soz: 'Canın sağ olsun, herkesin başına gelir. Dökülen yer ne oldu?', cevap: [['Hemen sildik.', 'dokuldu_sildi'], ['Utandım, oradan kaçtım…', 'dokuldu_kacti']]},
+  dokuldu_sildi: {soz: 'Dökülmesi kaza, silmen sorumluluk. Kâğıdını yazdım, yeni bir tabak al. Afiyet olsun!', kagit: ['yemek', 'Yemeği döküldü. Yeniden alabilir.']},
+  dokuldu_kacti: {soz: 'Utanacak bir şey yok ama biri kayıp düşebilir. Önce görevliye haber ver, sonra yeni tabağını al. Kâğıdın hazır.', kagit: ['yemek', 'Önce haber verecek, sonra yemeğini alacak.'], veda: 'Hemen haber veriyorum öğretmenim.'},
   yemek_kulup: {soz: 'Çalışmak güzel ama aç kalmak olmaz. Kâğıdını yazdım, yemekhanede göster. Afiyet olsun!', kagit: ['yemek', 'Kulüp çalışması uzadı. Yemeğe girebilir.']},
   yemek_mac: {soz: 'Vay, maç heyecanı! Hangi spor?', cevap: [['Basketbol 🏀', 'yemek_spor'], ['Voleybol 🏐', 'yemek_spor'], ['Futbol ⚽', 'yemek_spor'], ['Satranç ♟️', 'yemek_satranc']]},
   yemek_spor: {soz: 'Harika! Hafif ye, suyunu iç, ısınmayı atlama. Kazansan da kaybetsen de rakibinin elini sık. Kâğıdın hazır, başarılar!', kagit: ['yemek', 'Maçı var. Erken yiyebilir.']},
@@ -71,7 +155,14 @@ const HAKAN_SOZ = {
   yemek_tek: {soz: 'Şimdi sıra sende. Kâğıdın hazır, yemeğini aceleye getirme. Afiyet olsun!', kagit: ['yemek', 'Arkadaşına yardım etti. Yemeğe girebilir.']},
 
   // Uyarı
-  uyari: {soz: 'Uyarı kâğıdı yazmadan önce bir de seni dinlemek istedim. Ne oldu?', cevap: [['Koridorda koştum.', 'uyari_kos'], ['Derste arkadaşımla konuştum.', 'uyari_ders'], ['Arkadaşımla tartıştık.', 'uyari_tartis'], ['Ben bir şey yapmadım öğretmenim!', 'uyari_degil']]},
+  uyari: {soz: ['Uyarı kâğıdı yazmadan önce bir de seni dinlemek istedim. Ne oldu?', 'Evet {ad}, seni çağırttım. Önce sen anlat, sonra ben konuşacağım. Ne yaptın?'], cevap: [['Koridorda koştum.', 'uyari_kos'], ['Derste arkadaşımla konuştum.', 'uyari_ders'], ['Arkadaşımla tartıştık.', 'uyari_tartis'], ['Telefonum derste çaldı.', 'uyari_telefon'], ['Yere çöp attım.', 'uyari_cop'], ['Ben bir şey yapmadım öğretmenim!', 'uyari_degil']]},
+  uyari_telefon: {soz: 'Derste çalan telefon herkesi böler. Neden açıktı?', cevap: [['Kapatmayı unutmuşum.', 'telefon_unut'], ['Oyundan bildirim geldi…', 'telefon_oyun'], ['Önemli bir arama bekliyordum.', 'telefon_arama']]},
+  telefon_unut: {soz: 'Unutmak olur ama ikincisi olmasın. Okula girerken kapat, aklında kalmasın. Uyarı kâğıdını yazdım.', kagit: ['uyari', 'Telefonunu okula girerken kapatacak.'], veda: 'Hemen kapatıyorum öğretmenim.'},
+  telefon_oyun: {soz: 'Demek oyun seni derste bile çağırıyor! Oyun akşamı bekler ama ders beklemez. Uyarı kâğıdını yazdım, telefon kapalı kalacak.', kagit: ['uyari', 'Derste telefonu kapalı duracak.'], veda: 'Tamam öğretmenim, kapalı kalacak.'},
+  telefon_arama: {soz: 'Öyleyse önce öğretmenine ya da bana söyle, seni danışmadan aratırız. Bu sefer hatırlatma kâğıdı yazıyorum.', kagit: ['hatirlat', 'Önemli bir arama varsa önceden haber vereceğim.']},
+  uyari_cop: {soz: 'Yere attığın çöp kendi kendine yürümüyor. Sence onu kim topluyor?', cevap: [['Temizlik görevlilerimiz.', 'cop_emek'], ['Kimse almazsa orada kalır.', 'cop_kal']]},
+  cop_emek: {soz: 'Evet, onların emeğine saygı çöpü kutuya atmakla başlar. Şimdi git, onu yerden al, kâğıda gerek kalmasın.', veda: 'Hemen alıyorum öğretmenim.'},
+  cop_kal: {soz: 'Rüzgâr da onu bütün bahçeye taşır. Bugün yerden üç çöp topla, ödeşelim. Kâğıda da yazdım.', kagit: ['hatirlat', 'Bugün yerden üç çöp toplayacağım.'], veda: 'Tamam öğretmenim, üç tane!'},
   uyari_kos: {soz: 'Doğruyu söylediğin için teşekkür ederim. Koridorda koşunca biri düşebilir. Peki neden koşuyordun?', cevap: [['Özür dilerim, bir daha koşmam.', 'uyari_affet'], ['Acelem vardı, koşmam gerekiyordu.', 'uyari_acele'], ['Arkadaşlarımla yarışıyorduk.', 'uyari_yaris']]},
   uyari_acele: {soz: 'Acelen olsa da koridorda koşulmaz. Bu sefer uyarı kâğıdı yazıyorum. Bir daha yazdırma bana, olur mu?', kagit: ['uyari', 'Koridorda koşmayacak, yürüyecek.'], veda: 'Olur öğretmenim, söz.'},
   uyari_yaris: {soz: 'Yarışın yeri bahçe! Orada istediğiniz kadar koşun. Koridorda ne yapıyoruz?', cevap: [['Yürüyoruz öğretmenim.', 'uyari_affet'], ['Arkadaşlarıma da söyleyeceğim.', 'uyari_gorev']]},
@@ -100,7 +191,7 @@ const HAKAN_SOZ = {
   sor_temiz: {soz: 'Sorduğum her şeye açık cevap verdin, sözlerin birbirini tutuyor. Sana inanıyorum, kâğıt yok. Çok sordum ama doğruyu böyle buluyoruz.', veda: 'Önemli değil öğretmenim, iyi günler!'},
 
   // Dersin huzurunu bozdu, öğretmeni gönderdi: önce uyarıcı konuşma, sonra tavsiye ve uyarı kâğıdı. Her yolu uyarı kâğıdıyla biter (kullanıcı istedi); yalnız sorguda sözleri tutarlı çıkan aklanır (din_temiz).
-  ders: {soz: 'Demek ders bölündü. Açıkça söylemen doğru oldu. Şimdi anlat bakalım, derste ne yaptın?', cevap: [['Arkadaşımla konuştum.', 'ders_konus'], ['Şaka yaptım, herkes güldü.', 'ders_saka'], ['Arkadaşımı rahatsız ettim.', 'ders_rahatsiz'], ['Yerimden kalkıp dolaştım.', 'ders_dolas'], ['Öğretmenimin sözünü kestim.', 'ders_kes'], ['Ben bir şey yapmadım öğretmenim!', 'ders_celiski']]},
+  ders: {soz: ['Demek ders bölündü. Açıkça söylemen doğru oldu. Şimdi anlat bakalım, derste ne yaptın?', '{ad}, ders bütün sınıfın hakkı, onu bölmeye kimsenin hakkı yok. Söyle bakalım, ne yaptın?', 'Buna üzüldüm {ad}, seni böyle bilmezdim. Baştan anlat: derste ne yaptın?'], cevap: [['Arkadaşımla konuştum.', 'ders_konus'], ['Şaka yaptım, herkes güldü.', 'ders_saka'], ['Arkadaşımı rahatsız ettim.', 'ders_rahatsiz'], ['Yerimden kalkıp dolaştım.', 'ders_dolas'], ['Öğretmenimin sözünü kestim.', 'ders_kes'], ['Ben bir şey yapmadım öğretmenim!', 'ders_celiski']]},
   ders_celiski: {soz: 'Az önce "dersin huzurunu bozdum" dedin, şimdi "bir şey yapmadım" diyorsun. Hangisi doğru? Seni göndermeden hemen önce ne oldu?', cevap: DERS_ONCE},
   ders_inkar: {soz: 'Öyle mi? Öğretmenin durup dururken kimseyi buraya göndermez. Seni göndermeden hemen önce ne oldu?', cevap: DERS_ONCE},
   din_birden: {soz: 'Hiçbir şey yokken birden kızdı, öyle mi? Şimdi öğretmenine sorsam bana ne anlatır?', cevap: [['Konuştuğumu anlatır…', 'din_itiraf'], ['Şaka yaptığımı anlatır…', 'din_itiraf'], ['Sorun öğretmenim, ben yapmadım.', 'din_sor']]},
@@ -136,15 +227,21 @@ const HAKAN_SOZ = {
   ders_bekle: {soz: 'Görmediyse biraz bekle, yeniden kaldır. Sıra sana da gelir. Uyarı kâğıdını yazdım, sınıfa dönünce öğretmeninden özür dile.', kagit: ['uyari', 'Söz kesti. Sırasını bekleyecek.'], veda: 'Tamam öğretmenim, beklerim.'},
 
   // Kavga
-  kavga: {soz: 'Önce derin bir nefes al. İkiniz de iyi misiniz, canı yanan var mı?', cevap: [['İyiyiz, yalnızca bağırıştık.', 'kavga_neden'], ['Biraz itiştik ama kimse yaralanmadı.', 'kavga_itis'], ['Canım acıyor öğretmenim.', 'kavga_aci']]},
+  kavga: {soz: ['Önce derin bir nefes al. İkiniz de iyi misiniz, canı yanan var mı?', 'Dur, önce bir sakinleş {ad}. Canı yanan biri var mı?'], cevap: [['İyiyiz, yalnızca bağırıştık.', 'kavga_neden'], ['Biraz itiştik ama kimse yaralanmadı.', 'kavga_itis'], ['Canım acıyor öğretmenim.', 'kavga_aci']]},
   kavga_aci: {soz: 'O zaman önce revir, konuşmayı sonra yaparız. Nöbetçi öğretmen seninle gelsin. Arkadaşına da ben bakacağım.', kagit: ['revir', 'Nöbetçi öğretmenle revire gidecek.'], not: OI_REVIR_NOT},
-  kavga_neden: {soz: 'Kimsenin canı yanmamış, sevindim. Peki kavga neden çıktı?', cevap: [['Oyunda sıra yüzünden.', 'kavga_sira'], ['Bana lakap taktı.', 'kavga_lakap'], ['Birbirimizi yanlış anladık.', 'kavga_yanlis'], ['Aslında ben başlattım.', 'kavga_ben']]},
-  kavga_itis: {soz: 'Dürüst olduğun için teşekkür ederim. Ama itişmek hiçbir şeyi çözmez, birinizin canı yanabilirdi. Kavga neden çıktı?', cevap: [['Oyunda sıra yüzünden.', 'kavga_sira'], ['Bana lakap taktı.', 'kavga_lakap'], ['Birbirimizi yanlış anladık.', 'kavga_yanlis'], ['Aslında ben başlattım.', 'kavga_ben']]},
+  kavga_neden: {soz: 'Kimsenin canı yanmamış, sevindim. Peki kavga neden çıktı?', cevap: [['Oyunda sıra yüzünden.', 'kavga_sira'], ['Bana lakap taktı.', 'kavga_lakap'], ['Birbirimizi yanlış anladık.', 'kavga_yanlis'], ['Eşyamı izinsiz aldı.', 'kavga_esya'], ['Beni oyuna almadı.', 'kavga_oyunsuz'], ['Aslında ben başlattım.', 'kavga_ben']]},
+  kavga_itis: {soz: 'Dürüst olduğun için teşekkür ederim. Ama itişmek hiçbir şeyi çözmez, birinizin canı yanabilirdi. Kavga neden çıktı?', cevap: [['Oyunda sıra yüzünden.', 'kavga_sira'], ['Bana lakap taktı.', 'kavga_lakap'], ['Birbirimizi yanlış anladık.', 'kavga_yanlis'], ['Eşyamı izinsiz aldı.', 'kavga_esya'], ['Beni oyuna almadı.', 'kavga_oyunsuz'], ['Aslında ben başlattım.', 'kavga_ben']]},
+  kavga_esya: {soz: 'Canının sıkılması normal. Geri istedin mi?', cevap: [['İstedim ama vermedi.', 'esya_vermedi'], ['Hayır, elinden çektim.', 'esya_cektim']]},
+  esya_vermedi: {soz: 'O zaman itişmeyi bırak, bana gel. Arkadaşını çağıracağım, eşyanı birlikte alacağız.', veda: 'Teşekkür ederim öğretmenim.'},
+  esya_cektim: {soz: 'Çekiştirince hem eşya kırılır hem kalp. Önce iste, vermezse bana gel. Ne diyeceğini kâğıda yazdım.', kagit: ['hatirlat', '"O benim, geri verir misin?"'], veda: 'Tamam öğretmenim, önce isteyeceğim.'},
+  kavga_oyunsuz: {soz: 'Dışarıda kalmak insanı üzer. Onlara ne söyledin?', cevap: [['Bir şey sormadım, bağırdım.', 'oyun_sor'], ['Sordum, "yerimiz yok" dediler.', 'oyun_yer']]},
+  oyun_sor: {soz: 'Bağırınca ne istediğin anlaşılmaz. Yanlarına git, sakince sor. Çoğu zaman bu kadarı yeter.', kagit: ['hatirlat', '"Ben de oynayabilir miyim?"'], veda: 'Gidip soracağım öğretmenim.'},
+  oyun_yer: {soz: 'O zaman sıradaki oyun için yerini ayırt. Bu arada sen de bir oyun kur, sana katılan çok olur. Hep böyle yaparlarsa bana gel.', kagit: ['hatirlat', '"Sıradaki oyunda ben de varım!"']},
   kavga_sira: {soz: 'Ah, şu sıra kavgası! Bir dahaki sefere nasıl çözersiniz?', cevap: [['Taş kâğıt makas yaparız.', 'kavga_oyun'], ['Oyundan önce sırayı konuşuruz.', 'kavga_kural']]},
   kavga_oyun: {soz: 'Adil ve hızlı, sevdim! Ama sonuca ikiniz de uyacaksınız. Haydi git, önce barışın, sonra oynayın.', kagit: ['hatirlat', 'Sıra kavgası yok, taş kâğıt makas var!']},
   kavga_kural: {soz: 'Kuralı baştan konuşan takım daha az tartışır, daha çok oynar. Kâğıda yazdım, arkadaşına da göster.', kagit: ['hatirlat', 'Önce kuralı konuşuruz, sonra oynarız.']},
   kavga_lakap: {soz: 'Lakap takılması insanı üzer, kırılman çok doğal. Üzüldüğünü ona söyledin mi?', cevap: [['Söyledim ama devam ediyor.', 'kavga_devam'], ['Hayır, ben de ona bağırdım.', 'kavga_soyle']]},
-  kavga_devam: {soz: 'O zaman iş bende. Arkadaşınla ben konuşacağım. Bana gelmekle çok doğru yaptın, yalnız değilsin.', not: 'Bu bir oyun. Gerçekten böyle bir şey yaşıyorsan bugün güvendiğin bir büyüğüne anlat.', veda: 'Teşekkür ederim öğretmenim, rahatladım.'},
+  kavga_devam: {soz: 'O zaman iş bende. Arkadaşınla ben konuşacağım. Bana gelmekle çok doğru yaptın, yalnız değilsin.', not: OI_BUYUK_NOT, veda: 'Teşekkür ederim öğretmenim, rahatladım.'},
   kavga_soyle: {soz: 'Bağırınca söz kaybolur. Sakin sakin "Bana öyle deme, üzülüyorum" de. Yine yaparsa doğru bana gel.', kagit: ['hatirlat', '"Bana öyle deme, üzülüyorum."']},
   kavga_yanlis: {soz: 'Kavgaların çoğu yanlış anlamadan çıkar. Birbirinizi dinlediniz mi?', cevap: [['Hayır, aynı anda konuştuk.', 'kavga_dinle'], ['Ben dinledim, o dinlemedi.', 'kavga_birlikte']]},
   kavga_dinle: {soz: 'Şöyle yapın: biri anlatırken öbürü yalnız dinlesin, sonra değişin. İki dakika yeter. Dene bakalım!', kagit: ['hatirlat', 'Biri anlatır, öbürü dinler. Sonra değişiriz.']},
@@ -176,7 +273,7 @@ const HAKAN_SOZ = {
   kart_ara: {soz: 'Peki. Acele etmeden sırayla bak: mont cebi, çanta gözü, sıra altı. Bulamazsan yine gel.', kagit: ['hatirlat', 'Mont cebi, çanta gözü, sıra altı: hepsine bak!']},
 
   // İzin: aileyi arama ve erken çıkma
-  izin: {soz: 'Ne izni istiyorsun bakalım?', cevap: [['Annemi aramak istiyorum.', 'ara'], ['Babamı aramak istiyorum.', 'ara'], ['Bugün erken çıkacağım.', 'cikis'], ['Dolabımı açamıyorum.', 'izin_dolap']]},
+  izin: {soz: ['Ne izni istiyorsun bakalım?', 'İzin işi bende {ad}. Ne için lazım?'], cevap: [['Annemi aramak istiyorum.', 'ara'], ['Babamı aramak istiyorum.', 'ara'], ['Bugün erken çıkacağım.', 'cikis'], ['Dolabımı açamıyorum.', 'izin_dolap']]},
   izin_dolap: {soz: 'Onun için izin gerekmez. Master anahtar danışmada, Kenan Abi\'de. Ondan iste, eşyanı al, sonra anahtarı geri ver.', veda: 'Hemen soruyorum, teşekkür ederim öğretmenim.'},
   ara: {soz: 'Olur. Önce bir sorayım: neden aramak istiyorsun?', cevap: [['Ödevimi evde unuttum.', 'ara_odev'], ['Kendimi iyi hissetmiyorum.', 'ara_hasta'], ['Beni kimin alacağını soracağım.', 'ara_izin'], ['Sesini duymak istiyorum.', 'ara_ses']]},
   ara_izin: {soz: 'Tamam, arama iznini yazdım. Kâğıdı danışmadaki Kenan Abi\'ye göster, o seni aratır. Kısa konuş, dersin kaçmasın.', kagit: ['ara', 'Danışmadan ailesini arayabilir.']},
@@ -192,14 +289,23 @@ const HAKAN_SOZ = {
   cikis_ders: {soz: 'Peki. Bir sıkıntın olursa kapım açık. Haydi, iyi dersler!', veda: 'Teşekkür ederim öğretmenim!'},
 
   // Kayıp eşya
-  kayip: {soz: 'Üzülme, buluruz. Neyi kaybettin?', cevap: [['Montumu.', 'kayip_yer'], ['Kalem kutumu.', 'kayip_yer'], ['Suluğumu.', 'kayip_yer']]},
+  kayip: {soz: 'Üzülme, buluruz. Neyi kaybettin?', cevap: [['Montumu.', 'kayip_yer'], ['Kalem kutumu.', 'kayip_yer'], ['Suluğumu.', 'kayip_yer'], ['Kitabımı.', 'kayip_yer'], ['Eldivenimin tekini.', 'kayip_eldiven']]},
+  kayip_eldiven: {soz: 'Tek eldiven mi? Eldivenler çift gezer, biri kaçmış demek! Öbür teki nerede?', cevap: [['Cebimde.', 'eldiven_tek'], ['Onu da bulamıyorum.', 'kayip_yer']]},
+  eldiven_tek: {soz: 'Elindekini danışmada Kenan Abi\'ye göster, bulunan eşya kutusunda eşi olabilir. Bulunca ikisine de adını yaz.', kagit: ['hatirlat', 'Tek eldivenimi Kenan Abi\'ye göstereceğim.']},
   kayip_yer: {soz: 'En son nerede gördüğünü hatırlıyor musun?', cevap: [['Bahçede.', 'kayip_bahce'], ['Sınıfta.', 'kayip_sinif'], ['Hiç hatırlamıyorum.', 'kayip_yok']]},
   kayip_bahce: {soz: 'Önce banklara ve saha kenarlarına bak. Bulamazsan nöbetçi öğretmene sor. Eşyana adını yazarsan bulan hemen getirir.', kagit: ['hatirlat', 'Eşyalarımın içine adımı yazacağım.']},
   kayip_sinif: {soz: 'Sıranın altına, askıya, bir de dolabına bak. Çoğu eşya oradan çıkar! Bulunca içine adını yaz.', kagit: ['hatirlat', 'Sıranın altı, askı, dolap: hepsine bak!']},
   kayip_yok: {soz: 'O zaman bugünü sondan başa düşün: en son hangi dersteydin, ondan önce neredeydin? Dedektif gibi geri git.', kagit: ['hatirlat', 'Günümü sondan başa düşüneceğim.'], veda: 'Dedektif iş başında! Teşekkürler öğretmenim.'},
 
   // Danışma
-  danis: {soz: 'Tabii, bunun için buradayım. Konu ne?', cevap: [['Çalışıyorum ama unutuyorum.', 'danis_unut'], ['Derste soru sormaya çekiniyorum.', 'danis_cekin'], ['Bir arkadaşım bana kötü davranıyor.', 'danis_kirgin'], ['Bir kulüp fikrim var.', 'danis_kulup']]},
+  danis: {soz: ['Tabii, bunun için buradayım. Konu ne?', 'Gel {ad}, birlikte düşünelim. Aklını ne kurcalıyor?'], cevap: [['Çalışıyorum ama unutuyorum.', 'danis_unut'], ['Derste soru sormaya çekiniyorum.', 'danis_cekin'], ['Sınavda çok heyecanlanıyorum.', 'danis_heyecan'], ['Beni oyunlarına almıyorlar.', 'danis_yalniz'], ['Bir arkadaşım bana kötü davranıyor.', 'danis_kirgin'], ['Bir kulüp fikrim var.', 'danis_kulup']]},
+  danis_heyecan: {soz: 'Biraz heyecan herkeste olur, seni dikkatli tutar. Sana en çok ne zaman geliyor?', cevap: [['Sınav başlarken.', 'heyecan_basla'], ['Bir gece önce.', 'heyecan_gece'], ['Soruyu görünce aklım duruyor.', 'heyecan_soru']]},
+  heyecan_basla: {soz: 'Dörde kadar sayarak nefes al, dörde kadar sayarak ver. Üç kez yap, sonra en kolay sorudan başla.', kagit: ['hatirlat', 'Üç derin nefes, sonra en kolay soru.']},
+  heyecan_gece: {soz: 'O gece yeni konu çalışılmaz! Çantanı hazırla, kitabı kapat, erken yat. Dinlenmiş kafa daha rahat hatırlar.', kagit: ['hatirlat', 'Sınavdan önceki gece erken yatacağım.']},
+  heyecan_soru: {soz: 'O sorunun yanına işaret koy, geç. Kolayları yapınca rahatlarsın, geri döndüğünde çoğu zaman çözersin.', kagit: ['hatirlat', 'Takılırsam işaretler geçerim, sonra dönerim.']},
+  danis_yalniz: {soz: 'Bunu söylemek kolay değil, iyi ki geldin. Ne zamandır böyle?', cevap: [['Bugün oldu.', 'yalniz_bugun'], ['Günlerdir böyle.', 'yalniz_uzun']]},
+  yalniz_bugun: {soz: 'Bazen fark etmeden yaparlar. Yarın birinin yanına git, sen teklif et. Bir arkadaşla başlamak yeter.', kagit: ['hatirlat', '"Birlikte oynayalım mı?"'], veda: 'Yarın deneyeceğim öğretmenim.'},
+  yalniz_uzun: {soz: 'Bunu tek başına taşıma. Sınıf öğretmenine, rehber öğretmenine ve ailene de anlat. Ben de bu işin peşini bırakmam.', not: OI_BUYUK_NOT, veda: 'Anlatacağım öğretmenim, teşekkür ederim.'},
   danis_unut: {soz: 'Nasıl çalışıyorsun?', cevap: [['Sınavdan önceki gün, uzun uzun.', 'danis_azar'], ['Okuyorum ama soru çözmüyorum.', 'danis_soru']]},
   danis_azar: {soz: 'Her gün on beş dakika, bir gün üç saatten daha iyidir. Bir hafta dene, sonra gel anlat bana.', kagit: ['hatirlat', 'Her gün on beş dakika tekrar.']},
   danis_soru: {soz: 'Bisikleti okuyarak öğrenemezsin, sürmen gerekir. Ders de öyle: oku, kapat, soruyu kendin çöz.', kagit: ['hatirlat', 'Oku, kapat, kendin çöz.']},
@@ -207,12 +313,18 @@ const HAKAN_SOZ = {
   danis_sonra: {soz: 'Çok güzel bir başlangıç. Bir kez sorunca gerisi kolay gelir. Bugün bir tane sor, olur mu?', kagit: ['hatirlat', 'Bugün bir soru soracağım.']},
   danis_yaz: {soz: 'Harika fikir. Yazınca soru da netleşir. Öğretmenin buna çok sevinecek.', kagit: ['hatirlat', 'Sorularımı deftere yazacağım.']},
   danis_kirgin: {soz: 'Bunu anlattığın için teşekkür ederim, çok doğru yaptın. Bu senin suçun değil.', cevap: [['Ne yapmalıyım?', 'danis_yardim']]},
-  danis_yardim: {soz: 'Yalnız kalma. Sınıf öğretmenine, rehber öğretmenine ya da ailene anlat. Biz büyükler bunun için varız, birlikte çözeriz.', not: 'Bu bir oyun. Gerçekten böyle bir şey yaşıyorsan bugün güvendiğin bir büyüğüne anlat.', veda: 'Anlatacağım öğretmenim, teşekkür ederim.'},
+  danis_yardim: {soz: 'Yalnız kalma. Sınıf öğretmenine, rehber öğretmenine ya da ailene anlat. Biz büyükler bunun için varız, birlikte çözeriz.', not: OI_BUYUK_NOT, veda: 'Anlatacağım öğretmenim, teşekkür ederim.'},
   danis_kulup: {soz: 'Fikirleri severim! Ne kulübü düşünüyorsun?', cevap: [['Robotik kulübü 🤖', 'danis_fikir'], ['Doğa kulübü 🌱', 'danis_fikir'], ['Zekâ oyunları kulübü 🧩', 'danis_fikir']]},
   danis_fikir: {soz: 'Kulağa çok güzel geliyor. Bir sayfaya yaz: ne yapacaksınız, kimler katılacak, size ne lazım? Sonra öğretmeninle konuş.', kagit: ['hatirlat', 'Kulüp planı: Ne? Kimler? Ne lazım?']},
 
   // Güzel haber ve selam
-  haber: {soz: 'Yüzünden belli, gülüyorsun! Anlat çabuk.', cevap: [['Sınavım çok güzel geçti!', 'haber_sinav'], ['Takımımız maçı kazandı!', 'haber_mac'], ['Bugün birine yardım ettim.', 'haber_yardim'], ['Sınıfça bahçeyi süsledik!', 'haber_bahce']]},
+  haber: {soz: ['Yüzünden belli, gülüyorsun! Anlat çabuk.', 'Güzel habere her zaman vaktim var {ad}! Anlat.'], cevap: [['Sınavım çok güzel geçti!', 'haber_sinav'], ['Takımımız maçı kazandı!', 'haber_mac'], ['Bugün birine yardım ettim.', 'haber_yardim'], ['Sınıfça bahçeyi süsledik!', 'haber_bahce'], ['Kitabımı bitirdim!', 'haber_kitap'], ['Küs olduğum arkadaşımla barıştım!', 'haber_baris']]},
+  haber_kitap: {soz: 'Tebrikler! En çok nesini sevdin?', cevap: [['Sonu çok şaşırtıcıydı.', 'kitap_son'], ['Kahramanı bana benziyordu.', 'kitap_kahraman']]},
+  kitap_son: {soz: 'Sakın sonunu söyleme, belki ben de okurum! Bir arkadaşına öner, o da şaşırsın. Tebrik kâğıdın hazır.', kagit: ['tebrik', 'Bir kitap bitirdi, yenisine başlayacak.']},
+  kitap_kahraman: {soz: 'Kendini bir kitapta bulmak ne güzel! Belki bir gün kendi hikâyeni de yazarsın. Tebrik kâğıdın hazır.', kagit: ['tebrik', 'Bir kitap bitirdi. Sırada kendi hikâyesi var.']},
+  haber_baris: {soz: 'İşte buna çok sevindim! İlk adımı kim attı?', cevap: [['Ben attım.', 'baris_ben'], ['O geldi, ben de elini sıktım.', 'baris_o']]},
+  baris_ben: {soz: 'İlk adım en zorudur, sen atmışsın. Bu kâğıdı sonuna kadar hak ettin!', kagit: ['tebrik', 'Barışmak için ilk adımı attı.']},
+  baris_o: {soz: 'O adım atmış, sen de elini uzatmışsın. İkinizi de tebrik ederim, ona da söyle!', kagit: ['tebrik', 'Arkadaşıyla barıştı.']},
   haber_sinav: {soz: 'Tebrik ederim! Nasıl başardın?', cevap: [['Her gün biraz tekrar ettim.', 'haber_yontem'], ['Arkadaşlarımla birlikte çalıştık.', 'haber_birlikte']]},
   haber_yontem: {soz: 'Demek yöntemin işe yarıyor, aynen devam! Bu kâğıdı ailene de göster.', kagit: ['tebrik', 'Düzenli çalıştı, emeğinin karşılığını aldı.']},
   haber_birlikte: {soz: 'Birlikte öğrenmek en güzeli. Arkadaşlarını da benim için tebrik et!', kagit: ['tebrik', 'Arkadaşlarıyla birlikte çalıştı ve başardı.']},
@@ -223,10 +335,10 @@ const HAKAN_SOZ = {
   haber_iyilik: {soz: 'İyilik böyle bir şey, bulaşıcıdır. Bunu yazıya dökmek lazım. Al bakalım tebrik kâğıdını!', kagit: ['tebrik', 'Bugün birinin yüzünü güldürdü.']},
   haber_bahce: {soz: 'Pencereden gördüm, pırıl pırıl olmuş! Birlikte yapınca daha güzel oluyor, değil mi?', cevap: [['Evet, herkes yardım etti.', 'haber_ekip'], ['Yarın daha da güzel olacak!', 'haber_ekip']]},
   haber_ekip: {soz: 'Bütün sınıfını tebrik ederim. Bu kâğıdı panonuza asın!', kagit: ['tebrik', 'Sınıfça bahçeyi güzelleştirdiler.']},
-  selam: {soz: 'Ne güzel, hoş geldin! Kapım her zaman açık. Nasıl gidiyor?', cevap: [['Çok iyi, teşekkür ederim.', 'selam_iyi'], ['Bugün biraz yorgunum.', 'selam_yorgun'], ['Siz nasılsınız öğretmenim?', 'selam_siz']]},
+  selam: {soz: ['Ne güzel, hoş geldin! Kapım her zaman açık. Nasıl gidiyor?', 'Selam {ad}! Bir selam için gelen az olur, sevindim. Nasılsın?'], cevap: [['Çok iyi, teşekkür ederim.', 'selam_iyi'], ['Bugün biraz yorgunum.', 'selam_yorgun'], ['Siz nasılsınız öğretmenim?', 'selam_siz'], ['Bahçede kar topu oynadık!', 'kar_oyun'], ['Size bir bilmece getirdim!', 'bilmece']]},
   selam_iyi: {soz: 'Sevindim. Bahçede kar var, montunun önünü kapat. Haydi, iyi dersler!', veda: 'Size de iyi günler öğretmenim!'},
   selam_yorgun: {soz: 'Teneffüste biraz temiz hava al, bu akşam da erken yat. Yarın bomba gibi olursun. Haydi, iyi dersler!', veda: 'Tamam öğretmenim, iyi günler!'},
-  selam_siz: {soz: 'Sorduğun için sağ ol, iyiyim. Sizi böyle güler yüzlü görünce daha da iyi oluyorum. Haydi, iyi dersler!', veda: 'Sevindim! İyi günler öğretmenim.'}
+  selam_siz: {soz: ['Sorduğun için sağ ol, iyiyim. Sizi böyle güler yüzlü görünce daha da iyi oluyorum. Haydi, iyi dersler!', 'İyiyim {ad}, sağ ol. Çayım soğudu, kâğıtlar birikti ama sen gelince yüzüm güldü. Haydi, iyi dersler!'], veda: 'Sevindim! İyi günler öğretmenim.'}
 };
 // Kenan Abi: danışmadaki güvenlik görevlisi. Dolap (master anahtar), telefon, erken çıkış, müdür yardımcısı, kayıp eşya
 const KENAN_ACILIS = ['k_ac_1', 'k_ac_2', 'k_ac_3'];
@@ -295,10 +407,10 @@ const KENAN_SOZ = {
   k_selam: {soz: 'Sağ ol, sana da kolay gelsin! Dersler nasıl gidiyor?', cevap: [['Güzel gidiyor.', 'k_selam_iyi'], ['Sen hep burada mısın Kenan Abi?', 'k_selam_gun'], ['Herkesin adını biliyor musun?', 'k_selam_ad']]},
   k_selam_iyi: {soz: 'Maşallah, aynen devam! Bir şey lazım olursa buradayım.', veda: 'Görüşürüz Kenan Abi!'},
   k_selam_gun: {soz: 'Siz gelmeden gelirim, siz gidince giderim. Hepiniz sağ salim çıkınca içim rahat eder.', veda: 'İyi ki varsın Kenan Abi!'},
-  k_selam_ad: {soz: 'Çoğunuzu bilirim. Bana günaydın diyenin adını daha çabuk öğreniyorum!', veda: 'O zaman her sabah derim Kenan Abi!'}
+  k_selam_ad: {soz: 'Çoğunuzu bilirim {ad}! Bana günaydın diyenin adını daha çabuk öğreniyorum.', veda: 'O zaman her sabah derim Kenan Abi!'}
 };
 const OI_KISI = {
-  hakan: {ad: 'Hakan Öğretmen', karakter: 'ogr_hakan', soz: HAKAN_SOZ, acilis: OI_ACILIS, veda: 'Teşekkür ederim öğretmenim!', bitir: 'Kalk ✕'},
+  hakan: {ad: 'Hakan Öğretmen', karakter: 'ogr_hakan', soz: HAKAN_SOZ, acilis: OI_ACILIS, tekrar: Object.fromEntries(Object.keys(OI_KAGIT).map(t => [t, 'tekrar_' + t])), veda: ['Teşekkür ederim öğretmenim!', 'Sağ olun öğretmenim, iyi günler!'], bitir: 'Kalk ✕'},
   kenan: {ad: 'Kenan Abi', karakter: 'ogr_guvenlik', soz: KENAN_SOZ, acilis: KENAN_ACILIS, gorev: {dolap: 'k_anahtar', acik: 'k_anahtar', iade: 'k_iade'}, veda: 'Teşekkür ederim Kenan Abi!', bitir: 'Ayrıl ✕'}
 };
 
@@ -313,26 +425,39 @@ function oiYerOku(x, y){
 }
 
 /* =====================  EKRAN VE AKIŞ  ===================== */
-const oi = {kisi: null, izin: new Map(), sira: null, cikiyor: false, gorev: null, uyardi: false, acik: false, kap: null, sahne: null, yakin: null, kapi: 'kapali', durak: '', son: '', eskiYer: null, yazT: 0, kaynak: typeof document === 'undefined' ? '' : document.currentScript.src};
+const oi = {kisi: null, izin: new Map(), sira: null, sonKagit: null, cikiyor: false, gorev: null, sahip: '', kenanYer: null, uyardi: false, acik: false, kap: null, sahne: null, yakin: null, kapi: 'kapali', durak: '', son: '', eskiYer: null, yazT: 0, kaynak: typeof document === 'undefined' ? '' : document.currentScript.src};
 const oiHoca = ad => typeof ogretmen === 'function' && ogretmen(ad);
 const oiAd = () => { const o = oiHoca(oyuncu); return o ? o.etiket : kisaAd(oyuncu); };
+// Master anahtar geri verilmezse Kenan Abi öğrencinin peşinde bunları söyler: okulun içinde (ic3b.js), müdür yardımcısının kapısında, bahçede (kenanBahce)
+const KENAN_TAKIP = {
+  ic: ['{ad}, master anahtar sende kaldı!', 'Anahtarı alabilir miyim?', 'Nereye gitsen peşindeyim!', 'Bir anahtarım vardı, gören oldu mu?', 'İşin bittiyse anahtarı alayım.', 'Ben senden hızlıyım, haberin olsun!', '{ad}, cebinden şıngır şıngır ses geliyor!', 'O anahtar bana lazım, haydi ver.'],
+  kapi: ['Kapıda bekliyorum, acele etme.', 'Buradayım, anahtarı unutma!'],
+  bahce: ['{ad}! Anahtarla nereye?', 'Danışma boş kaldı, anahtarı alayım.', 'Bahçeye de geldim bak!', 'Üşüdüm {ad}, ver de içeri gireyim.', 'Bu karda peşinden koşturma beni!', 'Anahtarı alınca hemen gideceğim.'],
+  olmaz: ['Peki, ben de seninle gezerim!', 'Olsun, beklerim. Peşindeyim!', 'Ben sabırlıyımdır, bilesin!'],
+  sagol: ['Sağ ol {ad}! Haydi, iyi dersler.', 'İşte bu! Eline sağlık {ad}.', 'Teşekkür ederim {ad}. Yine lazım olursa gel, iste.']
+};
+let kenanSon = ''; const kenanSoz = y => kenanSon = oiSoz(KENAN_TAKIP[y].filter(s => s.replace('{ad}', '') !== kenanSon.replace(oiAdi(), '')));
+const oiAdi = () => oiHoca(oyuncu) ? oiAd() : oiAd().split(' ')[0];
+const oiSoz = s => { const l = [].concat(s); return l[Math.floor(Math.random() * l.length)].replace('{ad}', oiAdi()); };
 
 // Çökme koruması: sahne açılırken bugünün tarihi yazılır, çizim oturunca silinir. Sayfa açılışta çöktüyse o gün düz ekran açılır (bazı telefonlarda ekran kartı belleği yetmiyor).
 const oiIz = v => { try { if (v === undefined) return localStorage.getItem('okul_ici_iz') === new Date().toDateString(); v ? localStorage.setItem('okul_ici_iz', new Date().toDateString()) : localStorage.removeItem('okul_ici_iz'); } catch (_) {} return false; };
 
 async function okulaGir(){
   if (oi.acik || !bahce) return;
-  oi.acik = true; oi.yakin = null; oi.kapi = 'kapali'; oi.durak = ''; oi.izin.clear(); oi.sira = null; oi.cikiyor = false; oi.gorev = null; oi.uyardi = false; tuslar.clear(); Object.assign(bahce, {hedef: null}); bahce.P.vx = bahce.P.vy = 0;
+  oi.acik = true; oi.yakin = null; oi.kapi = 'kapali'; oi.durak = ''; oi.izin.clear(); oi.sira = oi.sonKagit = null; oi.cikiyor = false; oi.uyardi = false; tuslar.clear();
+  if (oi.sahip !== oyuncu) oi.gorev = null; if (bahce.kenan) kenanGit(bahce); oi.kenanYer = null;   // anahtar bahçede de onda kaldıysa içeri de onunla girer Object.assign(bahce, {hedef: null}); bahce.P.vx = bahce.P.vy = 0;
   const saha = $('saha'), ust = saha.parentElement, kap = oi.kap = document.createElement('div'); kap.className = 'oi-kap';
   kap.innerHTML = '<div class="oi-bekle" role="status"><b>🏫</b>Okula giriyorsun…</div>';
   ust.appendChild(kap); ust.classList.add('oi-acik'); kap.addEventListener('pointerdown', e => e.stopPropagation());
   kap.scrollIntoView({block: 'nearest'}); oi.eskiYer = window.onYer; window.onYer = (x, y) => { const k = oi.sahne && !oi.duz ? oi.sahne.yer() : [0, -2]; return oiYerYaz(k[0], k[1]); };
   requestAnimationFrame(oiBekci); sesTik(); if (oiIz()) return oiDuz(); oiIz(true);
-  try { const m = await import(new URL('uc_boyut/ic3b.js', oi.kaynak).href); await new Promise(t => setTimeout(t, 30)); if (!oi.acik || oi.kap !== kap) return; oi.sahne = oi.sahne || m.icKur({yakin: oiYakin, cikti: oiCikti, vazgec: oiDuz}); oi.duz = false; oi.sahne.ac(kap, bahceGiy(oyuncu), oiHoca(oyuncu)); }
+  try { const m = await import(new URL('uc_boyut/ic3b.js', oi.kaynak).href); await new Promise(t => setTimeout(t, 30)); if (!oi.acik || oi.kap !== kap) return; oi.sahne = oi.sahne || m.icKur({yakin: oiYakin, cikti: oiCikti, vazgec: oiDuz, kenanSoz: oda => kenanSoz(oda ? 'kapi' : 'ic')}); oi.duz = false; oi.sahne.ac(kap, bahceGiy(oyuncu), oiHoca(oyuncu)); }
   catch (h) { oiIz(false); console.error('Okulun içi üç boyutlu açılamadı:', h); if (oi.acik && oi.kap === kap) oiDuz(); return; }
   kap.querySelector('.oi-bekle').remove();
   kap.insertAdjacentHTML('beforeend', '<button type="button" class="oi-eylem" hidden></button><button type="button" class="oi-cik">🌳 Bahçeye çık</button>');
   kap.querySelector('.oi-cik').onclick = oiCikis; kap.querySelector('.oi-eylem').onclick = oiEylem;
+  if (oi.gorev) { oiGorev(oi.gorev); oi.sahne.kovala(true); }
   oiIpucu('Solda danışma: Kenan Abi · Sağda müdür yardımcısının odası · Jeton Bankası arkanda, girişin solunda'); setTimeout(() => oiIz(false), 6000);
 }
 function oiIpucu(yazi){
@@ -361,14 +486,43 @@ function oiKapat(){
 }
 function okuldanCik(orta){   // orta: gösteri için bahçenin ortasına (kapının önündeki kemer göğü kapatır)
   if (!oi.acik) return; oiKapat(); if (!bahce) return;
-  // Kapının önünde, yüzü bahçeye dönük çıkar
+  // Kapının önünde, yüzü bahçeye dönük çıkar; çevrimiçi çıkanlar üst üste binmesin diye her seferinde biraz kayar
   const B = bahce, P = B.P, uc = $('saha').classList.contains('uc') && window.bahce3B && bahce3B(); P.vx = P.vy = 0; B.hedef = null; P.bolge = null;
-  if (orta === true) { P.x = YER.dogus[0] * B.W; P.y = YER.dogus[1] * B.H; } else if (uc) uc.deney.git(-8, 3.4, Math.PI); else { P.x = .5 * B.W; P.y = .3 * B.H; }
+  if (orta === true) { P.x = YER.dogus[0] * B.W; P.y = YER.dogus[1] * B.H; } else if (uc) uc.deney.git(rasgele(-9.8, -6.2), rasgele(3.2, 4.8), Math.PI); else { P.x = rasgele(.46, .54) * B.W; P.y = rasgele(.29, .32) * B.H; }
   sesTik(); bahceSurdur();
 }
-// Sahne: oyuncu neyin yanında ('kapi' | 'koltuk' | 'danisma' | 'cikis' | null)
+
+/* =====================  KENAN ABİ ANAHTARIN PEŞİNDE (bahçe)  ===================== */
+// Master anahtarla bahçeye çıkanın yanında yürür, küçük ✓ ✕ kutusuyla ister (✕: biraz sonra yine sorar); alınca okula döner. Her karede bahce.js çağırır, 3B'de bahce3b.js B.kenan'ı çizer.
+function kenanGit(B){ const K = B.kenan; if (!K) return; noelSorKapat(B, K); K.el.remove(); B.kenan = null; }
+function kenanBahce(B, dt, now){
+  let K = B.kenan; const {b, W, H, P} = B, {okulKapi} = YER;
+  if (!K) {
+    if (!oi.gorev || oi.sahip !== oyuncu) return;
+    const [x, y] = oi.kenanYer || okulKapi, bb = b * 1.3, el = document.createElement('div'); el.className = 'ogr gorevli'; el.style.width = bb + 'px'; el.style.transformOrigin = '50% 100%'; el.innerHTML = '<span class="ad">Kenan Abi</span>' + avatar({karakter: 'ogr_guvenlik', arka: ''});
+    $('saha').appendChild(el); K = B.kenan = {el, bb, x: x * W, y: y * H, soraT: 2.5, sozT: .8, balon: null, git: false, dur: false};
+  }
+  const de = s => { K.balon = {yazi: kenanSoz(s), bitis: now + 3600}; K.sozT = 8; };
+  if (!oi.gorev && !K.git) K.git = true;
+  // Oyuncunun sağında yürür (3B'de kameraya göre), önünü kapatmaz
+  const c = Math.cos(B.yon || 0), s = Math.sin(B.yon || 0), hx = K.git ? okulKapi[0] * W : P.x + b * (c * 1.1 + s * .3), hy = K.git ? okulKapi[1] * H : P.y + b * (c * .3 - s * 1.1), dx = hx - K.x, dy = hy - K.y, d = Math.hypot(dx, dy);
+  if (K.git && d < b) return kenanGit(B);
+  K.dur = !K.git && d < b * (K.dur ? .8 : .15); if (!K.dur) { const v = Math.min(d, (K.git ? b * 2.6 : Math.min(b * 6.6, b * 1.5 + d * 1.3)) * dt); K.x += dx / d * v; K.y += dy / d * v; if (Math.abs(dx) > 3) K.sola = dx < 0; }
+  K.el.classList.toggle('yuru', !K.dur); K.el.classList.toggle('sola', !!K.sola); K.el.style.transform = `translate(${K.x - K.bb / 2}px, ${K.y - K.bb * 1.1}px)`; K.el.style.zIndex = Math.round(K.y); oi.kenanYer = [K.x / W, K.y / H];
+  if (!K.git && (K.sozT -= dt) <= 0) de('bahce'); if (typeof balonGoster === 'function') balonGoster(K.el, K.balon, now);
+  if (K.git) return; K.soraT -= dt; const yer = !P.katildi && Math.hypot(P.x - K.x, P.y - K.y) < b * 2.6 && $('bhSoru').classList.contains('gizli') && !(B.noel && B.noel.sor) && !document.querySelector('.pen-arka');   // başka soru açıksa araya girmez
+  if (K.sor && !yer) noelSorKapat(B, K); else if (K.sor) noelSorYer(B, K);
+  else if (yer && K.soraT <= 0) {
+    const k = K.sor = document.createElement('div'); k.className = 'bh-soru bh-noel'; k.setAttribute('role', 'group'); k.setAttribute('aria-label', 'Kenan Abi master anahtarı istiyor');
+    k.innerHTML = '<b>🔑 Anahtarı verir misin?</b><button type="button" class="evet" aria-label="Anahtarı ver" title="Evet (Enter)">✓</button><button type="button" class="hayir" aria-label="Şimdi değil" title="Hayır (Esc)">✕</button>';
+    const [evet, hayir] = k.querySelectorAll('button'); evet.onclick = () => { noelSorKapat(B, K); oiGorev(null); oiVerSes(); K.git = true; de('sagol'); }; hayir.onclick = () => { noelSorKapat(B, K); K.soraT = 9; de('olmaz'); };
+    $('saha').parentElement.appendChild(k); noelSorYer(B, K); sesTik();
+  }
+}
+const oiVerSes = () => [[988, 0], [1319, .09], [1568, .2]].forEach(([f, t]) => nota(f, t, .12, 'triangle', .1));   // anahtar şıngırtısı
+// Sahne: oyuncu neyin yanında ('kapi' | 'koltuk' | 'danisma' | 'kenan' | 'dolap' | 'esya' | 'banka' | 'cikis' | null)
 const OI_IADE = '🔑 Anahtarı geri ver', OI_ESYA = ['Matematik kitabım buradaymış!', 'Suluğumu buldum!', 'Defterimi aldım, oh be!', 'Eşofmanım da buradaymış!'];
-const OI_EYLEM = {dolap: '🔑 Dolabını aç', esya: '🎒 Eşyanı al, kapağı kapat', danisma: '💬 Kenan Abi ile konuş', kapi: '✊ Kapıyı çal', koltuk: '🪑 Otur', cikis: '🌳 Bahçeye çık', banka: '🏧 Jeton Bankası’nı aç'};
+const OI_EYLEM = {dolap: '🔑 Dolabını aç', esya: '🎒 Eşyanı al, kapağı kapat', danisma: '💬 Kenan Abi ile konuş', kapi: '✊ Kapıyı çal', koltuk: '🪑 Otur', cikis: '🌳 Bahçeye çık', banka: '🏧 Jeton Bankası’nı aç', kenan: OI_IADE};
 function oiYakin(y){
   oi.yakin = y; if (y === 'cikis' && oi.cikiyor) return setTimeout(okuldanCik);   // sahne kendi karesini çizerken kapanmasın
   const d = oi.kap && oi.kap.querySelector('.oi-eylem'); if (!d) return;
@@ -381,6 +535,7 @@ function oiEylem(){
   if (y === 'banka') return bankaAc();
   if (y === 'dolap') { oiDolapSes(); return oiGorev('acik'); }
   if (y === 'esya') { nota(300, .3, .09, 'triangle', .14); oi.sahne.soyle(OI_ESYA[Math.floor(Math.random() * OI_ESYA.length)]); oiGorev('iade'); return oiIpucu('Anahtarı danışmadaki Kenan Abi\'ye geri ver'); }
+  if (y === 'kenan') { oiGorev(null); oiVerSes(); return oi.sahne.tesekkur(kenanSoz('sagol')); }
   if (y === 'koltuk') { d.hidden = true; oi.sahne.otur(); return oiKonus('hakan'); }
   if (y === 'danisma') { d.hidden = true; oi.sahne.danis(); return oiKonus('kenan'); }
   if (y !== 'kapi' || oi.kapi !== 'kapali') return;
@@ -390,10 +545,10 @@ function oiEylem(){
 }
 // Master anahtar: verildi (dolap), kapak açık (acik), eşya alındı (iade), geri verildi (null)
 function oiGorev(g){
-  oi.gorev = g; if (oi.duz) return; oi.sahne.gorev(g); const e = oi.kap.querySelector('.oi-anahtar'); if (!g && e) e.remove(); else if (g && !e) oi.kap.insertAdjacentHTML('beforeend', '<div class="oi-anahtar">🔑 Master anahtar sende</div>');
+  oi.gorev = g; oi.sahip = g ? oyuncu : ''; if (!oi.acik || oi.duz) return; oi.sahne.gorev(g); const e = oi.kap.querySelector('.oi-anahtar'); if (!g && e) e.remove(); else if (g && !e) oi.kap.insertAdjacentHTML('beforeend', '<div class="oi-anahtar">🔑 Master anahtar sende</div>');
 }
-// Anahtar cebindeyken çıkmak isteyene bir kez hatırlatılır
-function oiCikis(){ if (oi.gorev && !oi.uyardi && !oi.duz) { oi.uyardi = true; return oiIpucu('Master anahtar sende kaldı! Önce Kenan Abi\'ye geri ver'); } okuldanCik(); }
+// Anahtar cebindeyken çıkmak isteyene bir kez hatırlatılır, Kenan Abi peşine düşer; yine de çıkarsa bahçeye de gelir (kenanBahce)
+function oiCikis(){ if (oi.gorev && !oi.uyardi && !oi.duz) { oi.uyardi = true; oi.sahne.kovala(); return oiIpucu('Master anahtar sende kaldı! Önce Kenan Abi\'ye geri ver'); } okuldanCik(); }
 function oiDolapSes(){ [[180, 0], [1500, .16], [990, .3], [1320, .42]].forEach(([f, t]) => nota(f, t, .09, 'triangle', .12)); }   // master döndü, kapak açıldı
 function oiCikti(){ oi.kapi = 'kapali'; }   // öğrenci odadan uzaklaştı, kapı kapandı
 
@@ -405,19 +560,19 @@ function oiKonus(kim){
   p.innerHTML = `<div class="oi-yuz">${avatar({karakter: K.karakter, arka: ''})}<span>📞</span></div><div class="oi-govde"><div class="oi-bas"><b></b><button type="button" class="oi-kalk" title="Konuşmayı bitir">${K.bitir}</button></div><p class="oi-soz" aria-live="polite"></p><div class="oi-cevap"></div></div>`;
   if (oi.duz) oi.kap.insertAdjacentHTML('beforeend', `<div class="oi-buyuk">${avatar({karakter: K.karakter, arka: ''})}</div>`);
   oi.kap.appendChild(p); p.querySelector('.oi-kalk').onclick = () => oiBitir(false); p.querySelector('.oi-soz').onclick = () => { oi.hizli = true; };
-  // Her gelişte başka açılış; Kenan Abi gönderdiyse onun konusu
-  const l = K.acilis.filter(a => a !== oi.son), sira = K === OI_KISI.hakan ? oi.sira : oi.gorev && K.gorev[oi.gorev]; if (sira && K === OI_KISI.hakan) oi.sira = null; oi.son = sira || l[Math.floor(Math.random() * l.length)]; oiDurak(oi.son);
+  // Her gelişte başka açılış; Kenan Abi gönderdiyse onun konusu, az önce kâğıt aldıysa o kâğıt
+  const l = K.acilis.filter(a => a !== oi.son), sira = K === OI_KISI.hakan ? oi.sira || oi.sonKagit && K.tekrar[oi.sonKagit] : oi.gorev && K.gorev[oi.gorev]; if (K === OI_KISI.hakan) oi.sira = oi.sonKagit = null; oi.son = sira || l[Math.floor(Math.random() * l.length)]; oiDurak(oi.son);
 }
 function oiDurak(ad){
-  oi.durak = ad; const K = oi.kisi, d = K.soz[ad], p = oi.kap.querySelector('.oi-konus'), s = p.querySelector('.oi-soz'), c = p.querySelector('.oi-cevap'), harf = [...d.soz]; let n = 0; clearInterval(oi.yazT);
+  oi.durak = ad; const K = oi.kisi, d = K.soz[ad], p = oi.kap.querySelector('.oi-konus'), s = p.querySelector('.oi-soz'), c = p.querySelector('.oi-cevap'), soz = oiSoz(d.soz), harf = [...soz]; let n = 0; clearInterval(oi.yazT);
   p.classList.toggle('oi-tel', !!d.tel); p.querySelector('.oi-bas b').textContent = d.tel ? 'Telefondaki ses' : K.ad; oi.kap.querySelectorAll('.oi-kagit').forEach(e => e.remove()); if (d.goster) oiKagitVer(oi.izin.get(d.goster));
   if (d.kullan === 'ara') [0, .5].forEach(t => { nota(440, t, .3, 'sine', .07); nota(480, t, .3, 'sine', .05); }); if (d.kullan) oi.izin.delete(d.kullan); if (d.sira) oi.sira = d.sira; if (d.iade) oiGorev(null);
-  oi.hizli = matchMedia('(prefers-reduced-motion: reduce)').matches; s.innerHTML = '<span></span><span class="oi-gizli"></span>'; const [a, b] = s.children; a.textContent = ''; b.textContent = d.soz; c.innerHTML = ''; if (!oi.duz) oi.sahne.konus(!d.tel);
+  oi.hizli = matchMedia('(prefers-reduced-motion: reduce)').matches; s.innerHTML = '<span></span><span class="oi-gizli"></span>'; const [a, b] = s.children; a.textContent = ''; b.textContent = soz; c.innerHTML = ''; if (!oi.duz) oi.sahne.konus(!d.tel);
   const bitti = () => {
-    clearInterval(oi.yazT); a.textContent = d.soz; b.textContent = ''; if (!oi.duz) oi.sahne.konus(false);
+    clearInterval(oi.yazT); a.textContent = soz; b.textContent = ''; if (!oi.duz) oi.sahne.konus(false);
     if (d.not) c.insertAdjacentHTML('beforeend', `<small>${esc(d.not)}</small>`);
-    (d.cevap || [[d.veda || K.veda, '']]).filter(([, , k]) => !k || (k[0] === '!' ? !oi.izin.has(k.slice(1)) : oi.izin.has(k))).forEach(([yazi, git], i) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = yazi; e.dataset.no = i + 1; e.onclick = () => oiSec(yazi, git); c.appendChild(e); });
-    if (d.kagit) { oiKagitVer(d.kagit); if (/^(ara|cikis)$/.test(d.kagit[0])) oi.izin.set(d.kagit[0], d.kagit); }
+    (d.cevap || [[oiSoz(d.veda || K.veda), '']]).filter(([, , k]) => !k || (k[0] === '!' ? !oi.izin.has(k.slice(1)) : oi.izin.has(k))).forEach(([yazi, git], i) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = yazi; e.dataset.no = i + 1; e.onclick = () => oiSec(yazi, git); c.appendChild(e); });
+    if (d.kagit) { oiKagitVer(d.kagit); if (!oi.duz) oi.sahne.kagit(OI_KAGIT[d.kagit[0]]); oi.sonKagit = d.kagit[0]; if (/^(ara|cikis)$/.test(d.kagit[0])) oi.izin.set(d.kagit[0], d.kagit); }
     p.scrollIntoView({block: 'nearest'});   // yatık telefonda bahçe ekrandan uzun, cevaplar aşağıda kalmasın
   };
   oi.yazT = setInterval(() => { n += 1; if (n % 3 === 1 && n < harf.length) nota(420 + (n * 37) % 90, 0, .035, 'sine', .018); a.textContent = harf.slice(0, n).join(''); b.textContent = harf.slice(n).join(''); if (n >= harf.length || oi.hizli) bitti(); }, 26);
@@ -433,7 +588,12 @@ function oiKagitVer([tur, yazi]){
 }
 // gonder: konuşma tamamlandı, öğrenci kapıya kadar kendiliğinden yürür; değilse yalnız kalkar, odada gezer. is: Kenan Abi anahtarı verdi ya da öğrenci dışarı çıkıyor
 function oiBitir(gonder){
-  clearInterval(oi.yazT); const d = oi.kisi.soz[oi.durak] || {}, is = gonder && d.is; oi.durak = ''; oi.kap.querySelectorAll('.oi-konus,.oi-kagit').forEach(e => e.remove()); oi.kap.parentElement.classList.remove('oi-sohbet'); tuslar.clear();
+  clearInterval(oi.yazT); const d = oi.kisi.soz[oi.durak] || {}, is = gonder && d.is, kap = oi.kap, k = d.kagit && kap.querySelector('.oi-kagit'); oi.durak = ''; kap.querySelectorAll(k ? '.oi-konus' : '.oi-konus,.oi-kagit').forEach(e => e.remove()); tuslar.clear();
+  const son = () => { if (oi.kap !== kap || !oi.acik) return; kap.querySelectorAll('.oi-kagit').forEach(e => e.remove()); kap.parentElement.classList.remove('oi-sohbet'); oiAyril(gonder, d, is); };
+  if (!k) return son();
+  k.classList.add('oi-cebe'); [0, .07, .15].forEach((t, i) => nota(700 - i * 90, t + (oi.duz ? 0 : 1.75), .05, 'triangle', .05)); if (oi.duz) setTimeout(son, 650); else oi.sahne.al(son);   // Hakan Öğretmen uzatır, öğrenci alıp cebine koyar
+}
+function oiAyril(gonder, d, is){
   if (is === 'anahtar') oiGorev('dolap');
   if (oi.duz) return is === 'cik' ? okuldanCik() : oiDuz(); oi.cikiyor = is === 'cik';
   if (oi.kisi === OI_KISI.kenan) oi.sahne.ayril(is); else oi.sahne.kalk(gonder);
@@ -458,6 +618,7 @@ if (typeof document !== 'undefined') {
 .oi-cevap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;min-height:46px}.oi-cevap small,.oi-cevap em{grid-column:1/-1}.oi-cevap small{color:#9f1239;font-size:13px}.oi-cevap em{justify-self:end;padding:9px 15px;border-radius:16px 4px 16px 16px;background:#dcfce7;color:#14532d;font-style:normal}
 .oi-cevap button{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:14px;border:2px solid #93c5fd;background:#eff6ff;color:#1e3a8a;text-align:left}.oi-cevap button:hover{background:#dbeafe;border-color:#3b82f6}.oi-cevap button::before{content:attr(data-no);flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#3b82f6;color:#fff;font-size:12px}
 .oi-kagit{position:absolute;right:4%;top:6%;box-sizing:border-box;width:min(280px,58%);padding:14px 16px 10px;border-radius:6px;background:linear-gradient(#fffef7,#fdf6dd);border-top:9px solid var(--r);box-shadow:0 12px 30px rgba(0,0,0,.4);transform:rotate(2deg);animation:oiKagit .45s cubic-bezier(.2,1.3,.4,1);pointer-events:none}
+.oi-kagit.oi-cebe{animation:oiCebe .6s ease-in forwards}@keyframes oiCebe{to{opacity:0;transform:translate(-40%,70%) rotate(-14deg) scale(.15)}}
 @keyframes oiKagit{from{opacity:0;transform:translateY(60px) rotate(-10deg) scale(.5)}}
 .oi-kagit>b{display:block;margin-bottom:6px;color:var(--r);font-size:17px}.oi-kagit div small{display:block;color:#64748b;font-size:11px}.oi-kagit p{margin:7px 0;padding:7px 0;border-top:1px dashed #cbbf98;border-bottom:1px dashed #cbbf98;font-size:16px}
 .oi-alt{display:flex;justify-content:space-between;align-items:end;gap:8px;font-size:12px;color:#475569}.oi-alt i{white-space:nowrap;font:italic 700 15px "Segoe Script","Bradley Hand",cursive;color:#1e3a8a;transform:rotate(-4deg)}.oi-oyun{display:block;margin-top:6px;text-align:center;color:#94a3b8;font-size:11px}
@@ -466,16 +627,16 @@ if (typeof document !== 'undefined') {
 @media (max-width:767px),(max-height:560px){.oi-anahtar{left:8px;top:64px;font-size:12px}.oi-cik{right:8px;bottom:8px;padding:7px 11px;font-size:12px!important;border-width:2px}.oi-joy{width:96px;height:96px}.oi-eylem{bottom:64px;padding:11px 20px;font-size:16px!important}.oi-konus{gap:9px;padding:9px 11px;bottom:8px;width:calc(100% - 16px)}.oi-yuz{width:48px;height:48px;border-width:2px}.oi-yuz span{font-size:22px}.oi-soz{font-size:15px;margin:2px 0 7px}.oi-cevap{gap:5px}.oi-cevap button{padding:7px 10px;font-size:13px!important}.oi-kagit{right:2%;top:2%;width:min(270px,76%);padding:7px 11px 5px;border-top-width:6px;font-size:13px}.oi-kagit div small{display:inline;margin-right:6px}.oi-kagit p{font-size:13px;line-height:1.3;margin:3px 0;padding:3px 0}.oi-kagit>b{font-size:14px;margin-bottom:2px}.oi-alt{font-size:11px}.oi-alt i{font-size:13px}.oi-oyun{margin-top:2px;font-size:10px}}
 @media (pointer:coarse) and (max-width:767px),(pointer:coarse) and (max-height:560px){.oi-acik:not(.oi-sohbet) .bo-kutu{left:8px;padding-left:110px}}
 @media (pointer:coarse) and (max-width:560px){.oi-acik:not(.oi-sohbet) .bo-kutu{bottom:48px}.oi-eylem{bottom:122px}}
-@media (prefers-reduced-motion:reduce){.oi-eylem,.oi-kagit{animation:none}}
+@media (prefers-reduced-motion:reduce){.oi-eylem,.oi-kagit{animation:none}.oi-kagit.oi-cebe{animation:none;opacity:0}}
 </style>`);
   addEventListener('pagehide', () => { if (oi.sahne) oiIz(false); });
-  // Klavye: Enter ya da E eylem düğmesine, 1-6 cevaplara basar. Sohbet yazarken (bo-kutu) tuşlar buraya gelmez.
+  // Klavye: Enter ya da E eylem düğmesine, 1-6 cevaplara, Esc konuşmayı bitirmeye basar. Sohbet yazarken (bo-kutu) tuşlar buraya gelmez.
   addEventListener('keydown', e => {
     if (!oi.acik || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.pen-arka') || /^(BUTTON|INPUT)$/.test(e.target.tagName) || e.target.closest && e.target.closest('.bo-kutu')) return;
     const enter = e.key === 'Enter' || e.code === 'KeyE', l = [...oi.kap.querySelectorAll('.oi-cevap button')], d = oi.kap.querySelector('.oi-eylem');
-    if (oi.durak) { const b = l[+e.key - 1] || (e.key === 'Enter' && l.length === 1 ? l[0] : null); if (b) b.click(); else if (e.key === 'Enter') oi.hizli = true; else return; } else if (enter && d && !d.hidden) d.click(); else return;
+    if (oi.durak && e.key === 'Escape') oi.kap.querySelector('.oi-kalk').click(); else if (oi.durak) { const b = l[+e.key - 1] || (e.key === 'Enter' && l.length === 1 ? l[0] : null); if (b) b.click(); else if (e.key === 'Enter') oi.hizli = true; else return; } else if (enter && d && !d.hidden) d.click(); else return;
     e.preventDefault();
   });
-  // Havai fişek ve geri sayım bahçede oynar: basılınca önce bahçeye çıkılır
-  document.addEventListener('click', e => { if (oi.acik && e.target.closest && e.target.closest('[data-sn="fisek"],[data-sn="sayim"],[data-sn="sube"]')) okuldanCik(true); }, true);
+  // Havai fişek ve geri sayım bahçede oynar, öğretmen yapılara bakarken sınıf seçince bahçe yeniden kurulur: basılınca önce bahçeye çıkılır
+  document.addEventListener('click', e => { if (oi.acik && e.target.closest && e.target.closest('[data-sn="fisek"],[data-sn="sayim"]' + (typeof cokSubeli === 'function' && cokSubeli() ? ',[data-sn="kale"]' : ''))) okuldanCik(true); }, true);
 }

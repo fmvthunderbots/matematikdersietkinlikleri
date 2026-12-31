@@ -5,18 +5,20 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, 'okul_ici.js'), 'utf8'), ct
 const {kisi, K, yaz, oku} = vm.runInContext('({kisi: OI_KISI, K: OI_KAGIT, yaz: oiYerYaz, oku: oiYerOku})', ctx);
 const H = kisi.hakan.soz, G = kisi.kenan.soz;
 
-for (const {ad: kim, soz: S, acilis, gorev = {}} of Object.values(kisi)) test(`${kim}: hedefler var, her durağa ulaşılır, döngü yok, her yol en çok 7 adımda biter`, () => {
+// Dizi olan sözün her biri, {ad} yerine uzun bir ad konarak denenir
+const sozler = d => [].concat(d.soz).map(s => s.replace('{ad}', 'Abdurrahman'));
+for (const {ad: kim, soz: S, acilis, gorev = {}, tekrar = {}} of Object.values(kisi)) test(`${kim}: hedefler var, her durağa ulaşılır, döngü yok, her yol en çok 7 adımda biter`, () => {
   const gorulen = new Set(); let yol = 0;
   const gez = (ad, iz) => {
     const d = S[ad]; assert.ok(d, `olmayan durak: ${iz.at(-1)} -> ${ad}`); assert.ok(!iz.includes(ad), 'döngü: ' + [...iz, ad].join(' > ')); assert.ok(iz.length < 7, 'çok uzun: ' + iz.join(' > ')); gorulen.add(ad);
     if (d.cevap) { assert.ok(!d.kagit && !d.veda, ad + ': kâğıt yalnız son durakta'); d.cevap.forEach(([, git]) => gez(git, [...iz, ad])); } else yol++;
   };
-  [...acilis, ...new Set(Object.values(gorev))].forEach(a => gez(a, []));
+  [...acilis, ...new Set([...Object.values(gorev), ...Object.values(tekrar)])].forEach(a => gez(a, []));
   assert.deepStrictEqual(Object.keys(S).filter(k => !gorulen.has(k)), [], 'ulaşılmayan durak'); assert.ok(yol >= 40, 'yol sayısı ' + yol);
 });
 test('konuşma: sözler kısa, cevaplar farklı, kâğıt türleri var, MEB sözleri yok', () => {
   for (const [ad, d] of [...Object.entries(H), ...Object.entries(G)]) {
-    assert.ok(d.soz.length <= 150, `${ad}: uzun söz (${d.soz.length})`);
+    sozler(d).forEach(s => assert.ok(s.length <= 150 && !s.includes('{'), `${ad}: uzun söz (${s.length}): ${s}`)); assert.strictEqual(new Set(sozler(d)).size, sozler(d).length, ad);
     if (d.cevap) { const l = d.cevap.map(c => c[0]); assert.ok(l.length <= 6 && new Set(l).size === l.length, ad); l.forEach(y => assert.ok(y.length <= 45, `${ad}: uzun cevap: ${y}`)); }
     if (d.kagit) { assert.ok(K[d.kagit[0]], ad + ': kâğıt türü'); assert.ok(d.kagit[1].length <= 60, ad + ': kâğıt yazısı uzun'); if (d.kagit[0] === 'revir') assert.ok(d.not, ad + ': revir uyarısı'); }
     assert.ok(!/yılbaşı|noel/i.test(JSON.stringify(d)), ad);
@@ -24,9 +26,12 @@ test('konuşma: sözler kısa, cevaplar farklı, kâğıt türleri var, MEB söz
   for (const t of Object.keys(K)) assert.ok(Object.values(H).some(d => d.kagit && d.kagit[0] === t), 'verilmeyen kâğıt: ' + t);
 });
 test('dersin huzurunu bozan: her açılıştan söylenir, uyarılmadan kâğıt yok, her yol uyarı kâğıdıyla biter', () => {
-  for (const a of kisi.hakan.acilis) assert.ok(H[a].cevap.some(c => c[1] === 'ders'), a + ': söylenemiyor');
+  for (const a of [...kisi.hakan.acilis, ...Object.values(kisi.hakan.tekrar)]) assert.ok(H[a].cevap.some(c => c[1] === 'ders' && /dersin huzurunu bozdum/i.test(c[0])), a + ': söylenemiyor');   // ders_celiski bu sözü hatırlatır
   const gez = (ad, adim) => { const d = H[ad]; if (d.cevap) return d.cevap.forEach(c => gez(c[1], adim + 1)); assert.ok(adim >= 2, ad + ': uyarı konuşması yok'); if (ad !== 'din_temiz') assert.strictEqual(d.kagit && d.kagit[0], 'uyari', ad); assert.ok(d.veda, ad); };
   gez('ders', 0);
+});
+test('yeniden gelen son kâğıdına göre karşılanır: her kâğıt türünün karşılaması var, aile arandı mı sorusu izne bakar', () => {
+  assert.deepStrictEqual(Object.keys(kisi.hakan.tekrar), Object.keys(K)); assert.deepStrictEqual(Array.from(H.tekrar_ara.cevap.slice(0, 2), c => c[2]), ['!ara', 'ara']); assert.strictEqual(H.tekrar_kal.kullan, 'cikis');
 });
 test('"ben yapmadım" diyene hemen inanılmaz: aklanan en az üç soruya cevap verir, ötekilere uyarı kâğıdı; ikisi de var', () => {
   for (const bas of ['uyari_degil', 'ders_inkar', 'ders_celiski']) {

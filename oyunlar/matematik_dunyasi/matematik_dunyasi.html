@@ -225,7 +225,7 @@ body:has(#bhSoru:not(.gizli)) .bh-ipucu[style*="top"]{visibility:hidden}   /* so
     </div>
     <div class="saha-kap">
       <div class="saha" id="saha"></div>
-      <div class="bh-soru gizli" id="bhSoru"><span class="s-ikon" id="bhSoruIkon"></span><b id="bhSoruYazi"></b><button class="evet" id="bhEvet" aria-label="Evet">✓</button><button class="hayir" id="bhHayir" aria-label="Hayır">✕</button></div>
+      <div class="bh-soru gizli" id="bhSoru"><span class="s-ikon" id="bhSoruIkon"></span><b id="bhSoruYazi"></b><button class="evet" id="bhEvet" aria-label="Evet" title="Evet (Enter)">✓</button><button class="hayir" id="bhHayir" aria-label="Hayır" title="Hayır (Esc)">✕</button></div>
       <button class="btn ana gizli" id="btnAyril">Ayrıl</button>
     </div>
   </div>
@@ -276,7 +276,7 @@ const FIREBASE_CONFIG = {
 const DOLAP_NODE = 'scores_matdunya_dolap', SIFRE_NODE = 'scores_matdunya_sifre', OGR_NODE = 'students_grade_6', MISAFIR_NODE = 'students_misafir', SINIF_NODE = 'students_grade_6_siniflar';
 // ?yerel=1: Firebase'e hiçbir şey yazılmaz (deneme için); okumalar gerçek.
 const YEREL = new URLSearchParams(location.search).has('yerel');
-// Öğretmen: kendi karakteriyle başlar (dükkândaki her şeyi de alabilir), jetonu sınırsız, Ayarlar'ı görür. İlk girişte kendi şifresini belirler. siniflar boşsa bahçede bütün 6. sınıflardan gelenler görünür.
+// Öğretmen: kendi karakteriyle başlar (dükkândaki her şeyi de alabilir), jetonu sınırsız, Ayarlar'ı görür. İlk girişte kendi şifresini belirler. Bahçede siniflar, o boşsa senlik şubelerinin öğrencileri görünür; ikisi de yoksa bütün 6. sınıflardan gelenler.
 const OGRETMEN = {
   'BATIKAN ÖZTUNALI': {siniflar: [], senlik: ['6-A', '6-B'], etiket: 'Batıkan Öğretmen', kar: 'ogr_batikan'},
   'DERYA ATICI': {siniflar: [], senlik: ['6-D', '6-E'], etiket: 'Derya Öğretmen', kar: 'ogr_derya'},
@@ -544,9 +544,9 @@ $('ayarListe').addEventListener('click', async e => {
 /* =====================  OKUL BAHÇESİ (ortak/bahce.js)  ===================== */
 // Bahçedeki arkadaşlar: kendi şubesi. Şube listesi yoksa (ya da öğretmense) önce kantine uğramışlar, sonra jetonu olanlar.
 function bahceAdlari(){
-  const og = ogretmen(oyuncu), ben = adNormal(oyuncu), snf = sinifOf.get(ben);
+  const og = ogretmen(oyuncu), ben = adNormal(oyuncu), snf = sinifOf.get(ben), ogs = og ? og.siniflar.length ? og.siniflar : og.senlik || [] : [];
   let adlar;
-  if (og && og.siniflar.length) adlar = liste.filter(n => og.siniflar.includes(sinifOf.get(adNormal(n))));
+  if (ogs.length) adlar = liste.filter(n => ogs.includes(sinifOf.get(adNormal(n))));
   else if (!og && snf) adlar = liste.filter(n => sinifOf.get(adNormal(n)) === snf);
   else {
     const ugrayan = new Set(dolap.map(r => adNormal(r.name))), puan = n => (ugrayan.has(adNormal(n)) ? 1e9 : 0) + (kazanilan.get(adNormal(n)) || 0);

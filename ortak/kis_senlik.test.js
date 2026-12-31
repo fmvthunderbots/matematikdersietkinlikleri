@@ -133,3 +133,12 @@ test('her süsün adı ve fiyatı var, fiyatlar mantıklı', () => {
   assert.ok(Object.keys(SF).length >= 14);
   assert.ok(SF.isik < SF.top && SF.top < SF.zincir && SF.zincir < SF.yildiz);
 });
+test('5. sınıfta kumbaraya jeton yatıran her bireysel oyun yapı yarışmasına da sayılır; kardan adam, kantin ve şenlik jetonu sayılmaz', () => {
+  const kok = path.join(__dirname, '../oyunlar'), oku = d => fs.readdirSync(path.join(kok, d)).filter(f => f.endsWith('.html')).map(f => fs.readFileSync(path.join(kok, d, f), 'utf8'));
+  const dortlu = oku('dort_islem_bir_kelime').find(s => s.includes('DIGER_OYUN')), satir = dortlu.match(/const DIGER_OYUN = [^\n]+\nconst bahceOyunlar = [^\n]+/)[0], adlar = new Set(['zirve']);
+  fs.readdirSync(kok).filter(d => fs.statSync(path.join(kok, d)).isDirectory()).flatMap(oku).forEach(s => { for (const m of s.matchAll(/jetonYatir\([^;]*?'([a-z]+)'\)/g)) adlar.add(m[1]); });
+  const T = new Date(2026, 11, 29).getTime(), ESKI = new Date(2026, 11, 22).getTime(), k = (oyun, ts = T, islem = 'yatir', name = 'A') => ({name, islem, oyun, ts});
+  const say = (log, bas = 0) => vm.runInNewContext(satir + '; bahceOyunlar(' + bas + ').length', {Set, Date, Math, skorlar: [{name: 'A', ts: ESKI}, {name: 'Öğretmen', ts: T}], kumbaraLog: log, sinifOf: {A: '5-A', 'Öğretmen': '5-A'}, ogretmen: a => a === 'Öğretmen'});
+  assert.ok(adlar.size >= 8); assert.strictEqual(say([...adlar].map(o => k(o))), 1 + adlar.size, 'listede olmayan oyun: ' + [...adlar]);
+  assert.strictEqual(say([k('noel'), k('senlik'), k('kantin'), k(undefined), k('zirve', ESKI), k('zirve', T, 'cek'), k('zirve', T, 'yatir', 'Öğretmen'), k('zirve', T, 'yatir', 'Yabancı')]), 1);
+});

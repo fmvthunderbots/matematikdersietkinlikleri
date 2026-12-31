@@ -268,6 +268,7 @@ export function karakter3B(giy){
     grup,
     golge,
     oynar: new Set([...bacaklar.filter(b => b.ayak).map(b => b.p), tutan, ...giysiler.map(s => s.oynar)].filter(Boolean)),   // tek ağda birleştirilmeyecek parçalar
+    sag: (k => k && {el: k.dir, y: k.el.position.y})(kollar.find(k => k.s === 1)),   // boş el: kâğıt tutar (ic3b.js); kardan adamda yok
     oturY: insan ? .47 : .12,   // otururken yere değil oturağa gelen yer
     // faz: adım evresi, guc: 0 duruyor .. 1 yürüyor; kamera: resimleri başın/elin önüne almak için. otur: salıncak, kızak; at: kar topu atışı 0..1; sevinc: kollar havada
     poz(faz, guc, kamera, {otur = false, at = null, sevinc = false} = {}){

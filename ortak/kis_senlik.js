@@ -308,9 +308,10 @@ function camSvg(kayit){
     yer.map(([t, y, i]) => susCiz(t, CAM_YUVA[y][0], CAM_YUVA[y][1], i)).join('') + (yildiz ? tepeYildiz() : '') + '</svg>');
 }
 const susIkon = t => `<svg viewBox="${t === 'zincir' ? '8 52 48 22' : t === 'yildiz' ? '24 -5 16 16' : '-5 -5 10 10'}" width="20" height="18" aria-hidden="true">${t === 'zincir' ? zincirCiz(0) : t === 'yildiz' ? tepeYildiz() : susCiz(t, 0, 0, 0)}</svg>`;
-// Öğretmen bahçeye hangi şubeyle çıktığını seçer; o şubenin çamı ve yapıları görünür. Öğrenci kendi şubesini görür.
+// Öğretmen bahçede kendi şubelerinin hepsini görür, girişte sorulmaz; çama ya da yapıya bakarken hangi şubeninkini göreceğini seçer (subeyeBak). Öğrenci kendi şubesini görür.
 let senlikSecim = '';
 const ogrSubeleri = () => { const og = ogretmen(oyuncu); if (!og) return []; const l = og.senlik || og.siniflar; return l && l.length ? l.slice() : [...bahceSubeler().keys()].sort(); };   // senlik: öğretmenin şenlikte seçeceği şubeler (tek şube: sorulmaz)
+const cokSubeli = () => ogrSubeleri().length > 1;
 function benimSube(){
   if (!ogretmen(oyuncu)) return bahceSube(oyuncu);
   const l = ogrSubeleri(), kayitli = localStorage.getItem('senlik_sube_' + oyuncu);
@@ -336,9 +337,10 @@ async function camAc(B){
     (kayit.length ? 'Şubenin çamını birlikte süsleyin!' : 'Çam henüz süssüz. İlk süsü sen tak!') + ' İstersen jetonunla bir süs al, şubedeki herkes ağaçta görsün.' +
     `<span class="sn-yazi sn-sus">${tur.map(k => `<button type="button" data-s="${k}" aria-pressed="${k === sec}">${susIkon(k)}${SUS_AD[k]} <i>${SUS_FIYAT[k]}</i></button>`).join('')}</span>` +
     (yildizVar ? '' : '<small>Tepe yıldızı en tepeye bir kez takılır; şubede ilk takan sen ol!</small>'),
-    dugmeler: [{yazi: 'Vazgeç', deger: false}, {yazi: 'Süsü tak', tur: 'ana', deger: true}]});
+    dugmeler: [{yazi: 'Vazgeç', deger: false}, ...BASKA_SUBE(), {yazi: 'Süsü tak', tur: 'ana', deger: true}]});
   document.querySelectorAll('.pen .sn-yazi button').forEach(d => d.onclick = () => { sec = d.dataset.s; sesTik(); document.querySelectorAll('.pen .sn-yazi button').forEach(x => x.setAttribute('aria-pressed', x === d)); });
-  if (!(await cevap) || bahce !== B) return;
+  const c = await cevap; if (!c || bahce !== B) return;
+  if (c === 'sube') return subeyeBak(B);
   const fiyat = SUS_FIYAT[sec];
   if (!bedava && bahceBakiye() < fiyat) { bildir(`${SUS_AD[sec]} ${fiyat} jeton; jetonun yetmiyor. Oyun oynayıp jeton topla!`, 'kotu'); return; }
   if (sec === TEPE && camKayit().some(r => r.sus === TEPE)) { bildir('Tepe yıldızı az önce takıldı!', 'kotu'); return; }
@@ -348,16 +350,20 @@ async function camAc(B){
     dugmeler: [{yazi: 'Tamam', deger: false}, {yazi: 'Bir süs daha', tur: 'ana', deger: true}]});
   if (daha && bahce === B) camAc(B);
 }
-async function subeSec(B){
-  if (penAcik()) return; oyuncuyuDurdur(B);
-  const l = ogrSubeleri(), su = benimSube();
-  const cevap = pencere({ikon: '🏫', baslik: 'Bahçeye hangi şubeyle çıkıyorsun?', metin: 'Seçtiğin şubenin çam ağacı ve yapıları görünür.',
-    dugmeler: l.map(x => ({yazi: x, tur: x === su ? 'ana' : '', deger: x}))});
+const BASKA_SUBE = tur => cokSubeli() ? [{yazi: 'Başka sınıf', deger: 'sube', tur}] : [];
+// Çam ağacını (y yoksa) ya da yapıyı açar; birden çok şubesi olan öğretmene önce hangi sınıfınki diye sorar.
+async function subeyeBak(B, y){
+  if (penAcik()) return;
+  const ac = b => y ? yapilarAc(b, y) : camAc(b), su = benimSube(); if (!cokSubeli()) return ac(B);
+  oyuncuyuDurdur(B);
+  const cevap = pencere({ikon: y ? y.ikon : '🌲', baslik: `Hangi sınıfın ${y ? y.belirtme : 'çam ağacını'} görmek istersin?`,
+    dugmeler: [{yazi: 'Vazgeç', deger: false}, ...ogrSubeleri().map(x => ({yazi: x, tur: x === su ? 'ana' : '', deger: x}))]});
   const dz = [...document.querySelectorAll('.pen-dug')].pop(); if (dz) dz.classList.add('sn-sube-dug');   // 6-A gibi adlar iki satıra bölünmesin
   const c = await cevap;
   if (!c || bahce !== B) return;
   senlikSecim = c; localStorage.setItem('senlik_sube_' + oyuncu, c);
-  if (c !== su) bahceKur(false);   // çam, kazanılmış yapılar ve köşedeki çamlar şubeye göre değişir
+  if (c !== su) await bahceKur(false);   // çam, kazanılmış yapılar ve köşedeki çamlar şubeye göre değişir
+  if (bahce && bahce.sen) ac(bahce);
 }
 
 let fisekGorulen = Date.now() - 15000;   // bahçe yeniden kurulsa da aynı fişek iki kez gösterilmez
@@ -464,13 +470,11 @@ function senlikKur(B, ilk){
     B.sen.sandik.push({n, x: x * W, y: y * H, el});
   });
   const d = document.createElement('div'), yp = yapiSimdi(); d.className = 'sn-dug';
-  d.innerHTML = '<button type="button" data-sn="takvim" title="Kış Takvimi"><b>📅</b><span>Kış Takvimi</span></button>' + `<button type="button" data-sn="kale" title="${yp.baslik}"><b>${yp.ikon}</b><span>${yp.dugme}</span></button>` + '<button type="button" data-sn="fisek" title="Havai Fişek"><b>🎆</b><span>Havai Fişek</span></button>' +
-    (ogrSubeleri().length > 1 ? `<button type="button" data-sn="sube" title="Bahçeye çıktığın şube">🏫 ${esc(benimSube())}</button>` : '');
+  d.innerHTML = '<button type="button" data-sn="takvim" title="Kış Takvimi"><b>📅</b><span>Kış Takvimi</span></button>' + `<button type="button" data-sn="kale" title="${yp.baslik}"><b>${yp.ikon}</b><span>${yp.dugme}</span></button>` + '<button type="button" data-sn="fisek" title="Havai Fişek"><b>🎆</b><span>Havai Fişek</span></button>';
   d.addEventListener('pointerdown', e => e.stopPropagation());   // düğmeye basmak oyuncuyu yürütmesin
   d.querySelector('[data-sn="takvim"]').onclick = () => takvimAcilir() ? takvimTopla(B) : takvimAc(B);
-  d.querySelector('[data-sn="kale"]').onclick = () => yapilarAc(B, yapiSimdi());
+  d.querySelector('[data-sn="kale"]').onclick = () => subeyeBak(B, yapiSimdi());
   d.querySelector('[data-sn="fisek"]').onclick = () => fisekAl(B);
-  if (d.querySelector('[data-sn="sube"]')) d.querySelector('[data-sn="sube"]').onclick = () => subeSec(B);
   if (typeof yeniYilDugme === 'function') yeniYilDugme(d);   // geri sayım ve müzik (yeni_yil.js)
   // düğmeler bahçenin üstünde, başlığın yanında: sahadaki hiçbir şeyin önünü kapatmasın
   document.querySelectorAll('.sn-dug').forEach(e => e.remove());
@@ -482,12 +486,11 @@ function senlikKur(B, ilk){
   const cv = document.createElement('canvas'); cv.className = 'sn-fisek'; cv.width = W; cv.height = H; saha.appendChild(cv); B.sen.fisekCv = cv;
   if (ilk) bilgiSirada = false;
   if (ilk) setTimeout(async () => { try { let G = bahce; if (!G || !G.sen || penAcik()) return;   // bahçe bu arada yeniden kurulmuş olabilir
-    if (ogrSubeleri().length > 1) return await subeSec(G);   // kapanınca günlük jeton ekranı gelir (senlikAdim)
     await takvimTopla(G); G = bahce; if (!G || !G.sen || penAcik()) return;
     if (odulBekleyen(G)) await yapiOdulAl(G, odulBekleyen(G).y); } finally { bilgiSirada = true; } }, 1200);   // haftanın bilgisi en son gelir (senlikAdim)
 }
 // Girişte bilgi (kişi başı günde bir, bu cihazda; öğretmene de): haftanın ödülü katlıysa o, yoksa geçen haftanın yapısını bitirmemiş şubeye o.
-let bilgiSirada = false;   // girişteki öbür pencereler (şube seçme, günlük jeton, ödül) bitti
+let bilgiSirada = false;   // girişteki öbür pencereler (günlük jeton, ödül) bitti
 function haftaBilgi(B){
   if (!bilgiSirada || (db && !dolap.length)) return; bilgiSirada = false;   // dolap gelmeden kimin neyi bitirdiği bilinmez
   const k = 'senlik_bilgi_' + oyuncu + '_' + gunAnahtar(); if (localStorage.getItem(k)) return;
@@ -547,9 +550,9 @@ function kutla(y){
   kutlaGoster(B, oyuncu, y); [523, 659, 784, 1047, 784, 1047].forEach((n, i) => nota(n, i * .13, .35, 'triangle', .1));
 }
 let kutlaSay = 0;
-function kutlaGoster(B, ad, y){
+function kutlaGoster(B, ad, y, sube = benimSube()){
   const S = B.sen, {W, H} = B, saha = $('saha');
-  fisekGoster(B, ad, `${y.biz} bitirdik, yaşasın ${benimSube()}!`, 12);
+  fisekGoster(B, ad, `${y.biz} bitirdik, yaşasın ${sube}!`, 12);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && S.parca.length < 1500) for (let i = 0; i < 140; i++) S.parca.push({x: W * Math.random(), y: -H * 1.6 * Math.random(), vx: W * (.06 * Math.random() - .03), vy: H * .2, o: 1, sol: .13, kagit: true, renk: FISEK_RENK[i % FISEK_RENK.length]});
   S.fisekSure = 8; saha.classList.add('sn-kutla'); clearTimeout(kutlaSay); kutlaSay = setTimeout(() => saha.classList.remove('sn-kutla'), 8000);
 }
@@ -568,8 +571,8 @@ async function yapilarAc(B, y){
   const kural = yapiAktif(y) ? `Şubende oynanan her oyun ${y.yonelme} bir ${y.blok} ekler, oynadığın bütün oyunlar sayılır. Son gün <b>${gunYazi(y.bitis - 1)}</b>. Bitince ${y.son}, ${y.yalin} kış boyunca bahçende kalır. ${yapiKat(y) > 1 ? `<b>Bu haftaya özel ödül ${katYazi(y.kat)}:</b> ` : ''}${odulYazi(yapiKat(y))}${yarimNot(y)}`
     : yapiDevam(y) && d.ben && !bitti ? devamYazi(y, d) : `Bu yarışma ${gunYazi(y.bitis - 1)} günü bitti. Bitiren şubelerin ${y.iye} kış boyunca bahçesinde kalır.`;
   const c = await pencere({ikon: bitti ? '🏆' : y.ikon, baslik: bitti ? `${sube} ${y.belirtme} bitirdi!` : y.baslik, metin: (satir || 'Şube listesi henüz gelmedi.') +
-    `<small>${kural}${sonraki && Date.now() < sonraki.bas ? ` Sıradaki yarışma <b>${gunYazi(sonraki.bas)}</b> başlıyor: ${sonraki.ikon} ${sonraki.ad}.` : ''}</small>`, dugmeler: bitti ? KUTLA_DUGME('Tamam') : undefined});
-  if (c && bitti) kutla(y);
+    `<small>${kural}${sonraki && Date.now() < sonraki.bas ? ` Sıradaki yarışma <b>${gunYazi(sonraki.bas)}</b> başlıyor: ${sonraki.ikon} ${sonraki.ad}.` : ''}</small>`, dugmeler: bitti ? [...KUTLA_DUGME('Tamam'), ...BASKA_SUBE()] : cokSubeli() ? [{yazi: 'Tamam', deger: false}, ...BASKA_SUBE('ana')] : undefined});
+  if (c === 'sube') { if (bahce === B) subeyeBak(B, y); } else if (c && bitti) kutla(y);
 }
 // Yedi günün jetonları: toplananlar ✓, bugünkü parlar
 const takvimSira = (gun, alindi) => `<span class="sn-gunler">${[1, 2, 3, 4, 5, 6, 7].map(g => `<span class="${g < gun || alindi && g === gun ? 'acik' : g === gun ? 'bugun' : ''}"><i>${g}. gün</i><b>${takvimOdul(g).jeton}</b>${g === 7 ? '<em>🦊</em>' : ''}</span>`).join('')}</span>`;
@@ -668,8 +671,8 @@ function senlikAdim(B, now, dt){
   // Saniyede bir: başkalarının fişeği ve kale kutlaması (dolaba yeni gelen kayıt), takvim işareti
   if ((S.kontrol -= dt) <= 0) {
     S.kontrol = 1;
-    const sube = benimSube(), yeni = dolap.filter(r => r && r.ts > fisekGorulen && r.ts > Date.now() - 60000 && gosteriGorunur(r, sube, S.adlar)).sort((a, c) => a.ts - c.ts);
-    if (yeni.length) { const r = yeni[yeni.length - 1]; fisekGorulen = r.ts; if (r.islem === 'kutla') kutlaGoster(B, r.name, YAPILAR.find(y => y.id === r.yapi) || YAPILAR[0]); else fisekGoster(B, r.name, FISEK_YAZI[r.mesaj] || FISEK_YAZI[0]); }
+    const subeler = cokSubeli() ? ogrSubeleri() : [benimSube()], yeni = dolap.filter(r => r && r.ts > fisekGorulen && r.ts > Date.now() - 60000 && subeler.some(c => gosteriGorunur(r, c, S.adlar))).sort((a, c) => a.ts - c.ts);
+    if (yeni.length) { const r = yeni[yeni.length - 1]; fisekGorulen = r.ts; if (r.islem === 'kutla') kutlaGoster(B, r.name, YAPILAR.find(y => y.id === r.yapi) || YAPILAR[0], kayitSube(r)); else fisekGoster(B, r.name, FISEK_YAZI[r.mesaj] || FISEK_YAZI[0]); }
     isaretYenile(B); if (!B.P.katildi && !penAcik()) { if (takvimAcilir()) takvimTopla(B); else haftaBilgi(B); }   // günün ilk girişi
     if (camKayit().length !== S.camSay) camCiz(B);   // başkası süs taktı
   }
@@ -677,11 +680,11 @@ function senlikAdim(B, now, dt){
   // Yapıya yaklaşınca şubelerin durumu (uzaklaşıp gelince yine); sandığa yaklaşınca soru
   B.yapi.forEach(o => {
     const yakin = P.y < (o.y.ayak + YER.yapiAlt) * B.H && Math.hypot(P.x - o.y.yer * B.W, (P.y - o.y.ayak * B.H) * YER.yassi) < B.b * YER.yapiR;
-    if (yakin && !o.yakin) { yapiCiz(B); if (odulVar(o)) yapiOdulAl(B, o.y); else yapilarAc(B, o.y); }
+    if (yakin && !o.yakin) { yapiCiz(B); if (odulVar(o)) yapiOdulAl(B, o.y); else subeyeBak(B, o.y); }
     o.yakin = yakin;
   });
   const camY = Math.hypot(P.x - YER.cam[0] * B.W, (P.y - YER.cam[1] * B.H) * YER.yassi) < B.b * YER.camR;
-  if (camY && !S.camYakin) camAc(B);
+  if (camY && !S.camYakin) subeyeBak(B);
   S.camYakin = camY;
   const s = S.sandik.find(z => Math.hypot(P.x - z.x, (P.y - z.y) * YER.yassi) < B.b * YER.sandikR);
   if (s && S.sandikYakin !== s.n) sandikAc(B, s);

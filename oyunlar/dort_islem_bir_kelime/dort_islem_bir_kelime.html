@@ -605,7 +605,7 @@ body:has(#bhSoru:not(.gizli)) .bh-ipucu[style*="top"]{visibility:hidden}   /* so
     </div>
     <div class="saha-kap">
       <div class="saha" id="saha"></div>
-      <div class="bh-soru gizli" id="bhSoru"><span class="s-ikon" id="bhSoruIkon"></span><b id="bhSoruYazi"></b><button class="evet" id="bhEvet" aria-label="Evet">✓</button><button class="hayir" id="bhHayir" aria-label="Hayır">✕</button></div>
+      <div class="bh-soru gizli" id="bhSoru"><span class="s-ikon" id="bhSoruIkon"></span><b id="bhSoruYazi"></b><button class="evet" id="bhEvet" aria-label="Evet" title="Evet (Enter)">✓</button><button class="hayir" id="bhHayir" aria-label="Hayır" title="Hayır (Esc)">✕</button></div>
       <button class="btn ana gizli" id="btnAyril">Ayrıl</button>
     </div>
   </div>
@@ -1301,7 +1301,9 @@ const bahceKim = ad => ad;
 const bahceSube = ad => { const og = ogretmen(ad); return og ? og.siniflar[0] || '' : sinifOf[ad] || ''; };
 function bahceSubeler(){ const m = new Map(); Object.values(sinifOf).forEach(c => m.set(c, (m.get(c) || 0) + 1)); return m; }   // şube -> öğrenci sayısı
 const bahceSubeAdlari = c => c ? Object.keys(sinifOf).filter(n => sinifOf[n] === c && !ogretmen(n)) : [];
-const bahceOyunlar = bas => skorlar.filter(r => r && r.ts >= bas && sinifOf[r.name] && !ogretmen(r.name)).map(r => ({kim: r.name, sube: sinifOf[r.name], ts: r.ts}));
+// Yapı yarışmasına 28 Aralık 2026'dan beri öbür 5. sınıf oyunlarının bireysel oyunları da sayılır (kullanıcı istedi): bitince kumbaraya jeton yatıran kayıt (jeton_bilgi.js jetonYatir). Yeni oyunun adı buraya da yazılır.
+const DIGER_OYUN = new Set(['carpma', 'geombala', 'kutup', 'cumhuriyet', 'arena', 'zeka', 'galaksi', 'zirve']), DIGER_BAS = new Date(2026, 11, 28).getTime();
+const bahceOyunlar = bas => [...skorlar.filter(r => r && r.ts >= bas), ...kumbaraLog.filter(r => r && r.islem === 'yatir' && DIGER_OYUN.has(r.oyun) && r.ts >= Math.max(bas, DIGER_BAS))].filter(r => sinifOf[r.name] && !ogretmen(r.name)).map(r => ({kim: r.name, sube: sinifOf[r.name], ts: r.ts}));
 const bahceBakiye = cuzdan;
 const bahceHarca = (miktar, kayit) => { if (!hoca(oyuncu)) kumbaraYaz({islem: 'cek', miktar, oyun: kayit.islem}); dolapYaz(kayit); };
 let bahcedenDukkan = false;

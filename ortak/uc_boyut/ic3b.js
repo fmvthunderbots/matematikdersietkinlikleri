@@ -1,5 +1,5 @@
 // Okulun içi, üç boyutlu: cam kapılı giriş, yüksek tavanlı hol, koridorun başı ve Hakan Öğretmen'in odası. Yerleşim ve renkler okulun fotoğraflarından (31 Aralık 2026).
-// ortak/okul_ici.js yükler: icKur({yakin(ad), cikti(), vazgec()}) -> {ac(kap, giy, ogretmenMi), kapat, yer, cal, kapiAc, otur, kalk(gonder), danis, ayril(is), gorev(ad), konus(acikMi), soyle(yazı)}. Bahçe sahnesinden ayrıdır, yalnız içerideyken çizer.
+// ortak/okul_ici.js yükler: icKur({yakin(ad), cikti(), vazgec(), kenanSoz(odadaMi)}) -> {ac(kap, giy, ogretmenMi), kapat, yer, cal, kapiAc, otur, kagit(tür), al(bitince), kalk(gonder), danis, ayril(is), gorev(ad), kovala(yanda), tesekkur(yazı), konus(acikMi), soyle(yazı)}. Bahçe sahnesinden ayrıdır, yalnız içerideyken çizer.
 // Ölçü metre: x sağa, girişten içeri -z. Karakterler -z'ye bakar. Yeni oda eklerken: duvarları kur(), yürünmeyen yerleri engel listesine yaz.
 import * as THREE from './three.min.js';
 import {Toplu, tuval, sigdir, RENKLI, PARLAK, LEKE, KURE, HAFIF, YAZI, aciFark, sadelestir, tohumlu, bolum} from './arac3b.js';
@@ -8,6 +8,7 @@ import {etiket, etiketSil, balon, isikKur, isikAdim} from './kisi3b.js';
 import {bustKur} from './bust3b.js';
 import {mesale, bayrakCiz} from './okul3b.js';
 import {hizAyari} from './hiz3b.js';
+import {haritaKur, yolBul} from './yol3b.js';
 
 const PI = Math.PI, sinir = (v, a, b) => Math.min(b, Math.max(a, v)), dokunmatik = matchMedia('(pointer: coarse)').matches;
 const KREM = '#f3ead7', LACIVERT = '#5b6da3', SIYAH = '#20232a', BEYAZ = '#f4f3ef', SARI = '#eaa619', CEVIZ = '#8a5a34', MASA = '#a9794c', ODA = '#5c687c', ANTRASIT = '#3a3f49', KROM = '#c3cad3';
@@ -15,10 +16,11 @@ const KREM = '#f3ead7', LACIVERT = '#5b6da3', SIYAH = '#20232a', BEYAZ = '#f4f3e
 const KAPI = {x: 5.3, z0: -4.95, z1: -4, z: -4.475}, HAKAN = [8.6, -9.28], KENAN = [-5.15, -3.4], DOLAP = [-4.85, -14], BANKA = [-4.5, 1.5], KOLTUK = [[7.7, -7.2], [9.5, -7.2]], TAVAN = 6.2;
 const odada = (x, z) => x > 5.35 && z < -3.4 && z > -10.4;
 // Yürünmeyen yerler: [x0, z0, x1, z1, yükseklik]. Alçak eşyanın üstünden kamera geçer.
+const SAHNELIK = [-6.2, -5.1, -4.7, -1.5, .5];   // danışmanın yüksek tabanı: Kenan Abi üstünde durur, öğrenci çıkmaz
 const ENGEL = [
   [-6.6, -22, -6.2, 3.2, 9], [5.2, -3.98, 5.42, 3.2, 9], [5.2, -10.5, 5.42, -4.97, 9], [-6.6, 2.9, 12, 3.4, .5], [-6.2, -.12, -1.75, .12, .5], [1.75, -.12, 5.2, .12, .5],
   [-1.85, .05, -1.65, 1.1, .3], [1.65, .05, 1.85, 1.1, .3], [-6.2, .45, -5.2, 2.6, 2.3], [4.5, .4, 5.2, 2.7, 2.2],   // kapı kanatları, bankamatik, kupa dolabı
-  [-4.7, -4.9, -3.6, -1.5, 1.1], [-6.2, -5.1, -4.7, -1.5, .5], [-6.2, -5.1, -5.6, -.4, .9], [4.2, -3, 5.2, -.6, .8], [4.55, -8.9, 5.2, -7.05, .5],   // danışma, dolaplar, koltuk, bank
+  [-4.7, -4.9, -3.6, -1.5, 1.1], SAHNELIK, [-6.2, -5.1, -5.6, -.4, .9], [4.2, -3, 5.2, -.6, .8], [4.55, -8.9, 5.2, -7.05, .5],   // danışma, dolaplar, koltuk, bank
   [-6.2, -17.8, -5.6, -12.7, 2], [3, -22, 3.4, -13.3, 9], [2.2, -13.9, 9, -13.3, 9], [3.5, -13.2, 9, -10.9, 1.2], [-6.6, -22.4, 3.4, -21.9, 9], [5.2, -10.7, 11.8, -10.3, 9],   // koridor, merdiven
   [5.42, -3.5, 11.8, -3.2, 9], [11.55, -10.5, 11.9, -3.2, 9], [5.42, -9.7, 5.95, -5.5, .9], [7.35, -10.3, 9.85, -8, .8], [8.35, -7.4, 8.9, -6.85, .4], [7.9, -4.75, 10.5, -3.5, .9], [11, -9, 11.6, -5, .6], [10.7, -10.3, 11.6, -9.3, .5], [11, -4.1, 11.6, -3.4, .4],
   ...KOLTUK.map(([x, z]) => [x - .3, z - .28, x + .3, z + .3, .5])];
@@ -62,7 +64,7 @@ const DOKU = {
   saat: (g, w) => { g.fillStyle = '#23262d'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 2, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 15, 0, 7); g.fill(); const d = new Date(), m = d.getMinutes() / 60, s = d.getHours() % 12 / 12 + m / 12; g.lineCap = 'round'; g.strokeStyle = '#23262d'; for (let i = 0; i < 12; i++) { const a = i * PI / 6; g.lineWidth = i % 3 ? 3 : 7; g.beginPath(); g.moveTo(w / 2 + Math.sin(a) * w * .37, w / 2 - Math.cos(a) * w * .37); g.lineTo(w / 2 + Math.sin(a) * w * .41, w / 2 - Math.cos(a) * w * .41); g.stroke(); } [[s, .22, 10], [m, .32, 6]].forEach(([o, b, k]) => { g.lineWidth = k; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + Math.sin(o * 2 * PI) * w * b, w / 2 - Math.cos(o * 2 * PI) * w * b); g.stroke(); }); }
 };
 
-export function icKur({yakin, cikti, vazgec}){
+export function icKur({yakin, cikti, vazgec, kenanSoz}){
   const tuvalEl = document.createElement('canvas'); tuvalEl.setAttribute('aria-label', 'Okulun içi');
   bolum('iç ekran kartı'); const ren = new THREE.WebGLRenderer({canvas: tuvalEl, antialias: !HAFIF, powerPreference: 'high-performance'}); ren.toneMapping = THREE.NeutralToneMapping; ren.shadowMap.enabled = !HAFIF; ren.shadowMap.type = THREE.PCFShadowMap;
   tuvalEl.addEventListener('webglcontextlost', e => { e.preventDefault(); if (acik) vazgec(); });
@@ -170,6 +172,7 @@ export function icKur({yakin, cikti, vazgec}){
   }
 
   let acik = false, raf = 0, son = 0, kap = null, ben = null, hakan = null, kenan = null, masada = false, masaK = 0, kutuPay = 0, gorev = null, dolapK = 0, uzak = new Map(), yon = 0, kamYon = 0, kamEg = .22, kamD = 3.6, kamHedef = 3.9, suruk = false, hedef = null, takil = 0, kenar = 1, yol = [], yakinAd = null, kapiK = 0, kapiAcik = false, vurus = 0, koltuk = null, oturK = 0, konusuyor = false, sozum = '', sozumT = 0, olcu = '', havaT = 0, vx = 0, vz = 0, kalkT = 0;
+  let kamO = 0, kagitM = null, uzatK = 0, alis = null, takip = '', takipT = 0, kYol = [], kYolT = 0, kDur = true, kSoz = '', kSozT = 0;   // takip: '' danışmada, 'git' öğrencinin peşinde, 'don' yerine dönüyor
   const isaret = new Map(), joy = {x: 0, y: 0, id: null}, V3 = new THREE.Vector3(), V4 = new THREE.Vector3(), bak = new THREE.Vector3();
   const engelde = (x, z, r = .27) => ENGEL.some(([x0, z0, x1, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r) || kapiK < .6 && x > 5.2 - r && x < 5.4 + r && z > KAPI.z0 - .1 && z < KAPI.z1 + .1;
   const kapali = (x, y, z) => ENGEL.some(([x0, z0, x1, z1, h]) => y < h && x > x0 - .12 && x < x1 + .12 && z > z0 - .12 && z < z1 + .12) || kapiK < .6 && y < 2.2 && x > 5.1 && x < 5.5 && z > KAPI.z0 && z < KAPI.z1 || x > 5.1 && x < 5.5 && y > 2.1 || y > (x > 5.4 || z < -11.9 ? 2.7 : 5.9) || z > 2.85 || y < .12;
@@ -186,12 +189,13 @@ export function icKur({yakin, cikti, vazgec}){
     yuru(ben, x, z, dt); ben.yon = yon;
   }
   function yakinBul(){
-    if (koltuk !== null || masada || yol.length) return null; if (ben.x < -2.2 && ben.x > -3.6 && ben.z > -5.2 && ben.z < -1.3) return 'danisma'; if ((gorev === 'dolap' || gorev === 'acik') && Math.hypot(ben.x - DOLAP[0], ben.z - DOLAP[1]) < 1.15) return gorev === 'acik' ? 'esya' : 'dolap'; if (ben.z > 1.55 && Math.abs(ben.x) < 1.6) return 'cikis'; if (ben.z > .3 && ben.x < -3.7) return 'banka';
-    if (!odada(ben.x, ben.z)) return !kapiAcik && !vurus && Math.hypot(ben.x - 4.85, ben.z - KAPI.z) < 1.05 ? 'kapi' : null;
+    if (koltuk !== null || masada || yol.length) return null; if (!takip && ben.x < -2.2 && ben.x > -3.6 && ben.z > -5.2 && ben.z < -1.3) return 'danisma'; if ((gorev === 'dolap' || gorev === 'acik') && Math.hypot(ben.x - DOLAP[0], ben.z - DOLAP[1]) < 1.15) return gorev === 'acik' ? 'esya' : 'dolap'; if (ben.z > .3 && ben.x < -3.7) return 'banka';
+    if (!odada(ben.x, ben.z)) return !kapiAcik && !vurus && Math.hypot(ben.x - 4.85, ben.z - KAPI.z) < 1.05 ? 'kapi' : takip === 'git' && Math.hypot(ben.x - kenan.x, ben.z - kenan.z) < 2.1 ? 'kenan' : ben.z > 1.55 && Math.abs(ben.x) < 1.6 ? 'cikis' : null;
     return KOLTUK.some(([x, z], i) => !dolu(i) && Math.hypot(ben.x - x, ben.z - z) < 1.05) ? 'koltuk' : null;
   }
   function kamera(dt){
-    const e = oturK * oturK * (3 - 2 * oturK), by = 1.22 * ben.boy / 1.1 + .06, fx = -Math.sin(kamYon) * Math.cos(kamEg), fy = -Math.sin(kamEg), fz = -Math.cos(kamYon) * Math.cos(kamEg), uz = odada(ben.x, ben.z) ? Math.min(kamHedef, 3) : kamHedef; let en = uz;
+    kamO = sinir(kamO + (koltuk !== null ? 1.6 : -1.8) * dt, 0, 1);   // kâğıdı alırken ayağa kalkar, kamera yerinde kalır
+    const e = kamO * kamO * (3 - 2 * kamO), by = 1.22 * ben.boy / 1.1 + .06, fx = -Math.sin(kamYon) * Math.cos(kamEg), fy = -Math.sin(kamEg), fz = -Math.cos(kamYon) * Math.cos(kamEg), uz = odada(ben.x, ben.z) ? Math.min(kamHedef, 3) : kamHedef; let en = uz;
     for (let s = .25; s <= uz; s += .1) if (kapali(ben.x - fx * s, by - fy * s, ben.z - fz * s)) { en = Math.max(.35, s - .16); break; }
     kamD += (en - kamD) * Math.min(1, dt * (en < kamD ? 16 : 2.4)); V3.set(ben.x - fx * kamD, by - fy * kamD, ben.z - fz * kamD); bak.set(ben.x - Math.sin(kamYon) * 1.2, by + .06, ben.z - Math.cos(kamYon) * 1.2);
     if (e > 0) { const dik = kam.aspect < 1, sol = koltuk !== null && KOLTUK[koltuk][0] > 8.6 ? -1 : 1; V3.lerp(V4.set(8.6 + sol * (dik ? .15 : .55), dik ? 1.95 : 1.8, dik ? -5.3 : -5.75), e); bak.lerp(V4.set(8.6 - sol * .12, dik ? .55 : .82, -9.2), e); }
@@ -201,17 +205,45 @@ export function icKur({yakin, cikti, vazgec}){
     else if (kutuPay) { kutuPay = 0; kam.clearViewOffset(); }
     kam.position.copy(V3); kam.lookAt(bak); return kamD > .8 || e > .3 || masaK > .3;
   }
-  // Kenan Abi: danışmada durur, yanına gelene döner. Dolabın kapağı öğrenci master ile açınca açılır, eşyasını alınca kapanır
+  // Kenan Abi: danışmada durur, yanına gelene döner. Master anahtar geri gelmezse öğrencinin peşine düşer (yanında yürür, odadaysa kapıda bekler), alınca yerine döner.
+  // Dolabın kapağı öğrenci master ile açınca açılır, eşyasını alınca kapanır
+  const harita = haritaKur((x, z) => ENGEL.some(e => e !== SAHNELIK && x > e[0] - .26 && x < e[2] + .26 && z > e[1] - .26 && z < e[3] + .26), -6.15, -21.9, 5.1, 2.6);
+  function kovala(yanda){ if (!gorev || takip === 'git') return; takip = 'git'; kYol = []; kYolT = 0; kDur = false; kSozT = yanda ? 1.5 : 0; if (yanda) Object.assign(kenan, {x: 1.1, z: -.7}); }
+  function kenanYuru(dt){
+    const k = kenan, eve = takip === 'don', oda = odada(ben.x, ben.z), c = Math.cos(kamYon), s = Math.sin(kamYon), h = eve ? KENAN : oda ? [4.3, -5.8] : [ben.x + c * .95 + s * .3, ben.z - s * .95 + c * .3], d = Math.hypot(h[0] - k.x, h[1] - k.z);
+    if (eve && d < .08) { takip = ''; return; }
+    kDur = !eve && d < (kDur ? .7 : .12); if (kDur) { kYol = []; yuru(k, k.x, k.z, dt); return; }
+    if ((kYolT -= dt) <= 0 || !kYol.length) { kYolT = .4; kYol = yolBul(harita, [k.x, k.z], h); }
+    let v = (eve || oda ? 2 : Math.min(4.6, 1.3 + 1.1 * d)) * dt, x = k.x, z = k.z; while (kYol.length && v > 0) { const [a, b] = kYol[0], m = Math.hypot(a - x, b - z); if (m <= v) { x = a; z = b; v -= m; kYol.shift(); } else { x += (a - x) / m * v; z += (b - z) / m * v; v = 0; } }
+    return yuru(k, x, z, dt);
+  }
   function kenanAdim(dt, t){
-    const k = kenan, a = Math.hypot(ben.x - k.x, ben.z - k.z) < 5 ? SAG + sinir(aciFark(Math.atan2(-(ben.x - k.x), -(ben.z - k.z)) - SAG), -1, 1) : SAG; k.yon += aciFark(a - k.yon) * Math.min(1, dt * 7);
+    if (gorev && !takip && !masada && (takipT -= dt) <= 0) kovala();
+    const k = kenan, y = takip ? kenanYuru(dt) : yuru(k, k.x, k.z, dt), ona = Math.atan2(-(ben.x - k.x), -(ben.z - k.z)), a = y !== undefined ? y : takip ? ona : Math.hypot(ben.x - k.x, ben.z - k.z) < 5 ? SAG + sinir(aciFark(ona - SAG), -1, 1) : SAG; k.yon += aciFark(a - k.yon) * Math.min(1, dt * 7);
+    k.yuk += ((k.x < -4.65 && k.z < -1.4 ? .36 : 0) - k.yuk) * Math.min(1, dt * 9); if (takip === 'git' && (kSozT -= dt) <= 0) { kSozT = 7; kSoz = kenanSoz(odada(ben.x, ben.z)); } balonla(k, kSozT > 3.6 ? kSoz : '');
     dolapK = sinir(dolapK + (gorev === 'acik' ? 2.2 : -1.6) * dt, 0, 1); dolap.visible = dolapIc.visible = dolapK > 0; dolap.rotation.y = 1.9 * dolapK * dolapK * (3 - 2 * dolapK);
-    k.kon += ((konusuyor && masada ? 1 : 0) - k.kon) * Math.min(1, dt * 7); kisiCiz(k, {yuk: .36, egil: Math.sin(t * 5.2) * .014 * k.kon, at: k.kon > .05 ? .1 + (.09 + .04 * Math.sin(t * 3.1)) * k.kon : null}, t); k.ad.visible = !masada;
+    k.kon += ((konusuyor && masada ? 1 : 0) - k.kon) * Math.min(1, dt * 7); kisiCiz(k, {yuk: k.yuk, egil: Math.sin(t * 5.2) * .014 * k.kon, at: k.kon > .05 ? .1 + (.09 + .04 * Math.sin(t * 3.1)) * k.kon : null}, t); k.ad.visible = !masada;
+  }
+  // Kâğıt: Hakan Öğretmen yazınca masanın üstünden uzatır; öğrenci kalkar, elinden alır, bakar, cebine koyar (al), sonra bitince() çağrılır
+  const avuc = (v, o) => v.k.sag ? v.k.sag.el.localToWorld(o.set(0, v.k.sag.y, 0)) : o.set(v.x, .95, v.z - .35), ara = (a, b, t) => { const k = sinir((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  function kagitSil(){ if (kagitM) { sahne.remove(kagitM); kagitM.material.map.dispose(); kagitM.material.dispose(); kagitM.geometry.dispose(); kagitM = null; } }
+  function kagitKur([baslik, , renk]){
+    kagitSil(); kagitM = new THREE.Mesh(new THREE.PlaneGeometry(.27, .36), new THREE.MeshBasicMaterial({side: THREE.DoubleSide, map: tuval(192, 256, (g, w, h) => { g.fillStyle = '#fffdf3'; g.fillRect(0, 0, w, h); g.fillStyle = renk; g.fillRect(0, 0, w, 14); yazi(g, baslik, w / 2, 44, w - 24, 26, renk); g.fillStyle = '#94a3b8'; [80, 106, 132, 158].forEach((y, i) => g.fillRect(18, y, (i % 2 ? .62 : .8) * w, 7)); yazi(g, 'Hakan Öğretmen', w * .64, 224, w * .6, 20, '#1e3a8a'); })})); sahne.add(kagitM);
+  }
+  function alisAdim(dt){   // ben: koltuktan kalkar, masaya bir adım atar
+    const t = alis.t += dt, [x] = KOLTUK[koltuk], k = Math.min(1, dt * 6); oturK = Math.max(0, oturK - dt * 2.4); if (t > .25) yuru(ben, ben.x + (x - ben.x) * k, ben.z + (-7.74 - ben.z) * k, dt);
+    yon += aciFark(Math.atan2(-(HAKAN[0] - ben.x) * .6, -(HAKAN[1] - ben.z)) - yon) * k; ben.yon = kamYon = yon; if (t > 2.5) { const f = alis.bitince; alis = null; kagitSil(); f(); }
+  }
+  function kagitAdim(dt){
+    uzatK = sinir(uzatK + (kagitM && !(alis && alis.t > 1.25) ? 2 : -2) * dt, 0, 1); if (!kagitM) return; const t = alis ? alis.t : 0, c = ara(1.75, 2.3, t);
+    avuc(hakan, V3); V3.y += .1; V3.z += .05; avuc(ben, V4); V4.y += .12; V3.lerp(V4, ara(1.05, 1.3, t)); V4.set(ben.x + .17 * Math.cos(yon), .82, ben.z - .17 * Math.sin(yon)); V3.lerp(V4, c);
+    kagitM.position.copy(V3); kagitM.rotation.set(-.5 + .3 * c, 0, .06); kagitM.scale.setScalar(1 - .72 * c); kagitM.visible = c < 1 && (t > 1 || uzatK > .3);
   }
   function kare(now){
     if (!acik) return; raf = requestAnimationFrame(kare); const f = now - son, dt = Math.min(.05, f / 1000), t = now / 1000; son = now; if (dt <= 0) return;
     if (!document.hidden && f < 1000 && hiz.kare(f) === 'birak') { vazgec(); return; }
     if ((havaT -= dt) <= 0) { havaT = 30; const h = typeof havaIsigi === 'function' ? havaIsigi(bahceSaati()) : {gece: 0, kizil: 0}; [disari, pencere].forEach(m => m.material.color.setRGB(1 - .86 * h.gece, 1 - .82 * h.gece - .18 * h.kizil, 1 - .66 * h.gece - .3 * h.kizil)); isik.intensity = 1.35 - .2 * h.gece; gun.intensity = 2.25 - .2 * h.gece; }
-    if (koltuk !== null) { oturK = Math.min(1, oturK + dt * 1.6); const [x, z] = KOLTUK[koltuk], k = Math.min(1, dt * 7); ben.x += (x - ben.x) * k; ben.z += (z + .02 - ben.z) * k; ben.guc *= 1 - k; const h = Math.atan2(-(HAKAN[0] - x) * .5, -(HAKAN[1] - z)); yon += aciFark(h - yon) * k; ben.yon = yon; kamYon = yon; } else { oturK = Math.max(0, oturK - dt * 1.8); if (masada) { const k = Math.min(1, dt * 7); yuru(ben, ben.x + (-3.08 - ben.x) * k, ben.z + (sinir(ben.z, -4.3, -2.9) - ben.z) * k, dt); yon += aciFark(Math.atan2(-(KENAN[0] - ben.x), -(KENAN[1] - ben.z)) - yon) * k; ben.yon = yon; kamYon += aciFark(yon - kamYon) * k; } else oyuncuAdim(dt); } masaK = sinir(masaK + (masada ? 1.8 : -2) * dt, 0, 1);
+    if (alis) alisAdim(dt); else if (koltuk !== null) { oturK = Math.min(1, oturK + dt * 1.6); const [x, z] = KOLTUK[koltuk], k = Math.min(1, dt * 7); ben.x += (x - ben.x) * k; ben.z += (z + .02 - ben.z) * k; ben.guc *= 1 - k; const h = Math.atan2(-(HAKAN[0] - x) * .5, -(HAKAN[1] - z)); yon += aciFark(h - yon) * k; ben.yon = yon; kamYon = yon; } else { oturK = Math.max(0, oturK - dt * 1.8); if (masada) { const k = Math.min(1, dt * 7); yuru(ben, ben.x + (-3.08 - ben.x) * k, ben.z + (sinir(ben.z, -4.3, -2.9) - ben.z) * k, dt); yon += aciFark(Math.atan2(-(KENAN[0] - ben.x), -(KENAN[1] - ben.z)) - yon) * k; ben.yon = yon; kamYon += aciFark(yon - kamYon) * k; } else oyuncuAdim(dt); } masaK = sinir(masaK + (masada ? 1.8 : -2) * dt, 0, 1);
     // Kapı: çalınınca açılır, öğrenci holde uzaklaşınca kapanır; arkadaş geçerken de açılır
     const kapiUz = Math.hypot(ben.x - KAPI.x, ben.z - KAPI.z); if (kapiAcik && !odada(ben.x, ben.z) && kapiUz > 2.3) { kapiAcik = false; cikti(); } const gecen = [...uzak.values()].some(v => Math.hypot(v.x - KAPI.x, v.z - KAPI.z) < 1.2), kh = kapiAcik || gecen ? 1 : 0; kapiK = sinir(kapiK + Math.sign(kh - kapiK) * dt * 2.2, 0, 1); if (Math.abs(kh - kapiK) < .01) kapiK = kh; kapi.rotation.y = -1.52 * kapiK * kapiK * (3 - 2 * kapiK) - (vurus > .5 ? Math.max(0, Math.sin(t * 31)) * .008 : 0); if (vurus) vurus = Math.max(0, vurus - dt); kapi.visible = !(kapiK > .5 && kam.position.x > 5 && kam.position.x < 6.7 && kam.position.z > -4.6);   // açık kanat kameranın önünü kapatmasın
     const y = yakinBul(); if (y !== yakinAd) { yakinAd = y; yakin(y); } const isv = y === 'kapi' ? [4.85, KAPI.z] : y === 'koltuk' ? KOLTUK.find(([x, z], i) => !dolu(i) && Math.hypot(ben.x - x, ben.z - z) < 1.05) : gorev === 'dolap' || gorev === 'acik' ? DOLAP : kapiAcik || gorev ? null : [4.85, KAPI.z]; halka.visible = !!isv && koltuk === null; halka2.visible = !masada; halka2.scale.copy(halka.scale); halka3.visible = y !== 'banka'; halka3.scale.copy(halka.scale); if (isv) { halka.position.x = isv[0]; halka.position.z = isv[1] + (y === 'koltuk' ? .5 : 0); halka.scale.setScalar(1 + .12 * Math.sin(t * 4)); }
@@ -219,10 +251,10 @@ export function icKur({yakin, cikti, vazgec}){
     // Arkadaşlar (bahce_online.js): yalnız içeridekiler
     if (typeof ON !== 'undefined') { ON.uzak.forEach((u, k) => { if (!u.ic) return; if (!uzak.has(k)) { const v = kisiKur(bahceGiy(u.ad), onKisa(u.ad), 1, {zemin: 'rgba(20,83,45,.92)', nokta: '#22c55e'}); [v.x, v.z] = u.ic; uzak.set(k, v); } }); uzak.forEach((v, k) => { const u = ON.uzak.get(k); if (!u || !u.ic) { kisiSil(v); uzak.delete(k); return; } const dx = u.ic[0] - v.x, dz = u.ic[1] - v.z, d = Math.hypot(dx, dz), s = d > .04 ? Math.min(d, Math.max(2.4, d * 1.4) * dt) / d : 0, a = yuru(v, v.x + dx * s, v.z + dz * s, dt); const i = KOLTUK.findIndex(([x, z]) => Math.hypot(v.x - x, v.z - z) < .22), h = i >= 0 ? 0 : a; if (h !== undefined) v.yon += aciFark(h - v.yon) * Math.min(1, dt * 9); balonla(v, u.balon && now < u.balon.bitis ? u.balon.yazi : ''); kisiCiz(v, {otur: i >= 0 ? 1 : 0}, t); }); balonla(ben, sozumT > now ? sozum : ON.balon && now < ON.balon.bitis ? ON.balon.yazi : ''); }
     else balonla(ben, sozumT > now ? sozum : '');
-    const gor = kamera(dt); kisiCiz(ben, {otur: oturK, gor, at: vurus > .3 && vurus < 1.5 ? .27 + .035 * Math.sin(t * 31) : null}, t);
+    const gor = kamera(dt); kisiCiz(ben, {otur: oturK, gor, at: alis && alis.t > .7 ? .3 * ara(.7, 1.05, alis.t) - .19 * ara(1.75, 2.2, alis.t) : vurus > .3 && vurus < 1.5 ? .27 + .035 * Math.sin(t * 31) : null}, t);
     kenanAdim(dt, t);
     // Hakan Öğretmen: kapı açılınca gelene, sonra karşısındakine bakar; konuşurken eliyle anlatır
-    const bk = koltuk !== null || odada(ben.x, ben.z) ? Math.atan2(-(ben.x - hakan.x), -(ben.z - hakan.z)) : PI; hakan.yon += aciFark(PI + sinir(aciFark(bk - PI), -.7, .7) - hakan.yon) * Math.min(1, dt * 4); hakan.kon = (hakan.kon || 0) + ((konusuyor && !masada ? 1 : 0) - (hakan.kon || 0)) * Math.min(1, dt * 7); hakan.x = HAKAN[0]; hakan.z = HAKAN[1]; kisiCiz(hakan, {otur: 1, egil: Math.sin(t * 5.2) * .018 * hakan.kon, at: hakan.kon > .05 ? .185 + (.05 + .035 * Math.sin(t * 3.1)) * hakan.kon : null}, t); hakan.ad.visible = odada(ben.x, ben.z) && koltuk === null; kapiEt.visible = bankaEt.visible = !odada(ben.x, ben.z);
+    const bk = koltuk !== null || odada(ben.x, ben.z) ? Math.atan2(-(ben.x - hakan.x), -(ben.z - hakan.z)) : PI; hakan.yon += aciFark(PI + sinir(aciFark(bk - PI), -.7, .7) - hakan.yon) * Math.min(1, dt * 4); hakan.kon = (hakan.kon || 0) + ((konusuyor && !masada ? 1 : 0) - (hakan.kon || 0)) * Math.min(1, dt * 7); hakan.x = HAKAN[0]; hakan.z = HAKAN[1]; kisiCiz(hakan, {otur: 1, egil: Math.sin(t * 5.2) * .018 * hakan.kon - .17 * ara(0, 1, uzatK), at: uzatK > 0 ? .185 + .125 * ara(0, 1, uzatK) : hakan.kon > .05 ? .185 + (.05 + .035 * Math.sin(t * 3.1)) * hakan.kon : null}, t); kagitAdim(dt); hakan.ad.visible = odada(ben.x, ben.z) && koltuk === null; kapiEt.visible = bankaEt.visible = !odada(ben.x, ben.z);
     const w = kap.clientWidth, h = kap.clientHeight, a = w + 'x' + h + 'x' + hiz.oran; if (a !== olcu && w && h) { olcu = a; ren.setPixelRatio(hiz.oran); ren.setSize(w, h, false); kam.aspect = w / h; kam.fov = w < h ? 68 : 58; kam.updateProjectionMatrix(); }
     ren.render(sahne, kam);
   }
@@ -242,21 +274,24 @@ export function icKur({yakin, cikti, vazgec}){
 
   return {
     ac(k, giy, ogretmenMi){
-      kap = k; kap.prepend(tuvalEl); if (dokunmatik) kap.appendChild(joyEl); ben = kisiKur(giy, '', ogretmenMi ? 1.22 : 1.1); hakan = kisiKur({karakter: 'ogr_hakan'}, 'Hakan Öğretmen', 1.24, {zemin: '#1e3a8a'}); hakan.yon = PI; kenan = kisiKur({karakter: 'ogr_guvenlik'}, 'Kenan Abi', 1.2, {zemin: '#1f2937'}); Object.assign(kenan, {x: KENAN[0], z: KENAN[1], yon: SAG, kon: 0}); [ben.x, ben.z] = [0, -.6];
-      acik = true; yon = kamYon = 0; kamEg = .2; kamD = 3; suruk = false; hedef = null; yol = [[0, -3.9]]; kalkT = 1; yakinAd = null; kapiK = 0; kapiAcik = false; vurus = 0; koltuk = null; oturK = 0; masada = false; masaK = dolapK = 0; gorev = null; konusuyor = false; sozumT = 0; olcu = ''; havaT = 0; vx = vz = 0; joySal(); isaret.clear(); hiz.yeni(); son = performance.now(); bolum('iç çizim'); raf = requestAnimationFrame(kare);
+      kap = k; kap.prepend(tuvalEl); if (dokunmatik) kap.appendChild(joyEl); ben = kisiKur(giy, '', ogretmenMi ? 1.22 : 1.1); hakan = kisiKur({karakter: 'ogr_hakan'}, 'Hakan Öğretmen', 1.24, {zemin: '#1e3a8a'}); hakan.yon = PI; kenan = kisiKur({karakter: 'ogr_guvenlik'}, 'Kenan Abi', 1.2, {zemin: '#1f2937'}); Object.assign(kenan, {x: KENAN[0], z: KENAN[1], yon: SAG, kon: 0, yuk: .36}); [ben.x, ben.z] = [0, -.6];
+      acik = true; yon = kamYon = 0; kamEg = .2; kamD = 3; suruk = false; hedef = null; yol = [[0, -3.9]]; kalkT = 1; yakinAd = null; kapiK = 0; kapiAcik = false; vurus = 0; koltuk = null; oturK = 0; masada = false; masaK = dolapK = kamO = uzatK = 0; alis = null; takip = ''; kSozT = 0; gorev = null; konusuyor = false; sozumT = 0; olcu = ''; havaT = 0; vx = vz = 0; joySal(); isaret.clear(); hiz.yeni(); son = performance.now(); bolum('iç çizim'); raf = requestAnimationFrame(kare);
     },
-    kapat(){ if (!acik) return; acik = false; cancelAnimationFrame(raf); [ben, hakan, kenan, ...uzak.values()].forEach(kisiSil); uzak = new Map(); ben = hakan = kenan = null; tuvalEl.remove(); joyEl.remove(); },
+    kapat(){ if (!acik) return; acik = false; cancelAnimationFrame(raf); kagitSil(); alis = null; [ben, hakan, kenan, ...uzak.values()].forEach(kisiSil); uzak = new Map(); ben = hakan = kenan = null; tuvalEl.remove(); joyEl.remove(); },
     yer: () => ben ? [ben.x, ben.z] : [0, -2],
     cal(){ vurus = 1.6; hedef = null; vx = vz = 0; yon = kamYon = SAG; },
     kapiAc(){ kapiAcik = true; const s = balon('Gel!'); s.position.set(5, 2.3, KAPI.z); s.material.depthTest = false; s.scale.multiplyScalar(.9); sahne.add(s); setTimeout(() => etiketSil(s), 1900); },
     otur(){ let i = -1, en = 9; KOLTUK.forEach(([x, z], n) => { const d = Math.hypot(ben.x - x, ben.z - z); if (!dolu(n) && d < en) { en = d; i = n; } }); koltuk = Math.max(0, i); hedef = null; vx = vz = 0; konusuyor = false; },
-    kalk(gonder){ if (koltuk === null) return; const [x] = KOLTUK[koltuk]; koltuk = null; konusuyor = false; kalkT = 0; yol = [[x, -6.5]]; if (gonder) yol.push([6.6, -5.9], [6, -4.48], [4.2, -4.48], [2.4, -4.9]); },
+    // kâğıdı alan masanın önündedir: koltuğun yanından dolaşır
+    kalk(gonder){ if (koltuk === null) return; const [x] = KOLTUK[koltuk]; koltuk = null; konusuyor = false; kalkT = 0; yol = ben.z > -7.45 ? [[x, -6.5]] : x < 8.6 ? [[7.05, -7.55], [7, -6.4]] : [[10.15, -7.55], [10.1, -6.4], [8.6, -5.9]]; if (gonder) yol.push([6.6, -5.9], [6, -4.48], [4.2, -4.48], [2.4, -4.9]); },
+    kagit: kagitKur, al(bitince){ if (koltuk === null || !kagitM) return bitince(); konusuyor = false; alis = {t: 0, bitince}; },
     dur(){ hedef = null; vx = vz = 0; joySal(); },
     danis(){ masada = true; hedef = null; vx = vz = 0; konusuyor = false; },
     // is 'cik': dış kapıya yürünür. gorev: master anahtar öğrencide (dolap, acik, iade)
     ayril(is){ masada = false; konusuyor = false; kalkT = 0; if (is === 'cik') yol = [[-2.4, -1.5], [0, -1], [0, 2.2]]; },
-    gorev(g){ gorev = g; if (g === 'acik') { hedef = null; vx = vz = 0; yon = -SAG; } },
+    gorev(g){ gorev = g; takipT = g === 'iade' ? 15 : 45; if (!g && takip) { takip = 'don'; kYol = []; } if (g === 'acik') { hedef = null; vx = vz = 0; yon = -SAG; } },
+    kovala, tesekkur(y){ kSoz = y; kSozT = 7; },
     konus(a){ konusuyor = a; }, soyle(y){ sozum = y; sozumT = performance.now() + 2600; },
-    deney: {sahne, kam, ren, git(x, z, y = 0){ ben.x = x; ben.z = z; yon = kamYon = y; vx = vz = 0; hedef = null; yol = []; }, kamera(y, e, d){ kamYon = y; kamEg = e; kamHedef = kamD = d; suruk = true; }, ac: () => { kapiAcik = true; kapiK = 1; }, durum: () => ({yer: ben && [ben.x, ben.z], koltuk, oturK, kapiK, kapiAcik, yol: yol.length, bilgi: ren.info.render, oran: hiz.oran})}
+    deney: {sahne, kam, ren, git(x, z, y = 0){ ben.x = x; ben.z = z; yon = kamYon = y; vx = vz = 0; hedef = null; yol = []; }, kamera(y, e, d){ kamYon = y; kamEg = e; kamHedef = kamD = d; suruk = true; }, ac: () => { kapiAcik = true; kapiK = 1; }, durum: () => ({yer: ben && [ben.x, ben.z], koltuk, oturK, kapiK, kapiAcik, yol: yol.length, kenan: kenan && [kenan.x, kenan.z, kenan.yuk, takip], alis: alis && alis.t, yakinAd, bilgi: ren.info.render, oran: hiz.oran})}
   };
 }
