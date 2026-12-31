@@ -1,5 +1,5 @@
-// Jeton Bankası (31 Aralık 2026, kullanıcı istedi): öğrenci bahçedeki bankamatikten arkadaşına jeton gönderir.
-// 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) pencere.js'ten SONRA yükler; bahce.js'te BOLGE banka: öğrenci yanına gelince bankaAc.
+// Jeton Bankası (31 Aralık 2026, kullanıcı istedi): öğrenci okulun girişinde, solda duran lacivert bankamatikten arkadaşına jeton gönderir.
+// 4 İşlem 1 Kelime (5) ve Matematik Dünyası (6) pencere.js'ten SONRA yükler; okulun içinde (okul_ici.js) bankamatiğin yanına gelince bankaAc.
 // Gönderim TEK kayıttır: {name, islem: 'gonder', kime, miktar, ts} (5. sınıfta kumbara, 6. sınıfta dolap düğümü). Gönderenden düşen ile alana gelen aynı kayıttan hesaplanır, yarım kalmış gönderim olmaz.
 // Sayfa şunları tanımlar: bankaKayit() -> kayıtlar, bankaYaz(r) -> Promise, bankaSifre() -> kayıtlı şifre özeti, pinOzet, sifreKapisi, cuzdan, hoca, ogretmen, OGRETMEN, oyuncu, esc, kisaAd, avatar,
 //   bahceKim, bahceGiy, bahceSube, bahceSubeler, bahceSubeAdlari, sesTik, sesJeton, sesYanlis, nota.
@@ -33,11 +33,10 @@ const bmTarih = ts => new Date(ts).toLocaleString('tr-TR', {day: '2-digit', mont
 const bmBip = () => nota(880, 0, .07, 'sine', .06), bmTus = () => nota(1046, 0, .05, 'triangle', .06);
 
 async function bankaAc(){
-  if (bm.kap || !bahce) return;
-  tuslar.clear(); Object.assign(bahce, {hedef: null}); bahce.P.vx = bahce.P.vy = 0;
-  cancelAnimationFrame(bahce.raf); bahce.raf = 0;   // banka açıkken bahçe durur, kapanınca sürer
-  if (!bankaSifre() && !(await sifreKapisi('Henüz şifren yok. Kendine <b>4 rakamlı</b> bir şifre belirle. <b>Dolabım</b>’da, kantinde ve bankamatikte hep bu şifreyi kullanacaksın.'))) { if (bahce && !bahce.raf) bahceSurdur(); return; }
-  if (bm.kap || !bahce) return;
+  if (bm.kap || !oi.acik || document.querySelector('.pen-arka')) return;
+  tuslar.clear(); if (!oi.duz) oi.sahne.dur();
+  if (!bankaSifre() && !(await sifreKapisi('Henüz şifren yok. Kendine <b>4 rakamlı</b> bir şifre belirle. <b>Dolabım</b>’da, kantinde ve bankamatikte hep bu şifreyi kullanacaksın.'))) return;
+  if (bm.kap || !oi.acik) return;
   const k = document.createElement('div'); k.className = 'bm-arka';
   k.innerHTML = `<div class="bm" role="dialog" aria-modal="true" aria-label="Jeton Bankası bankamatiği"><div class="bm-tabela"><span class="jeton-ikon"></span> JETON BANKASI <span class="jeton-ikon"></span></div>
     <div class="bm-cam"><div class="bm-ekran" aria-live="polite"></div></div>
@@ -52,7 +51,6 @@ function bankaKapat(){
   const k = bm.kap; if (!k) return;
   bm.kap = null; removeEventListener('keydown', bmKlavye, true); k.remove(); sesTik();
   if (bm.onceki && bm.onceki.focus) bm.onceki.focus({preventScroll: true});
-  if (bahce && !bahce.raf) bahceSurdur();
 }
 
 const BM_EKRAN = {
@@ -143,9 +141,9 @@ async function bmGonder(){
   bm.yavas = sonuc === 'yavas'; sesJeton(); bmEkran('bitti');
 }
 
-/* ---------- Jeton gelen öğrenciye haber: bahçede yürürken bir kez (bu cihazda) ---------- */
+/* ---------- Jeton gelen öğrenciye haber: bahçede ya da okulun içinde gezerken bir kez (bu cihazda) ---------- */
 function bankaHaber(){
-  if (typeof bahce === 'undefined' || !bahce || !bahce.raf || bahce.P.katildi || !oyuncu || document.querySelector('.pen-arka,.bm-arka')) return;
+  if (typeof bahce === 'undefined' || !bahce || !(bahce.raf || oi.acik) || bahce.P.katildi || !oyuncu || document.querySelector('.pen-arka,.bm-arka,.oi-konus,.oi-bekle')) return;
   const ben = bahceKim(oyuncu), iz = 'banka_gor_' + ben, son = +localStorage.getItem(iz) || Date.now() - 7 * 864e5, l = bankaListe().filter(r => bahceKim(r.kime) === ben && r.ts > son);
   if (!l.length) return;
   localStorage.setItem(iz, Math.max(...l.map(r => r.ts))); tuslar.clear(); sesJeton(); if (typeof jetonGoster === 'function') jetonGoster();

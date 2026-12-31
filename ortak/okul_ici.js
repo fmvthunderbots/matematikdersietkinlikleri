@@ -283,7 +283,7 @@ async function okulaGir(){
   kap.querySelector('.oi-bekle').remove();
   kap.insertAdjacentHTML('beforeend', '<button type="button" class="oi-eylem" hidden></button><button type="button" class="oi-cik">🌳 Bahçeye çık</button>');
   kap.querySelector('.oi-cik').onclick = oiCikis; kap.querySelector('.oi-eylem').onclick = oiEylem;
-  oiIpucu('Solda danışma: Kenan Abi · Sağda müdür yardımcısının odası'); setTimeout(() => oiIz(false), 6000);
+  oiIpucu('Solda danışma: Kenan Abi · Sağda müdür yardımcısının odası · Jeton Bankası arkanda, girişin solunda'); setTimeout(() => oiIz(false), 6000);
 }
 function oiIpucu(yazi){
   if (oi.duz) return; oi.kap.querySelectorAll('.oi-ipucu').forEach(e => e.remove()); const i = document.createElement('div'); i.className = 'oi-ipucu'; i.setAttribute('role', 'status'); i.textContent = yazi; oi.kap.appendChild(i); setTimeout(() => i.remove(), 6500);
@@ -291,8 +291,8 @@ function oiIpucu(yazi){
 // Üç boyut açılamazsa: kapı ve konuşma düz ekranda
 function oiDuz(){
   if (!oi.acik) return; oi.duz = true; oi.kapi = 'kapali'; if (oi.sahne) oi.sahne.kapat();
-  oi.kap.classList.add('oi-duz'); oi.kap.innerHTML = `<div class="oi-kapi"><small>6. Sınıflar Müdür Yardımcısı</small><b>Hakan Öğretmen</b></div><button type="button" class="oi-eylem">✊ Kapıyı çal</button><button type="button" class="oi-eylem oi-danis">💬 Kenan Abi ile konuş</button><button type="button" class="oi-cik">🌳 Bahçeye çık</button>`;
-  oi.kap.querySelector('.oi-cik').onclick = okuldanCik; oi.yakin = 'kapi'; oi.kap.querySelector('.oi-eylem').onclick = oiEylem;
+  oi.kap.classList.add('oi-duz'); oi.kap.innerHTML = `<div class="oi-kapi"><small>6. Sınıflar Müdür Yardımcısı</small><b>Hakan Öğretmen</b></div><button type="button" class="oi-eylem">✊ Kapıyı çal</button><button type="button" class="oi-eylem oi-danis">💬 Kenan Abi ile konuş</button><button type="button" class="oi-eylem oi-banka">${OI_EYLEM.banka}</button><button type="button" class="oi-cik">🌳 Bahçeye çık</button>`;
+  oi.kap.querySelector('.oi-banka').onclick = bankaAc; oi.kap.querySelector('.oi-cik').onclick = okuldanCik; oi.yakin = 'kapi'; oi.kap.querySelector('.oi-eylem').onclick = oiEylem;
   // Düz ekranda dolap ayrı yer değil: aynı düğme önce dolabı açar, sonra anahtarı geri verdirir
   const m = oi.kap.querySelector('.oi-danis'); if (oi.gorev) m.textContent = oi.gorev === 'iade' ? OI_IADE : '🔑 Dolabını aç, eşyanı al';
   m.onclick = () => { if (oi.gorev && oi.gorev !== 'iade') { oiDolapSes(); oi.gorev = 'iade'; return oiDuz(); } if (oi.kapi !== 'kapali') return; oi.kap.querySelectorAll('.oi-kapi,.oi-eylem').forEach(e => e.remove()); oiKonus('kenan'); };
@@ -318,15 +318,17 @@ function okuldanCik(orta){   // orta: gösteri için bahçenin ortasına (kapın
 }
 // Sahne: oyuncu neyin yanında ('kapi' | 'koltuk' | 'danisma' | 'cikis' | null)
 const OI_IADE = '🔑 Anahtarı geri ver', OI_ESYA = ['Matematik kitabım buradaymış!', 'Suluğumu buldum!', 'Defterimi aldım, oh be!', 'Eşofmanım da buradaymış!'];
-const OI_EYLEM = {dolap: '🔑 Dolabını aç', esya: '🎒 Eşyanı al, kapağı kapat', danisma: '💬 Kenan Abi ile konuş', kapi: '✊ Kapıyı çal', koltuk: '🪑 Otur', cikis: '🌳 Bahçeye çık'};
+const OI_EYLEM = {dolap: '🔑 Dolabını aç', esya: '🎒 Eşyanı al, kapağı kapat', danisma: '💬 Kenan Abi ile konuş', kapi: '✊ Kapıyı çal', koltuk: '🪑 Otur', cikis: '🌳 Bahçeye çık', banka: '🏧 Jeton Bankası’nı aç'};
 function oiYakin(y){
   oi.yakin = y; if (y === 'cikis' && oi.cikiyor) return setTimeout(okuldanCik);   // sahne kendi karesini çizerken kapanmasın
   const d = oi.kap && oi.kap.querySelector('.oi-eylem'); if (!d) return;
   d.hidden = !y; if (y) { d.textContent = y === 'danisma' && oi.gorev === 'iade' ? OI_IADE : OI_EYLEM[y]; sesTik(); }
+  if (y === 'banka') setTimeout(bankaAc);   // banka.js: yanına gelince sorusuz açılır; kapatınca düğmesi durur
 }
 function oiEylem(){
   const y = oi.yakin, d = oi.kap.querySelector('.oi-eylem'); d.blur();
   if (y === 'cikis') return oiCikis();
+  if (y === 'banka') return bankaAc();
   if (y === 'dolap') { oiDolapSes(); return oiGorev('acik'); }
   if (y === 'esya') { nota(300, .3, .09, 'triangle', .14); oi.sahne.soyle(OI_ESYA[Math.floor(Math.random() * OI_ESYA.length)]); oiGorev('iade'); return oiIpucu('Anahtarı danışmadaki Kenan Abi\'ye geri ver'); }
   if (y === 'koltuk') { d.hidden = true; oi.sahne.otur(); return oiKonus('hakan'); }
@@ -409,7 +411,7 @@ if (typeof document !== 'undefined') {
 @keyframes oiKagit{from{opacity:0;transform:translateY(60px) rotate(-10deg) scale(.5)}}
 .oi-kagit>b{display:block;margin-bottom:6px;color:var(--r);font-size:17px}.oi-kagit div small{display:block;color:#64748b;font-size:11px}.oi-kagit p{margin:7px 0;padding:7px 0;border-top:1px dashed #cbbf98;border-bottom:1px dashed #cbbf98;font-size:16px}
 .oi-alt{display:flex;justify-content:space-between;align-items:end;gap:8px;font-size:12px;color:#475569}.oi-alt i{white-space:nowrap;font:italic 700 15px "Segoe Script","Bradley Hand",cursive;color:#1e3a8a;transform:rotate(-4deg)}.oi-oyun{display:block;margin-top:6px;text-align:center;color:#94a3b8;font-size:11px}
-.oi-duz{background:linear-gradient(180deg,#4b5a78 0 70%,#c9bda6 70%)}.oi-danis{bottom:auto;top:14px}.oi-anahtar{position:absolute;left:12px;top:12px;padding:6px 13px;border-radius:999px;background:#fef3c7;border:2px solid #d97706;color:#7c2d12;font-size:14px;pointer-events:none}.oi-sohbet .oi-anahtar{display:none}.oi-buyuk{position:absolute;left:50%;top:3%;height:58%;aspect-ratio:1;transform:translateX(-50%)}.oi-buyuk svg{display:block;width:100%;height:100%}.oi-kapi{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(210px,46%);height:62%;display:grid;place-items:center;align-content:center;gap:4px;border-radius:6px 6px 0 0;background:#2f333b;border:8px solid #aeb4bd;border-bottom:0;color:#fff;text-align:center}.oi-kapi small{color:#cbd5e1}.oi-kapi i{padding:6px 16px;border-radius:14px;background:#fff;color:#0f172a;font-style:normal}
+.oi-duz{background:linear-gradient(180deg,#4b5a78 0 70%,#c9bda6 70%)}.oi-danis{bottom:auto;top:14px}.oi-banka{bottom:auto;top:74px}.oi-anahtar{position:absolute;left:12px;top:12px;padding:6px 13px;border-radius:999px;background:#fef3c7;border:2px solid #d97706;color:#7c2d12;font-size:14px;pointer-events:none}.oi-sohbet .oi-anahtar{display:none}.oi-buyuk{position:absolute;left:50%;top:3%;height:58%;aspect-ratio:1;transform:translateX(-50%)}.oi-buyuk svg{display:block;width:100%;height:100%}.oi-kapi{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(210px,46%);height:62%;display:grid;place-items:center;align-content:center;gap:4px;border-radius:6px 6px 0 0;background:#2f333b;border:8px solid #aeb4bd;border-bottom:0;color:#fff;text-align:center}.oi-kapi small{color:#cbd5e1}.oi-kapi i{padding:6px 16px;border-radius:14px;background:#fff;color:#0f172a;font-style:normal}
 @media (pointer:coarse){.oi-joy{display:block}.oi-sohbet .oi-joy{display:none}.oi-acik:not(.oi-sohbet) .bo-kutu{left:140px}}
 @media (max-width:767px),(max-height:560px){.oi-anahtar{left:8px;top:64px;font-size:12px}.oi-cik{right:8px;bottom:8px;padding:7px 11px;font-size:12px!important;border-width:2px}.oi-joy{width:96px;height:96px}.oi-eylem{bottom:64px;padding:11px 20px;font-size:16px!important}.oi-konus{gap:9px;padding:9px 11px;bottom:8px;width:calc(100% - 16px)}.oi-yuz{width:48px;height:48px;border-width:2px}.oi-yuz span{font-size:22px}.oi-soz{font-size:15px;margin:2px 0 7px}.oi-cevap{gap:5px}.oi-cevap button{padding:7px 10px;font-size:13px!important}.oi-kagit{right:2%;top:2%;width:min(270px,76%);padding:7px 11px 5px;border-top-width:6px;font-size:13px}.oi-kagit div small{display:inline;margin-right:6px}.oi-kagit p{font-size:13px;line-height:1.3;margin:3px 0;padding:3px 0}.oi-kagit>b{font-size:14px;margin-bottom:2px}.oi-alt{font-size:11px}.oi-alt i{font-size:13px}.oi-oyun{margin-top:2px;font-size:10px}}
 @media (pointer:coarse) and (max-width:767px),(pointer:coarse) and (max-height:560px){.oi-acik:not(.oi-sohbet) .bo-kutu{left:8px;padding-left:110px}}
