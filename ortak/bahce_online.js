@@ -83,6 +83,7 @@ function onGeldi(s){
     u = {ad: v.ad, el: null, st: v.st || 0}; ON.uzak.set(s.key, u);
     if (Date.now() - ON.basla > 3000 && !ON.duyurulan.has(s.key)) { ON.duyurulan.add(s.key); bildir(`🟢 ${onKisa(v.ad)} bahçeye geldi!`, 'iyi'); }
   }
+  u.ic = typeof oiYerOku === 'function' ? oiYerOku(+v.x, +v.y) : null;   // okulun içindeyse oradaki yeri (okul_ici.js); bahçede görünmez
   [u.x, u.y] = onOku(Math.min(1, Math.max(0, +v.x || 0)), Math.min(1, Math.max(0, +v.y || 0))); u.ts = v.ts || 0;
   if (v.st && v.st !== u.st) { u.st = v.st; const yazi = sozOku(v.k); if (onSaat() - v.st < 8000 && yazi) { u.balon = onBalon(yazi); onGecmis(v.ad, yazi, false); } }
 }
@@ -214,7 +215,7 @@ function onCiz(B, now){
     if (yuru) { const v = Math.min(d, Math.max(b * 3.6, d * 1.5) * dt); u.px += dx / d * v; u.py += dy / d * v; if (Math.abs(dx) > 2) u.sola = dx < 0; }
     u.el.classList.toggle('yuru', yuru); u.el.classList.toggle('sola', !!u.sola);
     u.el.style.transform = `translate(${u.px - b / 2}px, ${u.py - b * 1.1}px)`; u.el.style.zIndex = Math.round(u.py);
-    balonGoster(u.el, u.balon, now);
+    u.el.classList.toggle('bo-gizli', !!u.ic); balonGoster(u.el, u.balon, now);
   });
   B.ogr.forEach(o => { if (!o.ben && o.el) o.el.classList.toggle('bo-gizli', acik.has(o.ad)); });   // aynı kişinin bahçede dolaşan kopyası gizlenir
   balonGoster(B.P.el, ON.balon, now);

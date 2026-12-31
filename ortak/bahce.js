@@ -77,11 +77,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @media (prefers-reduced-motion:reduce){.ogr .kr-isik,.ogr .kr-yildiz b,.bh-ampul,.bh-parilti,.bh-kardan.bh-pop svg{animation:none}.ogr .kr-yildiz{display:none}}
 </style>`);
 // Oyuncu için katılınabilir yerler: sahalar ve park aletleri
-const BOLGE = {salincak: [PKX(.065), PKY(.3), PKX(.175), PKY(.47)], kaydirak: [PKX(.18), PKY(.3), PKX(.28), PKY(.45)], tahterevalli: [PKX(.28), PKY(.37), PKX(.39), PKY(.47)]};
+const BOLGE = {salincak: [PKX(.065), PKY(.3), PKX(.175), PKY(.47)], kaydirak: [PKX(.18), PKY(.3), PKX(.28), PKY(.45)], tahterevalli: [PKX(.28), PKY(.37), PKX(.39), PKY(.47)], okul: [.46, .2, .54, .262]};   // okul: kapının önü (okul_ici.js)
 const SORU = {basket: ['🏀', 'Basket oynamak ister misin?'], voleybol: ['🏐', 'Voleybol oynamak ister misin?'], futbol: ['⚽', 'Futbol oynamak ister misin?'],
   kartopu: ['❄️', 'Kar topu oynamak ister misin?'], kardan: ['⛄', 'Kardan adam yapmak ister misin?'], paten: ['⛸️', 'Buz pateni yapmak ister misin?'],
   kizak: ['🛷', 'Kızakla kaymak ister misin?'],
-  salincak: ['🛝', 'Salıncakta sallanmak ister misin?'], kaydirak: ['🛝', 'Kaydıraktan kaymak ister misin?'], tahterevalli: ['⚖️', 'Tahterevalliye binmek ister misin?']};
+  salincak: ['🛝', 'Salıncakta sallanmak ister misin?'], kaydirak: ['🛝', 'Kaydıraktan kaymak ister misin?'], tahterevalli: ['⚖️', 'Tahterevalliye binmek ister misin?'], okul: ['🏫', 'Okula girmek ister misin?']};
 let bahce = null;
 function bolgeBul(fx, fy){
   for (const k of ['basket', 'voleybol', 'futbol', 'kartopu', 'kardan', 'paten', 'kizak']) { const [x0, y0, x1, y1] = ALAN[k]; if (fx > x0 && fx < x1 && fy > y0 + YER.soruPay && fy < y1) return k; }
@@ -767,6 +767,7 @@ async function noelKonus(B){
 $('bhHayir').onclick = () => { if (bahce) bahce.P.reddedilen = bahce.P.bolge; soruKapat(); };
 $('bhEvet').onclick = () => { if (bahce && bahce.P.bolge) katil(bahce.P.bolge); soruKapat(); };
 function katil(k){
+  if (k === 'okul') return okulaGir();   // okul_ici.js
   const B = bahce, o = B.P, {W, H} = B, Pk = B.park;
   tuslar.clear(); B.hedef = null; o.vx = o.vy = 0;
   // Yer doluysa oradaki arkadaş kalkıp gezinti yoluna çıkar: bahçedekiler hiç kalkmadığı için yoksa sıra hiç gelmezdi.

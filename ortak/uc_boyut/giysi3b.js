@@ -139,11 +139,11 @@ const YAKA = (() => {
     papyon: (t, B) => { const y = B.boyun - .015, z = on(B, 0, y) - .035, [rx, rz] = B.yuzey(B.boyun); t.halka(1, .06, '#a4161a', B.boyun).scale.set(rx + .008, rz + .008, .2);
       [1, -1].forEach(s => { const m = t.parca(new THREE.SphereGeometry(1, 16, 12), '#ef233c', s * .07, y, z); t.buk(m, v => { const q = (v.x * s + 1) / 2; v.y *= .35 + q * .75; v.z *= .6 + .4 * q; v.y += Math.sin(v.y * 7) * .03; }); m.scale.set(.068, .058, .028); m.rotation.y = s * .22; });
       const d = t.parca(new THREE.SphereGeometry(1, 12, 10), '#a4161a', 0, y, z - .012); d.scale.set(.026, .032, .026); },
-    kravat: (t, B) => { const [rx, rz] = B.yuzey(B.boyun), y0 = B.boyun - .01, L = B.kuyruk * .95; t.halka(1, .06, '#2563eb', B.boyun).scale.set(rx + .006, rz + .006, .18);
+    kravat: (t, B, [r1, r2, r3] = ['#2563eb', '#3a86ff', '#bfdbfe']) => { const [rx, rz] = B.yuzey(B.boyun), y0 = B.boyun - .01, L = B.kuyruk * .95; t.halka(1, .06, r1, B.boyun).scale.set(rx + .006, rz + .006, .18);
       const s = new THREE.Shape(); [[-.02, 0], [.02, 0], [.045, -L * .82], [0, -L], [-.045, -L * .82]].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); s.closePath();
       const oturt = (v, d) => { v.z += on(B, v.x, y0 + v.y - .03) - d; v.y += y0 - .03; };
-      const N = 12; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N, w = q => q < .84 ? .02 + .027 * q / .84 : .047 * (1 - q) / .16, geo = new THREE.BoxGeometry(1, L / N, .012); t.buk(t.parca(geo, i % 4 === 2 ? '#bfdbfe' : '#3a86ff', 0, 0, 0), v => { const ust = v.y > 0; v.x *= 2 * w(ust ? a : b); v.y = -(ust ? a : b) * L; oturt(v, .016); }); }
-      const d = t.parca(new THREE.CylinderGeometry(.034, .022, .05, 4), '#1d4ed8', 0, y0 - .02, on(B, 0, y0 - .02) - .022); d.rotation.y = PI / 4; d.scale.z = .7; },
+      const N = 12; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N, w = q => q < .84 ? .02 + .027 * q / .84 : .047 * (1 - q) / .16, geo = new THREE.BoxGeometry(1, L / N, .012); t.buk(t.parca(geo, i % 4 === 2 ? r3 : r2, 0, 0, 0), v => { const ust = v.y > 0; v.x *= 2 * w(ust ? a : b); v.y = -(ust ? a : b) * L; oturt(v, .016); }); }
+      const d = t.parca(new THREE.CylinderGeometry(.034, .022, .05, 4), r1 === '#2563eb' ? '#1d4ed8' : r1, 0, y0 - .02, on(B, 0, y0 - .02) - .022); d.rotation.y = PI / 4; d.scale.z = .7; },
     atki: (t, B) => atki(t, B, ['#f77f00', '#f77f00', '#fcbf49'], ['#fcbf49', 4]),
     kisatki: (t, B) => atki(t, B, ['#dc2626', '#16a34a'], ['#16a34a', 3]),
     pi: (t, B) => { const [y, z] = zincir(t, B, .16, .007, '#d4a017'); pi(t, madalyon(t, B, y, z, .062, '#d4a017', '#ffffff'), '#7c3aed', 1.15); },
@@ -152,11 +152,17 @@ const YAKA = (() => {
     rozet: (t, B) => { const x = -.085, y = B.boyun - (B.omuz ? -.02 : .14), z = on(B, x, y), k = t.grupla(x, y, z - .008); k.rotation.y = .42; t.don(t.silindir(.052, .018, '#d97706', 0, 0, 0, k, .052, 24), PI / 2); t.don(t.silindir(.043, .012, '#facc15', 0, 0, -.006, k, .043, 24), PI / 2); t.kabart(t.yildiz(.032, .014), .008, '#ffffff', 0, 0, -.015, k, .002); },
     madalya: (t, B) => { const [y, z] = zincir(t, B, .17, .013, '#e63946'), k = madalyon(t, B, y + .01, z, .068, '#d4a017', '#ffd166'); t.kutu(.013, .06, .008, '#8a5a00', 0, 0, 0, k); t.kutu(.034, .011, .008, '#8a5a00', 0, -.027, 0, k); t.don(t.kutu(.022, .01, .008, '#8a5a00', .009, .024, 0, k), 0, 0, .7); },
     mont: (t, B) => { [.52, .61, .7, .79, .87].forEach((y, i) => { const [rx, rz] = B.yuzey(y); t.halka(1, .32, i % 2 ? '#1e3a5f' : '#22426b', y).scale.set(rx + .012, rz + .012, .17); }); const [rx, rz] = B.yuzey(B.boyun); t.halka(1, .4, '#22426b', B.boyun - .01).scale.set(rx + .02, rz + .02, .14); },   // şişme mont (Aydın Abi)
+    takim: (t, B) => {   // siyah takım, beyaz gömlek, gri-mor kravat, yakada rozet (Hakan Öğretmen)
+      const ust = B.boyun - .005, alt = .66, en = y => .1 * (y - alt) / (ust - alt) + .004;
+      t.buk(t.parca(new THREE.PlaneGeometry(2, 1, 8, 10), '#ffffff', 0, 0, 0), v => { const y = alt + (v.y + .5) * (ust - alt); v.x *= -en(y); v.z = on(B, v.x, y) - .004; v.y = y; });
+      [1, -1].forEach(s => { t.boru([0, .33, .66, 1].map(k => { const y = alt + k * (ust - alt), x = s * (en(y) + .012); return [x, y, on(B, x, y) - .006]; }), [.008, .02, .026, .016], '#0b0d12', {adim: 12, n: 7}); });
+      YAKA.kravat(t, B, ['#5b5870', '#6d6a86', '#7f7c98']); const [rx, rz] = B.yuzey(B.boyun); t.halka(1, .1, '#ffffff', B.boyun + .008).scale.set(rx + .003, rz + .003, .2);
+      const x = -.105, y = .85; t.kure(.011, '#d4a017', x, y, on(B, x, y) - .02); },
     cingirak: (t, B) => { const [y, z] = zincir(t, B, .12, .012, '#dc2626'); [-1, 0, 1].forEach(s => { const x = s * .062, Y = y - .028 + Math.abs(s) * .014, Z = z - .012 + Math.abs(s) * .012; t.kure(.029, '#facc15', x, Y, Z); t.don(t.parca(new THREE.TorusGeometry(.0295, .003, 5, 18), '#ca8a04', x, Y, Z), PI / 2); t.kutu(.005, .02, .008, '#78350f', x, Y - .016, Z - .024); });
       [1, -1].forEach(s => { const m = t.parca(new THREE.SphereGeometry(1, 10, 7), '#16a34a', s * .03, y + .018, z - .016); m.scale.set(.032, .017, .012); m.rotation.z = s * .35; }); }
   };
 })();
-export const KENDI_YAKA = {ins_kral: 'kral', ins_kralice: 'kral', ogr_aydin: 'mont'};
+export const KENDI_YAKA = {ins_kral: 'kral', ins_kralice: 'kral', ogr_aydin: 'mont', ogr_hakan: 'takim'};
 
 const PELERIN = (() => {
   // Kumaş pelerin: omuzlardan iner, aşağıda açılır ve kıvrılır; dışı ve astarı ayrı renk. sus(nokta): süsleri yüzeye koyar

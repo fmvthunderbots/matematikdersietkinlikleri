@@ -8,7 +8,7 @@ export const ALAN = {   // [x0, z0, x1, z1]
   futbol: [-23.5, 20.6, -6.5, 31.6], paten: [4.5, 20.8, 17.5, 31.2], kartopu: [-23.5, 8.2, -11.8, 17.6],
   kardan: [6, 8.8, 16, 17.6], kizak: [-31.7, 21, -25.4, 35.8]};
 export const PARK = {sal: {x: [21, 23], z: 32.9, ust: 2.45, ip: 1.9}, kay: {dip: [25.7, 32.4], tepe: [26.5, 32.4], son: [30.6, 32.4], yuk: 1.75}, tah: {x: 27.2, z: 36.8, kol: 1.75, orta: .62}};
-export const BOLGE = {salincak: [19.6, 31.2, 24.6, 35.2], kaydirak: [25, 31, 31.4, 34], tahterevalli: [24.9, 35.5, 29.6, 38.4]};
+export const BOLGE = {salincak: [19.6, 31.2, 24.6, 35.2], kaydirak: [25, 31, 31.4, 34], tahterevalli: [24.9, 35.5, 29.6, 38.4], okul: [-10, .8, -6, 2.5]};
 export const GEZI_YOL = [[-15, 1.3, 9, 3.4], [-5, 19.6, 3.4, 33.4], [-10.6, 8.5, -5.6, 19], [2.8, 10, 5.4, 19], [-24, 18.2, -5, 19.9], [3.4, 18.4, 30, 20.2], [-23, 32.8, 17, 34.2]];
 export const KANTIN = [10.4, 3.2, 14.6, 5.8], KANTIN_KAPI = [12.5, 7];
 export const SINIR = [-31.4, .9, 31.2, 39.2];

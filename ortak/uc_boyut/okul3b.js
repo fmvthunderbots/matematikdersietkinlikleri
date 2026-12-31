@@ -37,7 +37,7 @@ const saha = (en, boy, ciz) => tuval(1024, Math.round(1024 * boy / en), (g, w, h
 const cizgi = (g, m, kalin = .07) => { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = kalin * m; };
 
 // Okul meşalesi (duvardaki gümüş amblem): beş alev, tabak ve sap
-function mesale(g, x, y, s, renk, yil){
+export function mesale(g, x, y, s, renk, yil){
   g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = renk;
   [[-38, 12, 34, -8], [-20, 2, 52, -5], [0, 0, 62, 0], [20, 2, 52, 5], [38, 12, 34, 8]].forEach(([dx, dy, b, e]) => { g.beginPath(); g.moveTo(dx * .7, 14); g.bezierCurveTo(dx - 13 + e, dy - 8, dx + 11 + e, -b * .55, dx + e * 1.6, -b + dy); g.bezierCurveTo(dx + 17 + e, -b * .5 + dy, dx + 11, -4, dx * .7 + 5, 14); g.fill(); });
   g.beginPath(); g.moveTo(-46, 20); g.lineTo(46, 20); g.quadraticCurveTo(38, 46, 10, 50); g.lineTo(-10, 50); g.quadraticCurveTo(-38, 46, -46, 20); g.fill();
@@ -45,7 +45,7 @@ function mesale(g, x, y, s, renk, yil){
   if (yil) { g.fillStyle = yil; g.font = `800 20px ${YAZI}`; g.textAlign = 'center'; g.fillText('1885', 0, 41); }
   g.restore();
 }
-function bayrakCiz(g, w, h){   // Türk bayrağı: yükseklik G, en 1,5G (2B bahçedeki ölçüler)
+export function bayrakCiz(g, w, h){   // Türk bayrağı: yükseklik G, en 1,5G (2B bahçedeki ölçüler)
   const G = h; g.fillStyle = '#e30a17'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.arc(.5 * G, .5 * G, .25 * G, 0, 7); g.fill(); g.fillStyle = '#e30a17'; g.beginPath(); g.arc(.5625 * G, .5 * G, .2 * G, 0, 7); g.fill();
   g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI + i * Math.PI / 5, q = (i % 2 ? .382 : 1) * .125 * G; g.lineTo(.7312 * G + q * Math.cos(a), .5 * G + q * Math.sin(a)); } g.fill();
 }

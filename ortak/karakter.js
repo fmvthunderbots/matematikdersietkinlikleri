@@ -282,7 +282,9 @@ Object.assign(ESYA, {
   ogr_rob3: {id:'ogr_rob3', kat:'karakter', c:'#059669', c2:'#065f46'},
   // Bahçe görevlileri (satılmaz, bahçede yerinde durur: bahce.js gorevli)
   ogr_aydin: {id:'ogr_aydin', kat:'karakter', c:'#1e3a5f', c2:'#13284a'},
-  ogr_guvenlik: {id:'ogr_guvenlik', kat:'karakter', c:'#1f2937', c2:'#111827'}
+  ogr_guvenlik: {id:'ogr_guvenlik', kat:'karakter', c:'#1f2937', c2:'#111827'},
+  // Okulun içinde, odasında (okul_ici.js)
+  ogr_hakan: {id:'ogr_hakan', kat:'karakter', c:'#2b2e37', c2:'#15171d'}
 });
 // Misafir öğrenciler: şubesi olmayan, iki sayfaya da girebilen öğrenciler. Veritabanında students_misafir = {"Ad Soyad": "ogr_rob1"} (ad koda yazılmaz).
 // Öğretmen gibi sıralamada ayrı kutuda durur ve bahçede şube seçer. Jetonda öğrenci gibidir: iki sayfanın her birinde MISAFIR_JETON ile başlar, kazanır, harcar. Ayarlar'ı açamaz; öğretmen hakkı sayfadaki hoca() ile sorulur.
@@ -531,6 +533,10 @@ Object.assign(KARAKTER_CIZ, {
       [[138, 157], [154, 173], [170, 191]].map(([a, b]) => `<rect x="59" y="${a}" width="82" height="${b - a}" rx="9" fill="#22426b" stroke="#0b1a30" stroke-width="1.5"/>`).join('') +
       '<path d="M100 138 V191" stroke="#94a3b8" stroke-width="2.5"/><path d="M80 134 Q100 150 120 134 L122 142 Q100 158 78 142Z" fill="#22426b" stroke="#0b1a30" stroke-width="1.5"/>',
     bas: '<path d="M70 108 Q72 140 100 142 Q128 140 130 108 Q126 130 100 132 Q74 130 70 108Z" fill="#3a3330" opacity=".18"/><path d="M86 116 Q100 111 114 116 Q100 120 86 116Z" fill="#3a3330" opacity=".24"/><path d="M72 70 Q86 60 100 62 M104 60 Q120 60 130 72" stroke="#f1f0ec" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'}),
+  // Hakan Öğretmen (6. sınıflar müdür yardımcısı): kısa kır saç, siyah takım elbise, beyaz gömlek, gri-mor kravat, yakasında rozet
+  ogr_hakan: c2 => INSAN(c2, {cins: 'erkek', ten: 1, sac: '#7c7977', bicim: 0}, {kol: '#1e2027', alt: '#15171d',
+    govde: KENDI_ESYA('yaka', '<path d="M86 137 L100 176 L114 137 Z" fill="#fff"/><path d="M96 142 h8 l-1.5 5 l3 17 l-5.5 8 l-5.5 -8 l3 -17z" fill="#6d6a86"/><path d="M86 137 L80 150 L88 153 L99 178 M114 137 L120 150 L112 153 L101 178" stroke="#0b0d12" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="120" cy="158" r="2.2" fill="#d4a017"/>'),
+    bas: '<path d="M62 102 Q60 88 66 80 L72 84 Q67 92 68 100Z M138 102 Q140 88 134 80 L128 84 Q133 92 132 100Z" fill="#a8a4a0"/><path d="M76 92 Q84 87 92 91 M108 91 Q116 87 124 92" stroke="#4a4340" stroke-width="3" fill="none" stroke-linecap="round"/>'}),
   // Güvenlik görevlisi: koyu özel güvenlik üniforması, göğüste GÜVENLİK yazısı, omuz apoletleri
   ogr_guvenlik: c2 => INSAN(c2, {cins: 'erkek', ten: 2, sac: 0, bicim: 0}, {kol: '#111827', alt: '#0b1220',
     govde: '<path d="M88 137 L100 149 L112 137" stroke="#e5e7eb" stroke-width="2.5" fill="none"/><path d="M70 142 h12 M118 142 h12" stroke="#94a3b8" stroke-width="3"/>' +
