@@ -25,8 +25,15 @@ test('konuşma: sözler kısa, cevaplar farklı, kâğıt türleri var, MEB söz
 });
 test('dersin huzurunu bozan: her açılıştan söylenir, uyarılmadan kâğıt yok, her yol uyarı kâğıdıyla biter', () => {
   for (const a of kisi.hakan.acilis) assert.ok(H[a].cevap.some(c => c[1] === 'ders'), a + ': söylenemiyor');
-  const gez = (ad, adim) => { const d = H[ad]; if (d.cevap) return d.cevap.forEach(c => gez(c[1], adim + 1)); assert.ok(adim >= 2, ad + ': uyarı konuşması yok'); assert.strictEqual(d.kagit && d.kagit[0], 'uyari', ad); assert.ok(d.veda, ad); };
+  const gez = (ad, adim) => { const d = H[ad]; if (d.cevap) return d.cevap.forEach(c => gez(c[1], adim + 1)); assert.ok(adim >= 2, ad + ': uyarı konuşması yok'); if (ad !== 'din_temiz') assert.strictEqual(d.kagit && d.kagit[0], 'uyari', ad); assert.ok(d.veda, ad); };
   gez('ders', 0);
+});
+test('"ben yapmadım" diyene hemen inanılmaz: aklanan en az üç soruya cevap verir, ötekilere uyarı kâğıdı; ikisi de var', () => {
+  for (const bas of ['uyari_degil', 'ders_inkar', 'ders_celiski']) {
+    let temiz = 0, uyari = 0; const gez = (ad, soru) => { const d = H[ad]; if (d.cevap) return d.cevap.forEach(c => gez(c[1], soru + 1)); if (d.kagit) { assert.strictEqual(d.kagit[0], 'uyari', ad); uyari++; } else { assert.ok(soru >= 3, ad + ': çabuk inandı'); temiz++; } };
+    gez(bas, 0); assert.ok(temiz && uyari > temiz, bas);
+  }
+  for (const [ad, d] of Object.entries(H)) for (const [yazi, git] of d.cevap || []) if (/bir şey yapmadım|^Ben yapmadım/.test(yazi)) assert.ok(['uyari_degil', 'ders_inkar', 'ders_celiski'].includes(git), ad + ': ' + yazi);
 });
 test('Kenan Abi: izin kâğıdı olmadan telefon da çıkış da yok, kâğıtla var; kâğıdı yalnız Hakan Öğretmen verir', () => {
   const gor = izin => { const l = new Set(), gez = ad => { if (l.has(ad)) return; l.add(ad); const c = (G[ad].cevap || []).filter(([, , k]) => !k || (k[0] === '!' ? !izin.includes(k.slice(1)) : izin.includes(k))); assert.ok(!G[ad].cevap || c.length, ad + ': cevapsız kaldı'); c.forEach(x => gez(x[1])); }; kisi.kenan.acilis.forEach(gez); return [...l].map(a => G[a]); };
