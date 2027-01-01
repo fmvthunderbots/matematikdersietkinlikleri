@@ -179,8 +179,8 @@ export function karakter3B(giy){
         top(kurabiye ? c2 : '#334155', 0, -.45, -.03, .09, .06, .13, 0, 0, p);
         bacaklar.push({p, s});
       });
-      kol(1, .29, .93, .065, .24, kolR, eldiven, .075);
-      const elSol = kol(-1, .29, .93, .065, .24, kolR, eldiven, .075);
+      kol(1, .25, .9, .065, .24, kolR, eldiven, .075);   // omuz gövdeye değer (önce .29, .93: kol havada duruyordu, kullanıcı 1 Ocak 2027)
+      const elSol = kol(-1, .25, .9, .065, .24, kolR, eldiven, .075);
       if (!kurabiye) cift(s => id === 'ins_elf' ? koni(ten, .05, .16, s * .27, 1.2, 0, 0, s * -1.1) : top(ten, s * .245, 1.13, 0, .05, .06, .04));
       // Saç: üst kapak + arka yarım küre; biçime göre ek parçalar. Ninja: saç yerine başlık.
       const sacGizli = /saclarGizli: true/.test(kaynak), h = sacGizli ? kolR : gor.h;
