@@ -87,7 +87,8 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   Yazma yürürken en çok saniyede bir, dururken 25 sn'de bir; yalnız kendi şuben dinlenir. Kural `database.rules.json` `bahce_online` (herkesin yazıp silebildiği tek düğüm; dosyada matemon kart kuralının canlıdaki hali de var). `?yerel=1`/`?test=1` hiçbir şey yazmaz.
   Testler: `node --test ortak/ oyunlar/matematik_dunyasi/` (`*.test.js` web.app'e yüklenmez).
 - `oyunlar/matematik_dunyasi/`: 6. sınıfların okul dünyası. Jeton = 6. sınıf oyunlarının puanları (`jeton.js`
-  `OYUNLAR`; yeni 6. sınıf oyunu skor kaydediyorsa oraya bir satır ekleyin). Kantinde eşya alınır, bahçede gezilir.
+  `OYUNLAR`; yeni 6. sınıf oyunu skor kaydediyorsa oraya bir satır ekleyin; tipik puan değişecekse geçmiş jetonlar değişmesin diye `yeni: [tarih, tipik]` yazılır,
+  ör. Aralarında Asal Kutup 1 Ocak 2027 18:00'den sonra 2500, önce 850). Kantinde eşya alınır, bahçede gezilir.
   Kayıtlar `scores_matdunya_dolap` (al/giy/hediye) ve `scores_matdunya_sifre` (öğrencinin ilk alışverişte koyduğu şifrenin
   SHA-256 özeti; adın ilk kaydı geçerli). Şifresini unutan öğrenciye öğretmen bahçedeki ⚙️ Ayarlar'dan yeni şifre koyar
   (`{sifirlayan: öğretmen}` kaydı öncekileri geçer). Ayarlar ayrıca herkesin kazandığı/harcadığı/kalan jetonunu gösterir.
@@ -110,7 +111,8 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   kumbara, şifre değiştirme; şifre sütunu gizli başlar). Denemek için `?test=1` (veritabanına bağlanmaz).
   Eski 5. sınıf oyunları da (Zihinden Çarpma, Geombala, Kutuplarda Geometri, Cumhuriyet Ekspresi, Yazılı Arenası, Galaksi Kuryesi, Zeka Oyunları `?sinif=5`)
   bireysel oyun bitince aynı kumbaraya puan/10 jeton yatırır: `ortak/jeton_bilgi.js` `jetonYatir(ad, puan, oyun)`; ad `students_grade_5` yazımına çevrilir, listede olmayana yazılmaz.
-  Yazılı Arenası da puan/10 (tipik oyun ~1700 jeton; kullanıcı 25 Aralık 2026'da onayladı). Grup modu jeton vermez.
+  Yazılı Arenası da puan/10, ama 1 Ocak 2027'den beri oyun başı en çok 500 (önce tipik oyun ~1700 veriyordu). Cumhuriyet Ekspresi ×12, Kutuplarda Geometri ×10,
+  Zeka Oyunları ve Yazılı Zirvesi ×3 (ikisi de en çok 500): oyun başı 16-66 veriyorlardı, tipik ~200 olsun (kullanıcı istedi; `jeton_bilgi.js` `KAT5`, zirvede `jetonHesap`). Kumbara kaydı sabit, yalnız yeni oyunlar. Grup modu jeton vermez.
   Düello (kullanıcı 1 Ocak 2027'de istedi, Ondalık Rallisi'ndeki gibi): 5 ve 6. sınıfta düellosu olan her oyunda iki öğrenci şubeden kendi adını seçer
   (`ortak/duello_sec.js` `duelloSecici(kutu, sınıf, renkler)`, adlar `students_grade_<5|6>_siniflar`), oyun sonunda ikisinin puanı da kendi adıyla oyunun
   normal düğümüne yazılır (0 puan yazılmaz): ikisi de jeton kazanır, haftalık yapıya sayılır; 5. sınıfta ikisine de `jetonYatir`. `jeton_bilgi.js` iki kaydı tek yazıda adlarıyla gösterir.

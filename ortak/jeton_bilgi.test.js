@@ -22,10 +22,10 @@ function kur(firebaseVar = true){
 test('puanın onda biri, öğrencinin 5. sınıf listesindeki yazımıyla kumbaraya girer', async () => {
   const {window, yazilan, el} = kur();
   await window.jetonYatir('  ışık  deneme ', 2000, 'geombala');
-  await window.jetonYatir('İPEK SU ÖRNEK', 17129, 'arena');
+  await window.jetonYatir('İPEK SU ÖRNEK', 17129, 'galaksi');
   assert.deepEqual(yazilan.map(([d, {ts, ...r}]) => [d, r]), [
     ['scores_4islem1kelime_kumbara', {name: 'Işık DENEME', islem: 'yatir', miktar: 200, oyun: 'geombala'}],
-    ['scores_4islem1kelime_kumbara', {name: 'İpek Su ÖRNEK', islem: 'yatir', miktar: 1713, oyun: 'arena'}]]);
+    ['scores_4islem1kelime_kumbara', {name: 'İpek Su ÖRNEK', islem: 'yatir', miktar: 1713, oyun: 'galaksi'}]]);
   assert.match(el.innerHTML, /\+1713 jeton/); assert.match(el.innerHTML, /4 İşlem 1 Kelime/);
 });
 test('sıfır, eksi ve bozuk puana, listede olmayan ada jeton yazılmaz', async () => {
@@ -36,7 +36,7 @@ test('sıfır, eksi ve bozuk puana, listede olmayan ada jeton yazılmaz', async 
 });
 test('sayfa kapanırken biten oyunun jetonu keepalive isteğiyle gider', async () => {
   const {window, yazilan, dinle} = kur(); dinle.pagehide();
-  await window.jetonYatir('Işık DENEME', 1000, 'zeka');
+  await window.jetonYatir('Işık DENEME', 1000, 'geombala');
   const [[u, s]] = yazilan; assert.equal(yazilan.length, 1); assert.equal(u, 'https://db.test/scores_4islem1kelime_kumbara.json');
   assert.ok(s.keepalive); assert.equal(JSON.parse(s.body).miktar, 100);
 });
@@ -58,4 +58,9 @@ test('düellosu olan her 5. ve 6. sınıf oyunu iki oyuncuya ad seçtirir (ortak
     const yol = f.includes('/') ? f : `${f}/${f}`, s = fs.readFileSync(path.join(__dirname, `../oyunlar/${yol}.html`), 'utf8');
     assert.equal(s.split('duello_sec.js"').length, 2, f); assert.ok(s.includes('duelloSecici('), f);
   }
+});
+test('Yazılı Arenası en çok 500 jeton; Cumhuriyet Ekspresi, Kutuplar ve Zeka çarpanla, en çok 500', async () => {
+  const {window, yazilan} = kur();
+  for (const [p, o] of [[17129, 'arena'], [900, 'arena'], [160, 'cumhuriyet'], [210, 'kutup'], [650, 'zeka'], [5000, 'zeka']]) await window.jetonYatir('Işık DENEME', p, o);
+  assert.deepEqual(yazilan.map(([, r]) => r.miktar), [500, 90, 192, 210, 195, 500]);
 });

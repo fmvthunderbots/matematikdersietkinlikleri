@@ -28,9 +28,12 @@
   addEventListener('pagehide', () => { cikiyor = true; });   // oyunun kendi dinleyicisinden önce kurulur
   const besListe = () => besler ||= firebase.database().ref('students_grade_5').once('value')
     .then(s => String(s.val() || '').split('\n').map(x => x.trim()).filter(Boolean)).catch(() => { besler = null; return []; });
+  // Jeton puan/10. KAT5'teki oyunlarda çarpan ve oyun başı en çok 500 (kullanıcı 1 Ocak 2027: Yazılı Arenası ~1700 veriyordu,
+  // bu üçü 16-65 veriyordu; tipik oyun ~200 olsun). Yazılı Zirvesi kumbaraya kendi yazar (jetonHesap). Kumbara kaydı sabit: yalnız yeni oyunlar.
+  const KAT5 = {arena: 1, cumhuriyet: 12, kutup: 10, zeka: 3};
   window.jetonYatir = async (ad, puan, oyun) => {
     try {
-      const miktar = Math.round(puan / 10);
+      const k = KAT5[oyun], miktar = k ? Math.min(500, Math.round(puan * k / 10)) : Math.round(puan / 10);
       if (!(miktar > 0)) return;
       const {adNormal} = await J, name = (await besListe()).find(x => adNormal(x) === adNormal(ad));
       if (!name) return;

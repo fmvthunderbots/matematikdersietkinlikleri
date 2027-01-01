@@ -861,7 +861,7 @@ addEventListener('keydown', e => {
 
 /* ================= BİREYSEL TIRMANIŞ ================= */
 const TABAN_PUAN = { orta: 100, zor: 150 }, HIZ_SURE = { orta: 60, zor: 90 }, HIZ_PUAN = 50, SERI_PUAN = 20;
-const JETON_BOL = 10, jetonHesap = p => SINIF === 5 ? Math.round(p / JETON_BOL) : 0;   // 2000 puan = 200 jeton (4 İşlem 1 Kelime ile aynı)
+const JETON_BOL = 10, jetonHesap = p => SINIF === 5 ? Math.min(500, Math.round(p * 3 / JETON_BOL)) : 0;   // puan×3/10, en çok 500 (kullanıcı 1 Ocak 2027: oyun başı ~66 veriyordu, ~200 olsun)
 const ESYA = [   // yolda önceden görünür: iyileri al, kötülerden kaç
   { e: HALAT, a: 'Sağlam Halat', etiket: '+60', p: 60, iyi: true }, { e: '☕', a: 'Sıcak Termos', etiket: '+40', p: 40, iyi: true },
   { e: '🧭', a: 'Pusula', etiket: '+50', p: 50, iyi: true }, { e: '🔦', a: 'Kafa Feneri: sıradaki doğru 2 kat', etiket: '2 kat', x2: true, iyi: true },

@@ -150,3 +150,10 @@ test('misafir öğrenci: kendi karakteriyle başlar, paralı eşya onda değildi
   assert.strictEqual(dolapDurumu([{name: A, ts: vm.runInContext('FIYAT_ZAM_TS', ctx) + 1, islem: 'al', esya: 'sapka_bere', kat: 'sapka'}], A, 'ogr_rob1', false).harcanan, ESYA.sapka_bere.fiyat);
   assert.ok(dolapDurumu([], A, 'ogr_batikan').sahip.has('sapka_bere'));
 });
+
+test('Asal Kutup: yeni tipik (2500) yalnız 1 Ocak 2027 18:00 sonrası oyunlara, eskiler 850 ile kalır', () => {
+  const YENI = Date.parse('2027-01-01T18:00:00+03:00');
+  const top = jetonKazanilan({scores_asalkutup: {a: {name: ALI, score: 3000, timestamp: YENI - 1}, b: {name: ALI, score: 3000, timestamp: YENI}}}, liste);
+  assert.strictEqual(top.get(ALI), 300 + 120);
+  assert.strictEqual(oyunJetonu('scores_asalkutup', 3000), Date.now() >= YENI ? 120 : 300);
+});

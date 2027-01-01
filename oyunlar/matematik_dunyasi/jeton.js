@@ -10,7 +10,7 @@ const OYUNLAR = [
   {dugum: 'scores_carpanlar', tipik: 795, tur: 'her'},
   {dugum: 'scores_bolunebilme', tipik: 250, tur: 'her'},
   {dugum: 'scores_asalfirtina', tipik: 305, tur: 'her'},
-  {dugum: 'scores_asalkutup', tipik: 850, tur: 'her'},
+  {dugum: 'scores_asalkutup', tipik: 850, tur: 'her', yeni: [Date.parse('2027-01-01T18:00:00+03:00'), 2500]},   // puanlar yükseldi, her oyun 300 tavanındaydı; yeni tipik yalnız bu tarihten sonraki oyunlara (kullanıcı 1 Ocak 2027)
   {dugum: 'scores_olasilikfabrikasi', tipik: 200, tur: 'her'},
   {dugum: 'scores_cumhuriyetmesalesi', tipik: 64, tur: 'her'},
   {dugum: 'scores_yaziliarenasi_6', tipik: 6814, tur: 'her'},
@@ -30,27 +30,29 @@ const kayitAd = r => r.name || r.adSoyad || r.fullName;
 const kayitPuan = r => typeof r.score === 'number' ? r.score : r.puan;
 const kayitZaman = r => +(r.timestamp ?? r.ts ?? r.date) || 0;
 const puanJeton = (puan, tipik, tavan = JETON_TAVAN) => Math.min(tavan, Math.round(100 * puan / tipik));
+const tipikOf = (o, ts = Date.now()) => o.yeni && ts >= o.yeni[0] ? o.yeni[1] : o.tipik;   // kaydın zamanındaki tipik puan
 
 // Oyun sonunda gösterilen jeton: bu kaydın toplama eklediği. onceki = rekor/zeka türünde kişinin önceki en iyi puanı.
 // Oyun listede yoksa null. ortak/jeton_bilgi.js kullanır.
 function oyunJetonu(dugum, puan, onceki = 0){
   const o = OYUNLAR.find(x => x.dugum === dugum); if (!o) return null;
-  const j = puanJeton(puan, o.tipik, o.tavan);
-  return o.tur === 'her' ? j : Math.max(0, j - puanJeton(onceki, o.tipik, o.tavan));
+  const j = puanJeton(puan, tipikOf(o), o.tavan);
+  return o.tur === 'her' ? j : Math.max(0, j - puanJeton(onceki, tipikOf(o), o.tavan));
 }
 
 // veri: {düğüm adı: Firebase'den okunan ham değer}; liste: adNormal'lenmiş 6. sınıf adları. Döner: Map(normAd -> jeton)
 function jetonKazanilan(veri, liste){
   const top = new Map(), ekle = (n, j) => top.set(n, (top.get(n) || 0) + j);
   const gecerli = r => r && typeof r === 'object' && typeof kayitPuan(r) === 'number' && kayitZaman(r) >= YIL_BAS && liste.has(adNormal(kayitAd(r)));
-  OYUNLAR.forEach(({dugum, tipik, tur, tavan}) => {
+  OYUNLAR.forEach(o => {
+    const {dugum, tipik, tur, tavan} = o;
     const d = veri[dugum]; if (!d || typeof d !== 'object') return;
     const kayitlar = tur === 'zeka' ? Object.values(d).flatMap(mod => Object.values(mod || {})) : Object.values(d);
     if (tur === 'rekor') {
       const enIyi = new Map();
       kayitlar.filter(gecerli).forEach(r => { const n = adNormal(kayitAd(r)); enIyi.set(n, Math.max(enIyi.get(n) || 0, kayitPuan(r))); });
       enIyi.forEach((p, n) => ekle(n, puanJeton(p, tipik, tavan)));
-    } else kayitlar.filter(gecerli).forEach(r => ekle(adNormal(kayitAd(r)), puanJeton(kayitPuan(r), tipik, tavan)));
+    } else kayitlar.filter(gecerli).forEach(r => ekle(adNormal(kayitAd(r)), puanJeton(kayitPuan(r), tipikOf(o, kayitZaman(r)), tavan)));
   });
   return top;
 }
