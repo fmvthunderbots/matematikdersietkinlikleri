@@ -466,7 +466,7 @@ function oiIpucu(yazi){
 // Üç boyut açılamazsa: kapı ve konuşma düz ekranda
 function oiDuz(){
   if (!oi.acik) return; oi.duz = true; oi.kapi = 'kapali'; if (oi.sahne) oi.sahne.kapat();
-  oi.kap.classList.add('oi-duz'); oi.kap.innerHTML = `<div class="oi-kapi"><small>6. Sınıflar Müdür Yardımcısı</small><b>Hakan Öğretmen</b></div><button type="button" class="oi-eylem">✊ Kapıyı çal</button><button type="button" class="oi-eylem oi-danis">💬 Kenan Abi ile konuş</button><button type="button" class="oi-eylem oi-banka">${OI_EYLEM.banka}</button><button type="button" class="oi-cik">🌳 Bahçeye çık</button>`;
+  oi.kap.classList.add('oi-duz'); oi.kap.innerHTML = `<div class="oi-kapi"><small>6. Sınıflar Müdür Yardımcısı</small><b>Hakan YAVUZER</b></div><button type="button" class="oi-eylem">✊ Kapıyı çal</button><button type="button" class="oi-eylem oi-danis">💬 Kenan Abi ile konuş</button><button type="button" class="oi-eylem oi-banka">${OI_EYLEM.banka}</button><button type="button" class="oi-cik">🌳 Bahçeye çık</button>`;
   oi.kap.querySelector('.oi-banka').onclick = bankaAc; oi.kap.querySelector('.oi-cik').onclick = okuldanCik; oi.yakin = 'kapi'; oi.kap.querySelector('.oi-eylem').onclick = oiEylem;
   // Düz ekranda dolap ayrı yer değil: aynı düğme önce dolabı açar, sonra anahtarı geri verdirir
   const m = oi.kap.querySelector('.oi-danis'); if (oi.gorev) m.textContent = oi.gorev === 'iade' ? OI_IADE : '🔑 Dolabını aç, eşyanı al';
