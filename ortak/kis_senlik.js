@@ -9,10 +9,10 @@
 //  - Çam Ağacı (Kış Çamı): meydandaki çam şubenin çamıdır; az süsle başlar, yanına gelen jetonuyla süs takar (SUS_FIYAT), şubedeki herkes görür.
 // Kayıtlar dolaba yazılır: {islem: 'odul', tur: 'takvim'|'hazine'|'kale' (haftalık yapı, anahtar = yapının id'si, ayrıca sube ve sira), anahtar, miktar}, {islem: 'kazan', esya}, {islem: 'fisek', mesaj}, {islem: 'susle', sus}, {islem: 'kutla', sube, yapi}.
 // Sayfa ayrıca şunları tanımlar: bahceKim(ad) kişi anahtarı, bahceSube(ad), bahceSubeler() (şube -> öğrenci sayısı),
-//   bahceSubeAdlari(şube) -> şubenin öğrenci adları, bahceOyunlar(bas) -> [{kim, sube, ts}], bahceBakiye(), bahceHarca(miktar, kayit).
+//   bahceSubeAdlari(şube) -> şubenin öğrenci adları, bahceOyunlar(bas) -> [{kim, sube, ts}], bahceBakiye(), bahceHarca(miktar, kayit), bahceSinifNo (5 ya da 6: yapı hedefi KALE_KISI).
 // Saf hesaplar (takvim serisi, ödül, kale ilerlemesi, hazine yeri) DOM'a dokunmaz; ortak/kis_senlik.test.js dener.
 
-const KALE_KISI = 10;   // şube hedefi: öğrenci başına 10 oyun; oynanan her oyun sayılır
+const KALE_KISI = {5: 3, 6: 6};   // şube hedefi: öğrenci başına oyun, sınıfa göre (sayfanın bahceSinifNo'su); 5'lerde her oyun 6'lardakinin 2 katı ilerletir (kullanıcı 1 Ocak 2027'de istedi, önce ikisi de 10'du); oynanan her oyun sayılır
 const TAKVIM_JETON = 10, HAZINE_JETON = 20, TAKVIM_ESYA = 'evcil_tilki';
 // Kayıtta yazının sırası (mesaj) durur; yalnız son 60 sn'nin fişeği gösterilir. "Mutlu yıllar!" sonda kalır: yarıyıl tatilinden sonra seçilemez.
 const FISEK_YAZI = ['Herkese karlı selamlar! ❄️', 'Kar topu gibi büyüyoruz, haydi oyuna!', 'Matematik kar tanesi gibi: her soru ayrı güzel!', 'Blok blok, oyun oyun inşa ediyoruz!',
@@ -66,10 +66,11 @@ const katYazi = kat => String(kat).replace('.', ',') + ' katı';
 const odulYazi = kat => `İlk bitiren şubede herkese <b>${yapiOdul(1, kat)} jeton</b>, ikincide <b>${yapiOdul(2, kat)}</b>, sonra bitirenlerde <b>${yapiOdul(3, kat)}</b>!`;
 // İlerleme: şube -> {sayi, hedef, oran, sira, an}. oyunlar: [{kim, sube, ts}], subeler: Map(şube -> öğrenci sayısı). sira: hedefi dolduran oyunun saatine (an) göre bitirme sırası (bitmemişse 0, an Infinity).
 // bitiren: ödülü alınmış şube -> sırası; mevcut sonradan artsa ya da puanlar silinse de yapısı tam, sırası aynı kalır.
-// uzatma: şube -> [bas, bitis); bu aralıkta oynananlar da sayılır (geçen haftanın yarım yapısı, şube bu haftanınkini bitirince kaldığı yerden sürer).
-function kaleIlerleme(oyunlar, subeler, y = YAPILAR[0], bitiren = new Map(), uzatma = new Map()){
+// uzatma: şube -> [bas, bitis); bu aralıkta oynananlar da sayılır (geçen haftanın yarım yapısı, şube bu haftanınkini bitirince kaldığı yerden sürer). kisi: öğrenci başına oyun (KALE_KISI).
+// Hedef değişince hesap kayıtlardan yeniden yapılır: geçmiş haftalar da yeni hedefle ölçülür, ödülü alınmış şubenin sırası kayıttan gelir.
+function kaleIlerleme(oyunlar, subeler, y = YAPILAR[0], bitiren = new Map(), uzatma = new Map(), kisi = KALE_KISI[6]){
   const m = new Map(), ts = new Map();
-  subeler.forEach((boy, c) => { m.set(c, {sayi: 0, hedef: Math.max(1, boy) * KALE_KISI, oran: 0, sira: bitiren.get(c) || 0, an: Infinity}); ts.set(c, []); });
+  subeler.forEach((boy, c) => { m.set(c, {sayi: 0, hedef: Math.ceil(Math.max(1, boy) * kisi), oran: 0, sira: bitiren.get(c) || 0, an: Infinity}); ts.set(c, []); });
   oyunlar.forEach(o => {
     const u = uzatma.get(o.sube);
     if (!m.has(o.sube) || !(o.ts >= y.bas && o.ts < y.bitis || u && o.ts >= u[0] && o.ts < u[1])) return;
@@ -513,7 +514,7 @@ function yapiDurum(y, uzat = true){
     .forEach(r => { const c = r.sube || bahceSube(r.name); if (!bitiren.get(c)) bitiren.set(c, r.sira > 0 ? r.sira : 0); if (!kayitTs.has(c)) kayitTs.set(c, r.ts); });
   const s = yapiSonraki(y), uzatma = new Map();
   if (uzat && s && Date.now() >= s.bas) yapiDurum(s, false).an.forEach((t, c) => uzatma.set(c, [t + 1, s.bitis]));
-  const ilerleme = kaleIlerleme(bahceOyunlar(y.bas), bahceSubeler(), y, bitiren, uzatma), sube = benimSube(), ben = ilerleme.get(sube), an = new Map();
+  const ilerleme = kaleIlerleme(bahceOyunlar(y.bas), bahceSubeler(), y, bitiren, uzatma, KALE_KISI[bahceSinifNo]), sube = benimSube(), ben = ilerleme.get(sube), an = new Map();
   ilerleme.forEach((v, c) => { const t = Math.min(v.an, kayitTs.get(c) ?? Infinity); if (t < Infinity) an.set(c, t); });
   return {ilerleme, sube, ben, bitti: !!ben && ben.oran >= 1, an, acik: uzatma.has(sube)};   // acik: şubenin uzatması başladı
 }

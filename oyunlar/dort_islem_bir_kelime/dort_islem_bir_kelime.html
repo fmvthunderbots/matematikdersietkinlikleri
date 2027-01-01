@@ -1298,6 +1298,7 @@ const bahcePuan = () => { const p = Object.fromEntries(sezonToplam(SEZON)); retu
 const bahceRozet = ad => svEt(ad);
 // Kış Şenliği (ortak/kis_senlik.js): kişi anahtarı, şube, oyun kayıtları, bakiye ve harcama
 const bahceKim = ad => ad;
+const bahceSinifNo = 5;   // haftalık yapının hedefi sınıfa göre (kis_senlik.js KALE_KISI)
 const bahceSube = ad => { const og = ogretmen(ad); return og ? og.siniflar[0] || '' : sinifOf[ad] || ''; };
 function bahceSubeler(){ const m = new Map(); Object.values(sinifOf).forEach(c => m.set(c, (m.get(c) || 0) + 1)); return m; }   // şube -> öğrenci sayısı
 const bahceSubeAdlari = c => c ? Object.keys(sinifOf).filter(n => sinifOf[n] === c && !ogretmen(n)) : [];
