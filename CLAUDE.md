@@ -109,7 +109,12 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   kumbara, şifre değiştirme; şifre sütunu gizli başlar). Denemek için `?test=1` (veritabanına bağlanmaz).
   Eski 5. sınıf oyunları da (Zihinden Çarpma, Geombala, Kutuplarda Geometri, Cumhuriyet Ekspresi, Yazılı Arenası, Galaksi Kuryesi, Zeka Oyunları `?sinif=5`)
   bireysel oyun bitince aynı kumbaraya puan/10 jeton yatırır: `ortak/jeton_bilgi.js` `jetonYatir(ad, puan, oyun)`; ad `students_grade_5` yazımına çevrilir, listede olmayana yazılmaz.
-  Yazılı Arenası da puan/10 (tipik oyun ~1700 jeton; kullanıcı 25 Aralık 2026'da onayladı). Grup/düello jeton vermez. Bu oyunlardaki bireysel oyunlar haftalık yapıya (iglo) da sayılır: `bahceOyunlar` kumbara kaydındaki `oyun` adına bakar, ad 5. sınıf sayfasındaki `DIGER_OYUN` kümesinde olmalı (yeni oyunun adını oraya da yazın; test `kis_senlik.test.js`). Yeni 5. sınıf oyunu: firebase-database satırından sonra
+  Yazılı Arenası da puan/10 (tipik oyun ~1700 jeton; kullanıcı 25 Aralık 2026'da onayladı). Grup modu jeton vermez.
+  Düello (kullanıcı 1 Ocak 2027'de istedi, Ondalık Rallisi'ndeki gibi): 5 ve 6. sınıfta düellosu olan her oyunda iki öğrenci şubeden kendi adını seçer
+  (`ortak/duello_sec.js` `duelloSecici(kutu, sınıf, renkler)`, adlar `students_grade_<5|6>_siniflar`), oyun sonunda ikisinin puanı da kendi adıyla oyunun
+  normal düğümüne yazılır (0 puan yazılmaz): ikisi de jeton kazanır, haftalık yapıya sayılır; 5. sınıfta ikisine de `jetonYatir`. `jeton_bilgi.js` iki kaydı tek yazıda adlarıyla gösterir.
+  Önceki düellolar adsız oynandığı için geriye dönük sayılamaz. Zeka Arenası 7. sınıfta düello eskisi gibi (ad yazılır, kaydedilmez).
+  Bu oyunlardaki bireysel ve düello oyunları haftalık yapıya (iglo) da sayılır: `bahceOyunlar` kumbara kaydındaki `oyun` adına bakar, ad 5. sınıf sayfasındaki `DIGER_OYUN` kümesinde olmalı (yeni oyunun adını oraya da yazın; test `kis_senlik.test.js`). Yeni 5. sınıf oyunu: firebase-database satırından sonra
   `<script src="../../ortak/jeton_bilgi.js" data-sinif="5"></script>`, oyun sonunda `jetonYatir(...)`. Anıtkabir Yolu puan/ad tutmaz, jetonu yok.
 - `oyunlar/yazili_arenasi/` seviyeleri (5 ve 6. sınıf; kullanıcı 29 Aralık 2026'da istedi, 7. sınıfta yok): grup modunda Kolay, Orta, Zor seçilir. Zor, eski havuzun aynısıdır (düello da onu kullanır).
   Bireyselde 15 sorunun kolay-orta-zor dağılımı 5. sınıfta 9-5-1, 6. sınıfta 4-7-4 (`DAGILIM`). Soru tipinin seviyesi sayfadaki `KOLAY`/`ZOR` listelerinden gelir, listede olmayan ortadır;

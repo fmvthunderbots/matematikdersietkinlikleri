@@ -12,6 +12,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="../../ortak/jeton_bilgi.js"></script>
+  <script src="../../ortak/duello_sec.js"></script>
 
   <style>
     :root {
@@ -329,6 +330,8 @@
         <button class="btn-subtle" id="time-60" onclick="setTime(60)">60s</button>
         <button class="btn-subtle active" id="time-90" onclick="setTime(90)">90s</button>
       </div>
+      <!-- DÜELLO OYUNCULARI: iki öğrenci kendi adını seçer, ikisinin puanı da kaydedilir (ortak/duello_sec.js) -->
+      <div id="duelloSec" style="display:none; margin-bottom: 16px;"></div>
 
       <button class="btn-start" onclick="startGame()">🚀 OYUNA BAŞLA</button>
       <button class="btn-subtle" onclick="showScreen('LEADERBOARD')" style="margin-top: 15px; width: 100%;">🏆 İlk 10 Lider Tablosu</button>
@@ -704,12 +707,11 @@
       renderLeaderboard();
     }
 
-    function saveScoreToLeaderboardDirectly() {
-      let fullName = currentFullName;
+    function saveScoreToLeaderboardDirectly(fullName = currentFullName, score = p1.score) {   // düelloda iki oyuncu için ayrı ayrı
       let entry = {
         name: fullName,
         fullName: fullName,
-        score: p1.score,
+        score: score,
         date: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
         timestamp: Date.now()
       };
@@ -815,6 +817,7 @@
        OYUN MOTORU VE MANTIK
        ============================== */
     let gameMode = '1P';
+    let duelloSec = null, duelAd = ['', ''], duelKayitli = false;   // düelloda 🔴 p1 ve 🔵 p2 öğrencisi
     let isGameRunning = false;
     let timerInterval, gameInterval;
     let timeLeft = 90;
@@ -929,6 +932,8 @@
       document.getElementById('btn-mode-2p').className = (mode === '2P') ? 'btn-subtle active' : 'btn-subtle';
       document.getElementById('1p-form').style.display = (mode === '1P') ? 'flex' : 'none';
       document.getElementById('2p-form').style.display = (mode === '2P') ? 'flex' : 'none';
+      document.getElementById('duelloSec').style.display = (mode === '2P') ? 'block' : 'none';
+      if (mode === '2P' && !duelloSec) duelloSec = duelloSecici(document.getElementById('duelloSec'), 6);
     }
 
     function setTime(time) {
@@ -971,6 +976,10 @@
            return;
         }
         currentFullName = validation.name;
+      } else {
+        const adlar = duelloSec && duelloSec.adlar();
+        if (!adlar) return;
+        duelAd = adlar; duelKayitli = false;
       }
       
       showScreen('GAME');
@@ -984,7 +993,8 @@
       } else {
         document.getElementById('hud-right').style.display = 'flex';
         document.getElementById('p1-box').className = 'team-box red-box';
-        document.getElementById('p1-name').innerText = "Kırmızı Takım";
+        document.getElementById('p1-name').innerText = '🔴 ' + duelloKisa(duelAd[0]);
+        document.querySelector('#p2-box .team-name').innerText = '🔵 ' + duelloKisa(duelAd[1]);
       }
 
       p1.score = 0; p1.lives = 5;
@@ -1155,6 +1165,16 @@
     }
 
     /* OYUN BİTİŞİ MANTIGI (1P SKOR KAYDEDER VE KUTLANIR, 2P DÜELLO SADECE KAZANANI GÖSTERİR) */
+    /* Düello sonu: takım adları yerine öğrencilerin adı; iki öğrencinin puanı da kendi adıyla kaydedilir (jeton ve haftalık yapı), 0 puan kaydedilmez */
+    function duelloBitir() {
+      const ad = duelAd.map(duelloKisa);
+      ['winner-title-2p', 'winner-sub-2p'].forEach(id => { const e = document.getElementById(id); e.innerText = e.innerText.replace(/Kırmızı Takım/g, ad[0]).replace(/Mavi Takım/g, ad[1]); });
+      document.getElementById('winner-score-p1').previousElementSibling.innerText = '🔴 ' + ad[0];
+      document.getElementById('winner-score-p2').previousElementSibling.innerText = '🔵 ' + ad[1];
+      if (duelKayitli) return; duelKayitli = true;
+      [p1, p2].forEach((p, i) => { if (duelAd[i] && p.score > 0) saveScoreToLeaderboardDirectly(duelAd[i], p.score); });
+    }
+
     function endGame(reason = null) {
       isGameRunning = false;
       clearInterval(timerInterval); clearInterval(gameInterval);
@@ -1212,6 +1232,7 @@
               sub.innerText = "İki takım da eşit puan toplayarak muhteşem bir mücadele sergiledi!";
             }
         }
+        duelloBitir();
       }
     }
 

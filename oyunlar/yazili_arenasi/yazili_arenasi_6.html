@@ -14,6 +14,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
   <script src="../../ortak/jeton_bilgi.js"></script>
+  <script src="../../ortak/duello_sec.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
   <style>
@@ -2527,6 +2528,8 @@
               <button onclick="setDuelTime(60)" id="duelTimeBtn60" class="btn-secondary" style="flex: 1; padding: 10px; background: #991b1b; border-color: #fbbf24;">60 Saniye</button>
               <button onclick="setDuelTime(90)" id="duelTimeBtn90" class="btn-secondary" style="flex: 1; padding: 10px;">90 Saniye</button>
             </div>
+            <!-- iki öğrenci kendi adını seçer, ikisinin puanı da kaydedilir (ortak/duello_sec.js) -->
+            <div id="duelloSec" style="margin-top: 10px;"></div>
           </div>
 
           <!-- Grup Modu Açıklaması -->
@@ -5036,6 +5039,7 @@
     let duelTimeLimit = 60;
     let duelTimeRemaining = 60;
     let duelTimerInterval = null;
+    let duelloSec = null, duelAd = ['', ''], duelDogru = [0, 0], duelKayitli = false;   // düelloda 🔵 1. ve 🔴 2. oyuncunun öğrencisi
     let duelP1Score = 0;
     let duelP2Score = 0;
     let duelP1Streak = 0;
@@ -5060,6 +5064,7 @@
         if (c) { c.classList.toggle('selected', m === mode); c.classList.toggle('active', m === mode); }
         if (b) b.style.display = (m === mode) ? 'block' : 'none';
       });
+      if (mode === 'duel' && !duelloSec) duelloSec = duelloSecici(document.getElementById('duelloSec'), 6, ['🔵', '🔴']);
       playTone(400, 'sine', 0.08, 0.1);
     }
 
@@ -5122,6 +5127,9 @@
       } else if (currentMode === 'group') {
         startGroupGame();
       } else {
+        const adlar = duelloSec && duelloSec.adlar();
+        if (!adlar) return;
+        duelAd = adlar; duelDogru = [0, 0]; duelKayitli = false;
         startDuelGame();
       }
     }
@@ -5690,8 +5698,8 @@
        DÜELLO MODU (2 KİŞİLİK YARIŞ)
        ========================================================== */
     function startDuelGame() {
-      const p1 = 'Mavi Takım';
-      const p2 = 'Kırmızı Takım';
+      const p1 = '🔵 ' + duelloKisa(duelAd[0]);
+      const p2 = '🔴 ' + duelloKisa(duelAd[1]);
 
       document.getElementById('duelP1Name').innerText = p1;
       document.getElementById('duelP2Name').innerText = p2;
@@ -5811,6 +5819,7 @@
 
         if (playerNum === 1) { duelP1Score += 100; duelP1Streak++; duelP2Streak = 0; }
         else                 { duelP2Score += 100; duelP2Streak++; duelP1Streak = 0; }
+        duelDogru[playerNum - 1]++;
         updateDuelScoreboard();
         setDuelHint(myName + ' doğru bildi! +100');
 
@@ -5869,6 +5878,12 @@
       document.getElementById('resCorrectCount').innerText = `${p1Name}: ${duelP1Score}`;
       document.getElementById('resScore').innerText = `${p2Name}: ${duelP2Score}`;
       document.getElementById('resMaxStreak').innerText = `${Math.max(duelP1Streak, duelP2Streak)} En Yüksek Seri`;
+
+      // iki öğrencinin puanı da kendi adıyla kaydedilir (jeton ve haftalık yapı), 0 ve altı kaydedilmez
+      if (!duelKayitli) {
+        duelKayitli = true;
+        [duelP1Score, duelP2Score].forEach((p, i) => { if (duelAd[i] && p > 0) saveScoreToFirebase(duelAd[i], duelDogru[i], p); });
+      }
 
       showScreen('screenResult');
     }

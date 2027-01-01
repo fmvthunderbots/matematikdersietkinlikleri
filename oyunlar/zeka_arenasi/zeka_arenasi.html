@@ -10,6 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../../ortak/jeton_bilgi.js"></script>
+<script src="../../ortak/duello_sec.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -1406,7 +1407,9 @@ function renderSlither(box,P,ctx=SOLO){
    Aynı ekranda iki oyuncu (Mavi / Kırmızı) aynı bulmaca dizisini yan yana çözer.
    Doğru +10 (seri ×5'e kadar), bulmaca bitince +100, yanlış −15 ve 1,5 sn donma (rastgele tıklamayı önler).
    Süre bitince puanı yüksek olan kazanır. İlk 10 tablosuna yazılmaz. */
-const DU={secs:60,names:['Mavi Takım','Kırmızı Takım'],players:[],puzzles:[],seq:[],t0:0,timer:null,over:true};
+const DU={secs:60,names:['Mavi Takım','Kırmızı Takım'],players:[],puzzles:[],seq:[],t0:0,timer:null,over:true,secili:false,kayitli:false};
+/* 5. ve 6. sınıfta düelloda iki öğrenci kendi adını seçer, ikisinin puanı da kendi adıyla kaydedilir (jeton ve haftalık yapı); 7. sınıfta ad yazılır, kaydedilmez */
+const DUELLO_SINIF=(ACTIVE_NODE.match(/grade_([56])$/)||[])[1];
 const FREEZE_MS=1500;
 function duelPuzzle(k){
   if(!DU.puzzles[k]){
@@ -1438,7 +1441,7 @@ function duelTool(pl,t){pl.tool=t;const [f,x]=pl.el.querySelector('.tools').chil
 function duelPlayer(i){
   const pl={i,name:DU.names[i],score:0,streak:0,solved:0,k:0,tool:'fill',locked:false,busy:false,api:null};
   pl.el=el('div','dp '+(i?'red':'blue'),
-    '<div class="dp-head"><div class="dp-name">'+(i?'🔴 ':'🔵 ')+esc(pl.name)+'</div><div class="dp-score">0</div></div>'+
+    '<div class="dp-head"><div class="dp-name">'+(i?'🔴 ':'🔵 ')+esc(duelloKisa(pl.name))+'</div><div class="dp-score">0</div></div>'+
     '<div class="dp-meta"><span class="dp-tag"></span><span class="dp-streak"></span><span class="dp-solved"></span></div>'+
     '<div class="tools"><button type="button">■ Boya</button><button type="button">✕ Boş</button></div>'+
     '<div class="board-card"><div class="dp-board"></div></div>'+
@@ -1468,24 +1471,28 @@ function duelSetup(){
   card.innerHTML='<div class="m-emoji">⚔️</div><h2>Düello</h2>'+
     '<div class="mini">İki oyuncu aynı bulmacaları yan yana çözer. Yanlış hamle <b>1,5 sn</b> dondurur. Süre bitince puanı yüksek olan kazanır.</div>'+
     '<div class="duel-set">'+
+      (DUELLO_SINIF?'<div id="dSec"></div>':
       '<label class="lbl">🔵 Mavi oyuncu</label><input id="dN0" maxlength="20" value="'+esc(DU.names[0])+'">'+
-      '<label class="lbl">🔴 Kırmızı oyuncu</label><input id="dN1" maxlength="20" value="'+esc(DU.names[1])+'">'+
+      '<label class="lbl">🔴 Kırmızı oyuncu</label><input id="dN1" maxlength="20" value="'+esc(DU.names[1])+'">')+
       '<label class="lbl">⏱ Süre · Oyun: <b style="color:var(--gold)">'+MODE_NAMES[S.mode]+'</b> (başlangıçta seçili mod)</label>'+
       '<div class="dtime" id="dTime">'+[60,90,120].map(t=>'<button type="button" data-s="'+t+'" class="'+(DU.secs===t?'on':'')+'">'+t+' sn</button>').join('')+'</div>'+
     '</div>'+
     '<button class="cta" id="dGo" type="button">⚔️ Düelloyu Başlat</button>'+
     '<button class="ghostbtn" id="dCancel" type="button">Vazgeç</button>';
   $('#modal').classList.add('show');
+  const sec=DUELLO_SINIF?duelloSecici($('#dSec'),+DUELLO_SINIF,['🔵','🔴']):null;
   card.querySelectorAll('#dTime button').forEach(b=>b.onclick=()=>{DU.secs=+b.dataset.s;card.querySelectorAll('#dTime button').forEach(x=>x.classList.toggle('on',x===b));});
   $('#dCancel').onclick=()=>$('#modal').classList.remove('show');
   $('#dGo').onclick=()=>{
-    DU.names=[0,1].map(i=>$('#dN'+i).value.trim()||(i?'Kırmızı Takım':'Mavi Takım'));
+    if(sec){const a=sec.adlar();if(!a)return;DU.names=a;}
+    else DU.names=[0,1].map(i=>$('#dN'+i).value.trim()||(i?'Kırmızı Takım':'Mavi Takım'));
+    DU.secili=!!sec;
     $('#modal').classList.remove('show');startDuel();
   };
 }
 function startDuel(){
   ac();clearInterval(DU.timer);
-  DU.seq=buildPlan(S.mode).map(x=>x.type);DU.puzzles=[];DU.over=false;
+  DU.seq=buildPlan(S.mode).map(x=>x.type);DU.puzzles=[];DU.over=false;DU.kayitli=false;
   const box=$('#duelBox');box.innerHTML='';
   DU.players=[duelPlayer(0),duelPlayer(1)];
   DU.players.forEach(pl=>{box.appendChild(pl.el);duelDraw(pl);});
@@ -1502,10 +1509,13 @@ function endDuel(){
   if(DU.over)return;
   DU.over=true;clearInterval(DU.timer);
   const [a,b]=DU.players,tie=a.score===b.score,w=a.score>b.score?a:b;
-  const row=pl=>'<div'+(!tie&&pl===w?' class="tot"':'')+'><span>'+(pl.i?'🔴 ':'🔵 ')+esc(pl.name)+' · '+pl.solved+' bulmaca</span><b>'+pl.score.toLocaleString('tr-TR')+'</b></div>';
+  if(DU.secili&&!DU.kayitli){DU.kayitli=true;DU.players.forEach(pl=>{if(pl.score<=0)return;
+    bPut(S.mode,{key:safeKey(pl.name),name:pl.name,score:pl.score,lvl:pl.solved,secs:DU.secs,mode:S.mode,date:Date.now()});
+    if(ACTIVE_NODE==='students_grade_5')jetonYatir(pl.name,pl.score,'zeka');});}
+  const row=pl=>'<div'+(!tie&&pl===w?' class="tot"':'')+'><span>'+(pl.i?'🔴 ':'🔵 ')+esc(duelloKisa(pl.name))+' · '+pl.solved+' bulmaca</span><b>'+pl.score.toLocaleString('tr-TR')+'</b></div>';
   const card=$('#modalCard');card.className='modal-card'+(tie?'':' cheer-top');
   card.innerHTML='<div class="cheer-big">'+(tie?'🤝':'🏆')+'</div>'+
-    '<h2>'+(tie?'Berabere!':esc(w.name)+' kazandı!')+'</h2>'+
+    '<h2>'+(tie?'Berabere!':esc(duelloKisa(w.name))+' kazandı!')+'</h2>'+
     '<div class="rows" style="margin-top:12px">'+row(a)+row(b)+'</div>'+
     '<button class="cta" id="dAgain" type="button">↻ Rövanş</button>'+
     '<button class="ghostbtn" id="dHome" type="button">Ana Menü</button>';

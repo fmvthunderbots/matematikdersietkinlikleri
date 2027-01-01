@@ -16,6 +16,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../../ortak/jeton_bilgi.js"></script>
+<script src="../../ortak/duello_sec.js"></script>
 <style>
   :root {
     --bazalt: #241c17; --kehribar: #ffb547; --camgobegi: #5ee6e0; --tebesir: #f3ead8; --mercan: #ff7a6b; --yosun: #8fe07a;
@@ -316,6 +317,8 @@
         <button class="mod secili" data-sure="90">90 sn</button>
         <button class="mod" data-sure="120">120 sn</button>
       </div>
+      <!-- düelloda iki öğrenci kendi adını seçer, ikisinin puanı da kaydedilir (ortak/duello_sec.js) -->
+      <div id="duelloSec" class="gizli" style="margin-bottom:10px"></div>
       <input id="adSoyad" class="giris" list="ogrenciListe" placeholder="Adın ve soyadın" maxlength="50" autocomplete="off">
       <datalist id="ogrenciListe"></datalist>
       <div id="girisHata"></div>
@@ -1130,6 +1133,7 @@ $('sesDugme').onclick = () => { ortamBaslat(); sesDegistir(); };
 
 /* ================= MADENCİLER (oyuncular) ================= */
 let giris = false, oyunNo = 0, durum = 'menu', mod = 'bireysel', duelloSure = 90, kalan = 0, gecen = 0, oyuncu = '', kayitli = false;
+let duelloSec = null, duelAd = ['', ''];   // düelloda 🔴 ve 🔵 madencinin öğrencisi
 const madenciler = [0, 1].map(i => {
   const el = $('tahtaSablon').content.firstElementChild.cloneNode(true); document.body.appendChild(el);
   const q = s => el.querySelector(s);
@@ -1209,7 +1213,7 @@ function bolmeHTML(k) {
 }
 function ciz(p) {
   const k = p.k;
-  p.q('.tAd').textContent = mod === 'duello' ? (p.i ? '🔵 Mavi madenci' : '🔴 Kırmızı madenci') : mod === 'sinif' ? '🏫 Sınıfın madeni' : oyuncu;
+  p.q('.tAd').textContent = mod === 'duello' ? (p.i ? '🔵 ' : '🔴 ') + duelloKisa(duelAd[p.i]) : mod === 'sinif' ? '🏫 Sınıfın madeni' : oyuncu;
   p.q('.tPuan').textContent = p.puan;
   if (!k) return;
   p.q('.tB').textContent = k.b;
@@ -1856,6 +1860,8 @@ function modSec(m) {
   mod = m;
   document.querySelectorAll('.mod[data-mod]').forEach(b => b.classList.toggle('secili', b.dataset.mod === m));
   $('sureler').classList.toggle('gizli', m !== 'duello');
+  $('duelloSec').classList.toggle('gizli', m !== 'duello');
+  if (m === 'duello' && !duelloSec) duelloSec = duelloSecici($('duelloSec'), 6);
   $('adSoyad').style.display = m === 'bireysel' ? '' : 'none';
   $('girisHata').textContent = '';
   $('kuralMod').innerHTML = {
@@ -1912,9 +1918,11 @@ function bitir() {
   $('bitisKayit').textContent = '';
   if (mod === 'duello') {
     const kaz = a.batti ? 'b' : b.batti ? 'a' : a.puan === b.puan ? '' : a.puan > b.puan ? 'a' : 'b';
-    $('bitisBaslik').textContent = !kaz ? 'Berabere!' : kaz === 'a' ? 'Kırmızı madenci kazandı!' : 'Mavi madenci kazandı!';
+    const ad = duelAd.map(duelloKisa);
+    $('bitisBaslik').textContent = !kaz ? 'Berabere!' : kaz === 'a' ? `${ad[0]} kazandı!` : `${ad[1]} kazandı!`;
     $('bitisAlt').textContent = a.batti ? 'Kırmızının puanı sıfırın altına düştü, göçük altında kaldı!' : b.batti ? 'Mavinin puanı sıfırın altına düştü, göçük altında kaldı!' : 'Süre doldu. Puanlar:';
     $('bitisPuan').innerHTML = `<span style="color:#ff8a7a">${a.puan}</span> <span style="opacity:.5">–</span> <span style="color:#7fc0ff">${b.puan}</span>`;
+    duelloKaydet();
     $('bitisIstat').innerHTML = `<div style="color:#ffb0a6">🔴 ${a.dogru} doğru · ${a.yanlis} yanlış</div><div style="color:#a8d4ff">🔵 ${b.dogru} doğru · ${b.yanlis} yanlış</div>`;
   } else if (mod === 'sinif') {
     const oran = Math.round(a.ilkDogru / Math.max(1, a.adimSay) * 100);
@@ -2020,7 +2028,7 @@ function listeGuncelle(kayitlar) {
   }).join('') : '<div class="bos">Henüz kimse kazmadı. İlk madenci sen ol!</div>';
   $('liste1').innerHTML = h; $('liste2').innerHTML = h;
 }
-const kayitYap = () => ({ name: oyuncu, fullName: oyuncu, score: Math.max(0, Math.min(madenciler[0].puan, 1000000)), dogru: madenciler[0].dogru, yanlis: madenciler[0].yanlis, sure: Math.round(gecen), date: new Date().toLocaleString('tr-TR'), timestamp: Date.now() });
+const kayitYap = (p = madenciler[0], ad = oyuncu) => ({ name: ad, fullName: ad, score: Math.max(0, Math.min(p.puan, 1000000)), dogru: p.dogru, yanlis: p.yanlis, sure: Math.round(gecen), date: new Date().toLocaleString('tr-TR'), timestamp: Date.now() });
 function skorKaydet() {
   if (kayitli) return;
   if (!db || !oyuncu) { $('bitisKayit').textContent = 'Puan kaydedilemedi (bağlantı yok).'; return; }
@@ -2029,6 +2037,14 @@ function skorKaydet() {
     const sira = [...ilk10].filter(k => k.name !== oyuncu || k.score > kayit.score).concat(kayit).sort((a, b) => b.score - a.score).indexOf(kayit) + 1;
     $('bitisKayit').textContent = sira && sira <= 10 ? `İlk 10'dasın! Sıran: ${sira}` : 'Puanın kaydedildi. İlk 10 için yeniden kaz!';
   }).catch(() => { $('bitisKayit').textContent = 'Puan kaydedilemedi.'; });
+}
+/* Düello sonu: iki öğrencinin puanı da kendi adıyla kaydedilir (jeton ve haftalık yapı), 0 ve altı kaydedilmez */
+function duelloKaydet() {
+  if (kayitli) return;
+  if (!db) { $('bitisKayit').textContent = 'Puan kaydedilemedi (bağlantı yok).'; return; }
+  kayitli = true;
+  Promise.all(madenciler.map((p, i) => p.puan > 0 && duelAd[i] ? db.ref(DB_NODE).push(kayitYap(p, duelAd[i])) : null))
+    .then(() => { $('bitisKayit').textContent = 'Puanlar kaydedildi.'; }).catch(() => { $('bitisKayit').textContent = 'Puan kaydedilemedi.'; });
 }
 /* Oyun sürerken çıkılırsa (Menü ya da portalın ✕ düğmesi) o anki puan kaydedilir */
 function erkenKaydet() {
@@ -2048,6 +2064,7 @@ function isimDogrula() {
 $('basla').onclick = () => {
   sesHazir();
   if (mod === 'bireysel') { const h = isimDogrula(); $('girisHata').textContent = h; if (h) return; } else oyuncu = '';
+  if (mod === 'duello') { const a = duelloSec && duelloSec.adlar(); if (!a) return; duelAd = a; }
   oyunBasla();
 };
 $('adSoyad').addEventListener('keydown', e => { if (e.key === 'Enter') $('basla').click(); });

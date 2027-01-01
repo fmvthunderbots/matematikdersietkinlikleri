@@ -17,7 +17,7 @@
     try {
       const j = await J, o = j.OYUNLAR.find(x => x.dugum === dugum);
       if (!o || !kayit || typeof j.kayitPuan(kayit) !== 'number' || !(await listede(ref, j, j.kayitAd(kayit)))) return;
-      yaz(j.oyunJetonu(dugum, j.kayitPuan(kayit), typeof onceki === 'function' ? await onceki(j) : (onceki && j.kayitPuan(onceki)) || 0));
+      yaz(j.oyunJetonu(dugum, j.kayitPuan(kayit), typeof onceki === 'function' ? await onceki(j) : (onceki && j.kayitPuan(onceki)) || 0), undefined, j.kayitAd(kayit));
     } catch (e) {}
   }
 
@@ -37,7 +37,7 @@
       const ref = firebase.database().ref('scores_4islem1kelime_kumbara'), kayit = {name, ts: Date.now(), islem: 'yatir', miktar, oyun};
       if (cikiyor) return void fetch(ref + '.json', {method: 'POST', body: JSON.stringify(kayit), keepalive: true});   // sayfa kapanırken push yetişmez
       await ref.push(kayit);
-      yaz(miktar, '4 İşlem 1 Kelime’de kantinde, dolabında ve bahçede harcayabilirsin');
+      yaz(miktar, '4 İşlem 1 Kelime’de kantinde, dolabında ve bahçede harcayabilirsin', name);
       const d = document.getElementById('jetonBilgi');
       setTimeout(() => d.remove(), 8000);   // yeni oyunun üstünde kalmasın
     } catch (e) { console.warn('Jeton yatırılamadı:', e); }
@@ -69,9 +69,14 @@
     return sonuc;
   };
 
-  function yaz(n, alt = (n >= 300 ? 'Bir oyunda en fazla 300 jeton. ' : '') + 'Matematik Dünyası kantininde harcayabilirsin'){
+  // Düelloda iki oyuncunun kaydı art arda gelir: yazı ikisinin jetonunu birlikte gösterir (ad: kaydın sahibi).
+  let kisiler = [], sonYaz = 0;
+  const kisa = a => String(a || '').trim().split(/\s+/).slice(0, 2).join(' ').replace(/[<>&"`]/g, '');
+  function yaz(n, alt = (n >= 300 ? 'Bir oyunda en fazla 300 jeton. ' : '') + 'Matematik Dünyası kantininde harcayabilirsin', ad = ''){
     if (n === null) return;
     let d = document.getElementById('jetonBilgi');
+    if (!d || Date.now() - sonYaz > 15000) kisiler = [];
+    sonYaz = Date.now(); kisiler = kisiler.filter(k => k.ad !== ad).concat({ad, n});
     if (!d) {
       d = document.createElement('div'); d.id = 'jetonBilgi'; d.setAttribute('role', 'status'); d.title = 'Kapatmak için dokun';
       d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;max-width:calc(100vw - 150px);' +
@@ -80,7 +85,9 @@
       d.onclick = () => d.remove();
       document.body.appendChild(d);
     }
-    d.innerHTML = n > 0
+    d.innerHTML = kisiler.length > 1
+      ? `🪙 ${kisiler.map(k => `${kisa(k.ad)}: +${k.n}`).join(' · ')} jeton<div style="font-size:13px;font-weight:700;opacity:.85">${alt}</div>`
+      : n > 0
       ? `🪙 +${n} jeton kazandın!<div style="font-size:13px;font-weight:700;opacity:.85">${alt}</div>`
       : '🪙 Rekorunu geçince jeton kazanırsın!';
     if (d.animate) d.animate([{opacity: 0, transform: 'translate(-50%,-24px) scale(.8)'}, {opacity: 1, transform: 'translate(-50%,0) scale(1)'}], {duration: 350, easing: 'ease-out'});

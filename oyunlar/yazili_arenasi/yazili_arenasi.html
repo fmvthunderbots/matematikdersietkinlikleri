@@ -14,6 +14,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="../../ortak/jeton_bilgi.js" data-sinif="5"></script>
+  <script src="../../ortak/duello_sec.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
   <style>
@@ -2421,6 +2422,8 @@
               <button onclick="setDuelTime(60)" id="duelTimeBtn60" class="btn-secondary" style="flex: 1; padding: 10px; background: #991b1b; border-color: #fbbf24;">60 Saniye</button>
               <button onclick="setDuelTime(90)" id="duelTimeBtn90" class="btn-secondary" style="flex: 1; padding: 10px;">90 Saniye</button>
             </div>
+            <!-- iki öğrenci kendi adını seçer, ikisinin puanı da kaydedilir (ortak/duello_sec.js) -->
+            <div id="duelloSec" style="margin-top: 10px;"></div>
           </div>
 
           <!-- Grup Modu Açıklaması -->
@@ -3975,6 +3978,7 @@ function soundJoker() {
     let duelTimeLimit = 60;
     let duelTimeRemaining = 60;
     let duelTimerInterval = null;
+    let duelloSec = null, duelAd = ['', ''], duelKayitli = false;   // düelloda 🔵 1. ve 🔴 2. oyuncunun öğrencisi
     let duelP1Score = 0;
     let duelP2Score = 0;
     let duelP1Streak = 0;
@@ -4001,6 +4005,7 @@ function soundJoker() {
 
       if (soloBox) soloBox.style.display = (mode === 'solo') ? 'block' : 'none';
       if (duelBox) duelBox.style.display = (mode === 'duel') ? 'block' : 'none';
+      if (mode === 'duel' && !duelloSec) duelloSec = duelloSecici(document.getElementById('duelloSec'), 5, ['🔵', '🔴']);
       if (groupBox) groupBox.style.display = (mode === 'group') ? 'block' : 'none';
     }
 
@@ -4077,6 +4082,9 @@ function soundJoker() {
         currentStudentName = found;
         startSoloGame();
       } else if (currentMode === 'duel') {
+        const adlar = duelloSec && duelloSec.adlar();
+        if (!adlar) return;
+        duelAd = adlar; duelKayitli = false;
         startDuelGame();
       } else if (currentMode === 'group') {
         startGroupGame();
@@ -4655,6 +4663,8 @@ function soundJoker() {
       document.getElementById('duelP1Score').innerText = '0';
       document.getElementById('duelP2Score').innerText = '0';
       document.getElementById('duelTimerDisplay').innerText = duelTimeRemaining;
+      document.getElementById('duelP1Name').innerText = '🔵 ' + duelloKisa(duelAd[0]);
+      document.getElementById('duelP2Name').innerText = '🔴 ' + duelloKisa(duelAd[1]);
 
       showScreen('screenDuel');
       loadDuelQuestion();
@@ -4769,20 +4779,25 @@ function soundJoker() {
       let trophy = "🤝";
 
       if (duelP1Score > duelP2Score) {
-        winnerText = "Mavi Gladyatör Kazandı!";
+        winnerText = duelloKisa(duelAd[0]) + " Kazandı!";
         trophy = "🛡️👑";
       } else if (duelP2Score > duelP1Score) {
-        winnerText = "Kırmızı Gladyatör Kazandı!";
+        winnerText = duelloKisa(duelAd[1]) + " Kazandı!";
         trophy = "⚔️👑";
       }
 
       document.getElementById('resTrophy').innerText = trophy;
       document.getElementById('resTitle').innerText = winnerText;
-      document.getElementById('resSubtitle').innerText = `Mavi: ${duelP1Score} Puan  |  Kırmızı: ${duelP2Score} Puan`;
+      document.getElementById('resSubtitle').innerText = `🔵 ${duelloKisa(duelAd[0])}: ${duelP1Score} Puan  |  🔴 ${duelloKisa(duelAd[1])}: ${duelP2Score} Puan`;
       document.getElementById('resCorrectCount').innerText = `${duelP1Score / 100 + duelP2Score / 100} Soru`;
       document.getElementById('resTotalScore').innerText = Math.max(duelP1Score, duelP2Score).toLocaleString();
       document.getElementById('resMaxStreak').innerText = "Arena Düellosu";
-      document.getElementById('resLeaderboardStatus').innerText = "Düello tamamlandı!";
+      document.getElementById('resLeaderboardStatus').innerText = "Düello tamamlandı! Puanlar kaydedildi.";
+      // iki öğrencinin puanı da kendi adıyla kaydedilir, ikisi de jeton kazanır (haftalık yapıya sayılır); 0 puan kaydedilmez
+      if (!duelKayitli) {
+        duelKayitli = true;
+        [duelP1Score, duelP2Score].forEach((p, i) => { if (duelAd[i] && p > 0) { saveScoreToFirebase(duelAd[i], p, p / 100); jetonYatir(duelAd[i], p, 'arena'); } });
+      }
 
       confetti({ particleCount: 150, spread: 90 });
     }

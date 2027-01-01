@@ -47,3 +47,15 @@ test('puan kaydeden her eski 5. sınıf oyunu betiği yükler ve jetonYatir ça�
     assert.equal(s.split('jeton_bilgi.js"').length, 2, f); assert.ok(s.includes('jetonYatir('), f);
   }
 });
+test('düelloda iki oyuncunun jetonu tek yazıda, adlarıyla görünür', async () => {
+  const {window, el} = kur();
+  await window.jetonYatir('Işık DENEME', 900, 'arena'); await window.jetonYatir('İpek Su ÖRNEK', 1400, 'arena');
+  assert.match(el.innerHTML, /Işık DENEME: \+90 · İpek Su: \+140 jeton/);
+});
+test('düellosu olan her 5. ve 6. sınıf oyunu iki oyuncuya ad seçtirir (ortak/duello_sec.js)', () => {
+  for (const f of ['asal_sayi_firtinasi', 'bolunebilme', 'cumhuriyet_mesalesi', 'olasilik_fabrikasi', 'cumhuriyet_ekspresi', 'mercan_derinlikleri',
+    'ondalik_madeni', 'zeka_arenasi', 'yazili_arenasi/yazili_arenasi', 'yazili_arenasi/yazili_arenasi_6']) {
+    const yol = f.includes('/') ? f : `${f}/${f}`, s = fs.readFileSync(path.join(__dirname, `../oyunlar/${yol}.html`), 'utf8');
+    assert.equal(s.split('duello_sec.js"').length, 2, f); assert.ok(s.includes('duelloSecici('), f);
+  }
+});
