@@ -2,10 +2,9 @@
 // ortak/okul_ici.js yükler: icKur({yakin(ad), cikti(), vazgec(), kenanSoz(odadaMi)}) -> {ac(kap, giy, ogretmenMi), kapat, yer, cal, kapiAc, otur, kagit(tür), al(bitince), kalk(gonder), danis, ayril(is), gorev(ad), kovala(yanda), tesekkur(yazı), konus(acikMi), soyle(yazı)}. Bahçe sahnesinden ayrıdır, yalnız içerideyken çizer.
 // Ölçü metre: x sağa, girişten içeri -z. Karakterler -z'ye bakar. Yeni oda eklerken: duvarları kur(), yürünmeyen yerleri engel listesine yaz.
 import * as THREE from './three.min.js';
-import {Toplu, tuval, sigdir, RENKLI, PARLAK, LEKE, KURE, HAFIF, YAZI, aciFark, sadelestir, tohumlu, bolum, geriCiz} from './arac3b.js';
+import {Toplu, tuval, sigdir, RENKLI, PARLAK, LEKE, KURE, HAFIF, YAZI, aciFark, sadelestir, tohumlu, bolum} from './arac3b.js';
 import {karakter3B} from './karakter3b.js';
 import {etiket, etiketSil, balon, isikKur, isikAdim} from './kisi3b.js';
-import {bustKur} from './bust3b.js';
 import {mesale, bayrakCiz} from './okul3b.js';
 import {hizAyari} from './hiz3b.js';
 import {haritaKur, yolBul} from './yol3b.js';
@@ -115,9 +114,8 @@ export function icKur({yakin, cikti, vazgec, kenanSoz}){
   // Merdiven: sarı basamaklar ve korkuluk; lacivert kolonda portre, yanında kırmızı levha
   G.kutu(2.2, 0, -13.9, 3.45, 3, -13.35, LACIVERT); G.kutu(3.45, 0, -13.9, 9, 3, -13.35, KREM); G.kutu(8.6, 0, -13.4, 9, 3, -10.55, '#c9bfa8'); levha('selanik', .95, .34, 4.05, 2.1, -13.33, 0); for (let i = 0; i < 10; i++) { const x = 3.7 + i * .44, y = (i + 1) * .165; G.kutu(x, 0, -12.95, x + .46, y - .03, -11.05, '#d9971a'); G.kutu(x - .02, y - .03, -12.95, x + .46, y, -11.05, '#e9e4d8'); G.kutu(x - .02, y - .01, -12.95, x + .04, y + .004, -11.05, '#34373d'); }
   [-11.02, -12.98].forEach(z => { P.cubuk([3.6, 1, z], [8.1, 2.68, z], .035, SARI); P.cubuk([3.6, .2, z], [8.1, 1.88, z], .025, SARI); P.cubuk([3.6, 0, z], [3.6, 1.04, z], .04, SARI); for (let i = 1; i < 26; i++) { const x = 3.6 + i * .175, y = .2 + i * .175 * .3733; P.kutu(x - .011, y, z - .011, x + .011, y + .8, z + .011, SARI); } });
-  // Portreler: büst bir kez çizilip siyah beyaz resim olur (üç ayrı model yerine tek doku)
-  const portreT = (() => { const w = 256, h = 340, s = new THREE.Scene(), k = new THREE.PerspectiveCamera(24, w / h, .1, 5), hd = new THREE.WebGLRenderTarget(w, h), b = bustKur().grup, p = new Uint8Array(w * h * 4); s.background = new THREE.Color('#3c4048'); b.rotation.y = .32; s.add(b); k.position.set(0, .23, 1.12); k.lookAt(0, .2, 0); ren.setRenderTarget(hd); ren.render(s, k); ren.readRenderTargetPixels(hd, 0, 0, w, h, p); ren.setRenderTarget(null); hd.dispose(); b.traverse(m => m.isMesh && m.geometry.dispose());
-    const c = document.createElement('canvas'), g = c.getContext('2d'), im = g.createImageData(w, h); c.width = w; c.height = h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((h - 1 - y) * w + x) * 4, a = Math.pow((p[j] * .3 + p[j + 1] * .59 + p[j + 2] * .11) / 255, .55) * 255; im.data[i] = a; im.data[i + 1] = a * .985; im.data[i + 2] = a * .95; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; geriCiz(c, () => g.putImageData(im, 0, 0), t); return t; })();
+  // Portreler: Atatürk'ün 1932 fotoğrafı (Wikimedia Commons "Ataturk1930s.jpg", kamu malı), çerçevenin oranına kırpıldı
+  const portreT = new THREE.TextureLoader().load(new URL('ataturk_1932.jpg', import.meta.url).href); portreT.colorSpace = THREE.SRGBColorSpace;
   const portre = (x, y, z, w, ry = 0) => { const h = w * 1.35, c = new Toplu(); c.kutu(-w / 2, -h / 2, 0, w / 2, h / 2, .03, '#17191e'); c.kutu(-w / 2 + .04, -h / 2 + .04, .03, w / 2 - .04, h / 2 - .04, .034, '#e7e2d6'); const m = c.ag(PARLAK, false); m.position.set(x, y, z); m.rotation.y = ry; sahne.add(m); const r = new THREE.Mesh(new THREE.PlaneGeometry(w - .16, h - .16), new THREE.MeshLambertMaterial({map: portreT})); r.position.z = .036; m.add(r); };
   portre(2.82, 1.95, -13.34, .85); portre(-.5, 3.575, -11.945, .78);   // girişin tam karşısı: kirişteki Atatürk fotoğrafı
 
