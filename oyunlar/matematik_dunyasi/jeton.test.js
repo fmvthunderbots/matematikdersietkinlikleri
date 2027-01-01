@@ -144,6 +144,19 @@ test('dolapDurumu: Kış Çamı süsü fiyatı SUS_FIYAT tablosundan düşülür
   assert.strictEqual(d.harcanan, SF.fener + SF.yildiz);
 });
 
+test('dolapDurumu: çam iadesi süslere harcananın yarısını geçmez, bir kez sayılır; dev kardan adam süsü 10-50 jeton', () => {
+  const A = 'Ali ATİLA', SF = vm.runInContext('SUS_FIYAT', ctx), devFiyat = vm.runInContext('devFiyat', ctx);
+  const sus = [{name: A, ts: T + 1, islem: 'susle', sus: 'fener'}, {name: A, ts: T + 2, islem: 'susle', sus: 'isik'}, {name: 'Başka Biri', ts: T + 3, islem: 'susle', sus: 'yildiz'}];
+  const iade = m => ({name: A, ts: T + 9, islem: 'odul', tur: 'camiade', anahtar: 'cam', miktar: m});
+  assert.strictEqual(dolapDurumu([...sus, iade(20)], A).odul, 20);
+  assert.strictEqual(dolapDurumu([...sus, iade(99999)], A).odul, Math.round((SF.fener + SF.isik) / 2));   // sahte büyük miktar sayılmaz
+  assert.strictEqual(dolapDurumu([...sus, iade(20), Object.assign(iade(20), {ts: T + 10})], A).odul, 20);
+  assert.strictEqual(dolapDurumu([iade(500)], A).odul, 0);   // süs almayana iade yok
+  const d = dolapDurumu([{name: A, ts: T + 1, islem: 'dev', kat: 'sapka', esya: 'sapka_bere'}, {name: A, ts: T + 2, islem: 'dev', kat: 'yaka', esya: 'sapka_bere'}], A);
+  assert.strictEqual(d.harcanan, devFiyat('sapka_bere'));   // katı tutmayan kayıt düşülmez
+  Object.keys(ESYA).forEach(id => { const f = devFiyat(id); if (f) assert.ok(f >= 10 && f <= 50 && f % 5 === 0, id + ' ' + f); });
+});
+
 test('misafir öğrenci: kendi karakteriyle başlar, paralı eşya onda değildir, satın alınca jetonu harcanır', () => {
   const A = 'Deneme Misafir', d = dolapDurumu([], A, 'ogr_rob1', false);
   assert.strictEqual(d.giy.karakter, 'ogr_rob1'); assert.ok(d.sahip.has('ogr_rob1') && !d.sahip.has('sapka_bere'));

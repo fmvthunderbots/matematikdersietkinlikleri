@@ -64,7 +64,7 @@ function jetonKazanilan(veri, liste){
 function dolapDurumu(dolap, ad, ogretmenKar, hepsi = !!ogretmenKar){
   const n = adNormal(ad), sahip = new Set(ESYA_LISTE.filter(e => !e.fiyat || hepsi).map(e => e.id)), giy = Object.assign({}, VARSAYILAN);
   if (ogretmenKar) { sahip.add(ogretmenKar); giy.karakter = ogretmenKar; }
-  let harcanan = 0, odul = 0;
+  let harcanan = 0, odul = 0, sus = [];   // sus: çam süsü kayıtları (iade bunlardan hesaplanır, karakter.js camIadesi)
   const odulGun = new Set();   // kardan adam jetonu günde bir kez, miktar kayıttan değil NOEL_JETON'dan
   const odulAnahtar = new Set();   // şenlik ödülü (takvim, hazine, kale): her (tur, anahtar) bir kez, miktar ODUL_TAVAN'la sınırlı
   dolap.filter(r => r && adNormal(r.name) === n && kayitZaman(r) >= YIL_BAS).sort((a, b) => a.ts - b.ts).forEach(r => {
@@ -74,11 +74,15 @@ function dolapDurumu(dolap, ad, ogretmenKar, hepsi = !!ogretmenKar){
       const g = new Date(r.ts).toDateString(); if (!odulGun.has(g)) { odulGun.add(g); odul += NOEL_JETON; }
     }
     else if (r.islem === 'kazan' && ESYA[r.esya]) sahip.add(r.esya);   // ödülle gelen eşya (Kış Takvimi)
+    else if (r.islem === 'odul' && r.tur === 'camiade' && typeof r.miktar === 'number') {   // çam kalktı: süslere harcananın yarısı, bir kez
+      if (!odulAnahtar.has('camiade')) { odulAnahtar.add('camiade'); odul += Math.max(0, Math.min(r.miktar, camIadesi(sus))); }
+    }
     else if (r.islem === 'odul' && ODUL_TAVAN[r.tur] && typeof r.miktar === 'number') {
       const k = r.tur + '|' + r.anahtar; if (!odulAnahtar.has(k)) { odulAnahtar.add(k); odul += Math.max(0, Math.min(ODUL_TAVAN[r.tur], r.miktar)); }
     }
     else if (r.islem === 'fisek') harcanan += FISEK_FIYAT;
-    else if (r.islem === 'susle' && SUS_FIYAT[r.sus]) harcanan += SUS_FIYAT[r.sus];
+    else if (r.islem === 'susle' && SUS_FIYAT[r.sus]) { harcanan += SUS_FIYAT[r.sus]; sus.push(r); }
+    else if (r.islem === 'dev' && ESYA[r.esya] && ESYA[r.esya].kat === r.kat) harcanan += devFiyat(r.esya);   // dev kardan adama süs
     else if (r.islem === 'giy' && ESYA[r.esya] && sahip.has(r.esya)) giy[ESYA[r.esya].kat] = r.esya;
     else if (r.islem === 'cikar' && CIKARILABILIR(r.kat)) delete giy[r.kat];
     else if (r.islem === 'gorunum') giy.gorunum = {cins: r.cins === 'kiz' ? 'kiz' : 'erkek', ten: +r.ten || 0, sac: +r.sac || 0, bicim: +r.bicim || 0};

@@ -16,7 +16,7 @@ export const KARDAN_YER = [[8.4, 11.6], [13.4, 11.2], [11, 15.4]];
 export const KIZAK = {dip: [-26.9, 34.2], yan: [-27.1, 24.6], tepe: [-29.3, 24.8], alt: [-29.3, 35.6]};
 export const CAM = [-2, 16.5], DOGUS = [-2, 27.5], OKUL_KAPI = [-8, 1.1], KEMER = [-8, 7.4];
 // Haftalık yapılar: [x, z, çarpma yarıçapı]
-export const YAPI = {kale: [-18, 4.4, 1.9], iglo: [3, 7, 1.9], gozlemevi: [14.6, 36, 1.8], degirmen: [-13.6, 36.2, 1.6], balon: [.8, 36.8, 1.3], saat: [-28.4, 17.4, 1.5], dolap: [-28.4, 10.6, 1.8], roket: [-20.6, 36.4, 1.5]};
+export const YAPI = {kale: [-18, 4.4, 1.9], iglo: [3, 7, 1.9], kayakevi: [14.6, 36, 1.8], degirmen: [-13.6, 36.2, 1.6], balon: [.8, 36.8, 1.3], saat: [-28.4, 17.4, 1.5], dolap: [-28.4, 10.6, 1.8], roket: [-20.6, 36.4, 1.5]};
 export const HAZINE = [[-24.6, 19.6], [-5, 33], [3.4, 33.2], [18.2, 29.8], [17.2, 19.6], [-10.9, 19.4], [4.6, 9.4], [-20.8, 7]];
 export const ADA = [[-9.6, 35.2, -2.6, 39.4], [4.2, 35.2, 11.2, 39.4]];
 // Kızak tepesinin yüksekliği

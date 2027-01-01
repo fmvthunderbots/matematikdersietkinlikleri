@@ -346,6 +346,52 @@ function noelSoru(r = Math.random){
   const [metin, cevap] = SABLON[Math.floor(r() * SABLON.length)]();
   return {metin, cevap, secenek: soruSecenek(cevap, r)};
 }
+// Azman (okulun turuncu kedisi, kullanıcı 1 Ocak 2027'de istedi): kardan adamın yerine bahçede dolaşır, günün sorusunu o sorar (bahce.js noelKonus).
+// Sorular kedi dünyasından, dört işlem; cevap pozitif tam sayı.
+function kediSoru(r = Math.random){
+  const s = (a, b) => a + Math.floor(r() * (b - a + 1));
+  const SABLON = [
+    () => { const o = s(2, 3), g = 5 * s(4, 12), d = s(2, 7); return [`Azman günde ${o} öğün mama yiyor, her öğünde ${g} gram. ${d} günde kaç gram mama yer?`, o * g * d]; },
+    () => { const u = s(12, 16), g = s(3, 7); return [`Azman günde ${u} saat uyuyor (kediler uykucudur!). ${g} günde kaç saat uyur?`, u * g]; },
+    () => { const k = s(6, 19); return [`Bahçede ${k} kedi güneşleniyor. Her kedinin 4 patisi var. Toplam kaç pati eder?`, 4 * k]; },
+    () => { const k = s(3, 7), q = s(2, 9); return [`Azman ${k * q} balığı kendisiyle birlikte ${k} kedi arasında eşit paylaştırıyor. Her kediye kaç balık düşer?`, q]; },
+    () => { const a = s(5, 20), b = s(5, 20); return [`Azman sabah ${a} kez, öğlen ${b} kez miyavladı. Akşam da sabahla öğlenin toplamı kadar miyavladı. Bugün toplam kaç kez miyavladı?`, 2 * (a + b)]; },
+    () => { const y = s(2, 12); return [`Kedilerin 1 yaşını insanın 7 yaşı gibi sayalım. ${y} yaşındaki bir kedi insan yaşıyla kaç yaşındadır?`, 7 * y]; },
+    () => { const y = s(6, 15); return [`Azman tüylerini günde ${y} kez yalayarak temizliyor. Bir haftada kaç kez yalanır?`, 7 * y]; },
+    () => { const p = s(12, 40), q = s(3, p - 2); return [`Azman ${p} yün yumağıyla oynadı, ${q} tanesini kanepenin altına kaçırdı. Ortada kaç yumak kaldı?`, p - q]; },
+    () => { const a = 5 * s(8, 20), b = 5 * s(8, 20), t = a + b + 5 * s(2, 20); return [`Azman'ın mama kabında ${t} gram mama vardı. Sabah ${a} gram, akşam ${b} gram yedi. Kapta kaç gram mama kaldı?`, t - a - b]; },
+    () => { const k = s(3, 6), b = s(12, 22); return [`Azman okulun ${k} katını merdivenle çıkıyor. Her katta ${b} basamak var. Toplam kaç basamak çıkar?`, k * b]; },
+    () => { const p = [2, 3, 4, 6, 8][s(0, 4)]; return [`Azman günün 1/${p} kadarını uyuyarak geçiriyor. Bir gün 24 saat ise Azman kaç saat uyur?`, 24 / p]; },
+    () => { const n = s(4, 12), g = 5 * s(3, 9); return [`Azman ${n} fare kovaladı ama hepsi oyuncak fareydi! Her biri ${g} gram. Oyuncak fareler toplam kaç gram?`, n * g]; },
+    () => { const m = s(3, 9), k = s(2, 6); return [`Azman bahçenin bir ucundan öbürüne ${m} saniyede koşuyor. ${k} kez gidip gelirse kaç saniye koşar? (Gidiş de dönüş de ${m} saniye sürer.)`, 2 * k * m]; }
+  ];
+  const [metin, cevap] = SABLON[Math.floor(r() * SABLON.length)]();
+  return {metin, cevap, secenek: soruSecenek(cevap, r)};
+}
+// Azman'ın 2B resmi (60x66, ayak y=57): turuncu tüy, ince beyaz çizgiler, beyaz göbek, göğüs, burun ve pati uçları; sağa bakar.
+const AZMAN_SVG = `<svg viewBox="0 -6 60 66" xmlns="http://www.w3.org/2000/svg"><ellipse cx="30" cy="57" rx="19" ry="2.8" fill="#000" opacity=".16"/>
+  <path d="M12 44 Q1 39 5 24 Q7 20 10 25 Q7 36 15 40Z" fill="#f97316" stroke="#9a3412" stroke-width="1"/><path d="M4.6 30 l3 .6 M5.4 35 l3 -.3 M8.2 39.6 l2.5 -1.5" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>
+  <rect x="15" y="44" width="5.5" height="12" rx="2.75" fill="#ea580c"/><rect x="31" y="44" width="5.5" height="12" rx="2.75" fill="#ea580c"/>
+  <ellipse cx="27" cy="42" rx="15.5" ry="9.5" fill="#f97316" stroke="#9a3412" stroke-width="1"/><ellipse cx="28" cy="47.5" rx="9" ry="3.6" fill="#fff7ed"/>
+  <path d="M17.5 35.5 q1.2 3.5 0 7 M22.5 33.6 q1.2 3.8 0 7.6 M27.5 33.3 q1.2 3.6 0 7.2 M32.5 34.2 q1 3 0 6" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round"/>
+  <rect x="21" y="45" width="5.5" height="11" rx="2.75" fill="#f97316"/><rect x="37" y="45" width="5.5" height="11" rx="2.75" fill="#f97316"/>
+  ${[17.75, 23.75, 33.75, 39.75].map(x => `<ellipse cx="${x}" cy="55.2" rx="3" ry="1.5" fill="#fff"/>`).join('')}
+  <ellipse cx="39.5" cy="39.5" rx="5" ry="5.5" fill="#fff"/>
+  <path d="M36 25 L37 13 L44 21Z M46 21 L52 12 L53 25Z" fill="#f97316" stroke="#9a3412" stroke-width="1"/><path d="M38.5 21 L39 16 L42 20Z M48 21 L51 16 L51.5 22Z" fill="#fda4af"/>
+  <circle cx="45" cy="29" r="10.5" fill="#f97316" stroke="#9a3412" stroke-width="1"/><path d="M41.2 20.2 q1 2.4 .5 4.6 M45 19 v4.6 M48.8 20.2 q-1 2.4 -.5 4.6 M35.6 28 h3 M35.8 31 l2.8 -.5" stroke="#fff" stroke-width=".8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="48" cy="33.5" rx="6" ry="4.3" fill="#fff"/>
+  <ellipse cx="42.8" cy="27.6" rx="1.9" ry="1.7" fill="#a3e635"/><ellipse cx="49.8" cy="27.6" rx="1.9" ry="1.7" fill="#a3e635"/><ellipse cx="42.9" cy="27.7" rx=".55" ry="1.4" fill="#1f2937"/><ellipse cx="49.9" cy="27.7" rx=".55" ry="1.4" fill="#1f2937"/>
+  <path d="M40.7 26.7 q2.1 -1.2 4.2 0 M47.7 26.7 q2.1 -1.2 4.2 0" stroke="#9a3412" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  <path d="M47.4 31 l1.8 0 l-.9 1.2Z" fill="#f472b6"/><path d="M48.3 32.2 q-.9 1.5 -2.5 1 M48.3 32.2 q1.1 1.4 2.8 .6" stroke="#7c2d12" stroke-width=".6" fill="none"/>
+  <path d="M53 32 h6 M53 34 l5.5 1.5 M43.5 32.4 h-5 M43.5 34.2 l-4.5 1.5" stroke="#7c2d12" stroke-width=".5"/></svg>`;
+// Meydandaki dev kardan adam (kis_senlik.js, 1 Ocak 2027 çamın yerine): şubenin öğrencileri dükkândaki şapka, gözlük ve atkılardan takar; her yerde son takılan görünür.
+// Süs eşyanın dükkân fiyatına göre 10-50 jeton (kayıttaki sayıya güvenilmez), öğrenci günde en çok DEV_GUN süs takar. Kayıt {islem: 'dev', kat, esya} (öğretmende sube de).
+// shortcut: fiyat eşyanın bugünkü fiyatından hesaplanır; dükkân fiyatı değişirse geçmiş süslerin fiyatı da değişir. Fiyatlar değişecekse kayda tarih bakılmalı.
+const DEV_KAT = ['sapka', 'gozluk', 'yaka'], DEV_GUN = 3;
+const devFiyat = id => ESYA[id] && DEV_KAT.includes(ESYA[id].kat) ? Math.min(50, Math.max(10, Math.round(ESYA[id].fiyat / 150) * 5)) : 0;
+// Çam ağacı kalktı (1 Ocak 2027): öğrencinin süslere harcadığının yarısı bir kez geri verilir ({islem: 'odul', tur: 'camiade', anahtar: 'cam', miktar}).
+// 6. sınıfta dolapDurumu miktarı kişinin kendi süs kayıtlarından yeniden hesaplar; öğretmenin süsü bedavaydı, ona iade yok.
+const camIadesi = kayitlar => Math.round(kayitlar.reduce((t, r) => t + (r && r.islem === 'susle' && SUS_FIYAT[r.sus] || 0), 0) / 2);
 // Doğru cevap ve ona yakın 3 yanlış, karışık sırada
 function soruSecenek(cevap, r = Math.random){
   const sec = new Set([cevap]);

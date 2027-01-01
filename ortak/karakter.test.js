@@ -85,14 +85,16 @@ test('Kardan adam hediyeleri: ucuz yılbaşı aksesuarları', () => {
   NOEL_HEDIYE.forEach(id => { const e = ESYA[id]; assert.ok(e.yilbasi && e.fiyat <= 400 && !['karakter', 'arka'].includes(e.kat), id); });
 });
 
-test('noelSoru: 4 farklı pozitif tam sayı seçenek, biri doğru cevap; metin güvenli', () => {
-  for (let i = 0; i < 500; i++) {
-    const q = noelSoru();
+test('noelSoru ve kediSoru (Azman): 4 farklı pozitif tam sayı seçenek, biri doğru cevap; metin güvenli', () => {
+  const kediSoru = vm.runInContext('kediSoru', ctx), metinler = new Set();
+  for (let i = 0; i < 1000; i++) {
+    const q = i % 2 ? kediSoru() : noelSoru(); if (i % 2) metinler.add(q.metin.slice(0, 12));
     assert.ok(typeof q.metin === 'string' && q.metin.length > 10 && !/[<>"`&]/.test(q.metin), q.metin);
     assert.strictEqual(q.secenek.length, 4); assert.strictEqual(new Set(q.secenek).size, 4, q.secenek.join());
     q.secenek.forEach(v => assert.ok(Number.isInteger(v) && v > 0, q.metin + ' ' + v));
     assert.ok(q.secenek.includes(q.cevap));
   }
+  assert.ok(metinler.size >= 10, 'kedi soruları çeşitli');
 });
 
 test('şapka/kolye giyilince karakterin kendi başlığı ve madalyonu/atkısı kalkar', () => {

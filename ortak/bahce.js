@@ -48,7 +48,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @keyframes krYildiz{0%{bottom:10%;opacity:0;transform:scale(.4)}20%{opacity:1}100%{bottom:105%;opacity:0;transform:scale(1)}}
 .saha .ogr .ad{font-size:9px;padding:0 5px;border-radius:6px}
 .saha .ogr.oyuncu .ad{font-size:11px;padding:1px 8px}
-.saha .ogr.noel .ad{background:#0369a1}
+.saha .ogr.noel .ad{background:#c2410c}
 .saha .ogr.gorevli .ad{background:#334155}
 .ogr.egil svg{transform:scaleY(.72)}
 .ogr.sola.egil svg{transform:scaleX(-1) scaleY(.72)}
@@ -152,12 +152,6 @@ function zeminSvg(W, H, b, camYeri = () => true){
   const yollar = yol(YOL_DIKEY) + yol(YOL_YATAY) + yol([KANTIN_KAPI[0] - .03, KANTIN[3] - .01, KANTIN_KAPI[0] + .03, YOL_YATAY[1]]) +
     kutu(YOL_DIKEY[0] + .002, YOL_YATAY[1] + .002, YOL_DIKEY[2] - .002, YOL_YATAY[3] - .002, 'fill="url(#bhTas)"') +
     `<circle cx="${X(.5)}" cy="${Y(.53)}" r="${meydanR}" fill="url(#bhTas)" stroke="#fff" stroke-width="3"/><circle cx="${X(.5)}" cy="${Y(.53)}" r="${meydanR * .55}" fill="none" stroke="#cdbfa6" stroke-width="3"/>`;
-  // Yol başındaki kemer: şeker çubuğu direkler, kavisli "KIŞ ŞENLİĞİ" pankartı
-  // Pankart kar topu ve voleybol alanlarının arasına sığar; yazı orta çizgide, textLength ile her yazı tipinde pankartın içinde kalır.
-  const kfs2 = Math.min(Y(.02), X(.108) / 10.5), kemerYol = `M${X(.442)} ${Y(.29)} Q${X(.5)} ${Y(.271)} ${X(.558)} ${Y(.29)}`;
-  const kemer = [.445, .555].map(f => `<path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#fff" stroke-width="5"/><path d="M${X(f)} ${Y(.245)} V${Y(.318)}" stroke="#dc2626" stroke-width="5" stroke-dasharray="4 4"/><circle cx="${X(f)}" cy="${Y(.243)}" r="4" fill="#facc15"/>`).join('') +
-    `<path d="M${X(.437)} ${Y(.268)} Q${X(.5)} ${Y(.248)} ${X(.563)} ${Y(.268)} L${X(.563)} ${Y(.298)} Q${X(.5)} ${Y(.278)} ${X(.437)} ${Y(.298)}Z" fill="#b91c1c" stroke="#facc15" stroke-width="2"/>
-    <path id="bhKemerYol" d="${kemerYol}" fill="none"/><text font-size="${kfs2}" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Baloo 2,sans-serif"><textPath href="#bhKemerYol" startOffset="50%" text-anchor="middle" textLength="${X(.108)}" lengthAdjust="spacingAndGlyphs">${Date.now() < TATIL_BAS ? 'MUTLU YILLAR' : 'KIŞ ŞENLİĞİ'}</textPath></text>`;
   // Buz pateni pisti: kar seddi, buz, paten izleri, parıltı
   const R = pistYeri(W, H);
   const pist = `<ellipse cx="${R.cx}" cy="${R.cy + 3}" rx="${R.rx + 9}" ry="${R.ry + 8}" fill="#fff" filter="url(#bhGolge)"/>
@@ -239,7 +233,7 @@ function zeminSvg(W, H, b, camYeri = () => true){
     ${kutu(0, .225, 1, .25, 'fill="url(#bhTas)"')}${kutu(0, .25, 1, 1, 'fill="url(#bhKarZ)"')}
     ${kutu(.19, .2, .44, .222, 'rx="9" fill="#2f9e44"')}${kutu(.56, .2, .81, .222, 'rx="9" fill="#2f9e44"')}
     ${kutu(.19, .196, .44, .207, 'rx="6" fill="#fff"')}${kutu(.56, .196, .81, .207, 'rx="6" fill="#fff"')}
-    ${bayrak}${[.045, .955].filter(x => camYeri(x, .222)).map(x => cam(X(x), Y(.222), Y(.19))).join('')}${yollar}${yilbasiMi() || senlikMi() ? kemer : ''}
+    ${bayrak}${[.045, .955].filter(x => camYeri(x, .222)).map(x => cam(X(x), Y(.222), Y(.19))).join('')}${yollar}
     ${futbol}${basket}
     <g filter="url(#bhGolge)">${kutu(vx0 - .01, vy0 - .014, vx1 + .01, vy1 + .014, 'rx="10" fill="#0f766e"')}</g>
     ${kutu(vx0 + .012, vy0 + .012, vx1 - .012, vy1 - .008, 'fill="#2dd4bf" stroke="#fff" stroke-width="2.5"')}${kutu(vx0 + .012, vy0 + .012, vx1 - .012, vy1 - .008, 'fill="url(#bhSerp)"')}
@@ -252,25 +246,6 @@ function zeminSvg(W, H, b, camYeri = () => true){
   </svg>`;
 }
 // Ayakta duran süsler (ağaç, çam, fener, bank, kar duvarı, kardan adam): ayrı eleman; ayak hizasına göre önde/arkada görünür
-const AGAC_SVG = (() => {
-  const top = (x, y, c) => `<circle cx="${x}" cy="${y}" r="2.7" fill="${c}"/><circle cx="${x - .8}" cy="${y - .9}" r=".8" fill="#fff" opacity=".8"/>`;
-  const ampul = (x, y, c, d) => `<circle class="bh-ampul" cx="${x}" cy="${y}" r="1.5" fill="${c}" style="animation-delay:${d}s"/>`;
-  return `<svg viewBox="0 0 70 100" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="35" cy="95" rx="33" ry="4.5" fill="#334155" opacity=".22"/><rect x="31" y="80" width="8" height="12" fill="#7c4a1d"/>
-    <path d="M3 84 Q35 92 67 84 L35 46Z" fill="#14532d"/><path d="M8 64 Q35 71 62 64 L35 28Z" fill="#166534"/><path d="M14 44 Q35 50 56 44 L35 11Z" fill="#15803d"/>
-    <path d="M3 84 Q35 92 67 84 M8 64 Q35 71 62 64 M14 44 Q35 50 56 44" stroke="#f1f5f9" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <path d="M30 20 L35 11 L40 20 Q35 18 30 20Z" fill="#fff"/>
-    <path d="M9 79 Q35 87 61 73 M15 59 Q35 65 55 53 M20 39 Q35 44 50 34" stroke="#facc15" stroke-width="1.6" fill="none"/>
-    ${top(14, 76, '#ef4444')}${top(31, 82, '#3b82f6')}${top(49, 78, '#facc15')}${top(59, 80, '#ef4444')}${top(22, 60, '#facc15')}${top(40, 62, '#ef4444')}
-    ${top(52, 58, '#3b82f6')}${top(26, 42, '#3b82f6')}${top(44, 40, '#facc15')}${top(35, 27, '#ef4444')}
-    ${ampul(22, 70, '#fde047', 0)}${ampul(44, 70, '#f472b6', .5)}${ampul(30, 52, '#60a5fa', .9)}${ampul(47, 49, '#fde047', .3)}${ampul(30, 34, '#f472b6', .7)}${ampul(40, 22, '#fde047', 1.1)}${ampul(18, 82, '#60a5fa', .2)}${ampul(53, 66, '#fde047', .6)}
-    <circle class="bh-parilti" cx="35" cy="9" r="7.5" fill="#fde68a" opacity=".6"/><polygon points="${yildizNok(35, 9, 7)}" fill="#facc15" stroke="#f59e0b" stroke-width=".8" transform="rotate(180 35 9)"/>
-    <rect x="5" y="84" width="16" height="11" rx="1" fill="#dc2626"/><rect x="12" y="84" width="2.2" height="11" fill="#facc15"/><rect x="5" y="88.5" width="16" height="2" fill="#facc15"/>
-    <path d="M13 84 q-4.5 -4.5 -5.5 0 M13 84 q4.5 -4.5 5.5 0" stroke="#facc15" stroke-width="1.6" fill="none"/>
-    <rect x="48" y="86" width="17" height="9" rx="1" fill="#2563eb"/><rect x="55.5" y="86" width="2" height="9" fill="#fff"/><rect x="48" y="89.5" width="17" height="2" fill="#fff"/>
-    <rect x="25" y="89" width="11" height="7" rx="1" fill="#16a34a"/><rect x="29.5" y="89" width="2" height="7" fill="#fde047"/>
-  </svg>`;
-})();
 const CAM_SVG = (() => { const h = 100, x = 32, y = 100;
   return `<svg viewBox="0 0 64 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="${x}" cy="${y - 3}" rx="${h * .3}" ry="${h * .05}" fill="#475569" opacity=".2"/><rect x="${x - 3.5}" y="${y - 16}" width="7" height="14" fill="#6b4226"/>` +
     [0, 1, 2].map(i => { const yb = y - h * (.12 + .24 * i) - 2, hw = h * (.32 - .08 * i), ya = yb - h * .4;
@@ -379,9 +354,8 @@ function bahceKur(ilk){
   if (tb && tb.getComputedTextLength() > tbMax) { tb.setAttribute('textLength', tbMax); tb.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   const dekor = (cls, x, y, w, h, svg) => { const el = document.createElement('div'); el.className = 'bh-dekor ' + cls;
     el.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x - w / 2}px,${y - h}px);z-index:${Math.round(y)}`; el.innerHTML = svg; saha.appendChild(el); return el; };
-  if (senlikMi() && typeof senlikKur === 'function') {}   // şenlikte meydandaki çamı ortak/kis_senlik.js çizer
-  else if (yb) dekor('bh-agac', .5 * W, .553 * H, b * 2.5, b * 3.57, AGAC_SVG);   // ağaç küçülmesin
-  else dekor('', .5 * W, .553 * H, b * 2.2, b * 3.4, CAM_SVG);   // yılbaşı bitince meydanda süssüz çam
+  // Meydanda çam yerine kardan adam (1 Ocak 2027, kullanıcı istedi); şenlikte şubenin süslediğini ortak/kis_senlik.js çizer
+  if (!(senlikMi() && typeof senlikKur === 'function')) dekor('bh-dev', .5 * W, .56 * H, b * 2.6, b * 3.9, kardanSvg(4));
   [[.75, .49, 1.6], [.31, .985, 1.5], [.775, .985, 1.5], [.012, .61, 1.4], [.988, .61, 1.4]].filter(([x, y]) => camYeri(x, y)).forEach(([x, y, h]) => dekor('', x * W, y * H, b * h * .64, b * h, CAM_SVG));
   [[.445, .5], [.555, .5], [.2, .585], [.8, .585]].forEach(([x, y]) => dekor('', x * W, y * H, b * .42, b * 1.26, FENER_SVG));
   [[.1, .6], [.9, .6], [.72, .6]].forEach(([x, y]) => dekor('', x * W, y * H, b * 1.1, b * .57, BANK_SVG));
@@ -447,14 +421,14 @@ function bahceKur(ilk){
   const [px0, py0] = oyuncuKonum || YER.dogus;   // ilk giriş: meydanın yanı
   const P = {ad: oyuncu, el, ben: true, akt: 'oyuncu', bb, x: px0 * W, y: py0 * H, vx: 0, vy: 0, tx: px0 * W, ty: py0 * H, hiz: b * 3.6, kos: 1, kesik: 0, bekle: 0, katildi: null, bolge: null, reddedilen: null};
   ogr.push(P);
-  // Yılbaşında kardan adam yollarda dolaşır; yanına gelen öğrenciye soru sorar (noelKonus).
+  // Okulun kedisi Azman (1 Ocak 2027'de kardan adamın yerine; kod adı noel kaldı) yollarda dolaşır, günün sorusunu sorar (noelKonus).
   let noel = null;
-  if (yb) {
-    const el = document.createElement('div'), nb = b * 1.15;
+  {
+    const el = document.createElement('div'), nb = b * 1.05;
     el.className = 'ogr noel'; el.style.width = nb + 'px'; el.style.transformOrigin = '50% 100%';
-    el.innerHTML = '<span class="ad">⛄ Kardan Adam</span>' + avatar({karakter: 'kar_kardanadam', arka: ''});
+    el.innerHTML = '<span class="ad">🐱 Azman</span>' + AZMAN_SVG;
     saha.appendChild(el);
-    noel = {el, bb: nb, x: YER.kardanAdam[0] * W, y: YER.kardanAdam[1] * H, tx: YER.kardanAdam[0] * W, ty: YER.kardanAdam[1] * H, hiz: b * 1.3, dur: 1, yakin: false};
+    noel = {el, bb: nb, x: YER.kardanAdam[0] * W, y: YER.kardanAdam[1] * H, tx: YER.kardanAdam[0] * W, ty: YER.kardanAdam[1] * H, hiz: b * 1.3, dur: 1, yakin: false, gel: 6};
   }
   // Kantinci Aydın Abi ve kapıdaki güvenlik görevlisi yerinde durur (3B'de de çizilir; yon: 3B'de baktığı yön)
   const gb = b * 1.3, gorevli = [['aydin', 'Aydın Abi', 'ogr_aydin', Math.PI, true], ['guvenlik', 'Güvenlik', 'ogr_guvenlik', -Math.PI / 2]].map(([yer, ad, karakter, yon, ic]) => {
@@ -708,31 +682,34 @@ function soruAc(k){ $('bhSoruIkon').textContent = SORU[k][0]; $('bhSoruYazi').te
 function soruKapat(){ $('bhSoru').classList.add('gizli'); }
 // Hava günün saatine göre kararır (gunes.js). 3B görünüm kendi göğünü boyar, bu örtü onda gizlidir.
 function havaYenile(B){ B.havaT = 30; B.hava.style.opacity = (havaIsigi(bahceSaati()).gece * .62).toFixed(2); }
-// Kardan adam: yollarda yürür, durur; oyuncu yanına gelince durup yanında ✓ ✕ gösterir (noelSor). Uzaklaşınca kapanır, yeniden gelince yine çıkar.
+// Azman: yollarda yürür, durur; oyuncu yanına gelince durup yanında ✓ ✕ gösterir (noelSor). Uzaklaşınca kapanır, yeniden gelince yine çıkar.
+// Bugün soru sormadıysa girişten birkaç saniye sonra öğrencinin yanına kendisi gelir (N.gel: kalan saniye; false: bu girişte geldi ya da gelmeyecek).
 function noelAdim(B, dt){
   const N = B.noel; if (!N) return;
-  const dx = N.tx - N.x, dy = N.ty - N.y, d = Math.hypot(dx, dy), yuru = N.dur <= 0 && d > 4;
+  const P = B.P, pen = !!document.querySelector('.pen-arka');
+  if (N.gel !== false && !P.katildi && !pen && !N.sor && (N.gel -= dt) <= 0) { if (noelSorulduMu()) N.gel = false; else { N.tx = P.x + (P.x > N.x ? -1 : 1) * B.b * .55; N.ty = P.y; N.dur = 0; } }
+  const gel = N.gel !== false && N.gel <= 0, dx = N.tx - N.x, dy = N.ty - N.y, d = Math.hypot(dx, dy), yuru = N.dur <= 0 && d > 4;
   if (N.dur > 0) N.dur -= dt;
-  else if (yuru) { const v = Math.min(N.hiz, d * 2) * dt; N.x += dx / d * v; N.y += dy / d * v; if (Math.abs(dx) > 2) N.sola = dx < 0; }
+  else if (yuru) { const v = Math.min(N.hiz * (gel ? 2.2 : 1), d * 2) * dt; N.x += dx / d * v; N.y += dy / d * v; if (Math.abs(dx) > 2) N.sola = dx < 0; }
   else { const y = GEZI_YOL[Math.floor(Math.random() * GEZI_YOL.length)]; N.tx = rasgele(y[0], y[2]) * B.W; N.ty = rasgele(y[1], y[3]) * B.H; N.dur = rasgele(2, 5); }
   N.el.classList.toggle('yuru', yuru); N.el.classList.toggle('sola', !!N.sola);
   N.el.style.transform = `translate(${N.x - N.bb / 2}px, ${N.y - N.bb * 1.1}px)`; N.el.style.zIndex = Math.round(N.y);
-  const P = B.P, yakin = !P.katildi && Math.hypot(P.x - N.x, (P.y - N.y) * YER.yassi) < B.b * YER.kardanR;
-  if (yakin && !N.yakin && !document.querySelector('.pen-arka')) noelSor(B);
+  const yakin = !P.katildi && Math.hypot(P.x - N.x, (P.y - N.y) * YER.yassi) < B.b * YER.kardanR;
+  if (yakin && !N.yakin && !pen) { N.gel = false; noelSor(B); }
   N.yakin = yakin;
   if (N.sor) { if (P.katildi || Math.hypot(P.x - N.x, (P.y - N.y) * YER.yassi) > B.b * YER.kardanR * 1.5) noelSorKapat(B); else { N.dur = Math.max(N.dur, .6); noelSorYer(B); } }
 }
-// Kardan adamın yanındaki küçük kutu: ✓ soruyu açar, ✕ kapatır; öğrenci bu sırada yürüyebilir.
+// Azman'ın yanındaki küçük kutu: ✓ soruyu açar, ✕ kapatır; öğrenci bu sırada yürüyebilir.
 function noelSor(B){
-  if (noelSorulduMu()) { bildir('⛄ Bugünkü sorumu sordum. Yarın yeni bir soruyla gelirim!', 'iyi'); return; }
-  const k = B.noel.sor = document.createElement('div'); k.className = 'bh-soru bh-noel'; k.setAttribute('role', 'group'); k.setAttribute('aria-label', 'Kardan Adam soru sormak istiyor');
-  k.innerHTML = '<b>Sorumu çözer misin?</b><button type="button" class="evet" aria-label="Soruyu çöz">✓</button><button type="button" class="hayir" aria-label="Şimdi değil">✕</button>';
+  if (noelSorulduMu()) { bildir('🐱 Miyav! Bugünkü sorumu sordum. Yarın yeni bir soruyla gelirim!', 'iyi'); return; }
+  const k = B.noel.sor = document.createElement('div'); k.className = 'bh-soru bh-noel'; k.setAttribute('role', 'group'); k.setAttribute('aria-label', 'Azman soru sormak istiyor');
+  k.innerHTML = '<b>Miyav! Sana bir soru sorayım mı?</b><button type="button" class="evet" aria-label="Soruyu çöz">✓</button><button type="button" class="hayir" aria-label="Şimdi değil">✕</button>';
   const [evet, hayir] = k.querySelectorAll('button'); evet.onclick = () => { noelSorKapat(B); noelKonus(B); }; hayir.onclick = () => noelSorKapat(B);
   $('saha').parentElement.appendChild(k); noelSorYer(B); sesTik();
 }
 function noelSorKapat(B, N = B.noel){ if (N && N.sor) { N.sor.remove(); N.sor = null; } }
-// Kutu kardan adamın sağında durur, sahanın dışına ve sağ üst köşeye (portalın kapatma düğmesi) taşmaz. B.ekran: 3B görünümün verdiği ekran yeri.
-function noelSorYer(B, N = B.noel){   // N: soran kişi (Kardan Adam ya da Kenan Abi, okul_ici.js)
+// Kutu Azman'ın sağında durur, sahanın dışına ve sağ üst köşeye (portalın kapatma düğmesi) taşmaz. B.ekran: 3B görünümün verdiği ekran yeri.
+function noelSorYer(B, N = B.noel){   // N: soran (Azman ya da Kenan Abi, okul_ici.js)
   const k = N.sor, s = $('saha'), en = k.offsetWidth, boy = k.offsetHeight, [x, y] = B.ekran ? B.ekran(N.x, N.y) : [N.x + N.bb * .55, N.y - N.bb * .75];
   const sol = Math.min(s.clientWidth - en - 8, Math.max(8, x)), yuk = sol < x ? boy * 1.5 : 0;   // yana sığmıyorsa (telefon) başların üstüne çıkar
   const ust = Math.min(s.clientHeight - boy - 8, Math.max(sol + en > s.clientWidth - 96 ? 96 : 8, y - boy / 2 - yuk));
@@ -746,21 +723,21 @@ async function noelKonus(B){
   const N = B.noel, P = B.P, og = hoca(oyuncu);
   N.dur = 1e9; tuslar.clear(); B.hedef = null; P.vx = P.vy = 0; P.tx = P.x; P.ty = P.y;
   try {
-    const q = noelSoru();
-    const c = await pencere({ikon: '⛄', baslik: 'Kardan Adam soruyor', metin: q.metin + '<br><small>Doğru bilirsen sana bir hediyem var. Her gün bir soru!</small>',
+    const q = kediSoru();
+    const c = await pencere({ikon: '🐱', baslik: 'Azman soruyor: Miyav!', metin: q.metin + '<br><small>Doğru bilirsen sana bir hediyem var. Her gün bir soru!</small>',
       dugmeler: [{yazi: 'Sonra', deger: null}].concat(q.secenek.map(v => ({yazi: String(v), deger: v})))});
     if (c === null) return;   // "Sonra": bugünkü hakkı durur
     localStorage.setItem(noelHakki(), '1');
-    if (c !== q.cevap) { sesYanlis(); await pencere({ikon: '⛄', baslik: 'Olmadı, ama üzülme!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Yarın yeni bir soruyla gelirim!`}); return; }
+    if (c !== q.cevap) { sesYanlis(); await pencere({ikon: '🐱', baslik: 'Miyav... olmadı, ama üzülme!', metin: `Doğru cevap <b>${q.cevap}</b> olacaktı. Yarın yeni bir soruyla gelirim!`}); return; }
     sesJeton();
     const sahip = bahceSahip(oyuncu), aday = og ? [] : NOEL_HEDIYE.filter(id => !sahip.has(id)), id = aday[Math.floor(Math.random() * aday.length)];
-    if (og) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: 'Harikasınız öğretmenim!'}); return; }
+    if (og) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: 'Harikasınız öğretmenim! Miyav!'}); return; }
     const e = id && ESYA[id];
     dolapYaz({islem: 'hediye', esya: e ? id : 'jeton', kat: e ? e.kat : 'jeton'});   // jeton bu kayıttan sayılır (6. sınıf) ya da kumbaraya girer (5. sınıf)
     bahceOdul(NOEL_JETON);
     const jt = `<b>${NOEL_JETON} jeton</b>`;
-    if (!e) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: `Kardan Adam sana ${jt} hediye etti. Süslerinin hepsi zaten sende!`}); return; }
-    const giy = await pencere({ikon: '🎁', baslik: 'Aferin, doğru!', metin: `Kardan Adam sana ${jt} ve <b>${e.ad}</b> hediye etti. Dolabına koydum.`, dugmeler: [{yazi: 'Sonra', deger: false}, {yazi: 'Hemen giy', tur: 'ana', deger: true}]});
+    if (!e) { await pencere({ikon: '🎉', baslik: 'Aferin, doğru!', metin: `Miyav! Azman sana ${jt} getirdi.`}); return; }
+    const giy = await pencere({ikon: '🎁', baslik: 'Aferin, doğru!', metin: `Miyav! Azman ağzında ${jt} ve <b>${e.ad}</b> getirdi. Dolabına koydum.`, dugmeler: [{yazi: 'Sonra', deger: false}, {yazi: 'Hemen giy', tur: 'ana', deger: true}]});
     if (giy) { dolapYaz({islem: 'giy', esya: id, kat: e.kat}); oyuncuAvatarYenile(); }
   } finally { N.dur = 1.5; }
 }

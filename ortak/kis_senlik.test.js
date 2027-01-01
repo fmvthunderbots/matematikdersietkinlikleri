@@ -3,8 +3,8 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'karakter.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'kis_senlik.js'), 'utf8'), ctx);
-const {takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, camKatilim, CAM_YUVA, CAM_SIRA, CAM_ZINCIR, SUS_AD} =
-  vm.runInContext('({takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI, camYerlesim, camKatilim, CAM_YUVA, CAM_SIRA, CAM_ZINCIR, SUS_AD})', ctx);
+const {takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI} =
+  vm.runInContext('({takvimGunleri, izinliGun, takvimSeri, takvimOdul, kaleIlerleme, kaleEvre, hazineYerleri, HAZINE_YER, ODUL_TAVAN, SENLIK_BAS, KALE_KISI})', ctx);
 
 const esit = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));   // vm nesneleri başka prototipte
 // Sıra, uzatma ve sayma kuralları öğrenci başına 10 oyunla denenir; sınıfların gerçek hedefi (KALE_KISI) ayrı testte.
@@ -55,7 +55,7 @@ test('haftalık yapılar: haftalar sıralı (boşluk yalnız yarıyıl tatili), 
   assert.strictEqual(new Set(Y.map(y => y.id)).size, Y.length); assert.strictEqual(Y[0].id, 'kale');   // 'kale' ödül kayıtlarında var, değişmez
   assert.strictEqual(new Date(Y[1].bas).getDay(), 1); assert.ok(aktif(Y[0], Y[1].bas - 1) && !aktif(Y[0], Y[1].bas) && aktif(Y[1], Y[1].bas));
   assert.strictEqual(simdi(Y[1].bas - 1).id, 'kale'); assert.strictEqual(simdi(Y[1].bas).id, 'iglo'); assert.strictEqual(simdi(Y[Y.length - 1].bitis + 5 * g).id, 'roket');
-  assert.deepStrictEqual(Array.from(Y, y => y.id), ['kale', 'iglo', 'gozlemevi', 'degirmen', 'balon', 'saat', 'dolap', 'roket']); assert.strictEqual(Y[Y.length - 1].bitis, vm.runInContext('SENLIK_BITIS', ctx));   // 28 Şubat'a kadar
+  assert.deepStrictEqual(Array.from(Y, y => y.id), ['kale', 'iglo', 'kayakevi', 'degirmen', 'balon', 'saat', 'dolap', 'roket']); assert.strictEqual(Y[Y.length - 1].bitis, vm.runInContext('SENLIK_BITIS', ctx));   // 28 Şubat'a kadar
   Y.forEach((y, i) => { assert.ok(!Object.keys(Y[0]).some(k => y[k] === undefined), y.id + ': eksik alan'); if (i) assert.strictEqual(new Date(y.bas).getDay(), 1);
     Y.forEach((z, j) => { if (j > i) assert.ok(Math.hypot((y.yer - z.yer) * 1.4, y.ayak - z.ayak) > .2, y.id + '-' + z.id + ' üst üste'); }); });
   const oyun = [Y[1].bas - 1, Y[1].bas, Y[1].bas + g, Y[1].bitis].map(ts => ({kim: 'A', sube: '5-A', ts})), s = new Map([['5-A', 2], ['5-B', 3]]);
@@ -109,31 +109,13 @@ test('hazine: kişi ve güne göre sabit, 3 farklı yer', () => {
   assert.notDeepStrictEqual([0, 1, 2, 3, 4].map(d => hazineYerleri('ALİ', '2026-12-2' + d).join()), Array(5).fill(a.join()));
 });
 
-test('Kış Çamı: süssüz başlar, yuvalar ağacın içinde ve çakışmaz, dolunca yalnız en eski süsün yeri değişir', () => {
-  assert.strictEqual(new Set(CAM_SIRA).size, CAM_YUVA.length); assert.ok(CAM_YUVA.length >= 30);
-  CAM_YUVA.forEach(([x, y], i) => { assert.ok(x >= 4 && x <= 60 && y >= 14 && y <= 86, i);
-    CAM_YUVA.forEach(([x2, y2], j) => { if (j > i) assert.ok(Math.hypot(x - x2, y - y2) >= 7.4, i + '-' + j); }); });
-  const bos = camYerlesim([]); assert.strictEqual(bos.yer.length, 0); assert.strictEqual(bos.zincir, 0); assert.ok(!bos.yildiz);
-  const N = CAM_YUVA.length, k = n => Array.from({length: n}, (_, i) => ({sus: i % 2 ? 'kar' : 'isik', ts: i}));
-  const tam = camYerlesim(k(N)).yer, bir = camYerlesim(k(N + 1)).yer;
-  assert.strictEqual(new Set(tam.map(x => x[1])).size, N); assert.strictEqual(bir.length, N);
-  const yuvaTur = y => new Map(y.map(([t, yu, s]) => [yu, s]));
-  const a = yuvaTur(tam), b = yuvaTur(bir); let degisen = 0; a.forEach((s, yu) => { if (b.get(yu) !== s) degisen++; });
-  assert.strictEqual(degisen, 1);   // yeni süs yalnız en eskinin yerine geçti
-  const z = camYerlesim(k(3).concat(Array(5).fill({sus: 'zincir', ts: 9}), [{sus: 'yildiz', ts: 10}]));
-  assert.strictEqual(z.zincir, CAM_ZINCIR); assert.ok(z.yildiz); assert.strictEqual(z.yer.length, 3);
-});
-
-test('çam sayfası: süs takmayan dahil herkes bir kez, alfabetik; listede olmayan süsleyen de görünür', () => {
-  const l = camKatilim(['Zeynep A', 'Çınar B', 'Can C'], [{name: 'ÇINAR B', sus: 'top'}, {name: 'Öğretmen', sus: 'kar'}, {name: 'Çınar B', sus: 'kalp'}], a => a.toLocaleUpperCase('tr-TR'));
-  esit(l, [{ad: 'Can C', sus: []}, {ad: 'Çınar B', sus: ['kalp', 'top']}, {ad: 'Öğretmen', sus: ['kar']}, {ad: 'Zeynep A', sus: []}]);
-});
-
-test('her süsün adı ve fiyatı var, fiyatlar mantıklı', () => {
-  const SF = vm.runInContext('SUS_FIYAT', ctx);
-  assert.deepStrictEqual(Object.keys(SUS_AD).sort().join(), Object.keys(SF).sort().join());
-  assert.ok(Object.keys(SF).length >= 14);
-  assert.ok(SF.isik < SF.top && SF.top < SF.zincir && SF.zincir < SF.yildiz);
+test('çam kalktı: süslere harcananın yarısı geri verilir; dev kardan adam süsü 10-50 jeton, yalnız şapka, gözlük ve atkı', () => {
+  const SF = vm.runInContext('SUS_FIYAT', ctx), camIadesi = vm.runInContext('camIadesi', ctx), devFiyat = vm.runInContext('devFiyat', ctx), ESYA = vm.runInContext('ESYA', ctx);
+  assert.strictEqual(camIadesi([]), 0);
+  assert.strictEqual(camIadesi([{islem: 'susle', sus: 'isik'}, {islem: 'susle', sus: 'isikr'}, {islem: 'susle', sus: 'yok'}, {islem: 'al', sus: 'yildiz'}]), Math.round((SF.isik + SF.isikr) / 2));
+  assert.strictEqual(devFiyat('sapka_bere') >= 10, true); assert.strictEqual(devFiyat('renk_mavi'), 0); assert.strictEqual(devFiyat('yok'), 0);
+  const l = Object.values(ESYA).filter(e => devFiyat(e.id)); assert.ok(l.length >= 30 && l.every(e => ['sapka', 'gozluk', 'yaka'].includes(e.kat)));
+  assert.ok(Math.min(...l.map(e => devFiyat(e.id))) === 10 && Math.max(...l.map(e => devFiyat(e.id))) === 50);
 });
 test('yapı hedefi sınıfa göre: 5. sınıfta her oyun 6. sınıftakinin 2 katı ilerletir, sayfalar sınıfını söyler, kesirli hedef yukarı yuvarlanır', () => {
   const t = SENLIK_BAS + 3600e3, oyna = n => Array.from({length: n}, (_, i) => ({kim: 'A', sube: 'A', ts: t + i})), s = new Map([['A', 20]]);

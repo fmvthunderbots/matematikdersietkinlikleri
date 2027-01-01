@@ -1,5 +1,5 @@
-// Kış Şenliği'nin 3B parçaları: haftalık yapılar (evre 0-10, 2B çizimlerle aynı sırada: ortak/kis_senlik.js YAPILAR), Çam Ağacı ve süsleri, kar hazinesi sandığı, evcil hayvanlar.
-// Hepsi tabanı y = 0'da, önü +z'ye bakar (evcil hayvanlar karakter gibi -z'ye bakar). Süslerin yeri ve sayısı 2B'nin hesabından gelir (camYerlesim, CAM_YUVA, susCiz).
+// Kış Şenliği'nin 3B parçaları: haftalık yapılar (evre 0-10, 2B çizimlerle aynı sırada: ortak/kis_senlik.js YAPILAR), kar hazinesi sandığı, evcil hayvanlar ve Azman (okulun kedisi).
+// Hepsi tabanı y = 0'da, önü +z'ye bakar (evcil hayvanlar karakter gibi -z'ye bakar). Çam Ağacı ve süsleri 1 Ocak 2027'de kalktı.
 import * as THREE from './three.min.js';
 import {Toplu, tohumlu, tuval, RENKLI, PARLAK, LEKE, KUTU, KURE, KONI, svgDokusu, yumusak} from './arac3b.js';
 import {KAR_KUME, bayrakDoku, katGeo} from './okul3b.js';
@@ -49,16 +49,24 @@ const YAPI = {
     if (e >= 7) { const m = new THREE.Mesh(new THREE.CircleGeometry(.56, 20, 0, PI), e >= 10 ? isikli : new THREE.MeshBasicMaterial({color: '#33485f'})); m.position.set(0, .06, 1.5); m.scale.y = 1.35; g.add(m); }
     if (e >= 8) { T.ekle(KAR_KUME[0], KAR, 0, 1.62, 0, .62, .2, .6); [-.95, .95].forEach(a => { const m = new THREE.Mesh(new THREE.CircleGeometry(.2, 16), e >= 10 ? isikli : new THREE.MeshLambertMaterial({color: '#a8dcff'})); m.position.set(Math.sin(a) * 1.58, .85, Math.cos(a) * 1.58); m.rotation.y = a; g.add(m); if (e >= 10) { const l = leke(ISIK, 1.2, .6); l.position.copy(m.position).multiplyScalar(1.06); g.add(l); } }); }
     if (e >= 9) [[-1.35, 2.1, .5, .8], [1.25, 2.3, -.4, .65]].forEach(([x, z, ry, s], i) => { const p = evcil3B('evcil_penguen'); p.grup.position.set(x, .08, z); p.grup.rotation.y = PI + ry; p.grup.scale.setScalar(s * 1.5); g.add(p.grup); can.push(t => { p.poz(t * 2.4 + i, .5); p.grup.position.y = .08 + Math.abs(Math.sin(t * 2.4 + i)) * .05; }); });
-    if (e >= 10) { const l = leke(ISIK, 3, .55); l.position.set(0, .7, 2.6); g.add(l); const k = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshBasicMaterial({map: susDoku('kar', 128), transparent: true, side: THREE.DoubleSide, depthWrite: false})); k.position.y = 2.4; g.add(k); const h = leke('#bae6fd', 1.7, .7); h.position.y = 2.4; g.add(h); can.push(t => { k.rotation.y = t; }); }
+    if (e >= 10) { const l = leke(ISIK, 3, .55); l.position.set(0, .7, 2.6); g.add(l); const k = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshBasicMaterial({map: karDoku(), transparent: true, side: THREE.DoubleSide, depthWrite: false})); k.position.y = 2.4; g.add(k); const h = leke('#bae6fd', 1.7, .7); h.position.y = 2.4; g.add(h); can.push(t => { k.rotation.y = t; }); }
   },
-  // Yıldız Gözlemevi: 1 zemin, 2-3 duvar, 4 kapı, 5 pencere, 6 saçak, 7-8 kubbe, 9 yarık, 10 teleskop ve yıldızlar
-  gozlemevi(e, T, g, can){
-    tabanKar(T, 1.9, 5); if (e >= 2) for (let k = 0; k < (e >= 3 ? 6 : 3); k++) halka(T, 1.35, .08 + k * .34, .34, 15, .26, e >= 4 && k < 4 ? .3 : 0, k % 2);
-    if (e >= 4) { T.kutu(-.44, .08, 1.18, .44, 1.45, 1.5, '#92400e'); T.ekle(KURE, '#facc15', .28, .75, 1.52, .05, .05, .05); } if (e >= 5) [-1.05, 1.05].forEach(a => pencere(T, g, Math.sin(a) * 1.5, 1.35, Math.cos(a) * 1.5, a, .34, .44));
-    if (e >= 6) { T.ekle(SIL, '#5b7fb8', 0, 2.2, 0, 1.62, .2, 1.62); T.ekle(SIL, KAR, 0, 2.32, 0, 1.56, .05, 1.56); }
-    if (e >= 7) { const yar = e >= 9 ? .26 : 0, th = e >= 8 ? 0 : PI / 4, k = new THREE.SphereGeometry(1.45, 32, 12, -PI / 2 * 0 + PI / 2 * 0 + yar, 2 * PI - 2 * yar, th, PI / 2 - th); k.rotateY(PI / 2 * 0); T.ekle(k, '#7fa6dc', 0, 2.3, 0, 1, 1, 1, 0, PI / 2, 0, e >= 8 ? '#cfe2f7' : null); if (e >= 9) { const ic = new THREE.SphereGeometry(1.38, 24, 10, 0, 2 * PI, 0, PI / 2); T.ekle(ic, '#26375c', 0, 2.3, 0); } for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 2 * PI; T.ekle(new THREE.TorusGeometry(1.46, .018, 5, 12, PI / 2 - th), '#4c70a8', 0, 2.3, 0, 1, 1, 1, 0, a, 0); } }
-    if (e >= 10) { const t = grup(g, 0, 2.7, 0), A = new Toplu(); A.ekle(SIL, '#f1f5f9', 0, .75, 0, .2, 1.5, .2); A.ekle(SIL, '#1e3a8a', 0, 1.5, 0, .26, .22, .26); A.ekle(SIL, '#1e3a8a', 0, .3, 0, .23, .14, .23); t.add(A.ag(PARLAK)); t.rotation.x = .85; can.push(z => { t.rotation.z = Math.sin(z * .4) * .16; });
-      const l = [[-1.3, 4.6, .4], [0.2, 5.3, .8], [1.2, 4.7, .3], [.9, 5.6, 0]].map(([x, y, z], i) => { const s = leke('#fff3b0', .55, 1); s.position.set(x, y, z); g.add(s); return s; }); can.push(z => l.forEach((s, i) => s.scale.setScalar(.35 + .28 * Math.abs(Math.sin(z * 1.7 + i * 1.4))))); }
+  // Kayak Evi: 1 taş temel, 2-3 kütük duvarlar (köşelerde geçmeli), 4 kapı, 5 pencereler, 6 çatı ve alın penceresi, 7 çatıda kar, 8 baca, 9 duvara dayalı kayaklar, 10 bacadan duman, saçakta ışıklar
+  kayakevi(e, T, g, can){
+    tabanKar(T, 1.9, 9); T.kutu(-1.55, .05, -1.2, 1.55, .3, 1.2, '#94a3b8', KAR);
+    const K = .24, kat = e >= 3 ? 7 : e >= 2 ? 4 : 0, ust = .3 + 7 * K, a = Math.atan2(1.3, 1.85);   // a: çatı eğimi (saçak 1.85 m dışarıda; çatı duvarın en üst kütüğünün üstünde kalsın diye .5 yukarıda)
+    for (let k = 0; k < kat; k++) { const y = .3 + K / 2 + k * K, c = k % 2 ? TAHTA : '#b7773d'; [-1.08, 1.08].forEach(z => T.ekle(SIL, c, 0, y, z, K / 2, 3.2, K / 2, 0, 0, PI / 2)); [-1.45, 1.45].forEach(x => T.ekle(SIL, c, x, y + K / 2, 0, K / 2, 2.5, K / 2, PI / 2, 0, 0)); }
+    if (e >= 4) { T.kutu(-.36, .3, 1.12, .36, 1.42, 1.25, '#7c2d12'); T.ekle(KURE, '#facc15', .24, .86, 1.27, .05, .05, .05); }
+    if (e >= 5) { [-.95, .95].forEach(x => pencere(T, g, x, 1.3, 1.24, 0, .42, .4)); [-1.6, 1.6].forEach(x => pencere(T, g, x, 1.3, 0, x > 0 ? PI / 2 : -PI / 2, .42, .4)); }
+    if (e >= 6) { const s = new THREE.Shape([[-1.55, ust], [1.55, ust], [0, ust + 1.55 * Math.tan(a)]].map(q => new THREE.Vector2(...q))), G = new THREE.ExtrudeGeometry(s, {depth: .12, bevelEnabled: false});
+      [1.02, -1.14].forEach(z => T.ekle(G, TAHTA2, 0, 0, z)); [-1, 1].forEach(f => T.ekle(KUTU, '#b91c1c', f * .925, ust + .5, 0, 2.3, .13, 2.9, 0, 0, -f * a, e >= 7 ? KAR : null));
+      const m = new THREE.Mesh(new THREE.CircleGeometry(.2, 18), e >= 10 ? isikli : new THREE.MeshLambertMaterial({color: '#fef3c7'})); m.position.set(0, ust + .6, 1.15); g.add(m); }
+    if (e >= 8) { T.kutu(.55, ust + .2, -.6, .95, ust + 1.6, -.2, '#78716c'); T.kutu(.5, ust + 1.6, -.65, 1, ust + 1.72, -.15, '#57534e', e >= 7 ? KAR : null); }
+    if (e >= 9) { [[.5, '#2563eb'], [.68, '#dc2626']].forEach(([z, c]) => T.ekle(KUTU, c, 1.8, .95, z, .07, 1.7, .03, 0, 0, -.18)); [.9, 1.0].forEach(z => T.cubuk([1.7, .12, z], [1.92, 1.35, z], .018, '#475569')); }
+    if (e >= 10) { const l = leke(ISIK, 2.4, .5); l.position.set(0, .8, 1.6); g.add(l);
+      const dum = Array.from({length: 6}, () => { const d = new THREE.Sprite(new THREE.SpriteMaterial({map: LEKE, color: '#f1f5f9', transparent: true, depthWrite: false})); g.add(d); return d; });
+      const isk = Array.from({length: 12}, (_, i) => { const t = (i % 6 + .5) / 6, x = (i < 6 ? -1 : 1) * 1.85 * (1 - t), d = leke(RENK5[i % 5], .35, 1); d.position.set(x, ust - .21 + 1.3 * t, 1.5); g.add(d); return d; });
+      can.push(t => { dum.forEach((d, i) => { const k = (t * .35 + i / 6) % 1; d.position.set(.75 + Math.sin(k * 5 + i) * .15 * k, ust + 1.85 + k * 1.8, -.4); d.scale.setScalar(.35 + k * 1.1); d.material.opacity = .7 * (1 - k); }); isk.forEach((d, i) => d.scale.setScalar(.2 + .22 * Math.abs(Math.sin(t * 2.4 + i * 1.3)))); }); }
   },
   // Rüzgâr Değirmeni: 1 zemin, 2-5 katlar, 6 kapı ve pencere, 7 çatı, 8 mil ve iki kanat, 9 dört kanat, 10 döner
   degirmen(e, T, g, can){
@@ -113,34 +121,8 @@ export function yapi3B(id, evre){
   return {grup: g, evre, guncelle: t => can.forEach(f => f(t)), sil(){ g.traverse(o => { if (o.geometry && ![KUTU, KURE, KONI].includes(o.geometry)) o.geometry.dispose(); }); }};
 }
 
-/* ----- Süsler ve Çam Ağacı ----- */
-const susDokular = {}; const susDoku = (t, w) => susDokular[t] || (susDokular[t] = svgDokusu(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 10 10" width="${w}" height="${w}">${typeof susCiz === 'function' ? susCiz(t, 0, 0, 0) : '<path d="M0 -4V4M-3.5 -2L3.5 2M-3.5 2L3.5 -2" stroke="#fff"/>'}</svg>`, w, w));
-const TOP = {top: '#e5332a', topm: '#2f6fe0', gumus: '#dfe6ee', topa: '#f6a821'}, YANAN = {isik: '#ffe27a', isikr: null, topa: '#ffd76a', fener: '#ffb35c'};
-const CAM_Y = 7.2, CAM_ALT = .95, camR = y => { const t = Math.min(1, Math.max(0, (y - CAM_ALT) / (CAM_Y - CAM_ALT))); return 2.55 * (1 - t) + .06; };   // ağacın dış yarıçapı
-// Süsler hem öne (kapıdan gelen yola) hem arkaya takılır: nereden bakılsa aynı ağaç.
-export function cam3B(){
-  const g = grup(), T = new Toplu(), r = tohumlu(21); T.silindir(0, 0, 0, .26, 1.4, '#6b4a33'); T.ekle(SIL, '#b91c1c', 0, .22, 0, .95, .44, .95); T.ekle(SIL, '#facc15', 0, .4, 0, .97, .07, .97);
-  for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI; T.ekle(KAR_KUME[i % 3], KAR, Math.cos(a) * 1.15, 0, Math.sin(a) * 1.15, r(.35, .55), r(.14, .26), r(.35, .55)); }
-  const N = 11; for (let k = 0; k < N; k++) { const t = k / N, y = CAM_ALT + t * (CAM_Y - CAM_ALT - .35), R = camR(y) * 1.02; T.ekle(katGeo(k), ['#2f7a4c', '#348452', '#2b7046'][k % 3], 0, y, 0, R, 1.75 * (1 - t * .5), R, 0, k * 1.1); }
-  g.add(T.ag(RENKLI)); const sus = grup(g); let can = [];
-  return {grup: g, guncelle: t => can.forEach(f => f(t)), sus({yer, zincir, yildiz}){
-    [...sus.children].forEach(c => { sus.remove(c); if (c.geometry && c.geometry !== KURE) c.geometry.dispose(); }); can = [];
-    const A = new Toplu(), P = new Toplu(), isik = [], duz = {}; const c = new THREE.Color();
-    yer.forEach(([tur, yuva, no]) => { const [x, yy] = CAM_YUVA[yuva], yarim = Math.max(...[0, 1, 2].map(i => { const yb = 86 - 24 * i, ya = yb - 40; return yy >= ya && yy <= yb ? (32 - 8 * i) * (yy - ya) / 40 : 0; })), y = CAM_ALT + .1 + (86 - yy) / 88 * (CAM_Y - CAM_ALT - .1), aci = Math.max(-1, Math.min(1, (x - 32) / Math.max(6, yarim))) * 1.25;
-      [0, PI].forEach(e => { const a = aci + e, R = camR(y) * .96 + .1, px = Math.sin(a) * R, pz = Math.cos(a) * R;
-        if (TOP[tur]) { P.ekle(KURE, TOP[tur], px, y, pz, .17, .17, .17); P.ekle(SIL, '#d4af37', px, y + .17, pz, .045, .06, .045); }
-        else if (tur !== 'isik' && tur !== 'isikr') (duz[tur] = duz[tur] || new Toplu()).matris(duzPlane, '#ffffff', new THREE.Matrix4().makeRotationY(a).multiply(new THREE.Matrix4().makeTranslation(0, y, R + .06)).multiply(new THREE.Matrix4().makeRotationX(-.25)).multiply(new THREE.Matrix4().makeScale(.52, .52, 1)));
-        if (tur in YANAN) isik.push([px * 1.04, y, pz * 1.04, YANAN[tur], no, tur === 'isik' || tur === 'isikr' ? 1 : .6]); }); });
-    for (let k = 0; k < zincir; k++) { const y0 = CAM_ALT + .75 + k * 1.75, n = 26 - k * 6; let o = null; for (let i = 0; i <= n; i++) { const a = i / n * 2 * PI, y = y0 + a / (2 * PI) * 0 + .16 * Math.sin(a * 5), R = camR(y) * 1 + .07, p = [Math.sin(a) * R, y, Math.cos(a) * R]; if (o) A.cubuk(o, p, .012, '#25312b'); o = p; if (i < n) isik.push([p[0], y - .05, p[2], RENK5[(i + k) % 5], i + k * 3, .8]); } }
-    if (P.p.length) sus.add(P.ag(PARLAK)); if (A.p.length) sus.add(A.ag(RENKLI));
-    Object.entries(duz).forEach(([t, D]) => { const G = D.geometri(), u = G.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, i % 2, i % 4 < 2 ? 1 : 0); sus.add(new THREE.Mesh(G, new THREE.MeshBasicMaterial({map: susDoku(t, 128), alphaTest: .35, side: THREE.DoubleSide}))); });
-    if (yildiz) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = PI / 2 + i * PI / 5, q = i % 2 ? .2 : .48; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } const y = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth: .08, bevelEnabled: true, bevelSize: .04, bevelThickness: .05, bevelSegments: 2}), new THREE.MeshPhongMaterial({color: '#facc15', emissive: '#a16207', shininess: 90})); y.position.y = CAM_Y + .35; sus.add(y); const l = leke('#ffe27a', 2.6, .75); l.position.y = CAM_Y + .35; sus.add(l); can.push(t => { y.rotation.y = t * .6; l.scale.setScalar(2.3 + Math.sin(t * 2.4) * .4); }); }
-    if (isik.length) { const n = isik.length, G = new THREE.BufferGeometry(), taban = new Float32Array(n * 3); G.setAttribute('position', new THREE.Float32BufferAttribute(isik.flatMap(k => k.slice(0, 3)), 3)); isik.forEach((k, i) => { c.set(k[3] || RENK5[i % 5]); taban.set([c.r, c.g, c.b], i * 3); }); const renk = new THREE.BufferAttribute(taban.slice(), 3); G.setAttribute('color', renk);
-      sus.add(new THREE.Points(G, new THREE.PointsMaterial({size: .2, map: LEKE, vertexColors: true, transparent: true, depthWrite: false, fog: false}))); sus.add(new THREE.Points(G, new THREE.PointsMaterial({size: .8, map: LEKE, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})));
-      let son = 0; can.push(t => { if (t - son < .08) return; son = t; for (let i = 0; i < n; i++) { const p = (.45 + .75 * Math.max(0, Math.sin(t * 3 + isik[i][4] * 1.3))) * isik[i][5]; if (!isik[i][3]) c.setHSL((t * .15 + isik[i][4] * .13) % 1, .9, .6); for (let k = 0; k < 3; k++) renk.array[i * 3 + k] = (isik[i][3] ? taban[i * 3 + k] : [c.r, c.g, c.b][k]) * p; } renk.needsUpdate = true; }); }
-  }};
-}
-const duzPlane = new THREE.PlaneGeometry(1, 1);
+/* ----- Kar tanesi dokusu (iglonun kapı süsü) ----- */
+let karT = null; const karDoku = () => karT || (karT = svgDokusu('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 10 10" width="128" height="128"><path d="M0 -3.4V3.4M-2.9 -1.7L2.9 1.7M-2.9 1.7L2.9 -1.7" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>', 128, 128));
 
 /* ----- Kar hazinesi sandığı ----- */
 export function sandik3B(){
@@ -170,11 +152,16 @@ export function evcil3B(id){
     evcil_kaplumbaga(){ T.ekle(new THREE.SphereGeometry(1, 16, 8, 0, 2 * PI, 0, PI / 2), '#4d8b4a', 0, .1, .02, .2, .17, .22); for (let i = 0; i < 7; i++) { const a = i / 6 * 2 * PI, q = i === 6 ? 0 : .11; top('#8fc46a', Math.cos(a) * q, .1 + (i === 6 ? .165 : .13), .02 + Math.sin(a) * q * 1.1, .05, .015, .05); } T.ekle(SIL, '#d9c58a', 0, .095, .02, .205, .03, .225); top('#9ccc65', 0, .17, -.26, .07, .07, .08); goz(.035, .2, -.315, .015); dort('#9ccc65', .1, .04, .13, .13); },
     evcil_kus(){ kusGovde('#4ade80', '#fde047', '#22c55e', '#f59e0b'); }, evcil_sultan(){ kusGovde('#e5e7eb', '#fde047', '#cbd5e1', '#94a3b8'); cift(s => top('#fb923c', s * .062, .33, -.055, .02, .02, .012)); [0, 1, 2].forEach(i => T.cubuk([0, .4, -.02 + i * .02], [0, .53 - i * .03, .04 + i * .04], .01, '#fde047')); },
     evcil_kedi(){ top('#f59e42', 0, .24, .04, .105, .105, .19); top('#f7ab58', 0, .38, -.17, .11); [0, 1, 2].forEach(i => top('#d97b22', 0, .335, .0 + i * .07, .06, .02, .015)); top('#fff7ed', 0, .345, -.255, .045, .035, .03); top('#f472b6', 0, .362, -.283, .013); cift(s => { koni('#f59e42', s * .065, .49, -.16, .042, .1, 0, s * -.2); koni('#fbc9a0', s * .065, .483, -.178, .022, .06, 0, s * -.2); }); goz(.045, .4, -.262, .019); dort('#f7ab58', .16, .03, .065, .12); kuyruk('#f59e42', '#fff7ed', .29, .2, 7, .032, 1.1); },
+    // Azman: okulun turuncu kedisi; ince beyaz çizgili, beyaz göğüslü ve göbekli, yeşil gözlü, kuyruğunun ucu beyaz
+    evcil_azman(){ const K = '#f97316'; top(K, 0, .24, .04, .11, .11, .2); top('#fff7ed', 0, .19, .02, .085, .07, .16); top(K, 0, .38, -.17, .115); top('#ffffff', 0, .3, -.19, .07, .07, .06);
+      [0, 1, 2, 3].forEach(i => top('#ffffff', 0, .343, -.05 + i * .075, .085, .008, .012)); [-1, 0, 1].forEach(i => top('#ffffff', i * .035, .485, -.16, .008, .01, .05));
+      top('#ffffff', 0, .345, -.262, .052, .04, .035); top('#f472b6', 0, .366, -.293, .013); cift(s => { koni(K, s * .068, .5, -.16, .044, .1, 0, s * -.2); koni('#fbc9a0', s * .068, .493, -.178, .023, .06, 0, s * -.2); top('#a3e635', s * .046, .405, -.262, .022, .02, .012); top(G, s * .046, .405, -.274, .007, .017, .005); });
+      dort(K, .16, .032, .065, .12); kuyruk(K, '#ffffff', .29, .2, 7, .034, 1.1); },
     evcil_kopek(){ top('#c98a4b', 0, .27, .04, .12, .12, .2); top('#d69a5b', 0, .43, -.18, .12); top('#fff4e2', 0, .39, -.275, .06, .05, .06); top(G, 0, .415, -.33, .022); cift(s => top('#8a5527', s * .125, .4, -.17, .03, .1, .055, 0, s * .2)); goz(.05, .455, -.275, .019); top('#fb7185', 0, .345, -.31, .022, .035, .01); T.ekle(new THREE.TorusGeometry(.085, .018, 6, 16), '#2563eb', 0, .33, -.1, 1, 1, 1, PI / 2 - .5); dort('#d69a5b', .18, .036, .075, .13); kuyruk('#c98a4b', '#fff4e2', .33, .21, 5, .035, .9); }
   };
   function kusGovde(b, y, k, gaga){ top(b, 0, .16, 0, .085, .12, .09); top(y, 0, .32, -.02, .075); koni(gaga, 0, .31, -.1, .022, .05, -PI / 2 - .4); goz(.045, .335, -.075, .013); T.cubuk([0, .1, .05], [0, .02, .2], .025, k); cift(s => T.cubuk([s * .03, .06, 0], [s * .03, 0, -.02], .008, '#f59e0b')); kanat(k, .08, .23, .01, .02, .08, .05); }
   (yuva[id] || yuva.evcil_tavsan)(); g.add(T.ag(RENKLI)); const ucan = /kus$|sultan|baykus/.test(id), ziplar = /tavsan|hamster/.test(id);
-  g.scale.setScalar({evcil_hamster: 1.5, evcil_kus: 1.5, evcil_sultan: 1.45, evcil_kaplumbaga: 1.35, evcil_geyik: 1.05}[id] || 1.25);
+  g.scale.setScalar({evcil_azman: 2, evcil_hamster: 1.5, evcil_kus: 1.5, evcil_sultan: 1.45, evcil_kaplumbaga: 1.35, evcil_geyik: 1.05}[id] || 1.25);
   // faz: adım evresi, hiz 0..1; dönen değer: yerden yükseklik
   return {grup: g, poz(faz, hiz){
     oyn.forEach(([p, f, tur]) => { if (tur === 'x') p.rotation.x = Math.sin(faz + f) * .6 * hiz; else if (tur === 'kuyruk') p.rotation.y = Math.sin(faz * .8) * (.25 + .35 * hiz); else p.rotation.z = f * (ucan && hiz > .15 ? 1.1 + Math.sin(faz * 3) * .8 : .12 + Math.sin(faz) * .1); });
