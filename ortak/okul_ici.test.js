@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = vm.createContext({console});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'okul_ici.js'), 'utf8'), ctx);
-const {kisi, K, yaz, oku} = vm.runInContext('({kisi: OI_KISI, K: OI_KAGIT, yaz: oiYerYaz, oku: oiYerOku})', ctx);
+const {kisi, K, yaz, oku, KURAL, ADIM, UYARI, kuralAd} = vm.runInContext('({kisi: OI_KISI, K: OI_KAGIT, yaz: oiYerYaz, oku: oiYerOku, KURAL: OI_KURAL, ADIM: OI_ADIM, UYARI: OI_UYARI, kuralAd: oiKuralAd})', ctx);
 const H = kisi.hakan.soz, G = kisi.kenan.soz;
 
 // Dizi olan sözün her biri, {ad} yerine uzun bir ad konarak denenir
@@ -47,6 +47,23 @@ test('Kenan Abi: izin kâğıdı olmadan telefon da çıkış da yok, kâğıtla
   for (const [ad, d] of Object.entries(G)) { assert.ok(!d.kagit, ad); if (d.sira) assert.ok(kisi.hakan.acilis.includes(d.sira), ad); if (d.is) assert.ok(!d.cevap && ['anahtar', 'cik'].includes(d.is), ad); if (d.goster || d.kullan) assert.ok(['ara', 'cikis'].includes(d.goster || d.kullan), ad); }
   assert.ok(G.k_iade_son.iade && G.k_iade.cevap.every(c => G[c[1]].iade), 'anahtar geri verilir');
   assert.ok(['ara', 'cikis'].every(t => Object.values(H).some(d => d.kagit && d.kagit[0] === t)));
+});
+test('okul kuralları: her uyarı kâğıdının kuralı var, her kural menüden sorulur, sözler kısa', () => {
+  for (const [ad, d] of Object.entries(H)) {
+    const k = kuralAd(d); if (d.kagit && ['uyari', 'gec'].includes(d.kagit[0])) assert.ok(k, ad + ': kâğıdın kuralı yok'); if (!k) { assert.ok(!d.adim, ad); continue; }
+    assert.ok(KURAL[k], ad + ': olmayan kural ' + k); assert.ok(!d.cevap, ad + ': kural yalnız son durakta'); if (d.kagit) assert.ok(KURAL[k].kisa, ad + ': kâğıda yazılacak kısa kural yok'); assert.ok(d.adim === undefined || ADIM[d.adim - 1], ad + ': adım');
+  }
+  for (const [k, {kisa = '', kural, sonuc}] of Object.entries(KURAL)) { assert.ok(kisa.length <= 60, k + ': kısa kural uzun'); for (const s of [kural, sonuc]) assert.ok(s.length <= 150, `${k}: uzun söz (${s.length}): ${s}`); assert.ok([...H.kural.cevap, ...H.kural2.cevap].some(c => c[1] === 'kural_' + k), k + ': menüde yok'); }
+  UYARI.forEach(([, s, gezi]) => { assert.ok(s.length <= 150, s); assert.ok(gezi.length <= 50, gezi); });
+});
+test('okul kuralları ODAK belgeleriyle aynı: 7 adım, 2. uyarıda veli görüşmesi, 3. uyarıda müdür yardımcısı, kopya kurula, telefon kutuya', () => {
+  assert.strictEqual(ADIM.length, 7); assert.deepStrictEqual(Array.from(UYARI, u => u[0]), [2, 5, 6, 7]);
+  assert.match(KURAL.telefon.kural, /kutuya/); assert.match(KURAL.telefon.sonuc, /veli/); assert.match(KURAL.sinav.kural, /5 dakika/); assert.match(KURAL.teneffus.kural, /3 dakika/); assert.match(KURAL.odev.sonuc, /ikincide sözlü, üçüncüde yazılı/);
+  for (const a of ['kopya_cektim', 'kopya_verdim']) assert.strictEqual(H[a].adim, 7, a);
+  for (const u of UYARI.slice(0, 3)) assert.match(u[2], /düzey gezisi/);   // 3 uyarı alan düzey gezisine katılamaz; uyarıyı verirken söyler (kullanıcı istedi)
+  for (const a of ['cam_kar', 'cam_carpma', 'sira_ad', 'cop_kal']) assert.strictEqual(H[a].kagit[0], 'hatirlat', a + ': ilk zararda telafi, uyarı formu değil');
+  assert.strictEqual(H.odev_ilk.kagit[0], 'hatirlat'); assert.strictEqual(H.odev_iki.adim, 1); assert.strictEqual(H.odev_uc.kagit[0], 'uyari');
+  for (const [ad, d] of Object.entries(H)) assert.ok(!/bahçede koş|telefonu?n?u? (okula girerken )?kapat/i.test(JSON.stringify(d)), ad + ': belgeyle çelişiyor');
 });
 test('içerideki yer: yazılıp okunur, bahçedeki yerle karışmaz, eski sayfada okulun kapısına düşer', () => {
   for (const [x, z] of [[0, -2], [-6, 2.6], [11.4, -10], [7.8, -7.15], [-5, -30]]) {
