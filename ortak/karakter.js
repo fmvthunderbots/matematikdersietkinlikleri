@@ -368,17 +368,16 @@ function kediSoru(r = Math.random){
   const [metin, cevap] = SABLON[Math.floor(r() * SABLON.length)]();
   return {metin, cevap, secenek: soruSecenek(cevap, r)};
 }
-// Azman'ın 2B resmi (60x66, ayak y=57): turuncu tüy, ince beyaz çizgiler, beyaz göbek, göğüs, burun ve pati uçları; sağa bakar.
+// Azman'ın 2B resmi (60x66, ayak y=57): turuncu tüy (çizgisiz), beyaz göbek, göğüs, burun ve pati uçları; sağa bakar.
 const AZMAN_SVG = `<svg viewBox="0 -6 60 66" xmlns="http://www.w3.org/2000/svg"><ellipse cx="30" cy="57" rx="19" ry="2.8" fill="#000" opacity=".16"/>
-  <path d="M12 44 Q1 39 5 24 Q7 20 10 25 Q7 36 15 40Z" fill="#f97316" stroke="#9a3412" stroke-width="1"/><path d="M4.6 30 l3 .6 M5.4 35 l3 -.3 M8.2 39.6 l2.5 -1.5" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>
+  <path d="M12 44 Q1 39 5 24 Q7 20 10 25 Q7 36 15 40Z" fill="#f97316" stroke="#9a3412" stroke-width="1"/>
   <rect x="15" y="44" width="5.5" height="12" rx="2.75" fill="#ea580c"/><rect x="31" y="44" width="5.5" height="12" rx="2.75" fill="#ea580c"/>
   <ellipse cx="27" cy="42" rx="15.5" ry="9.5" fill="#f97316" stroke="#9a3412" stroke-width="1"/><ellipse cx="28" cy="47.5" rx="9" ry="3.6" fill="#fff7ed"/>
-  <path d="M17.5 35.5 q1.2 3.5 0 7 M22.5 33.6 q1.2 3.8 0 7.6 M27.5 33.3 q1.2 3.6 0 7.2 M32.5 34.2 q1 3 0 6" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round"/>
   <rect x="21" y="45" width="5.5" height="11" rx="2.75" fill="#f97316"/><rect x="37" y="45" width="5.5" height="11" rx="2.75" fill="#f97316"/>
   ${[17.75, 23.75, 33.75, 39.75].map(x => `<ellipse cx="${x}" cy="55.2" rx="3" ry="1.5" fill="#fff"/>`).join('')}
   <ellipse cx="39.5" cy="39.5" rx="5" ry="5.5" fill="#fff"/>
   <path d="M36 25 L37 13 L44 21Z M46 21 L52 12 L53 25Z" fill="#f97316" stroke="#9a3412" stroke-width="1"/><path d="M38.5 21 L39 16 L42 20Z M48 21 L51 16 L51.5 22Z" fill="#fda4af"/>
-  <circle cx="45" cy="29" r="10.5" fill="#f97316" stroke="#9a3412" stroke-width="1"/><path d="M41.2 20.2 q1 2.4 .5 4.6 M45 19 v4.6 M48.8 20.2 q-1 2.4 -.5 4.6 M35.6 28 h3 M35.8 31 l2.8 -.5" stroke="#fff" stroke-width=".8" fill="none" stroke-linecap="round"/>
+  <circle cx="45" cy="29" r="10.5" fill="#f97316" stroke="#9a3412" stroke-width="1"/>
   <ellipse cx="48" cy="33.5" rx="6" ry="4.3" fill="#fff"/>
   <ellipse cx="42.8" cy="27.6" rx="1.9" ry="1.7" fill="#a3e635"/><ellipse cx="49.8" cy="27.6" rx="1.9" ry="1.7" fill="#a3e635"/><ellipse cx="42.9" cy="27.7" rx=".55" ry="1.4" fill="#1f2937"/><ellipse cx="49.9" cy="27.7" rx=".55" ry="1.4" fill="#1f2937"/>
   <path d="M40.7 26.7 q2.1 -1.2 4.2 0 M47.7 26.7 q2.1 -1.2 4.2 0" stroke="#9a3412" stroke-width="1.1" fill="none" stroke-linecap="round"/>

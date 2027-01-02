@@ -40,7 +40,7 @@ Veritabanı (Realtime Database, proje `zihindencarpma`) hostingden bağımsız, 
   `KIS_BITIS` (8 Mart 2027: şenlikten bir hafta sonra, son haftanın ödülü alınabilsin) gelince sayfalar `bahce.js` yerine kış öncesi bahçeyi (`ortak/bahce_yaz.js`) yükler (`document.write` satırı).
   Azman (1 Ocak 2027, kullanıcı istedi; okulun gerçek turuncu kedisi, çocuklar istemiş): bahçede dolaşan turuncu kedi, üstünde "🐱 Azman" yazar. Günün sorusunu o sorar
   (önce Noel Baba, 2026-12-09'dan sonra kardan adam sorardı; kod adı `noel` kaldı: `B.noel`, `noelSor`, `noelKonus`). Bugün sormadıysa girişten birkaç saniye sonra öğrencinin yanına kendisi gelir
-  (`N.gel`), "Miyav! Sana bir soru sorayım mı?" der. Sorular kedi konulu, esprili (`kediSoru`, `ortak/karakter.js`; `noelSoru` Kar Hazinesi'nde kaldı). Çizimi özgün: turuncu, ince beyaz çizgili,
+  (`N.gel`), "Miyav! Sana bir soru sorayım mı?" der. Sorular kedi konulu, esprili (`kediSoru`, `ortak/karakter.js`; `noelSoru` Kar Hazinesi'nde kaldı). Çizimi özgün: turuncu, çizgisiz (beyaz çizgileri 2 Ocak 2027'de kullanıcı istemedi),
   beyaz göğüs/göbek/burun/pati, yeşil göz (`AZMAN_SVG`; 3B `yapilar3b.js` `evcil_azman`); bir çizgi film kedisinin kopyası değil. Doğru cevaba `NOEL_JETON` (50) jeton ve `NOEL_HEDIYE`'den
   öğrencide olmayan bir süs verir: dolaba `{islem: 'hediye'}` kaydı (süs yoksa `esya: 'jeton'`). 6. sınıfta jeton bu kayıttan
   günde bir kez sayılır (`dolapDurumu` `odul`), 5. sınıfta kumbaraya `yatir` girer (sayfanın `bahceOdul`). Soru hakkı cihazda (localStorage `noel_<ad>_<gün>`).
