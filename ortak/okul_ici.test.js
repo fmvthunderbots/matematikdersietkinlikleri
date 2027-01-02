@@ -2,8 +2,10 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = vm.createContext({console});
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'okul_ici.js'), 'utf8'), ctx);
-const {kisi, K, yaz, oku, KURAL, ADIM, UYARI, ONCE, kuralAd} = vm.runInContext('({kisi: OI_KISI, K: OI_KAGIT, yaz: oiYerYaz, oku: oiYerOku, KURAL: OI_KURAL, ADIM: OI_ADIM, UYARI: OI_UYARI, ONCE: OI_ONCE, kuralAd: oiKuralAd})', ctx);
-const H = kisi.hakan.soz, G = kisi.kenan.soz, formlu = vm.runInContext('(ad, once) => { oi.once = once; return oiFormlu(HAKAN_SOZ[ad]); }', ctx);
+const {kisi, K, yaz, oku, KURAL, ADIM, UYARI, DOSYA, SOZLU, kuralAd} = vm.runInContext('({kisi: OI_KISI, K: OI_KAGIT, yaz: oiYerYaz, oku: oiYerOku, KURAL: OI_KURAL, ADIM: OI_ADIM, UYARI: OI_UYARI, DOSYA: OI_DOSYA, SOZLU: OI_SOZLU, kuralAd: oiKuralAd})', ctx);
+const H = kisi.hakan.soz, G = kisi.kenan.soz, son = vm.runInContext("(ad, once) => { oi.once = once; const d = HAKAN_SOZ[ad]; return oiFormlu(d) ? 'form' : oiSozlu(d) ? 'sözlü' : d.adim === 7 ? 'kurul' : 'temiz'; }", ctx);
+// Bir duraktan çıkan bütün yolların sonu: 'form' (öğretmeni formla gönderdi), 'sözlü', 'kurul', 'temiz'
+const sonlar = ad => { const l = new Map(), gez = (a, once) => { const d = H[a]; once = once || d.once || ''; if (d.cevap) d.cevap.forEach(c => gez(c[1], once)); else l.set(a, son(a, once)); }; gez(ad, ''); return l; };
 
 // Dizi olan sözün her biri, {ad} yerine uzun bir ad konarak denenir
 const sozler = d => [].concat(d.soz).map(s => s.replace('{ad}', 'Abdurrahman'));
@@ -11,7 +13,6 @@ for (const {ad: kim, soz: S, acilis, gorev = {}, tekrar = {}} of Object.values(k
   const gorulen = new Set(); let yol = 0;
   const gez = (ad, iz) => {
     const d = S[ad]; assert.ok(d, `olmayan durak: ${iz.at(-1)} -> ${ad}`); assert.ok(!iz.includes(ad), 'döngü: ' + [...iz, ad].join(' > ')); assert.ok(iz.length < 7, 'çok uzun: ' + iz.join(' > ')); gorulen.add(ad);
-    if (d.veya) gez(d.veya, iz);
     if (d.cevap) { assert.ok(!d.kagit && !d.veda, ad + ': kâğıt yalnız son durakta'); d.cevap.forEach(([, git]) => gez(git, [...iz, ad])); } else yol++;
   };
   [...acilis, ...new Set([...Object.values(gorev), ...Object.values(tekrar)])].forEach(a => gez(a, []));
@@ -29,23 +30,24 @@ test('konuşma: sözler kısa, cevaplar farklı, kâğıt türleri var, MEB söz
 test('kâğıt uzatılmaz: yalnız birine gösterilen izinler verilir; uyarı formunu öğretmen yazar, yalnız ders, ödev, geç kalma ve telefon için', () => {
   for (const [ad, d] of Object.entries(H)) {
     if (d.kagit) assert.ok(['gec', 'revir', 'yemek', 'ara', 'cikis'].includes(d.kagit[0]) && !d.form, ad + ': öğrenciye verilen kâğıt');
-    if (d.form) { assert.ok(['ders', 'odev', 'gec', 'telefon'].includes(d.kural) || ad.startsWith('ders_') && d.kural === 'saygi', ad + ': bu konuda form yazılmaz'); assert.ok(d.form.length <= 60 && (d.cevap || d.veda), ad); for (const s of sozler(d)) if (!d.cevap) assert.ok(s.length + Math.max(...Object.values(ONCE).map(o => o.length)) + 52 <= 205, ad + ': eklerle uzun'); }
-    if (d.once) assert.ok(ONCE[d.once], ad); if (d.veya) assert.ok(H[d.veya].form, ad); if (d.iz) assert.ok(!d.cevap && !d.kagit && kisi.hakan.tekrar[d.iz], ad);
+    if (d.form) { assert.ok(['ders', 'odev', 'gec', 'telefon'].includes(d.kural) || ad.startsWith('ders_') && d.kural === 'saygi', ad + ': bu konuda form yazılmaz'); assert.ok(d.form.length <= 60 && (d.cevap || d.veda), ad); }
+    for (const s of sozler(d)) { if (d.form && !d.cevap) assert.ok(s.length + DOSYA.length + 52 <= 205, ad + ': eklerle uzun'); if (d.adim === 1 || d.form && !d.cevap) assert.ok(s.length + Math.max(...SOZLU.map(o => o.length)) + 1 <= 205 && !/sözlü uyarı olsun/.test(s), ad + ': sözlü uyarı cümlesini motor ekler'); }
+    if (d.once) assert.strictEqual(d.once, 'form', ad); if (d.iz) assert.ok(!d.cevap && !d.kagit && kisi.hakan.tekrar[d.iz], ad);
     assert.ok(!/uyarı kâğıd|tebrik kâğıd|hatırlatma kâğıd/i.test(JSON.stringify(d)), ad + ': kalkan kâğıt');
   }
 });
-test('uyarı formuna iki yol: öğretmeni formu göndermiş ya da daha önce sözlü uyarmış; ilk kez olan form almaz', () => {
-  const sonlar = ad => { const l = new Set(), gez = (a, once) => { const d = H[a]; once = once || d.once || ''; if (d.cevap) d.cevap.forEach(c => gez(c[1], once)); else l.add((d.form ? 'form ' : d.adim ? 'sözlü ' : 'temiz ') + once); }; gez(ad, ''); return [...l].sort(); };
-  for (const a of ['ders_form', 'ders_yine', 'gec_form', 'odev_form']) assert.ok(H[a].form && sonlar(a).every(x => /^(form|temiz) form$/.test(x)), a);
-  for (const a of ['ders_uyardi', 'gec_uyardi']) assert.deepStrictEqual(sonlar(a), ['form uyardi'], a);
-  for (const a of ['ders_ilkkez', 'gec_ilk']) assert.deepStrictEqual(sonlar(a), ['form ilk'], a);   // once 'ilk': oiFormlu sözlü uyarıya çevirir
-  assert.ok(!formlu('ders_ozur', 'ilk') && formlu('ders_ozur', 'form') && formlu('ders_ozur', 'uyardi') && !formlu('ders_form', 'form'));
-  for (const a of ['ders_pay', 'ders_inkar', 'ders_celiski']) assert.ok(sonlar(a).every(x => ['form ', 'temiz ', 'form uyardi'].includes(x)), a);   // uyarıldığı belli değilse (yalnız din_son'da belli) form yok
-  assert.ok(!formlu('din_dur', '') && !formlu('ders_sikil', '') && H.din_son.once === 'uyardi'); assert.ok(!H.acilis_form.cevap.some(c => c[1] === 'baska'), 'gelen form unutulmaz');
-  assert.strictEqual(H.ders.veya, 'ders_form');
+test('formla gelenin formu dosyaya girer, formsuz gelen hep sözlü uyarıda kalır; çocuk söze "uyarı formuyla gönderdi" diye başlayabilir', () => {
+  for (const a of ['formla', 'acilis_form', 'ders_yine']) { const l = [...sonlar(a).values()]; assert.ok(H[a].once === 'form' && l.includes('form') && l.every(x => x === 'form' || x === 'temiz'), a); }
+  for (const a of ['ders_form', 'gec_form', 'odev_form', 'telefon_form']) assert.ok(H[a].form && H.formla.cevap.some(c => c[1] === a), a + ': formda yazan');
+  for (const a of ['ders', 'gec_yine', 'odev', 'uyari', 'uyari_telefon', 'ders_pay', 'ders_inkar', 'kavga']) assert.ok(![...sonlar(a).values()].includes('form'), a + ': formsuz gelene form yazılmaz');
+  for (const a of ['ders', 'gec_yine', 'uyari_telefon']) assert.ok([...sonlar(a)].every(([d, x]) => x === 'sözlü' || d === 'din_temiz'), a);
+  for (const [ad, d] of Object.entries(H)) if (d.cevap) for (const [yazi, git] of d.cevap) if (/uyarı formu/i.test(yazi)) assert.ok(H[git].once === 'form' || d.once === 'form', ad + ': ' + yazi);
+  for (const a of kisi.hakan.acilis) assert.ok(H[a].cevap.some(c => c[1] === 'formla'), a + ': formla geldiğini söyleyemiyor');
+  assert.match(SOZLU.join(), /bir sonraki adım uyarı formu/); assert.ok(H.kavga_itis.adim === 1 && H.kavga.cevap.some(c => c[1] === 'kavga_itis'), 'itiş kakış sözlü uyarı');
 });
-test('dersin huzurunu bozan: her açılıştan söylenir, önce uyarıcı konuşma, aklanan dışında her yol forma (ilkse sözlü uyarıya) bağlanır', () => {
-  for (const a of [...kisi.hakan.acilis, ...Object.values(kisi.hakan.tekrar)]) assert.ok(H[a].cevap.some(c => /^ders(_form|_yine)?$/.test(c[1]) && /dersin huzurunu bozdum/i.test(c[0])), a + ': söylenemiyor');   // ders_celiski bu sözü hatırlatır
+test('dersin huzurunu bozan: yeniden gelince de söylenir, önce uyarıcı konuşma, aklanan dışında her yol uyarıya bağlanır', () => {
+  for (const a of Object.values(kisi.hakan.tekrar)) assert.ok(H[a].cevap.some(c => c[1] === 'ders' && /dersin huzurunu bozdum/i.test(c[0]) || c[1] === 'ders_yine'), a + ': söylenemiyor');
+  for (const [ad, d] of Object.entries(H)) for (const [yazi, git] of d.cevap || []) if (git === 'ders') assert.match(yazi, /dersin huzurunu bozdum/i, ad);   // ders_celiski bu sözü hatırlatır
   const gez = (ad, adim) => { const d = H[ad]; if (d.cevap) return d.cevap.forEach(c => gez(c[1], adim + 1)); assert.ok(adim >= 2, ad + ': uyarı konuşması yok'); if (ad !== 'din_temiz') assert.ok(d.form, ad); assert.ok(d.veda, ad); };
   gez('ders', 0);
 });
@@ -70,7 +72,7 @@ test('Kenan Abi: izin kâğıdı olmadan telefon da çıkış da yok, kâğıtla
 test('okul kuralları: her uyarının kuralı var, her kural menüden sorulur, sözler kısa', () => {
   for (const [ad, d] of Object.entries(H)) {
     const k = kuralAd(d); if (d.form || d.kagit && d.kagit[0] === 'gec') assert.ok(k, ad + ': kuralı yok'); if (!k) { assert.ok(!d.adim, ad); continue; }
-    assert.ok(KURAL[k], ad + ': olmayan kural ' + k); assert.ok(!d.cevap || d.form, ad + ': kural yalnız son durakta'); if (d.kagit || d.form) assert.ok(KURAL[k].kisa, ad + ': kâğıda yazılacak kısa kural yok'); assert.ok(d.adim === undefined || ADIM[d.adim - 1], ad + ': adım');
+    assert.ok(KURAL[k], ad + ': olmayan kural ' + k); assert.ok(!d.cevap || d.form || d.adim === 1, ad + ': kural yalnız son durakta'); if (d.kagit || d.form) assert.ok(KURAL[k].kisa, ad + ': kâğıda yazılacak kısa kural yok'); assert.ok(d.adim === undefined || ADIM[d.adim - 1], ad + ': adım');
   }
   for (const [k, {kisa = '', kural, sonuc}] of Object.entries(KURAL)) { assert.ok(kisa.length <= 60, k + ': kısa kural uzun'); for (const s of [kural, sonuc]) assert.ok(s.length <= 150, `${k}: uzun söz (${s.length}): ${s}`); assert.ok([...H.kural.cevap, ...H.kural2.cevap].some(c => c[1] === 'kural_' + k), k + ': menüde yok'); }
   UYARI.forEach(([, s, gezi]) => { assert.ok(s.length <= 150, s); assert.ok(gezi.length <= 50, gezi); });

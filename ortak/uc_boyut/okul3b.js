@@ -35,14 +35,11 @@ function karSerp(g, w, h, yog = 1){
 const saha = (en, boy, ciz) => tuval(1024, Math.round(1024 * boy / en), (g, w, h) => { const m = w / en; ciz(g, w, h, m); });
 const cizgi = (g, m, kalin = .07) => { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = kalin * m; };
 
-// Okul meşalesi (duvardaki gümüş amblem): beş alev, tabak ve sap
-export function mesale(g, x, y, s, renk, yil){
-  g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = renk;
-  [[-38, 12, 34, -8], [-20, 2, 52, -5], [0, 0, 62, 0], [20, 2, 52, 5], [38, 12, 34, 8]].forEach(([dx, dy, b, e]) => { g.beginPath(); g.moveTo(dx * .7, 14); g.bezierCurveTo(dx - 13 + e, dy - 8, dx + 11 + e, -b * .55, dx + e * 1.6, -b + dy); g.bezierCurveTo(dx + 17 + e, -b * .5 + dy, dx + 11, -4, dx * .7 + 5, 14); g.fill(); });
-  g.beginPath(); g.moveTo(-46, 20); g.lineTo(46, 20); g.quadraticCurveTo(38, 46, 10, 50); g.lineTo(-10, 50); g.quadraticCurveTo(-38, 46, -46, 20); g.fill();
-  g.beginPath(); g.moveTo(-8, 52); g.lineTo(8, 52); g.lineTo(5, 84); g.lineTo(-5, 84); g.fill();
-  if (yil) { g.fillStyle = yil; g.font = `800 20px ${YAZI}`; g.textAlign = 'center'; g.fillText('1885', 0, 41); }
-  g.restore();
+// Okulun gerçek logosu, yuvarlak levha. Logo elle çizilmez, rengi değiştirilmez (kullanıcı istedi: gümüş meşale ve çizilmiş oval amblem olmamıştı).
+const LOGO = new URL('../../oyunlar/dort_islem_bir_kelime/okul_logo.jpg', import.meta.url).href;
+export function okulLogo(r){
+  const t = new THREE.TextureLoader().load(LOGO); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(.97, .97); t.offset.set(.015, .015);   // kenardaki beyaz köşe taşmasın
+  return new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshLambertMaterial({map: t}));
 }
 export function bayrakCiz(g, w, h){   // Türk bayrağı: yükseklik G, en 1,5G (2B bahçedeki ölçüler)
   const G = h; g.fillStyle = '#e30a17'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.arc(.5 * G, .5 * G, .25 * G, 0, 7); g.fill(); g.fillStyle = '#e30a17'; g.beginPath(); g.arc(.5625 * G, .5 * G, .2 * G, 0, 7); g.fill();
@@ -169,7 +166,7 @@ export function okulKur(sahne, {golge = true} = {}){
   const holMat = duzlem(holDoku, 6, 6.2, -8, 3.1, .1, 0, 0, {emissive: '#ffffff', emissiveMap: holDoku, emissiveIntensity: .35}).material;
   [-11, -9, -7, -5].forEach(x => P.kutu(x - .06, 0, .08, x + .06, 6.25, .26, CERCEVE)); [0, 2.72, 3.9, 5.1, 6.2].forEach(y => P.kutu(-11, y - .05, .08, -5, y + .05, .26, CERCEVE)); P.kutu(-8.05, 0, .1, -7.95, 2.7, .3, CERCEVE); [-8.2, -7.8].forEach(x => P.silindir(x, .7, .34, .025, 1.3, '#cbd5e1'));
   duzlem(tuval(1024, 96, (g, w, h) => { g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; sigdir(g, 'FMV ISPARTAKULE IŞIK ORTAOKULU', w - 20, 66); g.fillText('FMV ISPARTAKULE IŞIK ORTAOKULU', w / 2, h / 2 + 4); }), 6.4, .6, -8, 6.63, .52, 0, 0, {transparent: true, alphaTest: .15});
-  duzlem(tuval(256, 384, (g) => mesale(g, 128, 175, 1.9, '#f4f6f7', '#3c444e')), .95, 1.42, -11.85, 3.1, .52, 0, 0, {transparent: true, alphaTest: .2});
+  { const l = okulLogo(.66); l.position.set(-11.85, 3.3, .53); G.add(l); }
   duzlem(tuval(256, 128, (g, w, h) => { g.fillStyle = '#f4f6f7'; g.font = `800 92px ${YAZI}`; g.textBaseline = 'middle'; g.fillText('141.', 10, h / 2); g.font = `800 44px ${YAZI}`; g.fillText('YIL', 178, h / 2 + 24); }), 1.25, .62, -4.1, 3.95, .52, 0, 0, {transparent: true, alphaTest: .2});
   duzlem(tuval(256, 256, (g, w) => { g.fillStyle = '#1d6fb8'; g.beginPath(); g.roundRect(0, 0, w, w, 26); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(14, 14, w - 28, w - 28, 18); g.fill(); g.fillStyle = '#334155'; g.textAlign = 'center'; [['İSTANBUL - AVCILAR', 22, 96], ['FMV ÖZEL ISPARTAKULE', 21, 136], ['IŞIK ORTAOKULU', 24, 172]].forEach(([s, b, y]) => { sigdir(g, s, 206, b, 700); g.fillText(s, w / 2, y); }); }), .8, .8, -4.1, 3.05, .53);
   duzlem(tuval(256, 256, (g, w) => { g.fillStyle = '#f29a2e'; g.beginPath(); g.roundRect(0, 0, w, w, 20); g.fill(); g.fillStyle = '#1f2937'; g.textAlign = 'center'; g.font = `800 130px ${YAZI}`; g.fillText('D', w / 2, 132); g.font = `800 62px ${YAZI}`; g.fillText('BLOK', w / 2, 212); }), .8, .8, -4.1, 2.12, .53);
@@ -200,7 +197,7 @@ export function okulKur(sahne, {golge = true} = {}){
   const tabCiz = () => { const g = tabC.getContext('2d'), w = 2048, h = 256; g.clearRect(0, 0, w, h); for (let i = 0; i < 11; i++) { g.fillStyle = '#fbfcfd'; g.fillRect(0, 14 + i * 21, w, 14); g.fillStyle = 'rgba(80,96,120,.35)'; g.fillRect(0, 28 + i * 21, w, 2); }
     g.fillStyle = '#2a4f9e'; g.font = `800 178px ${YAZI}`; g.textBaseline = 'middle'; g.textAlign = 'right'; g.fillText('FMV', 455, 138); g.textAlign = 'left'; sigdir(g, 'IŞIK OKULLARI', 1230, 178); g.fillText('IŞIK OKULLARI', 745, 138);
     g.beginPath(); g.arc(600, 128, 124, 0, 7); g.fillStyle = '#2a4f9e'; g.fill(); if (logoIm.complete && logoIm.naturalWidth) { g.save(); g.beginPath(); g.arc(600, 128, 121, 0, 7); g.clip(); g.drawImage(logoIm, 600 - 126, 2, 252, 252); g.restore(); } tabT.needsUpdate = true; };
-  logoIm.onload = tabCiz; geriCiz(tabC, tabCiz, tabT); logoIm.src = new URL('../../oyunlar/dort_islem_bir_kelime/okul_logo.jpg', import.meta.url).href; tabCiz(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(tabCiz);
+  logoIm.onload = tabCiz; geriCiz(tabC, tabCiz, tabT); logoIm.src = LOGO; tabCiz(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(tabCiz);
   duzlem(tabT, 25, 3.1, -1.5, 14.65, 1.6, 0, 0, {transparent: true, alphaTest: .3, side: THREE.DoubleSide}); for (let x = -13; x < 11; x += 4) P.cubuk([x, 12.8, -.4], [x, 16, 1.45], .06, '#7b8794'); T.kutu(-14, 16.2, 1.45, 11, 16.38, 1.72, KAR);
   
   bolum('okul Yemekhane'); /* Yemekhane kanadı (doğu, batıya bakar) ve saat kulesi */
